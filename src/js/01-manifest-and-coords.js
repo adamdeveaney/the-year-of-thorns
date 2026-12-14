@@ -320,7 +320,7 @@ const SPRITE_RENDER_CFG = {
   renderHeight: 96, // Upscaled ~1.42x across Taproom & Sanctum for authentic Octopath / Chrono Trigger character scale!
   hipOffset: 15,
   stoolHipOffset: 15, // Perches barstool patrons cleanly on top of stool cushions with zero stool rim clipping!
-  chairHipOffset: 18, // Tucks seated patrons cleanly between front chair armrests & backrests!
+  chairHipOffset: 25, // Tucks seated patrons firmly onto chair seat cushions without floating!
   reducedEffects: false,
   sheetOverrides: {}
 };
@@ -388,9 +388,9 @@ const DEFAULT_MAP_COORDS = {
     { id: "T3_BR", type: "chair", reqLv: 3, seatX: 518, seatY: 360, approachX: 560, approachY: 416, clock: 10 },
     { id: "C17",   type: "chair", reqLv: 3, seatX: 174, seatY: 371, approachX: 168, approachY: 412, clock: 12 },
     // 13 Standing Drinking Locations (Bar Corners, Hearthside, Center Mingling & Stage-Front Crowd!)
-    { id: "ST_BAR_L",  type: "standing", reqLv: 1, seatX: 404, seatY: 280, approachX: 445, approachY: 304, clock: 2  },
-    { id: "ST_BAR_E1", type: "standing", reqLv: 1, seatX: 668, seatY: 294, approachX: 632, approachY: 323, clock: 11 },
-    { id: "ST_BAR_E2", type: "standing", reqLv: 2, seatX: 746, seatY: 292, approachX: 742, approachY: 314, clock: 9  },
+    { id: "ST_BAR_L",  type: "standing", reqLv: 1, seatX: 398, seatY: 300, approachX: 432, approachY: 312, clock: 2  },
+    { id: "ST_BAR_E1", type: "standing", reqLv: 1, seatX: 668, seatY: 318, approachX: 632, approachY: 328, clock: 11 },
+    { id: "ST_BAR_E2", type: "standing", reqLv: 2, seatX: 758, seatY: 314, approachX: 742, approachY: 324, clock: 9  },
     { id: "ST_HRTH_1", type: "standing", reqLv: 1, seatX: 282, seatY: 416, approachX: 334, approachY: 412, clock: 10 },
     { id: "ST_HRTH_2", type: "standing", reqLv: 2, seatX: 378, seatY: 352, approachX: 394, approachY: 320, clock: 8  },
     { id: "ST_HRTH_3", type: "standing", reqLv: 2, seatX: 214, seatY: 422, approachX: 280, approachY: 422, clock: 1  },

@@ -1074,7 +1074,7 @@ function drawTaproomScene(ctx, dt) {
         footY: st.y,
         draw: () => {
           const pose = st.state === "serving" ? "action" : ((st.state === "fetching" || st.state === "delivering" || st.state === "returning") ? "entering" : "idle");
-          drawCharacterSprite(ctx, LOADED_ASSETS[staffKey] ? staffKey : st.assetKey, st.x, st.y, st.clock || 6, pose, 90 + sIdx * 7, 1.0, false);
+          drawCharacterSprite(ctx, LOADED_ASSETS[staffKey] ? staffKey : st.assetKey, st.x, st.y, st.clock || 6, pose, 90 + sIdx * 7, 0.86, false);
         }
       });
     });
@@ -3016,8 +3016,8 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
       drawDemoCrop(ctx, "Level_3-4_Tables", 120, 150, 560, 315);
       drawDemoCrop(ctx, "Level_3-4_ChairSeats", 120, 150, 560, 315);
       drawDemoCrop(ctx, "Level_3-4_ChairBacks", 120, 150, 560, 315);
-      drawCharacterSprite(ctx, "Barmaid_1", 198, 212, 3, "walking", 2, 0.88, true);
-      drawCharacterSprite(ctx, "Barback_Male", 312, 194, 9, "walking", 3, 0.86, false);
+      drawCharacterSprite(ctx, "Barmaid_1", 198, 212, 3, "walking", 2, 0.76, true);
+      drawCharacterSprite(ctx, "Barback_Male", 312, 194, 9, "walking", 3, 0.76, false);
       drawDemoPill(ctx, 320, 26, "Renown II: Brass Tap + Full Bar Staff (3× Auto!)", "rgba(24,13,7,0.96)", "#72e698", "#d8ffe6", 9.2);
     } else if (slide === 1) {
       drawDemoCrop(ctx, "Courtyard_Estate_Master", 40, 40, 880, 410);
@@ -3031,7 +3031,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
       drawDemoCrop(ctx, "Level_5_Tables", 120, 150, 560, 315);
       drawDemoCrop(ctx, "Level_5_ChairSeats", 120, 150, 560, 315);
       drawDemoCrop(ctx, "Level_5_ChairBacks", 120, 150, 560, 315);
-      drawCharacterSprite(ctx, "Barmaid_1_Lv5", 210, 212, 4, "idle", 2, 0.88, true);
+      drawCharacterSprite(ctx, "Barmaid_1_Lv5", 210, 212, 4, "idle", 2, 0.76, true);
       drawDemoPill(ctx, 320, 26, "Renown V: Grand Hall · Gala Outfits · Alch Tap!", "rgba(42,16,48,0.96)", "#e6a8ff", "#fff0ff", 9.2);
     }
 
