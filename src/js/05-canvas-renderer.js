@@ -2741,10 +2741,9 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     drawDemoUiButton(ctx, "emerald", 316, 8, 84, 24, "🚪 Open Bar", cyc >= 4.5, 9.0);
     drawDemoUiButton(ctx, "oak", 404, 8, 68, 24, "☰ Menu", cyc >= 1.5 && cyc < 3.0, 9.2);
 
-    // Bottom-left Room & Speed stack (no Open Bar down here — safe from accidental clicks!)
-    drawDemoUiButton(ctx, "oak", 8, 174, 84, 24, "🍺 Tavern", !showYard, 9);
-    drawDemoUiButton(ctx, "oak", 8, 202, 84, 24, "🌲 Yard", showYard, 9);
-    drawDemoUiButton(ctx, "oak", 8, 230, 84, 22, "⏩ 1×–3×", false, 8.8);
+    // Bottom-left Room stack (no Open Bar down here — safe from accidental clicks!)
+    drawDemoUiButton(ctx, "oak", 8, 196, 84, 24, "🍺 Tavern", !showYard, 9);
+    drawDemoUiButton(ctx, "oak", 8, 224, 84, 24, "🌲 Yard", showYard, 9);
 
     // Bottom-right Pour Dock
     ctx.fillStyle = "rgba(18, 10, 6, 0.90)";
@@ -2758,7 +2757,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 
     if (cyc < 1.5) drawDemoPointer(ctx, 52, 20, true, "PRICES & BREWING");
     else if (cyc < 3.0) drawDemoPointer(ctx, 438, 20, true, "GUILD · UPGRADES · MAP");
-    else if (cyc < 4.5) drawDemoPointer(ctx, 50, 214, true, "VIEW COURTYARD");
+    else if (cyc < 4.5) drawDemoPointer(ctx, 50, 236, true, "VIEW COURTYARD");
     else drawDemoPointer(ctx, 358, 20, true, "OPEN BAR (30s SHIFT)");
     ctx.restore();
     return;
@@ -3018,7 +3017,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
       drawDemoCrop(ctx, "Level_3-4_ChairBacks", 120, 150, 560, 315);
       drawCharacterSprite(ctx, "Barmaid_1", 198, 212, 3, "walking", 2, 0.76, true);
       drawCharacterSprite(ctx, "Barback_Male", 312, 194, 9, "walking", 3, 0.76, false);
-      drawDemoPill(ctx, 320, 26, "Renown II: Brass Tap + Full Bar Staff (3× Auto!)", "rgba(24,13,7,0.96)", "#72e698", "#d8ffe6", 9.2);
+      drawDemoPill(ctx, 320, 26, "Renown II–III: Brass (2×) & Alchemist (100% Green) Taps!", "rgba(24,13,7,0.96)", "#72e698", "#d8ffe6", 8.8);
     } else if (slide === 1) {
       drawDemoCrop(ctx, "Courtyard_Estate_Master", 40, 40, 880, 410);
       drawDemoPill(ctx, 320, 26, "🏡 Exterior Tab: 8 Courtyard Estate Upgrades!", "rgba(22,42,24,0.96)", "#8ae6a5", "#e8ffef", 9.4);
@@ -3032,7 +3031,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
       drawDemoCrop(ctx, "Level_5_ChairSeats", 120, 150, 560, 315);
       drawDemoCrop(ctx, "Level_5_ChairBacks", 120, 150, 560, 315);
       drawCharacterSprite(ctx, "Barmaid_1_Lv5", 210, 212, 4, "idle", 2, 0.76, true);
-      drawDemoPill(ctx, 320, 26, "Renown V: Grand Hall · Gala Outfits · Alch Tap!", "rgba(42,16,48,0.96)", "#e6a8ff", "#fff0ff", 9.2);
+      drawDemoPill(ctx, 320, 26, "Late Game (Renown IV+): Grand Hall & Full Bar Staff!", "rgba(42,16,48,0.96)", "#e6a8ff", "#fff0ff", 9.0);
     }
 
     drawDemoUiButton(ctx, "gold", 12, 12, 152, 28, "☰ Menu → Upgrades", true, 9.6);

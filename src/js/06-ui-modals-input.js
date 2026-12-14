@@ -138,11 +138,11 @@ const TUTORIAL_POPUPS = {
   controls_tour: {
     kicker: "DAY 1 · TAVERN & COURTYARD CONTROLS",
     title: "Your Bar & Courtyard Buttons",
-    caption: "Live Demo: Switch between Taproom & Courtyard, open Chalkboard or Menu, toggle 1×/2×/3× speed, and Open Bar!",
+    caption: "Live Demo: Switch between Taproom & Courtyard, open Chalkboard or Menu, and launch crisp 30s shifts!",
     body: "Everything at <b>The Cobalt Chicken</b> lives around the edges of the scene so the room stays wide open. Each day starts in calm <b>12:00 PM Setup</b> until you open the doors for a crisp <b>30-second shift</b> (running until <b>Midnight</b>).",
     steps: [
       "<b>Top-Left 🍺 Chalkboard [M]:</b> Set prices, buy ingredients, and brew drinks &amp; food (works before AND mid-shift!).",
-      "<b>Bottom-Left Room Stack:</b> Switch cleanly between <b>Tavern [1]</b>, <b>Yard [2]</b> (Courtyard), and later <b>Sanctum [3]</b>; toggle <b>1× / 2× / 3×</b> shift speed.",
+      "<b>Bottom-Left Room Stack:</b> Switch cleanly between <b>Tavern [1]</b>, <b>Yard [2]</b> (Courtyard), and later <b>Sanctum [3]</b> (plus <b>Stables</b> once built).",
       "<b>Top-Right Open Bar &amp; ☰ Menu:</b> Tap the green <b>Open Bar</b> / red <b>End Shift</b> button up top (safe from accidental room taps!) and open <b>☰ Menu</b> for <b>Guild</b>, <b>Missions</b>, <b>Upgrades</b>, <b>Map</b>, <b>Stables</b>, and <b>Settings</b>."
     ],
     tip: "<b>Pro Tip:</b> Click any hero, guest, Bar Staff member, or memorial candle right on the canvas to inspect their stats and status live."
@@ -179,7 +179,7 @@ const TUTORIAL_POPUPS = {
     steps: [
       "<b>Hold to Pour:</b> Press &amp; hold <b>SPACE</b>, the bottom-right <b>Pour</b> button, or directly on a waiting patron — release in <b>Green (GOOD +10%)</b> or <b>Gold (PERFECT +25% + Intel!)</b>.",
       "<b>Pick Who Goes First:</b> Click or tap any waiting guest (seated or standing) to lock onto them and serve them ahead of the queue — essential for patrols &amp; impatient guests.",
-      "<b>🔥 Fever Streaks &amp; Automation:</b> Chain <b>3+ Good/Perfect</b> pours for rising tip multipliers! Once you install the <b>Brass Tap</b> and hire <b>Full Bar Staff</b>, your crew auto-serves the room for you."
+      "<b>🔥 Fever Streaks &amp; Tap Upgrades:</b> Chain <b>3+ Good/Perfect</b> pours for rising tip multipliers! Upgrade to the <b>Brass Tap</b> (2× Green, +50% Gold) and <b>Alchemist Tap</b> (100% Green, +50% more Gold) — and unlock luxury <b>Full Bar Staff</b> late game."
     ],
     tip: "<b>Pro Tip:</b> Releasing too early gives an OK pour; holding past 92% overflows the mug and resets your Fever streak."
   },
@@ -210,11 +210,11 @@ const TUTORIAL_POPUPS = {
   campus_upgrades: {
     kicker: "MODULAR RENOVATIONS & CAMPUS WINGS",
     title: "Renovating Piece-by-Piece & Campus Wings",
-    caption: "Live Demo: Upgrade Taproom pieces, hire Full Bar Staff at Renown II, renovate the Exterior Courtyard & expand wings!",
+    caption: "Live Demo: Upgrade Taproom & Exterior pieces, widen your pour zones with Brass/Alchemist Taps & unlock endgame Bar Staff!",
     body: "Reinvest tavern profits during <b>12:00 PM Setup</b> to transform every corner of The Cobalt Chicken piece by piece — every renovation visibly upgrades the art and adds permanent bonuses!",
     steps: [
       "<b>🍺 Taproom (18 Pieces) &amp; 🏡 Exterior (8 Pieces):</b> Open <b>☰ Menu → Upgrades [U]</b> to patch walls, hang lanterns, lay cobalt carpet, pave the cobblestone road, raise street lamps &amp; install a slate-copper roof — each adds permanent <b>Tip %</b> and builds <b>Tavern Renown (I → V)</b>.",
-      "<b>Taps &amp; Full Bar Staff:</b> At <b>Renown II (4 Taproom pieces)</b>, install the <b>Brass Tap</b> — then hire <b>Full Bar Staff (2 Barmaids &amp; 1 Barback)</b> to <b>100% automate service</b> even at <b>3× speed</b>! At Renown III, add the <b>Alchemist Tap</b> to upgrade every Bar Staff delivery to <b>100% Perfect (+25% speed)</b>.",
+      "<b>Draft Taps &amp; Endgame Bar Staff:</b> At <b>Renown II</b>, install the <b>Brass Tap</b> (<b>2× Green</b>, <b>+50% Gold</b> pour zones). At <b>Renown III</b>, upgrade to the <b>Alchemist Tap</b> (<b>100% Green bar</b> &amp; <b>+50% wider Gold</b>). Late-game at <b>Renown IV+</b>, save up for luxury <b>Full Bar Staff</b> to fully automate service!",
       "<b>Wings &amp; 🌹 Sanctum:</b> Build the <b>Music Stage</b> (Week 2+), <b>Blacksmith Forge</b>, and <b>Warhorse Stables</b> (Renown II+). At Renown III (or unbolting the <b>Secret Upstairs Panel</b> at 7+ pieces), unlock <b>8 Sanctum Renovations</b> for massive endgame Coup &amp; Cover perks!"
     ],
     tip: "<b>Visual Polish:</b> Both your Barkeep and Full Bar Staff upgrade into finer tavern attire automatically as your Tavern Renown climbs (I–II → III–IV → V)!"
@@ -1107,7 +1107,7 @@ function renderInspectCard() {
       to_patron: "Delivering order to guest",
       returning: "Returning to Bar"
     };
-    const tapQual = S.tapTier >= 3 ? "100% Perfect (Alchemist Tap)" : "Auto-Good / 38% Perfect (Brass Tap)";
+    const tapQual = (typeof getDiff === "function" && getDiff().realLifeRules) ? "Automated Good / 35% Perfect" : "Automated Good / 60% Perfect";
     const outfitLabel = (S.taproomLv || 1) >= 5 ? "Royal Cobalt Gala (Renown V)" : ((S.taproomLv || 1) >= 3 ? "Tavern Finery (Renown III–IV)" : "Rustic Linen (Renown I–II)");
     el.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
@@ -1506,13 +1506,6 @@ function renderHUD(force = false) {
     } else bandBadge.textContent = "";
   }
 
-  const btnSpd = document.getElementById("btn-speed");
-  if (btnSpd) {
-    btnSpd.style.display = (S.phase === "service" || S.phase === "ops") ? "inline-flex" : "none";
-    btnSpd.textContent = `⏩ ${S.shiftSpeed || 1}×`;
-    btnSpd.classList.toggle("gold", (S.shiftSpeed || 1) > 1);
-  }
-
   const btnPhase = document.getElementById("btn-phase");
   if (btnPhase) {
     if (finMode) {
@@ -1555,8 +1548,8 @@ function renderHUD(force = false) {
   const holdBtn = document.getElementById("btn-hold-serve");
   if (holdBtn) {
     const isSwillNow = !finMode && ((nextP && nextP.isSwill) || (swillSt.servingSwillNow && S.phase === "service"));
-    const isAlch = S.tapTier === 3 && !rl;
-    const isBrass = S.tapTier === 2 || (S.tapTier >= 2 && rl);
+    const isAlch = S.tapTier === 3;
+    const isBrass = S.tapTier === 2;
     if (isSwillNow) {
       holdBtn.className = "btn warn hold-serve-btn swill-active";
       holdBtn.textContent = isMob ? "⚠️ POURING SWILL" : "⚠️ POURING SWILL (+1g) [SPACE]";
@@ -1565,7 +1558,7 @@ function renderHUD(force = false) {
         ? "btn primary hold-serve-btn tap-tier-alch"
         : (isBrass ? "btn gold hold-serve-btn tap-tier-brass" : "btn hold-serve-btn tap-tier-oak");
       if (isAlch) {
-        holdBtn.textContent = isMob ? "⚗️ AUTO-POUR" : "⚗️ ALCHEMIST POUR [SPACE]";
+        holdBtn.textContent = isMob ? "⚗️ ALCHEMIST POUR" : "⚗️ ALCHEMIST POUR [SPACE]";
       } else if (isBrass) {
         holdBtn.textContent = isMob ? "⚙️ BRASS POUR" : "⚙️ BRASS SERVE [SPACE]";
       } else {
@@ -1582,15 +1575,15 @@ function renderHUD(force = false) {
 
   const pmWrap = document.getElementById("pour-meter-wrap");
   if (pmWrap) {
-    const isAlch = S.tapTier === 3 && !rl;
-    const isBrass = S.tapTier === 2 || (S.tapTier >= 2 && rl);
-    pmWrap.classList.toggle("tier-brass", isBrass && !isAlch);
+    const isAlch = S.tapTier === 3;
+    const isBrass = S.tapTier === 2;
+    pmWrap.classList.toggle("tier-brass", isBrass);
     pmWrap.classList.toggle("tier-alch", isAlch);
   }
   const tapBadge = document.getElementById("tap-tier-badge");
   if (tapBadge) {
     const staffTag = S.barStaffHired ? " · 🍻 Staff Auto" : "";
-    tapBadge.textContent = ((S.tapTier === 3 && !rl) ? "⚗️ Alchemist (Auto-Perf)" : (S.tapTier >= 2 ? "⚙️ Brass (Auto-Good)" : "🪵 Oak Spigot")) + staffTag;
+    tapBadge.textContent = (S.tapTier === 3 ? "⚗️ Alchemist (100% Green)" : (S.tapTier >= 2 ? "⚙️ Brass (2× Green)" : "🪵 Oak Spigot")) + staffTag;
   }
   const serveDock = document.getElementById("serve-dock");
   if (serveDock) serveDock.style.display = finMode ? "none" : "flex";
@@ -2093,39 +2086,23 @@ function renderUpgradeModal() {
     });
   } else {
     if (S.tapTier === 1) {
-      const cost = getUpgradePrice(160);
+      const cost = getUpgradePrice(220);
       const prereq = S.taproomLv < 2 ? "Pressurized Brass Tap requires Tavern Renown II (4 Pieces)" : "";
       pushCard(`
           <div class="upg-thumb-row">
             <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:380% 315%;background-position:50.5% 9%;" aria-label="Pressurized Brass Tap"></div>
             <div style="flex:1;min-width:0;">
               <div style="display:flex;justify-content:space-between;"><b>⚙️ Pressurized Brass Tap</b><b class="p-gold">${cost}g</b></div>
-              <div class="p-muted" style="margin:3px 0 5px;">${rl ? "Widens Good (+4%) &amp; Perfect (+2%) pour zones — unlocks Full Bar Staff." : "Guarantees at least a <b>GOOD (+10% tip)</b> pour/plate on every release &amp; unlocks Full Bar Staff."}</div>
+              <div class="p-muted" style="margin:3px 0 5px;"><b>Doubles (2×)</b> the Green Good pour zone &amp; widens the Gold Perfect zone by <b>+50%</b>!</div>
             </div>
           </div>
           <button class="btn primary" data-action="buy-upgrade" data-upg="tap_brass" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Install Brass Tap (${cost}g)</button>`, prereq);
     }
 
-    if (!S.barStaffHired) {
-      const cost = getUpgradePrice(360);
-      const prereq = S.tapTier < 2 ? "Full Bar Staff requires Pressurized Brass Tap" : "";
-      const staffThumb = S.taproomLv >= 5 ? "Barmaid_1_Lv5.png" : (S.taproomLv <= 2 ? "Barmaid_1_Lv1.png" : "Barmaid_1.png");
-      pushCard(`
-          <div class="upg-thumb-row">
-            <div class="upg-thumb" style="background-image:url('${staffThumb}');background-size:500% 500%;background-position:0% 100%;background-repeat:no-repeat;" aria-label="Full Bar Staff"></div>
-            <div style="flex:1;min-width:0;">
-              <div style="display:flex;justify-content:space-between;"><b>🍻 Full Bar Staff (2 Barmaids &amp; 1 Barback)</b><b class="p-gold">${cost}g</b></div>
-              <div class="p-muted" style="margin:3px 0 5px;"><b>100% Automated Serving!</b> Tessa, Elena &amp; Bram weave trays to every seat &amp; standing spot — smoothly handling busier nights even at <b>3× speed</b>.</div>
-            </div>
-          </div>
-          <button class="btn primary" data-action="buy-upgrade" data-upg="bar_staff" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Hire Bar Staff (${cost}g)</button>`, prereq);
-    }
-
-    if (S.tapTier < 3 && !rl) {
-      const cost = getUpgradePrice(950);
+    if (S.tapTier < 3) {
+      const cost = getUpgradePrice(750);
       const missing = [];
       if (S.tapTier < 2) missing.push("Pressurized Brass Tap");
-      if (!S.barStaffHired) missing.push("Full Bar Staff");
       if (S.taproomLv < 3) missing.push("Tavern Renown III (9 Pieces)");
       const prereq = missing.length ? `Master Alchemist Tap requires ${missing.join(" & ")}` : "";
       pushCard(`
@@ -2133,7 +2110,7 @@ function renderUpgradeModal() {
             <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:400% 262%;background-position:94% 4%;" aria-label="Master Alchemist Tap"></div>
             <div style="flex:1;min-width:0;">
               <div style="display:flex;justify-content:space-between;"><b>⚗️ Master Alchemist Tap</b><b class="p-gold">${cost}g</b></div>
-              <div class="p-muted" style="margin:3px 0 5px;">Upgrades all <b>Full Bar Staff</b> deliveries to <b>100% PERFECT (+25% speed &amp; +45% Intel)</b> and auto-infuses manual pours cleanly to Gold Perfect!</div>
+              <div class="p-muted" style="margin:3px 0 5px;">Turns the <b>entire pour bar Green (100% Good minimum)</b> &amp; widens the Gold Perfect zone by <b>another +50%</b>!</div>
             </div>
           </div>
           <button class="btn primary" data-action="buy-upgrade" data-upg="tap_alch" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Install Alchemist Tap (${cost}g)</button>`, prereq);
@@ -2208,6 +2185,24 @@ function renderUpgradeModal() {
             </div>
           </div>
           <button class="btn primary" data-action="buy-upgrade" data-upg="bs_3" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Foundry (${cost}g)</button>`, prereq);
+    }
+
+    if (!S.barStaffHired) {
+      const cost = getUpgradePrice(3000);
+      const missing = [];
+      if (S.taproomLv < 4) missing.push("Tavern Renown IV (13 Pieces)");
+      if (S.tapTier < 3) missing.push("Master Alchemist Tap");
+      const prereq = missing.length ? `Full Bar Staff requires ${missing.join(" & ")}` : "";
+      const staffThumb = S.taproomLv >= 5 ? "Barmaid_1_Lv5.png" : (S.taproomLv <= 2 ? "Barmaid_1_Lv1.png" : "Barmaid_1.png");
+      pushCard(`
+          <div class="upg-thumb-row">
+            <div class="upg-thumb" style="background-image:url('${staffThumb}');background-size:500% 500%;background-position:0% 100%;background-repeat:no-repeat;" aria-label="Full Bar Staff"></div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>👑 Full Bar Staff (2 Barmaids &amp; 1 Barback)</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;"><b>Endgame Automated Service!</b> Tessa, Elena &amp; Bram weave trays to every seat &amp; standing spot automatically (prioritizing Soldiers &amp; VIPs!).</div>
+            </div>
+          </div>
+          <button class="btn primary" data-action="buy-upgrade" data-upg="bar_staff" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Hire Bar Staff (${cost}g)</button>`, prereq);
     }
   }
 
@@ -3043,7 +3038,7 @@ function renderCompendiumModal() {
         <b class="p-gold">🍺 Tavern &amp; 30s Service Rules</b>
         <div class="p-muted" style="margin-top:4px;line-height:1.45;">
           ${mobileizeCopy(`• New recipes arrive <b>unpriced (??g)</b> — set an initial price in <b>Chalkboard [M]</b> to unlock <b>+8 batch</b> brewing &amp; adjust prices live mid-shift! Watch reactions: 🤩 Cheap, 😊 Fair (Sweet Spot), 😒 Pricey, 😡 Outrageous.<br>
-          • <b>Piece-by-Piece Renovations &amp; Staff:</b> Buy individual Taproom, Exterior &amp; Sanctum upgrades in <b>Upgrades [U]</b> to raise <b>Tavern Renown (I–V)</b> &amp; permanent tips. Hire <b>Full Bar Staff</b> after the Brass Tap to auto-serve 30 guests smoothly at <b>1×–3× speed</b>!<br>
+          • <b>Piece-by-Piece Renovations &amp; Staff:</b> Buy individual Taproom, Exterior &amp; Sanctum upgrades in <b>Upgrades [U]</b> to raise <b>Tavern Renown (I–V)</b> &amp; permanent tips. Upgrade through <b>Brass Tap</b> (2× Green, +50% Gold) &amp; <b>Alchemist Tap</b> (100% Green, +50% more Gold) before unlocking luxury endgame <b>Full Bar Staff</b> at Renown IV+!<br>
           • <b>Suspicion</b> unlocks at <b>Tavern Renown II (4 Pieces)</b> and uniformed <b>Regime Soldiers</b> begin patrolling at <b>Tavern Renown III (9 Pieces)</b> (serve them first — walkouts add +1 Suspicion!).<br>
           • Hold <b>SPACE</b> or press &amp; hold the Pour button / a seated patron (click any guest to target them first!) and release in Green (GOOD) or Gold (PERFECT).`)}
         </div>
@@ -3052,7 +3047,7 @@ function renderCompendiumModal() {
         ${isMobileEdition() ? `
         <b class="p-gold">📱 Touch Controls &amp; Navigation</b>
         <div class="p-muted" style="margin-top:4px;line-height:1.45;">
-          • <b>Bottom-Left Stack:</b> Switch rooms (<b>Tavern</b> / <b>Yard</b> / <b>Sanctum</b>), open <b>Stables</b> &amp; toggle <b>1×–3×</b> speed.<br>
+          • <b>Bottom-Left Stack:</b> Switch rooms (<b>Tavern</b> / <b>Yard</b> / <b>Sanctum</b>) &amp; open <b>Stables</b> once built.<br>
           • <b>Top Bar:</b> <b>Chalkboard</b> (left) · <b>🚪 Open Bar</b> &amp; <b>☰ Menu</b> (right) for Guild, Missions, Upgrades, Map &amp; Settings.<br>
           • <b>Pouring &amp; Inspecting:</b> Press &amp; hold the <b>Pour</b> button or any seated guest to serve · Tap a guest to target them first · Tap characters or brawls directly on screen!
         </div>` : `
@@ -3643,10 +3638,6 @@ function bindAllEvents() {
         if (dg) dg.classList.toggle("mobile-deck-open");
         break;
       }
-      case "cycle-speed":
-        cycleShiftSpeed();
-        renderHUD(true);
-        break;
       case "restock-low":
         restockLowPantry(5);
         if (document.getElementById("modal-menu").classList.contains("open")) renderMenuModal();

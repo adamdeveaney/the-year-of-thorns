@@ -15,13 +15,13 @@ let tabPaused = false;
 const holdState = {
   active: false,
   latched: false,
-  alchAuto: false,
   targetPatronId: null,
   priorityPatronId: null,
   startedFromCanvas: false,
   pct: 0,
   dir: 1,
-  tickAccum: 0
+  tickAccum: 0,
+  cooldownUntil: 0
 };
 const barkeepAnim = { x: 536, y: 252, targetX: 536, clock: 6, pose: "idle", timer: 0 };
 const barStaffEntities = [];
@@ -126,9 +126,8 @@ function updateBarStaff(dt) {
       return;
     }
 
-    const isAlchStaff = S.tapTier === 3 && !diff.realLifeRules;
-    const fetchSpd = isAlchStaff ? 330 : 265;
-    const delivSpd = isAlchStaff ? 355 : 285;
+    const fetchSpd = 315;
+    const delivSpd = 340;
     if (st.state === "fetching") {
       if (moveToward(st, st.pickupX, st.pickupY, fetchSpd)) {
         st.clock = 12;
@@ -140,12 +139,12 @@ function updateBarStaff(dt) {
       const destY = Math.max(274, Math.min(426, target.y + 14));
       if (moveToward(st, destX, destY, delivSpd)) {
         st.clock = getClockAngle(st.x, st.y, target.x, target.y);
-        const quality = isAlchStaff ? "perfect" : (Math.random() < (diff.realLifeRules ? 0.25 : 0.40) ? "perfect" : "good");
+        const quality = Math.random() < (diff.realLifeRules ? 0.35 : 0.60) ? "perfect" : "good";
         completeServePatron(target, quality, { x: st.x, y: st.y - 26 });
         claimedIds.delete(target.id);
         st.targetPatronId = null;
         st.state = "serving";
-        st.timer = isAlchStaff ? 0.16 : 0.24;
+        st.timer = 0.18;
       }
     }
   });
@@ -187,8 +186,7 @@ function addLog(msg, color = null) {
   if (typeof renderLogBox === "function") renderLogBox();
 }
 function addFloatText(x, y, text, color = "#f3c852") {
-  const spd = (S && S.shiftSpeed) ? S.shiftSpeed : 1;
-  const life = spd >= 3 ? 0.95 : (spd >= 2 ? 1.15 : 1.45);
+  const life = 1.45;
   floatTexts.push({ x, y, text, color, life, maxLife: life });
   while (floatTexts.length > 10) floatTexts.shift();
 }
@@ -682,7 +680,7 @@ function migrateAndNormalizeState(raw) {
   if (!Array.isArray(m.sanctumRenovations)) m.sanctumRenovations = [];
   m.sanctumHatchUsed = !!raw.sanctumHatchUsed;
   if (!Array.isArray(m.courtyardRenovations)) m.courtyardRenovations = [];
-  if (!m.shiftSpeed) m.shiftSpeed = 1;
+  m.shiftSpeed = 1;
   if (!m.eventRushMult) m.eventRushMult = 1.0;
   if (!m.eventTipBonus) m.eventTipBonus = 0.0;
   if (m.activeShiftMod === undefined) m.activeShiftMod = null;
@@ -1849,24 +1847,29 @@ function getNextWaitingPatron() {
 function getPourZones() {
   const diff = getDiff();
   const narrow = diff.pourNarrow || 1.0;
-  // On Real Life, Brass Tap slightly widens pour zones instead of granting an auto-Good sloppy safety floor!
-  const rlBrassGood = (diff.realLifeRules && S && S.tapTier >= 2) ? 4 : 0;
-  const rlBrassPerf = (diff.realLifeRules && S && S.tapTier >= 2) ? 2 : 0;
-  const goodW = Math.round(28 * narrow) + rlBrassGood;
-  const perfW = Math.round(11 * narrow) + rlBrassPerf;
+  const tier = (S && S.tapTier) ? S.tapTier : 1;
   const center = 76;
-  return {
-    goodStart: center - Math.floor(goodW / 2),
-    goodEnd: center + Math.ceil(goodW / 2),
-    perfStart: center - Math.floor(perfW / 2),
-    perfEnd: center + Math.ceil(perfW / 2)
-  };
+  // Tier 1 Oak: base Green (28%) & Gold (11%)
+  // Tier 2 Brass: 2x Green width & +50% Gold width (1.5x)
+  // Tier 3 Alchemist: entire bar Green (0-100%) & another +50% Gold width (2.25x base)
+  const perfMult = tier >= 3 ? 2.25 : (tier >= 2 ? 1.50 : 1.0);
+  const perfW = Math.min(48, Math.round(11 * narrow * perfMult));
+  const perfStart = Math.max(0, center - Math.floor(perfW / 2));
+  const perfEnd = Math.min(100, center + Math.ceil(perfW / 2));
+
+  if (tier >= 3) {
+    return { goodStart: 0, goodEnd: 100, perfStart, perfEnd };
+  }
+  const goodMult = tier >= 2 ? 2.0 : 1.0;
+  const goodW = Math.min(96, Math.round(28 * narrow * goodMult));
+  const goodEnd = Math.min(96, center + Math.ceil(goodW / 2));
+  const goodStart = Math.max(0, goodEnd - goodW);
+  return { goodStart, goodEnd, perfStart, perfEnd };
 }
 
 function beginHoldServe(targetPatronId = null, fromCanvas = false) {
   if (!S || S.phase !== "service" || isSimulationPaused()) return;
-  // Prevent click-spamming while an Alchemist Tap infusion is already charging!
-  if (holdState.active && holdState.alchAuto) return;
+  if (!fromCanvas && holdState.cooldownUntil && performance.now() < holdState.cooldownUntil) return;
   const target = targetPatronId
     ? S.patrons.find(p => p.id === targetPatronId && p.state === "waiting")
     : getNextWaitingPatron();
@@ -1875,7 +1878,6 @@ function beginHoldServe(targetPatronId = null, fromCanvas = false) {
     if (S.patrons.some(p => p.state === "entering")) {
       holdState.latched = true;
       holdState.active = false;
-      holdState.alchAuto = false;
       holdState.startedFromCanvas = false;
       const st = document.getElementById("serve-status-text");
       if (st) st.innerHTML = `<b style="color:var(--gold);">Tap Ready:</b> Holding latch — will begin pouring the instant your guest sits!`;
@@ -1885,7 +1887,6 @@ function beginHoldServe(targetPatronId = null, fromCanvas = false) {
 
   holdState.latched = false;
   holdState.active = true;
-  holdState.alchAuto = (S.tapTier === 3 && !getDiff().realLifeRules);
   holdState.targetPatronId = target.id;
   holdState.startedFromCanvas = !!fromCanvas;
   holdState.pct = 0;
@@ -1898,16 +1899,12 @@ function beginHoldServe(targetPatronId = null, fromCanvas = false) {
   barkeepAnim.clock = getClockAngle(barkeepAnim.x, barkeepAnim.y, target.x, target.y);
 }
 
-function releaseHoldServe(fromAlchComplete = false) {
+function releaseHoldServe() {
   holdState.latched = false;
   if (!holdState.active) return;
-  // Alchemist Tap auto-infuses to 76% Gold Perfect over ~0.84s; early key-up does not spam-fire or cancel it!
-  if (holdState.alchAuto && !fromAlchComplete) return;
   const pct = holdState.pct;
   const fromCanvas = holdState.startedFromCanvas;
-  const wasAlch = holdState.alchAuto;
   holdState.active = false;
-  holdState.alchAuto = false;
   holdState.startedFromCanvas = false;
   barkeepAnim.pose = "idle";
   barkeepAnim.targetX = MAP_COORDS.barkeepHome.x || 536;
@@ -1919,8 +1916,8 @@ function releaseHoldServe(fromAlchComplete = false) {
   holdState.targetPatronId = null;
   if (!patron) return;
 
-  // Quick-click (<16% fill) directly on a patron locks them as Priority Serve First without spilling a Sloppy drink!
-  if (fromCanvas && pct < 16 && !wasAlch) {
+  // Quick-click (<16% fill) directly on a patron locks them as Priority Serve First without spilling a drink!
+  if (fromCanvas && pct < 16) {
     holdState.priorityPatronId = patron.id;
     SoundEngine.playSFX("ui_click");
     addFloatText(patron.x, patron.y - 84, "🎯 Serve First!", "#7be0ff");
@@ -1932,11 +1929,10 @@ function releaseHoldServe(fromAlchComplete = false) {
 
   const zones = getPourZones();
   let quality = "sloppy";
-  if (wasAlch) quality = "perfect";
-  else if (pct >= zones.perfStart && pct <= zones.perfEnd) quality = "perfect";
+  if (pct >= zones.perfStart && pct <= zones.perfEnd) quality = "perfect";
   else if (pct >= zones.goodStart && pct <= zones.goodEnd) quality = "good";
-  else if (S.tapTier >= 2 && !getDiff().realLifeRules) quality = "good";
 
+  holdState.cooldownUntil = performance.now() + 280;
   completeServePatron(patron, quality);
 }
 
@@ -1946,7 +1942,6 @@ function sendPatronOut(patron, bubble = "") {
   patron.bubbleTimer = bubble ? 2.0 : 0;
   if (holdState.targetPatronId === patron.id) {
     holdState.active = false;
-    holdState.alchAuto = false;
     holdState.targetPatronId = null;
     barkeepAnim.pose = "idle";
   }
@@ -2235,8 +2230,7 @@ function stepPatronMovement(p, dt) {
 
 function updateServiceShift(rawDt) {
   if (!S) return;
-  const spd = S.shiftSpeed || 1;
-  const dt = rawDt * spd;
+  const dt = rawDt; // Fixed 1x pacing: crisp 30s shifts (~1 hour per 84-day campaign!)
   if (S.phase === "ops") {
     S.shiftElapsed += dt;
     if (S.shiftElapsed >= OPS_DURATION) endShiftAt8PM();
@@ -2349,30 +2343,16 @@ function updateServiceShift(rawDt) {
   // Update hired Full Bar Staff (2 Barmaids + 1 Barback auto-serving across the Taproom!)
   if (S.barStaffHired) updateBarStaff(dt);
 
-  // Keep pour meter needle at natural human speed (rawDt) even when shift speed is 2x or 3x!
+  // Smooth manual pour meter sweep (30s real-time shifts!)
   if (holdState.active) {
-    if (holdState.alchAuto) {
-      // Alchemist Tap: smooth ~0.84s infusion charge to 76% Gold Perfect (cannot be 0ms click-spammed!)
-      holdState.pct += 90 * rawDt;
-      holdState.tickAccum += rawDt;
-      if (holdState.tickAccum >= 0.12) {
-        holdState.tickAccum = 0;
-        SoundEngine.playSFX("pour_tick");
-      }
-      if (holdState.pct >= 76) {
-        holdState.pct = 76;
-        releaseHoldServe(true);
-      }
-    } else {
-      const sweepSpeed = 84;
-      holdState.pct += holdState.dir * sweepSpeed * rawDt;
-      if (holdState.pct >= 100) { holdState.pct = 100; holdState.dir = -1; }
-      if (holdState.pct <= 0)   { holdState.pct = 0;   holdState.dir = 1;  }
-      holdState.tickAccum += rawDt;
-      if (holdState.tickAccum >= 0.10) {
-        holdState.tickAccum = 0;
-        SoundEngine.playSFX("pour_tick");
-      }
+    const sweepSpeed = 84;
+    holdState.pct += holdState.dir * sweepSpeed * rawDt;
+    if (holdState.pct >= 100) { holdState.pct = 100; holdState.dir = -1; }
+    if (holdState.pct <= 0)   { holdState.pct = 0;   holdState.dir = 1;  }
+    holdState.tickAccum += rawDt;
+    if (holdState.tickAccum >= 0.10) {
+      holdState.tickAccum = 0;
+      SoundEngine.playSFX("pour_tick");
     }
   }
 
@@ -3235,24 +3215,24 @@ function buyUpgrade(upgKey) {
   if (!S || S.phase !== "setup") return;
   const diff = getDiff();
   if (upgKey === "tap_brass" && S.tapTier === 1 && S.taproomLv >= 2) {
-    const cost = getUpgradePrice(160);
+    const cost = getUpgradePrice(220);
     if (S.gold < cost) return;
     S.gold -= cost; S.tapTier = 2;
     SoundEngine.playSFX("coin");
-    addLog(diff.realLifeRules ? `Installed Pressurized Brass Tap (Widened Pour Zones)!` : `Installed Pressurized Brass Tap (Auto-Good Pour Floor)! Full Bar Staff is now unlocked!`, "#72e698");
-  } else if (upgKey === "bar_staff" && !S.barStaffHired && S.tapTier >= 2) {
-    const cost = getUpgradePrice(360);
+    addLog(`Installed Pressurized Brass Tap (2× Green Pour Zone & +50% Gold Zone)!`, "#72e698");
+  } else if (upgKey === "tap_alch" && S.tapTier === 2 && S.taproomLv >= 3) {
+    const cost = getUpgradePrice(750);
+    if (S.gold < cost) return;
+    S.gold -= cost; S.tapTier = 3;
+    SoundEngine.playSFX("victory");
+    addLog(`Installed Master Alchemist Tap (100% Green Bar & +50% Wider Gold Zone)!`, "#ffe58f");
+  } else if (upgKey === "bar_staff" && !S.barStaffHired && S.tapTier >= 3 && S.taproomLv >= 4) {
+    const cost = getUpgradePrice(3000);
     if (S.gold < cost) return;
     S.gold -= cost; S.barStaffHired = true;
     resetBarStaffPositions();
     SoundEngine.playSFX("victory");
-    addLog(`🍻 Hired Full Bar Staff (Tessa, Elena & Bram)! Your tavern now auto-serves every table & standing spot — even at 3× speed!`, "#ffe58f");
-  } else if (upgKey === "tap_alch" && S.tapTier === 2 && S.barStaffHired && S.taproomLv >= 3 && !diff.realLifeRules) {
-    const cost = getUpgradePrice(950);
-    if (S.gold < cost) return;
-    S.gold -= cost; S.tapTier = 3;
-    SoundEngine.playSFX("victory");
-    addLog(`Installed Master Alchemist Tap! Bar Staff now serve 100% PERFECT (+25% speed) & manual tap auto-infuses Gold Perfect!`, "#ffe58f");
+    addLog(`🍻 Hired Full Bar Staff (Tessa, Elena & Bram)! Your tavern now auto-serves every table & standing spot!`, "#ffe58f");
   } else if (upgKey === "stage" && !S.stageBuilt && S.week >= 2) {
     const cost = getUpgradePrice(240);
     if (S.gold < cost) return;
@@ -4066,13 +4046,7 @@ function restockLowPantry(targetUnits = 5) {
   }
 }
 
-function cycleShiftSpeed() {
-  if (!S) return 1;
-  const steps = [1, 2, 3];
-  const idx = steps.indexOf(S.shiftSpeed || 1);
-  S.shiftSpeed = steps[(idx + 1) % steps.length];
-  return S.shiftSpeed;
-}
+function getShiftSpeed() { return 1; }
 
 /* ============================================================================
    BUILT-IN 400-RUN CAMPAIGN BALANCE SIMULATOR (12-WEEK / 30s SHIFT MATH)
@@ -4129,14 +4103,14 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
         if (nl > tapLv) { tapLv = nl; if (tapLv >= 3 && !lv3Week) lv3Week = wk; if (tapLv >= 5 && !lv5Week) lv5Week = wk; }
       })) { /* bought piece */ } else break;
     }
-    if (tapTier === 1 && tapLv >= 2) tryBuy(160, () => { tapTier = 2; });
-    if (!barStaff && tapTier >= 2) tryBuy(360, () => { barStaff = true; });
+    if (tapTier === 1 && tapLv >= 2) tryBuy(220, () => { tapTier = 2; });
     if (!stage && wk >= 2) tryBuy(240, () => { stage = true; });
     if (bsLv === 0 && wk >= 2) tryBuy(320, () => { bsLv = 1; });
     if (!stables && tapLv >= 2) tryBuy(400, () => { stables = true; horses = [1.0, 1.0]; });
-    if (tapTier === 2 && barStaff && !rl && tapLv >= 3) tryBuy(950, () => { tapTier = 3; });
+    if (tapTier === 2 && tapLv >= 3) tryBuy(750, () => { tapTier = 3; });
     if (bsLv === 1 && tapLv >= 3) tryBuy(950, () => { bsLv = 2; });
     if (bsLv === 2 && tapLv >= 5) tryBuy(rl ? 2400 : 1800, () => { bsLv = 3; });
+    if (!barStaff && tapTier >= 3 && tapLv >= 4) tryBuy(3000, () => { barStaff = true; });
     // Also invest in Courtyard Exterior & Upstairs Sanctum renovations like a real player!
     if (tapLv >= 2 && typeof COURTYARD_RENOVATIONS !== "undefined") {
       const nextExt = COURTYARD_RENOVATIONS.find(r => !simExt.includes(r.id) && simExt.length >= (r.reqPieces || 0));
@@ -4216,7 +4190,7 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       const sRatio = tapLv < 3 ? 0 : (susp >= 7 ? 0.65 : (susp >= 4 ? 0.40 : (susp >= 2 ? 0.18 : 0)));
       const civs = Math.round(customers * (1 - sRatio));
       const tipProb = Math.min(0.92, 0.42 + tapLv * 0.04 + (stage ? 0.06 + tapLv * 0.025 + (d >= 4 ? 0.08 : 0) : 0));
-      const baseTipPct = (tapTier === 3 && !rl ? 0.38 : (tapTier === 2 && !rl ? 0.26 : (skillRate * 0.24))) + (skillRate >= 0.8 ? 0.12 : 0.05);
+      const baseTipPct = (tapTier >= 3 ? (0.16 + skillRate * 0.16) : (tapTier === 2 ? (0.12 + skillRate * 0.15) : (skillRate * 0.22))) + (skillRate >= 0.8 ? 0.12 : 0.05);
       const stageAdd = stage ? (0.04 + tapLv * 0.018 + (d >= 4 ? 0.08 : 0)) : 0;
       const totalTipPct = Math.min(1.00, baseTipPct + stageAdd + renTipSum);
       const dailySales = Math.round(customers * Math.max(1, avgP * diff.payoutMult - ingPerSrv));
