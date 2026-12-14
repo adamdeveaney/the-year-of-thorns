@@ -53,25 +53,35 @@
       </div>
 
       <div class="title-view hidden" id="new-run-drawer">
-        <div style="text-align:center;margin-bottom:5px;">
-          <div style="font-family:'Cinzel',Georgia,serif;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:0.08em;">NEW CAMPAIGN</div>
-          <div style="font-size:9.5px;color:#d6b992;font-style:italic;">Choose Innkeeper &amp; Difficulty</div>
+        <div style="text-align:center;margin-bottom:3px;">
+          <div style="font-family:'Cinzel',Georgia,serif;font-size:12.5px;font-weight:700;color:var(--gold);letter-spacing:0.08em;">NEW CAMPAIGN</div>
         </div>
-        <div style="display:flex;gap:5px;margin-bottom:6px;" id="barkeep-gender-row">
-          <button type="button" class="btn sm active" id="btn-bk-male" data-action="select-barkeep" data-gender="male" style="flex:1;">👨 Innkeeper (M)</button>
-          <button type="button" class="btn sm" id="btn-bk-female" data-action="select-barkeep" data-gender="female" style="flex:1;">👩 Innkeeper (F)</button>
+        <div style="display:flex;gap:4px;margin-bottom:4px;" id="barkeep-gender-row">
+          <button type="button" class="btn sm active" id="btn-bk-male" data-action="select-barkeep" data-gender="male" style="flex:1;padding:3px 6px;font-size:10.5px;">👨 Male</button>
+          <button type="button" class="btn sm" id="btn-bk-female" data-action="select-barkeep" data-gender="female" style="flex:1;padding:3px 6px;font-size:10.5px;">👩 Female</button>
         </div>
         <div id="diff-list" class="diff-grid-2x2"></div>
-        <div id="diff-detail-box" class="diff-detail-box"></div>
-        <div style="display:flex;gap:6px;margin-top:7px;">
-          <button class="btn sm" data-action="toggle-new-run" style="flex:1;">← Back</button>
-          <button class="btn primary sm" data-action="start-campaign" style="flex:2;">Begin Week 1</button>
+        <div id="diff-detail-box" class="diff-detail-box" style="padding:4px 7px;font-size:9.5px;line-height:1.25;margin-top:4px;"></div>
+        <div style="margin-top:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px;">
+            <span style="font-size:9px;font-weight:800;color:#ffe58f;letter-spacing:0.04em;">ORIGIN</span>
+            <span id="origin-perk-note" style="font-size:9px;color:#b8e6c6;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:74%;"></span>
+          </div>
+          <div id="origin-list" style="display:grid;grid-template-columns:1fr 1fr;gap:3px;"></div>
+        </div>
+        <div style="margin-top:4px;">
+          <div style="font-size:9px;font-weight:800;color:#d6b992;letter-spacing:0.04em;margin-bottom:2px;">MUTATORS (OPTIONAL)</div>
+          <div id="mutator-list" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;"></div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <button class="btn sm" data-action="toggle-new-run" style="flex:1;padding:5px 8px;">← Back</button>
+          <button class="btn primary sm" data-action="start-campaign" style="flex:2;padding:5px 8px;">Begin Week 1</button>
         </div>
       </div>
 
       <div class="title-footer-row">
         <span id="meta-status-line">🏆 0 Clears · 🍺 0 Served · ⚔️ 0 Ops</span>
-        <span class="title-ver-tag">v3.0</span>
+        <span class="title-ver-tag">v3.1</span>
       </div>
     </div>
   </div>

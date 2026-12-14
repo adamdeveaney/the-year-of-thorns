@@ -3175,25 +3175,35 @@ canvas#game-canvas {
       </div>
 
       <div class="title-view hidden" id="new-run-drawer">
-        <div style="text-align:center;margin-bottom:5px;">
-          <div style="font-family:'Cinzel',Georgia,serif;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:0.08em;">NEW CAMPAIGN</div>
-          <div style="font-size:9.5px;color:#d6b992;font-style:italic;">Choose Innkeeper &amp; Difficulty</div>
+        <div style="text-align:center;margin-bottom:3px;">
+          <div style="font-family:'Cinzel',Georgia,serif;font-size:12.5px;font-weight:700;color:var(--gold);letter-spacing:0.08em;">NEW CAMPAIGN</div>
         </div>
-        <div style="display:flex;gap:5px;margin-bottom:6px;" id="barkeep-gender-row">
-          <button type="button" class="btn sm active" id="btn-bk-male" data-action="select-barkeep" data-gender="male" style="flex:1;">👨 Innkeeper (M)</button>
-          <button type="button" class="btn sm" id="btn-bk-female" data-action="select-barkeep" data-gender="female" style="flex:1;">👩 Innkeeper (F)</button>
+        <div style="display:flex;gap:4px;margin-bottom:4px;" id="barkeep-gender-row">
+          <button type="button" class="btn sm active" id="btn-bk-male" data-action="select-barkeep" data-gender="male" style="flex:1;padding:3px 6px;font-size:10.5px;">👨 Male</button>
+          <button type="button" class="btn sm" id="btn-bk-female" data-action="select-barkeep" data-gender="female" style="flex:1;padding:3px 6px;font-size:10.5px;">👩 Female</button>
         </div>
         <div id="diff-list" class="diff-grid-2x2"></div>
-        <div id="diff-detail-box" class="diff-detail-box"></div>
-        <div style="display:flex;gap:6px;margin-top:7px;">
-          <button class="btn sm" data-action="toggle-new-run" style="flex:1;">← Back</button>
-          <button class="btn primary sm" data-action="start-campaign" style="flex:2;">Begin Week 1</button>
+        <div id="diff-detail-box" class="diff-detail-box" style="padding:4px 7px;font-size:9.5px;line-height:1.25;margin-top:4px;"></div>
+        <div style="margin-top:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px;">
+            <span style="font-size:9px;font-weight:800;color:#ffe58f;letter-spacing:0.04em;">ORIGIN</span>
+            <span id="origin-perk-note" style="font-size:9px;color:#b8e6c6;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:74%;"></span>
+          </div>
+          <div id="origin-list" style="display:grid;grid-template-columns:1fr 1fr;gap:3px;"></div>
+        </div>
+        <div style="margin-top:4px;">
+          <div style="font-size:9px;font-weight:800;color:#d6b992;letter-spacing:0.04em;margin-bottom:2px;">MUTATORS (OPTIONAL)</div>
+          <div id="mutator-list" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;"></div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <button class="btn sm" data-action="toggle-new-run" style="flex:1;padding:5px 8px;">← Back</button>
+          <button class="btn primary sm" data-action="start-campaign" style="flex:2;padding:5px 8px;">Begin Week 1</button>
         </div>
       </div>
 
       <div class="title-footer-row">
         <span id="meta-status-line">🏆 0 Clears · 🍺 0 Served · ⚔️ 0 Ops</span>
-        <span class="title-ver-tag">v3.0</span>
+        <span class="title-ver-tag">v3.1</span>
       </div>
     </div>
   </div>
@@ -3870,9 +3880,11 @@ const ASSET_MANIFEST = {
   Railing:              { file: "Railing.png",              fallbacks: ["Railing.jfif"],              keyMode: "global", category: "layer" },
   "Level_1-3_Stage":    { file: "Level_1-3_Stage.png",      fallbacks: ["Level_1-3_Stage.jfif"],      keyMode: "global", category: "layer" },
   "Level_4-5_Stage":    { file: "Level_4-5_Stage.png",      fallbacks: ["Level_4-5_Stage.jfif"],      keyMode: "global", category: "layer" },
-  Secret_Society_Room:  { file: "Secret_Society_Room.png", fallbacks: ["Secret_Society_Room.jfif"], keyMode: "skip", category: "bg" },
-  Sanctum_Table:        { file: "Sanctum_Table.png",        fallbacks: [],                            keyMode: "skip",   category: "layer" },
-  Sanctum_ChairBacks:   { file: "Sanctum_ChairBacks.png",   fallbacks: [],                            keyMode: "skip",   category: "layer" },
+  Secret_Society_Room:          { file: "Secret_Society_Room.png",          fallbacks: ["Secret_Society_Room.jfif"], keyMode: "skip", category: "bg" },
+  Secret_Society_Room_Upgraded: { file: "Secret_Society_Room_Upgraded.jpg", fallbacks: ["Secret_Society_Room.png"],  keyMode: "skip", category: "bg" },
+  Sanctum_Table:                { file: "Sanctum_Table.png",                fallbacks: [],                            keyMode: "skip", category: "layer" },
+  Sanctum_Table_Upgraded:       { file: "Sanctum_Table_Upgraded.png",       fallbacks: ["Sanctum_Table.png"],         keyMode: "skip", category: "layer" },
+  Sanctum_ChairBacks:           { file: "Sanctum_ChairBacks.png",           fallbacks: [],                            keyMode: "skip", category: "layer" },
   Courtyard_RoadFoliage:{ file: "Courtyard_RoadFoliage.png",fallbacks: [],                            keyMode: "skip",   category: "layer" },
   Road_Carriage:        { file: "Road_Carriage.png",        fallbacks: [],                            keyMode: "skip",   category: "prop" },
   Road_Carriage_Wheel:  { file: "Road_Carriage_Wheel.png",  fallbacks: [],                            keyMode: "skip",   category: "prop" },
@@ -4498,6 +4510,99 @@ const TAPROOM_RENOVATION_DRAW_ORDER = [
   "marble_bar", "carved_tables", "stair_carpet",
   "hang_herb_bundles", "backbar_bottles", "alcove_shelves", "heraldic_shields", "secret_panel",
   "iron_lanterns", "booth_lantern", "velvet_booth", "twin_chandeliers"
+];
+
+/* ============================================================================
+   8 PIECE-BY-PIECE MODULAR UPSTAIRS SANCTUM RENOVATIONS
+   Each piece visibly composites its pixel-aligned zone from Secret_Society_Room_Upgraded.jpg
+   onto the crisp base Secret_Society_Room.png while granting late-game Coup, Intel & safety perks!
+   ============================================================================ */
+const SANCTUM_RENOVATIONS = [
+  {
+    id: "sanctum_hearth", name: "Smokeless Signal Hearth", cat: "Cover", icon: "🔥",
+    cost: 180, reqPieces: 0, coupBonus: 0,
+    perkTag: "-1 Suspicion Every Sunday",
+    desc: "Fits the attic woodstove with a smokeless copper flue & brass fittings — cools -1 Suspicion every Sunday morning.",
+    thumb: { x: 0.00, y: 0.42, w: 0.14, h: 0.36 },
+    regions: [
+      { kind: "rect", x: 0, y: 92, w: 94, h: 266, f: 10 }
+    ]
+  },
+  {
+    id: "sanctum_cipher_press", name: "Forged Cipher & Passport Press", cat: "Intelligence", icon: "🖨️",
+    cost: 240, reqPieces: 0, coupBonus: 0,
+    perkTag: "+1 Intel Sun & Thu · Free Maps",
+    desc: "Installs a green banker's lamp, forged-seal press & pinned map — yields +1 free Intel every Sunday & Thursday and makes Scout Maps FREE!",
+    thumb: { x: 0.07, y: 0.40, w: 0.16, h: 0.32 },
+    regions: [
+      { kind: "rect", x: 84, y: 186, w: 122, h: 142, f: 10 }
+    ]
+  },
+  {
+    id: "sanctum_drapes_chandelier", name: "Cobalt Blackout Drapes & Chandelier", cat: "Secrecy", icon: "🕯️",
+    cost: 280, reqPieces: 1, coupBonus: 4,
+    perkTag: "+4% Starting Coup · Shielded Windows",
+    desc: "Hangs heavy royal-cobalt blackout curtains & a glowing wrought-iron chandelier to hide late-night war councils.",
+    thumb: { x: 0.42, y: 0.10, w: 0.18, h: 0.28 },
+    regions: [
+      { kind: "rect", x: 84, y: 86, w: 108, h: 106, f: 10 },
+      { kind: "rect", x: 244, y: 86, w: 138, h: 170, f: 10 },
+      { kind: "rect", x: 422, y: 58, w: 124, h: 156, f: 12 }
+    ]
+  },
+  {
+    id: "sanctum_armory", name: "Thornbound Armory & Archive", cat: "Tactical", icon: "⚔️",
+    cost: 340, reqPieces: 2, coupBonus: 0,
+    perkTag: "+5% Thornbound Mission & Coup Odds",
+    desc: "Stocks the back alcove with steel blades, crossbows, cobalt shields & indexed garrison dossiers (+5% odds for all Thornbound).",
+    thumb: { x: 0.54, y: 0.25, w: 0.16, h: 0.32 },
+    regions: [
+      { kind: "rect", x: 446, y: 158, w: 106, h: 92, f: 8 },
+      { kind: "rect", x: 540, y: 118, w: 118, h: 146, f: 10 }
+    ]
+  },
+  {
+    id: "sanctum_banner_altar", name: "Gilded Petal & Thorn Banner & Altar", cat: "Morale", icon: "🌹",
+    cost: 360, reqPieces: 2, coupBonus: 5,
+    perkTag: "+5% Starting Coup · +15% Thornbound XP",
+    desc: "Replaces the tattered banner with a royal-cobalt & gold tapestry and lines the memorial bench in velvet (+15% XP for Thornbound).",
+    thumb: { x: 0.70, y: 0.12, w: 0.18, h: 0.36 },
+    regions: [
+      { kind: "rect", x: 676, y: 58, w: 188, h: 148, f: 10 },
+      { kind: "rect", x: 650, y: 196, w: 184, h: 118, f: 10 }
+    ]
+  },
+  {
+    id: "sanctum_apothecary", name: "Master Apothecary Cabinet", cat: "Survival", icon: "⚗️",
+    cost: 380, reqPieces: 3, coupBonus: 0,
+    perkTag: "-25% Thornbound & Weekly Casualty Risk",
+    desc: "Packs the east cabinet with glowing antidotes, cobalt tonics & brass scales — slashes casualty risk by 25% on high-stakes ops.",
+    thumb: { x: 0.86, y: 0.32, w: 0.14, h: 0.36 },
+    regions: [
+      { kind: "rect", x: 858, y: 156, w: 102, h: 186, f: 10 }
+    ]
+  },
+  {
+    id: "sanctum_escape_rug", name: "Royal Council Rug & Escape Trapdoor", cat: "Extraction", icon: "🚪",
+    cost: 420, reqPieces: 4, coupBonus: 3,
+    perkTag: "+3% Coup · Escape Hatch Saves 1st Fallen!",
+    desc: "Lays a royal-cobalt council carpet and cuts a flush iron-hinged escape hatch — rescues your FIRST Thornbound who would fall in action!",
+    thumb: { x: 0.08, y: 0.74, w: 0.22, h: 0.24 },
+    regions: [
+      { kind: "rect", x: 86, y: 344, w: 180, h: 86, f: 10 },
+      { kind: "poly", pts: [[248,354],[335,326],[628,326],[718,364],[480,446]], f: 12 }
+    ]
+  },
+  {
+    id: "sanctum_war_table", name: "Encrypted Tactical War Table", cat: "Command", icon: "🗺️",
+    cost: 520, reqPieces: 5, coupBonus: 8,
+    perkTag: "+8% Starting Coup · +6% Finale Op Odds",
+    desc: "Unrolls Ironspire battle charts, brass dividers & tactical pins around the Cobalt Rose — massive endgame Coup command boost!",
+    thumb: { x: 0.36, y: 0.56, w: 0.28, h: 0.26 },
+    regions: [
+      { kind: "poly", pts: [[342,276],[410,256],[550,256],[618,276],[618,326],[550,350],[410,350],[342,326]], f: 8 }
+    ]
+  }
 ];
 
 // iconIdx matches exact 4x8 grid in Items_UI.png (row * 8 + col)
@@ -5556,6 +5661,76 @@ const SECRET_MEDALS = [
   { id: "candle_vow",        icon: "🕯️", name: "In Their Memory",        desc: "Honored a fallen operative's candle before launching the Coup." }
 ];
 
+/* ============================================================================
+   SEASONAL GAMEPLAY MODIFIERS (3 WEEKS EACH) & DAILY SHIFT EVENTS
+   ============================================================================ */
+const SEASON_MODIFIERS = {
+  spring: {
+    id: "spring", icon: "🌸", name: "Spring Thaw",
+    shortDesc: "+1 Forage Yield · +10% Hero XP",
+    ingCostMult: 1.0, drinkTipMult: 1.0, foodTipMult: 1.0, allTipMult: 1.0,
+    vipChanceMult: 1.0, bandFeeMult: 1.0, xpMult: 1.10, forageBonus: 1, missionGoldMult: 1.0, soldierMult: 1.0
+  },
+  summer: {
+    id: "summer", icon: "☀️", name: "Summer Fair",
+    shortDesc: "+35% VIPs · +15% Tips · -15% Band Fees",
+    ingCostMult: 1.0, drinkTipMult: 1.0, foodTipMult: 1.0, allTipMult: 1.15,
+    vipChanceMult: 1.35, bandFeeMult: 0.85, xpMult: 1.0, forageBonus: 0, missionGoldMult: 1.0, soldierMult: 1.0
+  },
+  autumn: {
+    id: "autumn", icon: "🍂", name: "Autumn Harvest",
+    shortDesc: "-20% Pantry Costs · +20% Drink Tips",
+    ingCostMult: 0.80, drinkTipMult: 1.20, foodTipMult: 1.0, allTipMult: 1.0,
+    vipChanceMult: 1.0, bandFeeMult: 1.0, xpMult: 1.0, forageBonus: 0, missionGoldMult: 1.0, soldierMult: 1.0
+  },
+  winter: {
+    id: "winter", icon: "❄️", name: "Winter Siege",
+    shortDesc: "+25% Hot Food Tips · +10% Mission Gold",
+    ingCostMult: 1.0, drinkTipMult: 1.0, foodTipMult: 1.25, allTipMult: 1.0,
+    vipChanceMult: 1.0, bandFeeMult: 1.0, xpMult: 1.0, forageBonus: 0, missionGoldMult: 1.10, soldierMult: 1.10
+  }
+};
+
+const SHIFT_MODIFIERS = [
+  { id: "market_fair",     icon: "🎪", name: "Market Fair Day",   shortDesc: "+25% Guest Traffic · +20% Tips",        minTapLv: 1, spawnMult: 1.25, tipBonus: 0.20, patienceMult: 1.00, vipMult: 1.15, intelMult: 1.0, soldierMult: 1.0 },
+  { id: "storm_night",     icon: "🌧️", name: "Timberline Storm",  shortDesc: "+20% Patience · +15% Cozy Tips",        minTapLv: 1, spawnMult: 0.95, tipBonus: 0.15, patienceMult: 1.20, vipMult: 1.00, intelMult: 1.15, soldierMult: 0.85 },
+  { id: "noble_caravan",   icon: "🍷", name: "Noble Caravan",     shortDesc: "2× VIP Chance · High-Tier Guests",      minTapLv: 2, spawnMult: 1.10, tipBonus: 0.15, patienceMult: 1.00, vipMult: 2.00, intelMult: 1.15, soldierMult: 1.0 },
+  { id: "garrison_curfew", icon: "🛡️", name: "Garrison Curfew",   shortDesc: "2× Intel on Perfects · Extra Patrols",  minTapLv: 3, spawnMult: 0.88, tipBonus: 0.05, patienceMult: 0.95, vipMult: 0.80, intelMult: 2.00, soldierMult: 1.35 }
+];
+
+/* ============================================================================
+   HERO VETERAN EPITHETS (EARNED AT 3+ WINS -> +3% ODDS; 6+ WINS / LV.8+ -> +6% LEGEND!)
+   ============================================================================ */
+const HERO_EPITHETS = {
+  Vespera:    ["Rose of the Outskirts"],
+  Assassin:   ["the Unseen", "Nightblade", "Ghost-Step", "Quiet Dagger"],
+  Archer:     ["Longshot", "Hawkeye", "Silver-Fletch", "Ridgewatcher"],
+  Fighter:    ["Ironhand", "the Unbroken", "Hearthguard", "Shieldbreaker"],
+  Alchemist:  ["Cobalt-Thumb", "Ash-Brewer", "the Distiller", "Vial-Keeper"],
+  Bard:       ["Silver-Tongue", "Dawn-Singer", "the Balladeer", "Velvet-Voice"],
+  Knight:     ["Oathkeeper", "the Steadfast", "Steel-Vow", "Beacon-Shield"],
+  Cavalier:   ["Stormrider", "Swiftspur", "Outrider Prime", "Wind-Lancer"],
+  Nightwatch: ["Lantern-Bane", "Bell-Breaker", "the Watchful", "Dusk-Warden"],
+  Smith:      ["Anvil-Born", "Ember-Arm", "Cobalt-Forger", "Iron-Heart"],
+  Professor:  ["Cipher-Mind", "the Archivist", "Ink-Master", "Tactician"]
+};
+
+/* ============================================================================
+   BARKEEP ORIGINS & OPTIONAL REPLAYABILITY MUTATORS (NEW CAMPAIGN SETUP)
+   ============================================================================ */
+const BARKEEP_ORIGINS = [
+  { id: "innkeep",       icon: "🍺", name: "Honest Innkeep",       short: "+25g · +3 Hops",            desc: "Classic start: +25g bonus coin & +3 extra Hops stocked in the cellar." },
+  { id: "quartermaster", icon: "📦", name: "Quartermaster",        short: "-15% Pantry · +4 Hops",     desc: "Supply-line savvy: -15% ingredient prices all run & +4 starting Hops (-15g start)." },
+  { id: "alchemist",     icon: "⚗️", name: "Exiled Alchemist",     short: "+3 Intel · +10% Intel Rate",desc: "Sharp ear for secrets: +3 starting Intel & +10% Intel chance on pours (-10g start)." },
+  { id: "outrider",      icon: "⚔️", name: "Retired Outrider",     short: "+5% Ops Odds · +10% XP",    desc: "Field veteran: +5% mission success & +10% Hero XP all campaign (-15g start)." }
+];
+
+const CAMPAIGN_MUTATORS = [
+  { id: "vip_rush",      icon: "⭐", name: "VIP Rush",       desc: "2× VIP Regulars & +15% faster guest waves." },
+  { id: "shadow_ops",    icon: "🕵️", name: "Shadow Ops",     desc: "+25% Mission Gold & +4% Coup, but +1 Susp at Renown II." },
+  { id: "high_stakes",   icon: "🔥", name: "High Stakes",    desc: "+20% Tips, but patron patience drains 15% faster." }
+];
+
 
 // >>> SOURCE: src/js/03-storage-assets-audio.js
 /* ============================================================================
@@ -6017,7 +6192,10 @@ function preloadCampaignAssets(st) {
   }
   if (lv >= 3 || st.week >= FINALE_WEEK) {
     ensureAssetLoaded("Secret_Society_Room");
+    ensureAssetLoaded("Secret_Society_Room_Upgraded");
     ensureAssetLoaded("Sanctum_Table");
+    ensureAssetLoaded("Sanctum_Table_Upgraded");
+    ensureAssetLoaded("Sanctum_ChairBacks");
   }
   // Load Patrons & Regime tiers reachable at this Taproom level
   for (let t = 1; t <= Math.min(5, lv + 1); t++) {
@@ -8106,6 +8284,8 @@ function buildDefaultCampaignState(diffId) {
     tapTier: 1,
     barStaffHired: false,
     renovations: [],
+    sanctumRenovations: [],
+    sanctumHatchUsed: false,
     stageBuilt: false,
     blacksmithLv: 0,
     bsUnlock1Done: false,
@@ -8168,6 +8348,9 @@ function buildDefaultCampaignState(diffId) {
     shiftSpeed: 1,
     eventRushMult: 1.0,
     eventTipBonus: 0.0,
+    activeShiftMod: null,
+    originId: "innkeep",
+    mutators: [],
     lastEventId: null,
     lastEventWeek: 0,
     eventsThisWeek: 0,
@@ -8209,8 +8392,23 @@ function isFinaleMode(st = S) {
   return !!(st && st.week >= FINALE_WEEK && !st.endlessMode);
 }
 
-function createNewCampaignState(diffId) {
+function createNewCampaignState(diffId, originId = "innkeep", mutators = []) {
   const state = buildDefaultCampaignState(diffId);
+  state.originId = originId || "innkeep";
+  state.mutators = Array.isArray(mutators) ? mutators.slice() : [];
+  // Apply Barkeep Origin starting perks
+  if (state.originId === "innkeep") {
+    state.gold += 25;
+    state.pantry.hops = (state.pantry.hops || 0) + 3;
+  } else if (state.originId === "quartermaster") {
+    state.gold = Math.max(10, state.gold - 15);
+    state.pantry.hops = (state.pantry.hops || 0) + 4;
+  } else if (state.originId === "alchemist") {
+    state.gold = Math.max(10, state.gold - 10);
+    state.intel = (state.intel || 0) + 3;
+  } else if (state.originId === "outrider") {
+    state.gold = Math.max(10, state.gold - 15);
+  }
   S = state;
   hasLiveCampaign = true;
   midShiftSaveAccum = 0;
@@ -8375,9 +8573,14 @@ function migrateAndNormalizeState(raw) {
       ? TAPROOM_RENOVATIONS.slice(0, cnt).map(r => r.id)
       : [];
   }
+  if (!Array.isArray(m.sanctumRenovations)) m.sanctumRenovations = [];
+  m.sanctumHatchUsed = !!raw.sanctumHatchUsed;
   if (!m.shiftSpeed) m.shiftSpeed = 1;
   if (!m.eventRushMult) m.eventRushMult = 1.0;
   if (!m.eventTipBonus) m.eventTipBonus = 0.0;
+  if (m.activeShiftMod === undefined) m.activeShiftMod = null;
+  if (!m.originId) m.originId = "innkeep";
+  if (!Array.isArray(m.mutators)) m.mutators = [];
   if (m.eventsThisWeek === undefined) m.eventsThisWeek = 0;
   m.seenDispatches = Object.assign({}, raw.seenDispatches || {});
   m.barkeepGender = raw.barkeepGender === "female" ? "female" : "male";
@@ -8712,11 +8915,87 @@ function toggleChalkboardItem(itemId) {
   if (openSlot >= 0) S.chalkboard[openSlot] = itemId;
   saveActiveRun();
 }
+function hasMutator(mutId, st = S) {
+  const s = st || S;
+  return !!(s && Array.isArray(s.mutators) && s.mutators.includes(mutId));
+}
+function getCurrentSeasonMod(wk = null) {
+  const w = wk !== null ? wk : (S ? (S.week || 1) : 1);
+  const sId = (typeof getGameSeasonId === "function") ? getGameSeasonId(w) : "spring";
+  return (typeof SEASON_MODIFIERS !== "undefined" && SEASON_MODIFIERS[sId]) ? SEASON_MODIFIERS[sId] : {
+    id: "spring", icon: "🌸", name: "Spring Thaw", shortDesc: "",
+    ingCostMult: 1, drinkTipMult: 1, foodTipMult: 1, allTipMult: 1,
+    vipChanceMult: 1, bandFeeMult: 1, xpMult: 1, forageBonus: 0, missionGoldMult: 1, soldierMult: 1
+  };
+}
+function getActiveShiftMod() {
+  if (!S || !S.activeShiftMod || typeof SHIFT_MODIFIERS === "undefined") return null;
+  return SHIFT_MODIFIERS.find(m => m.id === S.activeShiftMod) || null;
+}
+function rollDailyShiftMod() {
+  if (!S || isFinaleMode() || (S.week <= 1 && S.dayIdx < 3) || typeof SHIFT_MODIFIERS === "undefined") {
+    if (S) S.activeShiftMod = null;
+    return null;
+  }
+  if (S.dayIdx < 2 || Math.random() > 0.30) { S.activeShiftMod = null; return null; }
+  const elig = SHIFT_MODIFIERS.filter(m => (m.minTapLv || 1) <= (S.taproomLv || 1));
+  if (!elig.length) { S.activeShiftMod = null; return null; }
+  const pick = elig[Math.floor(Math.random() * elig.length)];
+  S.activeShiftMod = pick.id;
+  addLog(`${pick.icon} TODAY'S SHIFT: ${pick.name} (${pick.shortDesc})!`, "#ffe58f");
+  return pick;
+}
+function getEffectiveIngredientCost(idx) {
+  const base = (getDiff().ingCosts && getDiff().ingCosts[idx]) || 10;
+  const sMod = getCurrentSeasonMod();
+  const originMult = (S && S.originId === "quartermaster") ? 0.85 : 1.0;
+  return Math.max(1, Math.round(base * (sMod.ingCostMult || 1.0) * originMult));
+}
+function getHeroDisplayTitle(hero) {
+  if (!hero) return "";
+  if (hero.epithet) return `${hero.name}, ${hero.epithet}`;
+  return hero.name;
+}
+function checkHeroEpithet(hero, summaryLines = null) {
+  if (!hero || hero.epithet || typeof HERO_EPITHETS === "undefined") return false;
+  const wins = hero.missionsCompleted || 0;
+  if (wins < 3) return false;
+  const pool = hero.isVespera ? HERO_EPITHETS.Vespera : (HERO_EPITHETS[hero.clsId] || HERO_EPITHETS.Fighter);
+  const hash = (hero.name || "").split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+  hero.epithet = pool[hash % pool.length];
+  const msg = `🏅 VETERAN EPITHET EARNED: ${hero.name} is now known as "${hero.name}, ${hero.epithet}" (+3% Permanent Ops Odds)!`;
+  if (summaryLines) summaryLines.push(msg);
+  addLog(msg, "#ffe58f");
+  return true;
+}
+function getHeroSynergyBreakdown(hero, msn) {
+  const notes = [];
+  let bonus = 0;
+  if (!hero || !S) return { bonus, notes };
+  const wins = hero.missionsCompleted || 0;
+  if (wins >= 6 || hero.lv >= 8) { bonus += 6; notes.push("★ Legend +6%"); }
+  else if (wins >= 3 || hero.epithet) { bonus += 3; notes.push("🏅 Veteran +3%"); }
+  // Mounted Bond: Knights & Cavaliers ride stabled warhorses!
+  if ((hero.clsId === "Knight" || hero.clsId === "Cavalier") && S.stablesBuilt && Array.isArray(S.horses) && S.horses.length) {
+    const bestStars = Math.max(...S.horses.map(h => h.stars || 0));
+    if (bestStars >= 4.0) { bonus += 8; notes.push("🐎 4★+ Charger +8%"); }
+    else if (bestStars >= 3.0) { bonus += 5; notes.push("🐎 3★+ Mount +5%"); }
+  }
+  // Squad Camaraderie: shares a Trait with another idle/active comrade at the same station!
+  const allCrew = [...(S.guild || []), ...(S.society && S.society.active ? S.society.active : [])];
+  const comrade = allCrew.find(other => other && other.id !== hero.id && other.injuredDays === 0 && other.station === hero.station && (hero.traits || []).some(t => (other.traits || []).includes(t)));
+  if (comrade) { bonus += 4; notes.push(`🤝 Bond (${comrade.name.split(" ")[0]}) +4%`); }
+  // Fallen Resolve: Thornbound fight harder in Week 12 if a comrade fell!
+  if (isFinaleMode() && S.society && Array.isArray(S.society.fallen) && S.society.fallen.length > 0) {
+    bonus += 3; notes.push("🕯️ For the Fallen +3%");
+  }
+  return { bonus, notes };
+}
 function buyIngredient(ingId, qty = 1) {
   if (!S) return;
   const idx = INGREDIENTS.findIndex(g => g.id === ingId);
   if (idx < 0 || INGREDIENTS[idx].reqTapLv > S.taproomLv) return;
-  const unitCost = getDiff().ingCosts[idx];
+  const unitCost = getEffectiveIngredientCost(idx);
   const totalCost = unitCost * qty;
   if (S.gold < totalCost) {
     addLog(`Need ${totalCost}g to buy ${qty}× ${INGREDIENTS[idx].name}.`, "#ff9494");
@@ -8999,6 +9278,37 @@ function adjustSuspicion(delta, reason = "") {
 function hasRenovation(renId) {
   return !!(S && Array.isArray(S.renovations) && S.renovations.includes(renId));
 }
+function hasSanctumRenovation(renId) {
+  return !!(S && Array.isArray(S.sanctumRenovations) && S.sanctumRenovations.includes(renId));
+}
+function getSanctumCoupBonus(st = S) {
+  const s = st || S;
+  if (!s || !Array.isArray(s.sanctumRenovations) || typeof SANCTUM_RENOVATIONS === "undefined") return 0;
+  let sum = 0;
+  s.sanctumRenovations.forEach(id => {
+    const r = SANCTUM_RENOVATIONS.find(x => x.id === id);
+    if (r && r.coupBonus) sum += r.coupBonus;
+  });
+  return sum;
+}
+function buySanctumRenovation(renId) {
+  if (!S || S.phase !== "setup" || (S.taproomLv || 1) < 3 || typeof SANCTUM_RENOVATIONS === "undefined") return false;
+  const r = SANCTUM_RENOVATIONS.find(x => x.id === renId);
+  if (!r) return false;
+  if (!Array.isArray(S.sanctumRenovations)) S.sanctumRenovations = [];
+  if (S.sanctumRenovations.includes(r.id)) return false;
+  if (S.sanctumRenovations.length < (r.reqPieces || 0)) return false;
+  const cost = getUpgradePrice(r.cost);
+  if (S.gold < cost) return false;
+  S.gold -= cost;
+  S.sanctumRenovations.push(r.id);
+  window._sanctumCompKey = "";
+  SoundEngine.playSFX(S.sanctumRenovations.length === SANCTUM_RENOVATIONS.length ? "victory" : "society");
+  addLog(`🌹 Upgraded Upstairs Sanctum: ${r.name} (${r.perkTag} · ${S.sanctumRenovations.length}/${SANCTUM_RENOVATIONS.length})!`, "#e6a8ff");
+  if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
+  saveActiveRun();
+  return true;
+}
 function getRenovationTipBonus() {
   if (!S || !Array.isArray(S.renovations) || typeof TAPROOM_RENOVATIONS === "undefined") return 0;
   let sum = 0;
@@ -9061,6 +9371,9 @@ function buyRenovation(renId) {
     generateDailyBoard();
     generateWeeklyBoard();
     if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
+    if (newLv === 2 && hasMutator("shadow_ops")) {
+      adjustSuspicion(1, "Shadow Ops mutator heat at Renown II");
+    }
     if (newLv === 2 && typeof showTutorialPopup === "function") {
       showTutorialPopup("suspicion_patrols");
     }
@@ -9094,6 +9407,7 @@ function getStagePatienceDrainMult() {
     }
     if (isWeekendBandActive() && S.bookedBand === "lateshift") mult *= 0.70;
   }
+  if (hasMutator("high_stakes")) mult *= 1.15;
   return Math.max(0.35, mult);
 }
 
@@ -9188,6 +9502,8 @@ function spawnPatron(forceType = null) {
     }
   }
 
+  const sMod = getCurrentSeasonMod();
+  const shMod = getActiveShiftMod();
   const effSusp = S.endlessMode ? 0 : getEffectiveSuspicion();
   let soldierChance = 0;
   // Regime Soldiers & Officers only start patrolling inside the bar once you reach Tavern Renown III+!
@@ -9195,6 +9511,7 @@ function spawnPatron(forceType = null) {
     if (effSusp >= 7) soldierChance = 0.75;
     else if (effSusp >= 4) soldierChance = 0.45;
     else if (effSusp >= 2) soldierChance = 0.20;
+    soldierChance = Math.min(0.88, soldierChance * (sMod.soldierMult || 1.0) * (shMod ? (shMod.soldierMult || 1.0) : 1.0));
   }
 
   const isSoldier = forceType === "soldier" ? true : (forceType === "civilian" ? false : (Math.random() < soldierChance));
@@ -9220,6 +9537,7 @@ function spawnPatron(forceType = null) {
     const eligVips = (!hasVipNow && typeof VIP_REGULARS !== "undefined")
       ? VIP_REGULARS.filter(v => v.reqTapLv <= S.taproomLv)
       : [];
+    const vipRoll = Math.min(0.55, 0.16 * (sMod.vipChanceMult || 1.0) * (shMod ? (shMod.vipMult || 1.0) : 1.0) * (hasMutator("vip_rush") ? 2.0 : 1.0));
     if (unseenHooded.length && Math.random() < 0.08) {
       hoodedDef = unseenHooded[Math.floor(Math.random() * unseenHooded.length)];
       tier = Math.min(S.taproomLv, 4);
@@ -9228,7 +9546,7 @@ function spawnPatron(forceType = null) {
       basePatience = 24;
       baseSpeed = 0.96;
       if (S.room === "taproom") SoundEngine.playSFX("door_bell");
-    } else if (eligVips.length && Math.random() < 0.16) {
+    } else if (eligVips.length && Math.random() < vipRoll) {
       vipDef = eligVips[Math.floor(Math.random() * eligVips.length)];
       tier = vipDef.tier;
       assetKey = vipDef.assetKey;
@@ -9255,7 +9573,7 @@ function spawnPatron(forceType = null) {
     }
   }
 
-  const maxPatience = +(basePatience * getDiff().patienceMult).toFixed(1);
+  const maxPatience = +(basePatience * getDiff().patienceMult * (shMod ? (shMod.patienceMult || 1.0) : 1.0)).toFixed(1);
   const walkSpeed = 148 * baseSpeed * (isWeekendBandActive() && S.bookedBand === "highwater" ? 1.40 : 1.0);
   const footPt = getSeatFootPoint(seat) || { x: seat.seatX, y: seat.seatY };
   const path = findWaypointPath(MAP_COORDS.door.x, MAP_COORDS.door.y, seat.approachX, seat.approachY);
@@ -9616,14 +9934,20 @@ function completeServePatron(patron, quality, sourcePos = null) {
           if (S.bookedBand === "silverline") bandItemMult += 0.35;
         }
         const renTipMult = 1 + (typeof getRenovationTipBonus === "function" ? getRenovationTipBonus() : 0);
-        const cappedPct = Math.min(1.15, sweetBonus + pourBonus + streakBonus + lastCallBonus + vipBonus + (S.eventTipBonus || 0));
-        const rawTip = price * cappedPct * stageSizeMult * bandItemMult * renTipMult * diff.payoutMult;
+        const sModC = getCurrentSeasonMod();
+        const shModC = getActiveShiftMod();
+        const seasonTipMult = (sModC.allTipMult || 1.0) * (item.cat === "food" ? (sModC.foodTipMult || 1.0) : (sModC.drinkTipMult || 1.0));
+        const shiftTipAdd = (shModC ? (shModC.tipBonus || 0) : 0) + (hasMutator("high_stakes") ? 0.20 : 0);
+        const cappedPct = Math.min(1.25, sweetBonus + pourBonus + streakBonus + lastCallBonus + vipBonus + (S.eventTipBonus || 0) + shiftTipAdd);
+        const rawTip = price * cappedPct * stageSizeMult * bandItemMult * renTipMult * seasonTipMult * diff.payoutMult;
         if (rawTip >= 0.5) tipGold = Math.max(1, Math.round(rawTip));
       }
     }
 
     if (quality === "good" || quality === "perfect") {
-      let intelChance = (quality === "perfect" ? 0.45 : 0.22) + pDef.intelBonus;
+      const shModI = getActiveShiftMod();
+      const originIntelAdd = (S && S.originId === "alchemist") ? 0.10 : 0;
+      let intelChance = ((quality === "perfect" ? 0.45 : 0.22) + pDef.intelBonus + originIntelAdd) * (shModI ? (shModI.intelMult || 1.0) : 1.0);
       if (isWeekendBandActive() && (S.bookedBand === "velvet" || S.bookedBand === "cobalt_choir")) intelChance += (S.bookedBand === "cobalt_choir" ? 0.15 : 0.20);
       if (Math.random() < intelChance) {
         S.intel += 1;
@@ -9870,8 +10194,10 @@ function updateServiceShift(rawDt) {
       }
       const baseByLv = [0, 2.55, 2.10, 1.75, 1.45, 1.18][S.taproomLv] || 2.3;
       const staffMult = S.barStaffHired ? 0.50 : 1.0;
+      const shModSp = getActiveShiftMod();
+      const shiftSpMult = (shModSp ? (1 / Math.max(0.5, shModSp.spawnMult || 1.0)) : 1.0) * (hasMutator("vip_rush") ? 0.87 : 1.0);
       const jitter = 0.82 + Math.random() * 0.36;
-      S.spawnTimer = baseByLv * SPAWN_RATE_SCALE * staffMult * (S.eventRushMult || 1.0) * jitter;
+      S.spawnTimer = baseByLv * SPAWN_RATE_SCALE * staffMult * shiftSpMult * (S.eventRushMult || 1.0) * jitter;
     }
   }
 
@@ -10056,7 +10382,11 @@ function assignHeroStation(heroId, stationId) {
 
 function grantHeroXP(hero, xpGain) {
   if (!hero || xpGain <= 0) return false;
-  hero.xp = Math.min(XP_THRESHOLDS[10], (hero.xp || 0) + Math.round(xpGain));
+  let mult = (getCurrentSeasonMod().xpMult || 1.0) * (S && S.originId === "outrider" ? 1.10 : 1.0);
+  if (S && S.society && Array.isArray(S.society.active) && S.society.active.some(x => x && x.id === hero.id) && hasSanctumRenovation("sanctum_banner_altar")) {
+    mult *= 1.15;
+  }
+  hero.xp = Math.min(XP_THRESHOLDS[10], (hero.xp || 0) + Math.round(xpGain * mult));
   let leveled = false;
   while (hero.lv < 10 && hero.xp >= XP_THRESHOLDS[hero.lv + 1]) {
     hero.lv += 1;
@@ -10371,14 +10701,25 @@ function calcMissionOdds(hero, msn, useBriefing = false, prepOpts = null) {
     if (hasRelic("first_cobalt_rose") && isFinaleOp) relicOdds += 10;
   }
 
-  const raw = msn.baseRate + (hero.lv * 3) + Math.min(30, matches * 15) - (clashed ? 25 : 0) + bsBonus + diff.msnMod + briefBonus + mapBonus + relicOdds;
+  // Modular Sanctum Tactical Upgrades!
+  const isThornbound = !!(S && S.society && Array.isArray(S.society.active) && S.society.active.some(x => x && x.id === hero.id));
+  let sanctumOdds = 0;
+  if (isThornbound && hasSanctumRenovation("sanctum_armory")) sanctumOdds += 5;
+  if (isFinaleOp && hasSanctumRenovation("sanctum_war_table")) sanctumOdds += 6;
+  const sanctumCasMult = (hasSanctumRenovation("sanctum_apothecary") && (isThornbound || msn.days >= 3 || isFinaleOp)) ? 0.75 : 1.0;
+
+  // Hero Veteran Epithets, Mounted Bonds & Squad Camaraderie!
+  const syn = getHeroSynergyBreakdown(hero, msn);
+  const originMsnBonus = (S && S.originId === "outrider") ? 5 : 0;
+
+  const raw = msn.baseRate + (hero.lv * 3) + Math.min(30, matches * 15) - (clashed ? 25 : 0) + bsBonus + diff.msnMod + briefBonus + mapBonus + relicOdds + sanctumOdds + syn.bonus + originMsnBonus;
   // Real Life has NO 10% mercy floor — pure math down to 0%!
   const chance = Math.max(diff.realLifeRules ? 0 : 10, Math.min(diff.msnCap, Math.round(raw)));
   const baseCas = clashed ? (msn.casClash || 0) : (msn.casBase || 0);
   const draughtMult = prepDraught ? dCfg.riskMult : 1.0;
-  const casMult = draughtMult * relicCasMult;
+  const casMult = draughtMult * relicCasMult * sanctumCasMult;
   const casRate = Math.min(100, Math.round(baseCas * diff.casMult * casMult));
-  return { chance, matches, clashed, casRate };
+  return { chance, matches, clashed, casRate, bondNotes: syn.notes };
 }
 
 function dispatchMission(msnId, heroId, fromSociety = false, prepOpts = null) {
@@ -10399,7 +10740,8 @@ function dispatchMission(msnId, heroId, fromSociety = false, prepOpts = null) {
   const dCfg = getDraughtConfig();
   const useMap = !!(prepOpts && prepOpts.map && msn.baseRate < 100);
   const useDraught = dCfg.enabled && !!(prepOpts && prepOpts.draught && (msn.casBase > 0 || msn.casClash > 0));
-  const totalIntel = (msn.intelCost || 0) + (useMap ? 1 : 0);
+  const mapIntelCost = hasSanctumRenovation("sanctum_cipher_press") ? 0 : 1;
+  const totalIntel = (msn.intelCost || 0) + (useMap ? mapIntelCost : 0);
   const draughtIng = dCfg.ingId;
   if (S.intel < totalIntel) { addLog(`Need ${totalIntel} 🕵️ Whispered Intel to launch ${msn.title}${useMap ? " with Scout Map" : ""}.`, "#ff9494"); return; }
   const freeDraught = hasRelic("eternal_alembic");
@@ -10466,6 +10808,14 @@ function handleOperativeCasualty(hero, fromSociety, msn, odds, summaryLines) {
       hero.injuredDays = 1;
       const msg = `🛡️ COBALT-FORGED AEGIS SAVED ${hero.name}! The legendary shield deflected a fatal blow during ${msn.title}!`;
       summaryLines.push(msg); addLog(msg, "#66b8ff");
+      return "injured";
+    }
+    // Modular Sanctum Escape Trapdoor: rescues your FIRST Thornbound who would fall in action!
+    if (hasSanctumRenovation("sanctum_escape_rug") && !S.sanctumHatchUsed) {
+      S.sanctumHatchUsed = true;
+      hero.injuredDays = 1;
+      const msg = `🚪 SANCTUM ESCAPE HATCH SAVED ${hero.name}! They slipped through the hidden cellar tunnel during ${msn.title}!`;
+      summaryLines.push(msg); addLog(msg, "#e6a8ff");
       return "injured";
     }
     const idx = S.society.active.findIndex(x => x.id === hero.id);
@@ -10559,6 +10909,7 @@ function resolveCompletedMissions(summaryLines) {
       }
       if (legWin && qDef) {
         hero.missionsCompleted = (hero.missionsCompleted || 0) + 1;
+        checkHeroEpithet(hero, summaryLines);
         grantHeroXP(hero, m.stageIdx === 4 ? 120 : 45);
         if (m.stageIdx >= 4) {
           if (!S.legendary.completed.includes(qDef.artifactId)) S.legendary.completed.push(qDef.artifactId);
@@ -10610,6 +10961,7 @@ function resolveCompletedMissions(summaryLines) {
 
     if (win) {
       hero.missionsCompleted = (hero.missionsCompleted || 0) + 1;
+      checkHeroEpithet(hero, summaryLines);
       if (S.stats) S.stats.missionsWon += 1;
       if (typeof recordMetaStat === "function") {
         recordMetaStat("totalMissionsWon", 1);
@@ -10618,17 +10970,18 @@ function resolveCompletedMissions(summaryLines) {
       }
       let rewardTxt = "";
       if (m.kind === "forage") {
-        const qty = odds.matches >= 2 ? 2 : 1;
+        const springBonus = (getCurrentSeasonMod().forageBonus || 0);
+        const qty = (odds.matches >= 2 ? 2 : 1) + springBonus;
         S.pantry[m.ingReward] = (S.pantry[m.ingReward] || 0) + qty;
         const ingObj = INGREDIENTS.find(g => g.id === m.ingReward);
-        rewardTxt = `+${qty} ${ingObj ? ingObj.name : m.ingReward}`;
+        rewardTxt = `+${qty} ${ingObj ? ingObj.name : m.ingReward}${springBonus ? " (🌸 Spring!)" : ""}`;
         if (odds.matches >= 2) {
           const bonusG = Math.round(10 * diff.payoutMult);
           S.gold += bonusG; rewardTxt += `, +${bonusG}g`;
           if (typeof recordMetaStat === "function") recordMetaStat("totalGoldEarned", bonusG);
         }
       } else {
-        const g = Math.round((m.goldReward || 0) * diff.payoutMult);
+        const g = Math.round((m.goldReward || 0) * diff.payoutMult * (getCurrentSeasonMod().missionGoldMult || 1.0) * (hasMutator("shadow_ops") ? 1.25 : 1.0));
         if (g > 0) {
           S.gold += g; rewardTxt += `+${g}g `;
           if (typeof recordMetaStat === "function") recordMetaStat("totalGoldEarned", g);
@@ -10801,7 +11154,7 @@ function bookWeekendBand(bandId) {
   if (!S || !S.stageBuilt || S.bookedBand || S.dayIdx > 4) return;
   const band = BANDS.find(b => b.id === bandId);
   if (!band) return;
-  const fee = getUpgradePrice(band.fee);
+  const fee = Math.round(getUpgradePrice(band.fee) * (getCurrentSeasonMod().bandFeeMult || 1.0));
   if (S.gold < fee) { addLog(`Need ${fee}g to book ${band.name}.`, "#ff9494"); return; }
   S.gold -= fee;
   S.bookedBand = band.id;
@@ -11294,7 +11647,8 @@ function getKingdomInfluenceSummary(st, forcePreFinale = false) {
       relicStart += Math.min(10, s.intel * 2);
     }
     const secretBonus = Math.min(8, s.secrets ? (s.secrets.strangerCoupBonus || 0) : 0) + (s.secrets && s.secrets.candleVowUsed ? 4 : 0);
-    coupOdds = Math.min(82, Math.max(0, Math.round(p + relicStart + secretBonus)));
+    const sanctumBonus = getSanctumCoupBonus(s) + (hasMutator("shadow_ops", s) ? 4 : 0);
+    coupOdds = Math.min(85, Math.max(0, Math.round(p + relicStart + secretBonus + sanctumBonus)));
   }
   return { total: districts.length, readyCnt, stirCnt, fearCnt, freeCnt, mapBonus, coupOdds };
 }
@@ -11432,6 +11786,14 @@ function advanceToNextMorning() {
         S.pantry.hops = (S.pantry.hops || 0) + 1;
         addLog("🌿 Hanging Hop Bundles dried +1 Free Hops for the pantry!", "#72e698");
       }
+      if (hasSanctumRenovation("sanctum_hearth") && S.suspicion > 0) {
+        adjustSuspicion(-1, "Smokeless Signal Hearth kept attic meetings hidden");
+        addLog("🔥 Smokeless Signal Hearth cooled -1 Suspicion at Sunday dawn!", "#72e698");
+      }
+      if (hasSanctumRenovation("sanctum_cipher_press")) {
+        S.intel = (S.intel || 0) + 1;
+        addLog("🖨️ Sanctum Cipher Press forged +1 Whispered Intel!", "#92d8ff");
+      }
       if (S.guildUnlocked) checkLegendaryQuestTrigger();
       S.hotLeadWonThisWeek = false;
       // Real Life: Unpredictable Regime Crackdown / Garrison Inspection RNG (Wk 4+)
@@ -11449,6 +11811,11 @@ function advanceToNextMorning() {
 
   if (!isFinaleMode()) {
     if (S.guildUnlocked) generateDailyBoard();
+    rollDailyShiftMod();
+    if (!newWeek && S.dayIdx === 4 && hasSanctumRenovation("sanctum_cipher_press")) {
+      S.intel = (S.intel || 0) + 1;
+      addLog("🖨️ Sanctum Cipher Press intercepted Thursday dispatches (+1 Whispered Intel)!", "#92d8ff");
+    }
   } else {
     generateFinaleDayMissions();
   }
@@ -11497,7 +11864,7 @@ function getLowPantryRestockPlan(targetUnits = 5) {
     const cur = S.pantry[ingId] || 0;
     const buyQty = Math.max(0, targetUnits - cur);
     if (buyQty > 0) {
-      const unitCost = costs[idx] || 8;
+      const unitCost = getEffectiveIngredientCost(idx);
       items.push({ ingId, name: INGREDIENTS[idx].name, qty: buyQty, unitCost, cost: buyQty * unitCost });
       totalCost += buyQty * unitCost;
     }
@@ -13442,10 +13809,91 @@ function drawCourtyardScene(ctx, dt = 0.016) {
   ctx.restore();
 }
 
+let _sanctumCompCanvas = null;
+let _sanctumMaskCanvas = null;
+let _sanctumPatchCanvas = null;
+window._sanctumCompKey = "";
+
+function getModularSanctumCanvas() {
+  const baseImg = LOADED_ASSETS.Secret_Society_Room;
+  if (!baseImg) return null;
+  const owned = (S && Array.isArray(S.sanctumRenovations)) ? S.sanctumRenovations : [];
+  if (!owned.length || typeof SANCTUM_RENOVATIONS === "undefined") return baseImg;
+  const upgImg = LOADED_ASSETS.Secret_Society_Room_Upgraded;
+  if (!upgImg) return baseImg;
+
+  const key = owned.slice().sort().join(",") + "|1";
+  if (_sanctumCompCanvas && window._sanctumCompKey === key) return _sanctumCompCanvas;
+
+  const CW = 1920, CH = 900;
+  if (!_sanctumCompCanvas) {
+    _sanctumCompCanvas = document.createElement("canvas");
+    _sanctumCompCanvas.width = CW; _sanctumCompCanvas.height = CH;
+    _sanctumMaskCanvas = document.createElement("canvas");
+    _sanctumMaskCanvas.width = CW; _sanctumMaskCanvas.height = CH;
+    _sanctumPatchCanvas = document.createElement("canvas");
+    _sanctumPatchCanvas.width = CW; _sanctumPatchCanvas.height = CH;
+  }
+
+  const cctx = _sanctumCompCanvas.getContext("2d");
+  const mctx = _sanctumMaskCanvas.getContext("2d");
+  const pctx = _sanctumPatchCanvas.getContext("2d");
+
+  cctx.imageSmoothingEnabled = true; cctx.imageSmoothingQuality = "high";
+  cctx.clearRect(0, 0, CW, CH);
+  cctx.drawImage(baseImg, 0, 0, CW, CH);
+
+  const sx = CW / 960, sy = CH / 450;
+  SANCTUM_RENOVATIONS.forEach(ren => {
+    if (!owned.includes(ren.id)) return;
+    (ren.regions || []).forEach(reg => {
+      mctx.save();
+      mctx.clearRect(0, 0, CW, CH);
+      mctx.fillStyle = "#ffffff";
+      mctx.filter = `blur(${Math.max(4, Math.round((reg.f || 10) * 0.9))}px)`;
+      if (reg.kind === "poly" && Array.isArray(reg.pts)) {
+        mctx.beginPath();
+        reg.pts.forEach((pt, idx) => {
+          if (idx === 0) mctx.moveTo(pt[0] * sx, pt[1] * sy);
+          else mctx.lineTo(pt[0] * sx, pt[1] * sy);
+        });
+        mctx.closePath();
+        mctx.fill();
+      } else {
+        const pad = Math.max(3, Math.round((reg.f || 10) * 0.5));
+        const rx = (reg.x + pad) * sx, ry = (reg.y + pad) * sy;
+        const rw = Math.max(4, (reg.w - pad * 2) * sx), rh = Math.max(4, (reg.h - pad * 2) * sy);
+        const rad = Math.max(6, (reg.f || 10) * 1.4);
+        mctx.beginPath();
+        if (mctx.roundRect) mctx.roundRect(rx, ry, rw, rh, rad);
+        else mctx.rect(rx, ry, rw, rh);
+        mctx.fill();
+      }
+      mctx.restore();
+
+      pctx.save();
+      pctx.globalCompositeOperation = "source-over";
+      pctx.clearRect(0, 0, CW, CH);
+      pctx.drawImage(_sanctumMaskCanvas, 0, 0);
+      pctx.globalCompositeOperation = "source-in";
+      pctx.imageSmoothingEnabled = true; pctx.imageSmoothingQuality = "high";
+      pctx.drawImage(upgImg, 0, 0, CW, CH);
+      pctx.restore();
+
+      cctx.drawImage(_sanctumPatchCanvas, 0, 0);
+    });
+  });
+
+  window._sanctumCompKey = key;
+  return _sanctumCompCanvas;
+}
+
 function drawSanctumScene(ctx) {
   if (typeof ensureAssetLoaded === "function") {
     ensureAssetLoaded("Secret_Society_Room");
+    ensureAssetLoaded("Secret_Society_Room_Upgraded");
     ensureAssetLoaded("Sanctum_Table");
+    ensureAssetLoaded("Sanctum_Table_Upgraded");
     ensureAssetLoaded("Sanctum_ChairBacks");
     // Ensure ALL seated Inner Circle Council hero sprite sheets load immediately (zero fallback boxes!)
     if (S && S.society && Array.isArray(S.society.active)) {
@@ -13456,7 +13904,7 @@ function drawSanctumScene(ctx) {
       });
     }
   }
-  const bg = LOADED_ASSETS.Secret_Society_Room;
+  const bg = getModularSanctumCanvas();
   const now = performance.now() * 0.001;
 
   if (bg) {
@@ -13502,13 +13950,16 @@ function drawSanctumScene(ctx) {
   // 5 Inner Circle Council Operatives around the Rose War Table (properly zoomed & depth-sorted with Sanctum_Table.png!)
   const seats = MAP_COORDS.sanctumCouncil || DEFAULT_MAP_COORDS.sanctumCouncil;
   const q = [];
-  if (LOADED_ASSETS.Sanctum_Table) {
+  const activeTableImg = (typeof hasSanctumRenovation === "function" && hasSanctumRenovation("sanctum_war_table") && LOADED_ASSETS.Sanctum_Table_Upgraded)
+    ? LOADED_ASSETS.Sanctum_Table_Upgraded
+    : LOADED_ASSETS.Sanctum_Table;
+  if (activeTableImg) {
     q.push({
       footY: 342,
       draw: () => {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(LOADED_ASSETS.Sanctum_Table, 0, 0, 960, 450);
+        ctx.drawImage(activeTableImg, 0, 0, 960, 450);
       }
     });
   }
@@ -13582,13 +14033,24 @@ function drawSanctumScene(ctx) {
   if (!SPRITE_RENDER_CFG.reducedEffects) {
     ctx.save();
     ctx.globalCompositeOperation = "screen";
-    // Warm flickering wall sconce & overhead lantern halos
-    [[290, 200, 68], [484, 152, 74], [628, 178, 56], [740, 188, 56], [122, 268, 62]].forEach(([lx, ly, lr], li) => {
+    // Warm flickering wall sconce, chandelier & green banker's lamp halos (piece-accurate!)
+    const hasChandelier = (typeof hasSanctumRenovation === "function") && hasSanctumRenovation("sanctum_drapes_chandelier");
+    const hasPress      = (typeof hasSanctumRenovation === "function") && hasSanctumRenovation("sanctum_cipher_press");
+    const hasBanner     = (typeof hasSanctumRenovation === "function") && hasSanctumRenovation("sanctum_banner_altar");
+    const sLights = [
+      [232, 186, 62, "255, 198, 92"],
+      [486, hasChandelier ? 114 : 110, hasChandelier ? 98 : 66, "255, 206, 108"],
+      [684, 158, hasBanner ? 68 : 52, "255, 198, 92"],
+      [826, 166, hasBanner ? 68 : 52, "255, 198, 92"],
+      [44,  302, 58, "255, 148, 52"]
+    ];
+    if (hasPress) sLights.push([110, 234, 48, "104, 240, 152"]);
+    sLights.forEach(([lx, ly, lr, rgb], li) => {
       const fl = 0.14 + 0.04 * Math.sin(now * 6.8 + li * 2.3) + 0.02 * Math.cos(now * 11.4 + li);
       const g = ctx.createRadialGradient(lx, ly, 3, lx, ly, lr);
-      g.addColorStop(0, `rgba(255, 198, 92, ${fl.toFixed(3)})`);
-      g.addColorStop(0.5, `rgba(255, 140, 42, ${(fl * 0.42).toFixed(3)})`);
-      g.addColorStop(1, "rgba(255, 110, 24, 0)");
+      g.addColorStop(0, `rgba(${rgb}, ${fl.toFixed(3)})`);
+      g.addColorStop(0.5, `rgba(${rgb}, ${(fl * 0.42).toFixed(3)})`);
+      g.addColorStop(1, `rgba(${rgb}, 0)`);
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
     });
@@ -13614,7 +14076,7 @@ function drawSanctumScene(ctx) {
     ctx.restore();
   }
 
-  if (typeof isFinaleMode === "function" ? isFinaleMode() : (S.week >= 51 && !S.endlessMode)) {
+  if (typeof isFinaleMode === "function" ? isFinaleMode() : (S.week >= FINALE_WEEK && !S.endlessMode)) {
     ctx.fillStyle = "rgba(22, 6, 15, 0.88)";
     ctx.fillRect(270, 396, 420, 38);
     ctx.strokeStyle = "#d14f6e"; ctx.lineWidth = 2;
@@ -15805,7 +16267,7 @@ function showGameOverModal(won, title, detail) {
           : "HIGH MARSHAL VAREK OVERTHROWN — ALL SIX DISTRICTS REJOICE!"));
     const subhead = goldenDawn
       ? "Noble houses rally peacefully beneath the lavender banner; bells ring from Millbrook to the Harbor."
-      : `After 12 relentless weeks of quiet poured tankards and midnight dispatches, The Cobalt Chicken (Lv.${S.taproomLv}) lit the spark that freed the realm.`;
+      : `After 12 relentless weeks of quiet poured tankards and midnight dispatches, The Cobalt Chicken (Renown ${S.taproomLv}) lit the spark that freed the realm.`;
     const lastBand = (S.bookedBand && typeof BANDS !== "undefined") ? BANDS.find(x => x.id === S.bookedBand) : null;
     const relicStrip = claimedDefs.length
       ? `<div class="herald-relics">${claimedDefs.map(q => `<span class="herald-relic-chip">${getRelicIconHTML(q.relicIdx, q.artifactIcon, 18)} <b>${q.artifactName}</b></span>`).join("")}</div>`
@@ -15847,6 +16309,7 @@ function showGameOverModal(won, title, detail) {
     ${fallenHTML}
     ${rlNote}
     <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <button class="btn cyan" id="btn-share-run" data-action="share-run-summary">📋 Copy Shareable Run Card</button>
       ${won ? `<button class="btn primary" data-action="enter-endless">👑 Continue in Liberated Endless Mode</button>` : ""}
       <button class="btn gold" data-action="gameover-return">Return to Title Screen</button>
     </div>
@@ -16093,10 +16556,10 @@ function renderInspectCard() {
     const h = ent.data;
     el.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-        <b style="color:${ent.kind === "society" ? "#ff9ebb" : "var(--gold)"};">Lv.${h.lv} ${h.name}</b>
+        <b style="color:${ent.kind === "society" ? "#ff9ebb" : "var(--gold)"};">${(h.missionsCompleted || 0) >= 6 || h.lv >= 8 ? "★ " : (h.epithet ? "🏅 " : "")}Lv.${h.lv} ${typeof getHeroDisplayTitle === "function" ? getHeroDisplayTitle(h) : h.name}</b>
         <button class="btn" style="padding:1px 5px;font-size:9.5px;" data-action="close-inspect">✕</button>
       </div>
-      <div style="color:var(--muted);margin-bottom:4px;">${h.clsId} • Station: <b>${h.station}</b> • ${h.xp}/${XP_THRESHOLDS[Math.min(10, h.lv + 1)]} XP</div>
+      <div style="color:var(--muted);margin-bottom:4px;">${h.clsId} • Station: <b>${h.station}</b> • ${h.xp}/${XP_THRESHOLDS[Math.min(10, h.lv + 1)]} XP • ${h.missionsCompleted || 0} Ops Won</div>
       <div>${h.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${h.weakness}</span></div>
     `;
   }
@@ -16189,7 +16652,7 @@ function renderTitleScreenUI() {
     const rawSave = safeGetStorage("year_of_thorns_active_run");
     const parsedSave = rawSave ? JSON.parse(rawSave) : null;
     window._titleSavedWeek = (parsedSave && typeof parsedSave.week === "number") ? parsedSave.week : null;
-    const savedSoc = !!(parsedSave && ((parsedSave.taproomLv || 1) >= 3 || (parsedSave.week || 1) >= 51 || parsedSave.endlessMode));
+    const savedSoc = !!(parsedSave && ((parsedSave.taproomLv || 1) >= 3 || (parsedSave.week || 1) >= FINALE_WEEK || parsedSave.endlessMode));
     const metaSoc = !!(META && ((META.achievements && META.achievements.sanctum_open) || Object.values(META.victories || {}).some(v => v > 0)));
     window._titleSocietyUnlocked = savedSoc || metaSoc;
     if (parsedSave) {
@@ -16243,6 +16706,45 @@ function renderTitleScreenUI() {
     const d = DIFFICULTIES[selectedDiffId] || DIFFICULTIES.normal;
     detailBox.innerHTML = `<div style="font-weight:700;color:var(--gold);margin-bottom:2px;">${d.name} — ${d.subtitle}</div><div>${d.desc}</div>`;
   }
+  const origList = document.getElementById("origin-list");
+  if (origList && typeof BARKEEP_ORIGINS !== "undefined") {
+    if (!window._selectedOriginId) window._selectedOriginId = "innkeep";
+    const shortLabels = { innkeep: "Innkeep", quartermaster: "Quartermaster", alchemist: "Alchemist", outrider: "Outrider" };
+    const curOrig = BARKEEP_ORIGINS.find(o => o.id === window._selectedOriginId) || BARKEEP_ORIGINS[0];
+    const noteEl = document.getElementById("origin-perk-note");
+    if (noteEl && curOrig) noteEl.textContent = curOrig.short;
+    origList.innerHTML = BARKEEP_ORIGINS.map(o => {
+      const sel = window._selectedOriginId === o.id;
+      return `<button type="button" class="btn sm ${sel ? "gold active" : ""}" data-action="select-origin" data-origin="${o.id}" title="${o.desc}" style="padding:3px 5px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${o.icon} ${shortLabels[o.id] || o.name}</button>`;
+    }).join("");
+  }
+  const mutList = document.getElementById("mutator-list");
+  if (mutList && typeof CAMPAIGN_MUTATORS !== "undefined") {
+    if (!Array.isArray(window._selectedMutators)) window._selectedMutators = [];
+    const shortMuts = { vip_rush: "VIPs", shadow_ops: "Shadow", high_stakes: "Stakes" };
+    mutList.innerHTML = CAMPAIGN_MUTATORS.map(mt => {
+      const on = window._selectedMutators.includes(mt.id);
+      return `<button type="button" class="btn sm ${on ? "society active" : ""}" data-action="toggle-mutator" data-mut="${mt.id}" title="${mt.desc}" style="padding:3px 4px;font-size:9.5px;white-space:nowrap;">${on ? "✓" : mt.icon} ${shortMuts[mt.id] || mt.name}</button>`;
+    }).join("");
+  }
+}
+
+function buildShareableRunCard() {
+  if (!S) return "The Year of Thorns — Campaign Complete!";
+  const st = S.stats || {};
+  const won = S.phase === "victory" || S.endlessMode;
+  const orig = (typeof BARKEEP_ORIGINS !== "undefined" && BARKEEP_ORIGINS.find(o => o.id === S.originId)) || { icon: "🍺", name: "Honest Innkeep" };
+  const mutStr = (S.mutators && S.mutators.length) ? ` | Mutators: ${S.mutators.join(", ")}` : "";
+  const fallenCnt = (S.society && S.society.fallen) ? S.society.fallen.length : 0;
+  const relics = (S.legendary && S.legendary.completed) ? S.legendary.completed.length : 0;
+  return [
+    `🌹 THE YEAR OF THORNS — ${won ? "🏆 REALM LIBERATED!" : "🕯️ CAMPAIGN ENDED"}`,
+    `⚔️ ${getDiff().name} · ${orig.icon} ${orig.name}${mutStr}`,
+    `📅 Wk ${S.week}/12 · Renown ${S.taproomLv} (${(S.renovations || []).length}/18 Taproom · ${(S.sanctumRenovations || []).length}/8 Sanctum)`,
+    `🍺 ${st.totalServed || 0} Served (${st.totalPerfects || 0} Perfect, ×${st.bestStreak || 0} Streak) · 💰 ${(st.totalGoldEarned || 0).toLocaleString()}g`,
+    `🛡️ ${st.missionsWon || 0} Ops Won · 🌹 Coup ${S.endgame ? S.endgame.overthrowProb : 0}% · 🕯️ ${fallenCnt} Fallen · ✨ ${relics} Relic${relics === 1 ? "" : "s"}`,
+    `🔗 https://adamdeveaney.github.io/the-year-of-thorns/`
+  ].join("\n");
 }
 
 function setTitlePanelView(viewName) {
@@ -16487,11 +16989,16 @@ function renderHUD(force = false) {
     } else if (swillSt.servingSwillNow) {
       stTxt.innerHTML = `<b style="color:#ff8a6b;">⚠️ ${swillSt.shortMsg}</b>`;
     } else if (S.phase === "setup") {
+      const sModS = (typeof getCurrentSeasonMod === "function") ? getCurrentSeasonMod() : null;
+      const shModS = (typeof getActiveShiftMod === "function") ? getActiveShiftMod() : null;
+      const modTag = shModS
+        ? ` <span style="color:#ffe58f;">• ${shModS.icon} <b>${shModS.name}</b> (${shModS.shortDesc})</span>`
+        : (sModS && sModS.shortDesc ? ` <span style="color:#9ad8ff;">• ${sModS.icon} ${sModS.name}: ${sModS.shortDesc}</span>` : "");
       stTxt.innerHTML = S.endlessMode
         ? `<b style="color:#ffe58f;">👑 Liberated Freeplay (Wk ${S.week}):</b> Zero Regime pressure! Pour ales, host bands &amp; hunt remaining Legendary Relics.`
         : (S.guildUnlocked
-          ? `<b>12:00 PM Setup:</b> Curate Chalkboard, stock Pantry & dispatch Guild, then click <b>Open Tavern</b>.`
-          : `<b>12:00 PM Setup:</b> Curate your Chalkboard [M] & check Pantry stock, then click <b>Open Tavern</b> for your first shift.`);
+          ? `<b>12:00 PM Setup:</b> Curate Chalkboard, stock Pantry & dispatch Guild.${modTag}`
+          : `<b>12:00 PM Setup:</b> Curate Chalkboard [M] &amp; click <b>Open Tavern</b>.${modTag}`);
     } else if (S.phase === "service") {
       if (nextP) {
         const it = MENU_ITEMS.find(m => m.id === nextP.orderId);
@@ -16583,7 +17090,7 @@ function renderDeck() {
       : "";
     pantryEl.innerHTML = restockBtn + unlockedIngs.map(g => {
       const idx = INGREDIENTS.findIndex(x => x.id === g.id);
-      const cost = getDiff().ingCosts[idx];
+      const cost = (typeof getEffectiveIngredientCost === "function") ? getEffectiveIngredientCost(idx) : getDiff().ingCosts[idx];
       const qty = S.pantry[g.id] || 0;
       return `
         <div class="pantry-row">
@@ -16680,7 +17187,10 @@ function renderMenuModal() {
     const onBoard = S.chalkboard.includes(m.id);
     const priced = isItemPriced(m.id);
     const price = priced ? S.prices[m.id] : null;
-    const batchCost = m.ing.reduce((sum, id) => sum + getDiff().ingCosts[INGREDIENTS.findIndex(x => x.id === id)], 0);
+    const batchCost = m.ing.reduce((sum, id) => {
+      const ii = INGREDIENTS.findIndex(x => x.id === id);
+      return sum + (typeof getEffectiveIngredientCost === "function" ? getEffectiveIngredientCost(ii) : getDiff().ingCosts[ii]);
+    }, 0);
     const kr = S.knownReactions[m.id] || {};
     const histEntries = Object.entries(kr.history || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
     const hasCheap  = histEntries.some(([, em]) => em === "🤩");
@@ -16709,7 +17219,7 @@ function renderMenuModal() {
     const ingRowsHtml = m.ing.map(ingId => {
       const idx = INGREDIENTS.findIndex(x => x.id === ingId);
       const ingObj = INGREDIENTS[idx];
-      const cost = getDiff().ingCosts[idx];
+      const cost = (typeof getEffectiveIngredientCost === "function") ? getEffectiveIngredientCost(idx) : getDiff().ingCosts[idx];
       const haveQty = S.pantry[ingId] || 0;
       return `
         <div class="brew-stock-row">
@@ -16809,10 +17319,14 @@ function renderUpgradeModal() {
       </div>`;
   }
 
+  const sOwnedIds = Array.isArray(S.sanctumRenovations) ? S.sanctumRenovations : [];
+  const sAllPieces = (typeof SANCTUM_RENOVATIONS !== "undefined") ? SANCTUM_RENOVATIONS : [];
+  const sCoupBonus = (typeof getSanctumCoupBonus === "function") ? getSanctumCoupBonus(S) : 0;
   const tabsEl = document.getElementById("upgrade-tabs-bar");
   if (tabsEl) {
     tabsEl.innerHTML = `
       <button class="btn ${activeUpgradeTab === "pieces" ? "gold active" : ""}" data-action="upg-tab" data-tab="pieces">🔨 Taproom Pieces (${ownedCnt}/${totalPieces})</button>
+      <button class="btn ${activeUpgradeTab === "sanctum" ? "gold active" : ""}" data-action="upg-tab" data-tab="sanctum">🌹 Sanctum Pieces (${sOwnedIds.length}/${sAllPieces.length})</button>
       <button class="btn ${activeUpgradeTab === "wings" ? "gold active" : ""}" data-action="upg-tab" data-tab="wings">🏰 Wings, Taps &amp; Bar Staff</button>`;
   }
 
@@ -16875,6 +17389,46 @@ function renderUpgradeModal() {
               </div>
             </div>
             <button class="btn primary" data-action="buy-renovation" data-ren="${r.id}" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Piece (${cost}g)</button>`, prereq);
+      }
+    });
+  } else if (activeUpgradeTab === "sanctum") {
+    const sanctumUnlocked = (S.taproomLv || 1) >= 3;
+    sAllPieces.forEach(r => {
+      const isBuilt = sOwnedIds.includes(r.id);
+      const cost = getUpgradePrice(r.cost);
+      const perkPill = `<span class="ren-tip-tag" style="background:rgba(130,52,186,0.22);border-color:#b678f0;color:#621899;">${r.perkTag}</span>`;
+      const th = r.thumb || { x: 0.35, y: 0.35, w: 0.25, h: 0.25 };
+      const bgSizeX = Math.round(100 / Math.max(0.1, th.w));
+      const bgSizeY = Math.round(100 / Math.max(0.1, th.h));
+      const posX = Math.round((th.x / Math.max(0.01, 1 - th.w)) * 100);
+      const posY = Math.round((th.y / Math.max(0.01, 1 - th.h)) * 100);
+      const thumbHtml = `<div class="upg-thumb" style="background-image:url('Secret_Society_Room_Upgraded.jpg');background-size:${bgSizeX}% ${bgSizeY}%;background-position:${Math.min(100, Math.max(0, posX))}% ${Math.min(100, Math.max(0, posY))}%;background-repeat:no-repeat;" aria-label="${r.name}"></div>`;
+      if (isBuilt) {
+        builtCards.push(`
+          <div class="menu-card upg-card-built">
+            <div class="upg-thumb-row">
+              ${thumbHtml}
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;"><b>${r.icon} ${r.name}</b><span style="color:#1b6b36;font-weight:800;font-size:11.5px;">✓ BUILT</span></div>
+                <div class="p-muted" style="margin:2px 0;">${r.desc} ${perkPill}</div>
+              </div>
+            </div>
+          </div>`);
+      } else {
+        const need = r.reqPieces || 0;
+        let prereq = "";
+        if (!sanctumUnlocked) prereq = "Upstairs Sanctum unlocks at Tavern Renown III (9 Pieces or Secret Panel)";
+        else if (sOwnedIds.length < need) prereq = `${r.name} requires ${need} Sanctum Pieces (${sOwnedIds.length}/${need} built)`;
+        pushCard(`
+            <div class="upg-thumb-row">
+              ${thumbHtml}
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px;"><b>${r.icon} ${r.name}</b><b class="p-gold">${cost}g</b></div>
+                <div style="margin:2px 0 3px;"><span class="badge soc" style="font-size:10px;">${r.cat}</span> ${perkPill}</div>
+                <div class="p-muted" style="margin:2px 0 4px;">${r.desc}</div>
+              </div>
+            </div>
+            <button class="btn society" data-action="buy-sanctum-renovation" data-ren="${r.id}" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Outfit Sanctum (${cost}g)</button>`, prereq);
       }
     });
   } else {
@@ -17035,7 +17589,7 @@ function renderBandModal() {
   bandGrid.innerHTML = (S.bandOffers || []).map(id => {
     const b = BANDS.find(x => x.id === id);
     if (!b) return "";
-    const fee = getUpgradePrice(b.fee);
+    const fee = Math.round(getUpgradePrice(b.fee) * (typeof getCurrentSeasonMod === "function" ? (getCurrentSeasonMod().bandFeeMult || 1.0) : 1.0));
     const isBooked = S.bookedBand === b.id;
     const canBook = !S.bookedBand && S.dayIdx <= 4 && S.gold >= fee && !locked;
     const song = (typeof BAND_SONGS !== "undefined" && BAND_SONGS[b.id]) ? BAND_SONGS[b.id] : null;
@@ -17143,15 +17697,18 @@ function renderGuildModal() {
       <div class="menu-grid">
         ${S.guild.map(h => {
           const nextXP = h.lv < 10 ? XP_THRESHOLDS[h.lv + 1] : XP_THRESHOLDS[10];
-          const canInit = S.taproomLv >= 3 && h.lv >= 7 && !h.missionId && h.injuredDays === 0 && !S.society.initiatedThisWeek && S.society.active.length < 5;
+          const initCnt = S.society.initiatedCountThisWeek || (S.society.initiatedThisWeek ? 1 : 0);
+          const canInit = S.taproomLv >= 3 && h.lv >= 7 && !h.missionId && h.injuredDays === 0 && initCnt < 2 && S.society.active.length < 5;
           const varLbl = (typeof getHeroVariantLabel === "function") ? getHeroVariantLabel(h.assetKey) : "";
           const portrait = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(h) : "";
+          const dispName = (typeof getHeroDisplayTitle === "function") ? getHeroDisplayTitle(h) : h.name;
+          const vetStar = (h.missionsCompleted || 0) >= 6 || h.lv >= 8 ? "★ " : (h.epithet ? "🏅 " : "");
           return `
             <div class="menu-card">
               <div style="display:flex;gap:8px;align-items:center;">
-                ${portrait ? `<img src="${portrait}" alt="${h.name}" style="width:44px;height:44px;image-rendering:auto;border-radius:6px;border:1px solid #8a6434;background:#1b120b;flex-shrink:0;" />` : ""}
+                ${portrait ? `<img src="${portrait}" alt="${h.name}" style="width:44px;height:44px;image-rendering:auto;border-radius:6px;border:1px solid ${(h.missionsCompleted || 0) >= 6 || h.lv >= 8 ? "#f3c852" : "#8a6434"};background:#1b120b;flex-shrink:0;" />` : ""}
                 <div style="flex:1;min-width:0;">
-                  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;"><b>Lv.${h.lv} ${h.name} <span class="badge">${h.clsId || h.cls || "Operative"}</span>${varLbl ? ` <span class="badge" style="opacity:0.92;">${varLbl}</span>` : ""}</b><span style="color:#f0d7a8;font-weight:700;white-space:nowrap;flex-shrink:0;font-size:12px;">${h.xp}/${nextXP} XP</span></div>
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;"><b>${vetStar}Lv.${h.lv} ${dispName} <span class="badge">${h.clsId || h.cls || "Operative"}</span>${varLbl ? ` <span class="badge" style="opacity:0.92;">${varLbl}</span>` : ""}</b><span style="color:#f0d7a8;font-weight:700;white-space:nowrap;flex-shrink:0;font-size:12px;">${h.xp}/${nextXP} XP</span></div>
                   <div style="margin:4px 0;">${h.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${h.weakness}</span></div>
                   <div class="hero-bio-line">"${typeof getHeroBio === "function" ? getHeroBio(h) : ""}"</div>
                 </div>
@@ -17321,13 +17878,14 @@ function renderGuildModal() {
               ${portrait ? `<img src="${portrait}" alt="${hero.name}" class="msn-hero-portrait" />` : ""}
               <div class="msn-hero-info">
                 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">
-                  <b style="font-size:12px;color:#fff4d6;">${chosen.isSoc ? "🌹 " : ""}${hero.name} <span style="font-weight:600;color:#bfa686;">Lv.${hero.lv} ${hero.clsId}</span></b>
+                  <b style="font-size:12px;color:#fff4d6;">${chosen.isSoc ? "🌹 " : ""}${typeof getHeroDisplayTitle === "function" ? getHeroDisplayTitle(hero) : hero.name} <span style="font-weight:600;color:#bfa686;">Lv.${hero.lv} ${hero.clsId}</span></b>
                   <span style="font-size:11.5px;font-weight:800;color:${winColor};">${odds.chance}% Win</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#cbb696;margin-top:1px;">
                   <span>${odds.matches === 2 ? "★ Perfect Trait Match" : (odds.matches === 1 ? "✓ Partial Trait Match" : "No Trait Match")}${odds.clashed ? " · ⚠️ Hazard Clash!" : ""}</span>
                   <span style="color:${odds.casRate > 0 ? "#ff9c9c" : "#8ae6a5"};font-weight:700;">${odds.casRate}% Risk</span>
                 </div>
+                ${(odds.bondNotes && odds.bondNotes.length) ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;">${odds.bondNotes.map(n => `<span class="msn-pill good" style="font-size:9.5px;padding:1px 5px;">${n}</span>`).join("")}</div>` : ""}
                 <div class="msn-odds-bar"><div class="msn-odds-fill" style="width:${odds.chance}%;background:${winColor};"></div></div>
               </div>
             </div>
@@ -17345,7 +17903,7 @@ function renderGuildModal() {
 
           <div class="msn-prep-row">
             <div class="msn-prep-group">
-              ${m.baseRate < 100 ? `<button type="button" class="msn-prep-btn ${prep.map ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="map" ${!canMap ? "disabled" : ""} title="Spend +1 Intel for +${diff.realLifeRules ? 8 : 10}% Win Chance">🗺️ Map +${diff.realLifeRules ? 8 : 10}% (1🕵️)</button>` : ""}
+              ${m.baseRate < 100 ? `<button type="button" class="msn-prep-btn ${prep.map ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="map" ${!canMap ? "disabled" : ""} title="Spend +${(typeof hasSanctumRenovation === "function" && hasSanctumRenovation("sanctum_cipher_press")) ? "0 (Cipher Press!)" : "1"} Intel for +${diff.realLifeRules ? 8 : 10}% Win Chance">🗺️ Map +${diff.realLifeRules ? 8 : 10}% (${(typeof hasSanctumRenovation === "function" && hasSanctumRenovation("sanctum_cipher_press")) ? "FREE" : "1🕵️"})</button>` : ""}
               ${(dCfg.enabled && (m.casBase > 0 || m.casClash > 0)) ? `<button type="button" class="msn-prep-btn ${prep.draught ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="draught" ${!canDraught ? "disabled" : ""} title="${draughtTitle}">🧪 ${freeDraught ? `Free Draught -${dCfg.riskPct}% (Alembic)` : `Draught -${dCfg.riskPct}% Risk (${draughtCostStr})`}</button>` : ""}
             </div>
             <button class="btn primary sm" data-action="dispatch-msn" data-msn="${m.id}" ${!canDispatch ? "disabled" : ""}>Dispatch ${chosen ? hero.name.split(" ")[0] : ""} →</button>
@@ -18048,8 +18606,31 @@ function bindAllEvents() {
         renderTitleScreenUI();
         break;
       }
+      case "select-origin": {
+        window._selectedOriginId = btn.getAttribute("data-origin") || "innkeep";
+        renderTitleScreenUI();
+        break;
+      }
+      case "toggle-mutator": {
+        const mId = btn.getAttribute("data-mut");
+        if (!Array.isArray(window._selectedMutators)) window._selectedMutators = [];
+        const ix = window._selectedMutators.indexOf(mId);
+        if (ix >= 0) window._selectedMutators.splice(ix, 1);
+        else if (mId) window._selectedMutators.push(mId);
+        renderTitleScreenUI();
+        break;
+      }
+      case "share-run-summary": {
+        const txt = buildShareableRunCard();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).catch(() => {});
+        }
+        btn.textContent = "✓ Copied Run Card!";
+        setTimeout(() => { btn.textContent = "📋 Copy Shareable Run Card"; }, 2200);
+        break;
+      }
       case "start-campaign": {
-        createNewCampaignState(selectedDiffId);
+        createNewCampaignState(selectedDiffId, window._selectedOriginId || "innkeep", window._selectedMutators || []);
         document.getElementById("title-screen").classList.add("hidden");
         closeAllModals(true);
         renderAllUI();
@@ -18164,6 +18745,11 @@ function bindAllEvents() {
         break;
       case "buy-renovation":
         buyRenovation(btn.getAttribute("data-ren"));
+        if (document.getElementById("modal-upgrade").classList.contains("open")) renderUpgradeModal();
+        renderAllUI();
+        break;
+      case "buy-sanctum-renovation":
+        buySanctumRenovation(btn.getAttribute("data-ren"));
         if (document.getElementById("modal-upgrade").classList.contains("open")) renderUpgradeModal();
         renderAllUI();
         break;

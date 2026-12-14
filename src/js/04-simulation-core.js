@@ -385,6 +385,8 @@ function buildDefaultCampaignState(diffId) {
     tapTier: 1,
     barStaffHired: false,
     renovations: [],
+    sanctumRenovations: [],
+    sanctumHatchUsed: false,
     stageBuilt: false,
     blacksmithLv: 0,
     bsUnlock1Done: false,
@@ -447,6 +449,9 @@ function buildDefaultCampaignState(diffId) {
     shiftSpeed: 1,
     eventRushMult: 1.0,
     eventTipBonus: 0.0,
+    activeShiftMod: null,
+    originId: "innkeep",
+    mutators: [],
     lastEventId: null,
     lastEventWeek: 0,
     eventsThisWeek: 0,
@@ -488,8 +493,23 @@ function isFinaleMode(st = S) {
   return !!(st && st.week >= FINALE_WEEK && !st.endlessMode);
 }
 
-function createNewCampaignState(diffId) {
+function createNewCampaignState(diffId, originId = "innkeep", mutators = []) {
   const state = buildDefaultCampaignState(diffId);
+  state.originId = originId || "innkeep";
+  state.mutators = Array.isArray(mutators) ? mutators.slice() : [];
+  // Apply Barkeep Origin starting perks
+  if (state.originId === "innkeep") {
+    state.gold += 25;
+    state.pantry.hops = (state.pantry.hops || 0) + 3;
+  } else if (state.originId === "quartermaster") {
+    state.gold = Math.max(10, state.gold - 15);
+    state.pantry.hops = (state.pantry.hops || 0) + 4;
+  } else if (state.originId === "alchemist") {
+    state.gold = Math.max(10, state.gold - 10);
+    state.intel = (state.intel || 0) + 3;
+  } else if (state.originId === "outrider") {
+    state.gold = Math.max(10, state.gold - 15);
+  }
   S = state;
   hasLiveCampaign = true;
   midShiftSaveAccum = 0;
@@ -654,9 +674,14 @@ function migrateAndNormalizeState(raw) {
       ? TAPROOM_RENOVATIONS.slice(0, cnt).map(r => r.id)
       : [];
   }
+  if (!Array.isArray(m.sanctumRenovations)) m.sanctumRenovations = [];
+  m.sanctumHatchUsed = !!raw.sanctumHatchUsed;
   if (!m.shiftSpeed) m.shiftSpeed = 1;
   if (!m.eventRushMult) m.eventRushMult = 1.0;
   if (!m.eventTipBonus) m.eventTipBonus = 0.0;
+  if (m.activeShiftMod === undefined) m.activeShiftMod = null;
+  if (!m.originId) m.originId = "innkeep";
+  if (!Array.isArray(m.mutators)) m.mutators = [];
   if (m.eventsThisWeek === undefined) m.eventsThisWeek = 0;
   m.seenDispatches = Object.assign({}, raw.seenDispatches || {});
   m.barkeepGender = raw.barkeepGender === "female" ? "female" : "male";
@@ -991,11 +1016,87 @@ function toggleChalkboardItem(itemId) {
   if (openSlot >= 0) S.chalkboard[openSlot] = itemId;
   saveActiveRun();
 }
+function hasMutator(mutId, st = S) {
+  const s = st || S;
+  return !!(s && Array.isArray(s.mutators) && s.mutators.includes(mutId));
+}
+function getCurrentSeasonMod(wk = null) {
+  const w = wk !== null ? wk : (S ? (S.week || 1) : 1);
+  const sId = (typeof getGameSeasonId === "function") ? getGameSeasonId(w) : "spring";
+  return (typeof SEASON_MODIFIERS !== "undefined" && SEASON_MODIFIERS[sId]) ? SEASON_MODIFIERS[sId] : {
+    id: "spring", icon: "🌸", name: "Spring Thaw", shortDesc: "",
+    ingCostMult: 1, drinkTipMult: 1, foodTipMult: 1, allTipMult: 1,
+    vipChanceMult: 1, bandFeeMult: 1, xpMult: 1, forageBonus: 0, missionGoldMult: 1, soldierMult: 1
+  };
+}
+function getActiveShiftMod() {
+  if (!S || !S.activeShiftMod || typeof SHIFT_MODIFIERS === "undefined") return null;
+  return SHIFT_MODIFIERS.find(m => m.id === S.activeShiftMod) || null;
+}
+function rollDailyShiftMod() {
+  if (!S || isFinaleMode() || (S.week <= 1 && S.dayIdx < 3) || typeof SHIFT_MODIFIERS === "undefined") {
+    if (S) S.activeShiftMod = null;
+    return null;
+  }
+  if (S.dayIdx < 2 || Math.random() > 0.30) { S.activeShiftMod = null; return null; }
+  const elig = SHIFT_MODIFIERS.filter(m => (m.minTapLv || 1) <= (S.taproomLv || 1));
+  if (!elig.length) { S.activeShiftMod = null; return null; }
+  const pick = elig[Math.floor(Math.random() * elig.length)];
+  S.activeShiftMod = pick.id;
+  addLog(`${pick.icon} TODAY'S SHIFT: ${pick.name} (${pick.shortDesc})!`, "#ffe58f");
+  return pick;
+}
+function getEffectiveIngredientCost(idx) {
+  const base = (getDiff().ingCosts && getDiff().ingCosts[idx]) || 10;
+  const sMod = getCurrentSeasonMod();
+  const originMult = (S && S.originId === "quartermaster") ? 0.85 : 1.0;
+  return Math.max(1, Math.round(base * (sMod.ingCostMult || 1.0) * originMult));
+}
+function getHeroDisplayTitle(hero) {
+  if (!hero) return "";
+  if (hero.epithet) return `${hero.name}, ${hero.epithet}`;
+  return hero.name;
+}
+function checkHeroEpithet(hero, summaryLines = null) {
+  if (!hero || hero.epithet || typeof HERO_EPITHETS === "undefined") return false;
+  const wins = hero.missionsCompleted || 0;
+  if (wins < 3) return false;
+  const pool = hero.isVespera ? HERO_EPITHETS.Vespera : (HERO_EPITHETS[hero.clsId] || HERO_EPITHETS.Fighter);
+  const hash = (hero.name || "").split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+  hero.epithet = pool[hash % pool.length];
+  const msg = `🏅 VETERAN EPITHET EARNED: ${hero.name} is now known as "${hero.name}, ${hero.epithet}" (+3% Permanent Ops Odds)!`;
+  if (summaryLines) summaryLines.push(msg);
+  addLog(msg, "#ffe58f");
+  return true;
+}
+function getHeroSynergyBreakdown(hero, msn) {
+  const notes = [];
+  let bonus = 0;
+  if (!hero || !S) return { bonus, notes };
+  const wins = hero.missionsCompleted || 0;
+  if (wins >= 6 || hero.lv >= 8) { bonus += 6; notes.push("★ Legend +6%"); }
+  else if (wins >= 3 || hero.epithet) { bonus += 3; notes.push("🏅 Veteran +3%"); }
+  // Mounted Bond: Knights & Cavaliers ride stabled warhorses!
+  if ((hero.clsId === "Knight" || hero.clsId === "Cavalier") && S.stablesBuilt && Array.isArray(S.horses) && S.horses.length) {
+    const bestStars = Math.max(...S.horses.map(h => h.stars || 0));
+    if (bestStars >= 4.0) { bonus += 8; notes.push("🐎 4★+ Charger +8%"); }
+    else if (bestStars >= 3.0) { bonus += 5; notes.push("🐎 3★+ Mount +5%"); }
+  }
+  // Squad Camaraderie: shares a Trait with another idle/active comrade at the same station!
+  const allCrew = [...(S.guild || []), ...(S.society && S.society.active ? S.society.active : [])];
+  const comrade = allCrew.find(other => other && other.id !== hero.id && other.injuredDays === 0 && other.station === hero.station && (hero.traits || []).some(t => (other.traits || []).includes(t)));
+  if (comrade) { bonus += 4; notes.push(`🤝 Bond (${comrade.name.split(" ")[0]}) +4%`); }
+  // Fallen Resolve: Thornbound fight harder in Week 12 if a comrade fell!
+  if (isFinaleMode() && S.society && Array.isArray(S.society.fallen) && S.society.fallen.length > 0) {
+    bonus += 3; notes.push("🕯️ For the Fallen +3%");
+  }
+  return { bonus, notes };
+}
 function buyIngredient(ingId, qty = 1) {
   if (!S) return;
   const idx = INGREDIENTS.findIndex(g => g.id === ingId);
   if (idx < 0 || INGREDIENTS[idx].reqTapLv > S.taproomLv) return;
-  const unitCost = getDiff().ingCosts[idx];
+  const unitCost = getEffectiveIngredientCost(idx);
   const totalCost = unitCost * qty;
   if (S.gold < totalCost) {
     addLog(`Need ${totalCost}g to buy ${qty}× ${INGREDIENTS[idx].name}.`, "#ff9494");
@@ -1278,6 +1379,37 @@ function adjustSuspicion(delta, reason = "") {
 function hasRenovation(renId) {
   return !!(S && Array.isArray(S.renovations) && S.renovations.includes(renId));
 }
+function hasSanctumRenovation(renId) {
+  return !!(S && Array.isArray(S.sanctumRenovations) && S.sanctumRenovations.includes(renId));
+}
+function getSanctumCoupBonus(st = S) {
+  const s = st || S;
+  if (!s || !Array.isArray(s.sanctumRenovations) || typeof SANCTUM_RENOVATIONS === "undefined") return 0;
+  let sum = 0;
+  s.sanctumRenovations.forEach(id => {
+    const r = SANCTUM_RENOVATIONS.find(x => x.id === id);
+    if (r && r.coupBonus) sum += r.coupBonus;
+  });
+  return sum;
+}
+function buySanctumRenovation(renId) {
+  if (!S || S.phase !== "setup" || (S.taproomLv || 1) < 3 || typeof SANCTUM_RENOVATIONS === "undefined") return false;
+  const r = SANCTUM_RENOVATIONS.find(x => x.id === renId);
+  if (!r) return false;
+  if (!Array.isArray(S.sanctumRenovations)) S.sanctumRenovations = [];
+  if (S.sanctumRenovations.includes(r.id)) return false;
+  if (S.sanctumRenovations.length < (r.reqPieces || 0)) return false;
+  const cost = getUpgradePrice(r.cost);
+  if (S.gold < cost) return false;
+  S.gold -= cost;
+  S.sanctumRenovations.push(r.id);
+  window._sanctumCompKey = "";
+  SoundEngine.playSFX(S.sanctumRenovations.length === SANCTUM_RENOVATIONS.length ? "victory" : "society");
+  addLog(`🌹 Upgraded Upstairs Sanctum: ${r.name} (${r.perkTag} · ${S.sanctumRenovations.length}/${SANCTUM_RENOVATIONS.length})!`, "#e6a8ff");
+  if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
+  saveActiveRun();
+  return true;
+}
 function getRenovationTipBonus() {
   if (!S || !Array.isArray(S.renovations) || typeof TAPROOM_RENOVATIONS === "undefined") return 0;
   let sum = 0;
@@ -1340,6 +1472,9 @@ function buyRenovation(renId) {
     generateDailyBoard();
     generateWeeklyBoard();
     if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
+    if (newLv === 2 && hasMutator("shadow_ops")) {
+      adjustSuspicion(1, "Shadow Ops mutator heat at Renown II");
+    }
     if (newLv === 2 && typeof showTutorialPopup === "function") {
       showTutorialPopup("suspicion_patrols");
     }
@@ -1373,6 +1508,7 @@ function getStagePatienceDrainMult() {
     }
     if (isWeekendBandActive() && S.bookedBand === "lateshift") mult *= 0.70;
   }
+  if (hasMutator("high_stakes")) mult *= 1.15;
   return Math.max(0.35, mult);
 }
 
@@ -1467,6 +1603,8 @@ function spawnPatron(forceType = null) {
     }
   }
 
+  const sMod = getCurrentSeasonMod();
+  const shMod = getActiveShiftMod();
   const effSusp = S.endlessMode ? 0 : getEffectiveSuspicion();
   let soldierChance = 0;
   // Regime Soldiers & Officers only start patrolling inside the bar once you reach Tavern Renown III+!
@@ -1474,6 +1612,7 @@ function spawnPatron(forceType = null) {
     if (effSusp >= 7) soldierChance = 0.75;
     else if (effSusp >= 4) soldierChance = 0.45;
     else if (effSusp >= 2) soldierChance = 0.20;
+    soldierChance = Math.min(0.88, soldierChance * (sMod.soldierMult || 1.0) * (shMod ? (shMod.soldierMult || 1.0) : 1.0));
   }
 
   const isSoldier = forceType === "soldier" ? true : (forceType === "civilian" ? false : (Math.random() < soldierChance));
@@ -1499,6 +1638,7 @@ function spawnPatron(forceType = null) {
     const eligVips = (!hasVipNow && typeof VIP_REGULARS !== "undefined")
       ? VIP_REGULARS.filter(v => v.reqTapLv <= S.taproomLv)
       : [];
+    const vipRoll = Math.min(0.55, 0.16 * (sMod.vipChanceMult || 1.0) * (shMod ? (shMod.vipMult || 1.0) : 1.0) * (hasMutator("vip_rush") ? 2.0 : 1.0));
     if (unseenHooded.length && Math.random() < 0.08) {
       hoodedDef = unseenHooded[Math.floor(Math.random() * unseenHooded.length)];
       tier = Math.min(S.taproomLv, 4);
@@ -1507,7 +1647,7 @@ function spawnPatron(forceType = null) {
       basePatience = 24;
       baseSpeed = 0.96;
       if (S.room === "taproom") SoundEngine.playSFX("door_bell");
-    } else if (eligVips.length && Math.random() < 0.16) {
+    } else if (eligVips.length && Math.random() < vipRoll) {
       vipDef = eligVips[Math.floor(Math.random() * eligVips.length)];
       tier = vipDef.tier;
       assetKey = vipDef.assetKey;
@@ -1534,7 +1674,7 @@ function spawnPatron(forceType = null) {
     }
   }
 
-  const maxPatience = +(basePatience * getDiff().patienceMult).toFixed(1);
+  const maxPatience = +(basePatience * getDiff().patienceMult * (shMod ? (shMod.patienceMult || 1.0) : 1.0)).toFixed(1);
   const walkSpeed = 148 * baseSpeed * (isWeekendBandActive() && S.bookedBand === "highwater" ? 1.40 : 1.0);
   const footPt = getSeatFootPoint(seat) || { x: seat.seatX, y: seat.seatY };
   const path = findWaypointPath(MAP_COORDS.door.x, MAP_COORDS.door.y, seat.approachX, seat.approachY);
@@ -1895,14 +2035,20 @@ function completeServePatron(patron, quality, sourcePos = null) {
           if (S.bookedBand === "silverline") bandItemMult += 0.35;
         }
         const renTipMult = 1 + (typeof getRenovationTipBonus === "function" ? getRenovationTipBonus() : 0);
-        const cappedPct = Math.min(1.15, sweetBonus + pourBonus + streakBonus + lastCallBonus + vipBonus + (S.eventTipBonus || 0));
-        const rawTip = price * cappedPct * stageSizeMult * bandItemMult * renTipMult * diff.payoutMult;
+        const sModC = getCurrentSeasonMod();
+        const shModC = getActiveShiftMod();
+        const seasonTipMult = (sModC.allTipMult || 1.0) * (item.cat === "food" ? (sModC.foodTipMult || 1.0) : (sModC.drinkTipMult || 1.0));
+        const shiftTipAdd = (shModC ? (shModC.tipBonus || 0) : 0) + (hasMutator("high_stakes") ? 0.20 : 0);
+        const cappedPct = Math.min(1.25, sweetBonus + pourBonus + streakBonus + lastCallBonus + vipBonus + (S.eventTipBonus || 0) + shiftTipAdd);
+        const rawTip = price * cappedPct * stageSizeMult * bandItemMult * renTipMult * seasonTipMult * diff.payoutMult;
         if (rawTip >= 0.5) tipGold = Math.max(1, Math.round(rawTip));
       }
     }
 
     if (quality === "good" || quality === "perfect") {
-      let intelChance = (quality === "perfect" ? 0.45 : 0.22) + pDef.intelBonus;
+      const shModI = getActiveShiftMod();
+      const originIntelAdd = (S && S.originId === "alchemist") ? 0.10 : 0;
+      let intelChance = ((quality === "perfect" ? 0.45 : 0.22) + pDef.intelBonus + originIntelAdd) * (shModI ? (shModI.intelMult || 1.0) : 1.0);
       if (isWeekendBandActive() && (S.bookedBand === "velvet" || S.bookedBand === "cobalt_choir")) intelChance += (S.bookedBand === "cobalt_choir" ? 0.15 : 0.20);
       if (Math.random() < intelChance) {
         S.intel += 1;
@@ -2149,8 +2295,10 @@ function updateServiceShift(rawDt) {
       }
       const baseByLv = [0, 2.55, 2.10, 1.75, 1.45, 1.18][S.taproomLv] || 2.3;
       const staffMult = S.barStaffHired ? 0.50 : 1.0;
+      const shModSp = getActiveShiftMod();
+      const shiftSpMult = (shModSp ? (1 / Math.max(0.5, shModSp.spawnMult || 1.0)) : 1.0) * (hasMutator("vip_rush") ? 0.87 : 1.0);
       const jitter = 0.82 + Math.random() * 0.36;
-      S.spawnTimer = baseByLv * SPAWN_RATE_SCALE * staffMult * (S.eventRushMult || 1.0) * jitter;
+      S.spawnTimer = baseByLv * SPAWN_RATE_SCALE * staffMult * shiftSpMult * (S.eventRushMult || 1.0) * jitter;
     }
   }
 
@@ -2335,7 +2483,11 @@ function assignHeroStation(heroId, stationId) {
 
 function grantHeroXP(hero, xpGain) {
   if (!hero || xpGain <= 0) return false;
-  hero.xp = Math.min(XP_THRESHOLDS[10], (hero.xp || 0) + Math.round(xpGain));
+  let mult = (getCurrentSeasonMod().xpMult || 1.0) * (S && S.originId === "outrider" ? 1.10 : 1.0);
+  if (S && S.society && Array.isArray(S.society.active) && S.society.active.some(x => x && x.id === hero.id) && hasSanctumRenovation("sanctum_banner_altar")) {
+    mult *= 1.15;
+  }
+  hero.xp = Math.min(XP_THRESHOLDS[10], (hero.xp || 0) + Math.round(xpGain * mult));
   let leveled = false;
   while (hero.lv < 10 && hero.xp >= XP_THRESHOLDS[hero.lv + 1]) {
     hero.lv += 1;
@@ -2650,14 +2802,25 @@ function calcMissionOdds(hero, msn, useBriefing = false, prepOpts = null) {
     if (hasRelic("first_cobalt_rose") && isFinaleOp) relicOdds += 10;
   }
 
-  const raw = msn.baseRate + (hero.lv * 3) + Math.min(30, matches * 15) - (clashed ? 25 : 0) + bsBonus + diff.msnMod + briefBonus + mapBonus + relicOdds;
+  // Modular Sanctum Tactical Upgrades!
+  const isThornbound = !!(S && S.society && Array.isArray(S.society.active) && S.society.active.some(x => x && x.id === hero.id));
+  let sanctumOdds = 0;
+  if (isThornbound && hasSanctumRenovation("sanctum_armory")) sanctumOdds += 5;
+  if (isFinaleOp && hasSanctumRenovation("sanctum_war_table")) sanctumOdds += 6;
+  const sanctumCasMult = (hasSanctumRenovation("sanctum_apothecary") && (isThornbound || msn.days >= 3 || isFinaleOp)) ? 0.75 : 1.0;
+
+  // Hero Veteran Epithets, Mounted Bonds & Squad Camaraderie!
+  const syn = getHeroSynergyBreakdown(hero, msn);
+  const originMsnBonus = (S && S.originId === "outrider") ? 5 : 0;
+
+  const raw = msn.baseRate + (hero.lv * 3) + Math.min(30, matches * 15) - (clashed ? 25 : 0) + bsBonus + diff.msnMod + briefBonus + mapBonus + relicOdds + sanctumOdds + syn.bonus + originMsnBonus;
   // Real Life has NO 10% mercy floor — pure math down to 0%!
   const chance = Math.max(diff.realLifeRules ? 0 : 10, Math.min(diff.msnCap, Math.round(raw)));
   const baseCas = clashed ? (msn.casClash || 0) : (msn.casBase || 0);
   const draughtMult = prepDraught ? dCfg.riskMult : 1.0;
-  const casMult = draughtMult * relicCasMult;
+  const casMult = draughtMult * relicCasMult * sanctumCasMult;
   const casRate = Math.min(100, Math.round(baseCas * diff.casMult * casMult));
-  return { chance, matches, clashed, casRate };
+  return { chance, matches, clashed, casRate, bondNotes: syn.notes };
 }
 
 function dispatchMission(msnId, heroId, fromSociety = false, prepOpts = null) {
@@ -2678,7 +2841,8 @@ function dispatchMission(msnId, heroId, fromSociety = false, prepOpts = null) {
   const dCfg = getDraughtConfig();
   const useMap = !!(prepOpts && prepOpts.map && msn.baseRate < 100);
   const useDraught = dCfg.enabled && !!(prepOpts && prepOpts.draught && (msn.casBase > 0 || msn.casClash > 0));
-  const totalIntel = (msn.intelCost || 0) + (useMap ? 1 : 0);
+  const mapIntelCost = hasSanctumRenovation("sanctum_cipher_press") ? 0 : 1;
+  const totalIntel = (msn.intelCost || 0) + (useMap ? mapIntelCost : 0);
   const draughtIng = dCfg.ingId;
   if (S.intel < totalIntel) { addLog(`Need ${totalIntel} 🕵️ Whispered Intel to launch ${msn.title}${useMap ? " with Scout Map" : ""}.`, "#ff9494"); return; }
   const freeDraught = hasRelic("eternal_alembic");
@@ -2745,6 +2909,14 @@ function handleOperativeCasualty(hero, fromSociety, msn, odds, summaryLines) {
       hero.injuredDays = 1;
       const msg = `🛡️ COBALT-FORGED AEGIS SAVED ${hero.name}! The legendary shield deflected a fatal blow during ${msn.title}!`;
       summaryLines.push(msg); addLog(msg, "#66b8ff");
+      return "injured";
+    }
+    // Modular Sanctum Escape Trapdoor: rescues your FIRST Thornbound who would fall in action!
+    if (hasSanctumRenovation("sanctum_escape_rug") && !S.sanctumHatchUsed) {
+      S.sanctumHatchUsed = true;
+      hero.injuredDays = 1;
+      const msg = `🚪 SANCTUM ESCAPE HATCH SAVED ${hero.name}! They slipped through the hidden cellar tunnel during ${msn.title}!`;
+      summaryLines.push(msg); addLog(msg, "#e6a8ff");
       return "injured";
     }
     const idx = S.society.active.findIndex(x => x.id === hero.id);
@@ -2838,6 +3010,7 @@ function resolveCompletedMissions(summaryLines) {
       }
       if (legWin && qDef) {
         hero.missionsCompleted = (hero.missionsCompleted || 0) + 1;
+        checkHeroEpithet(hero, summaryLines);
         grantHeroXP(hero, m.stageIdx === 4 ? 120 : 45);
         if (m.stageIdx >= 4) {
           if (!S.legendary.completed.includes(qDef.artifactId)) S.legendary.completed.push(qDef.artifactId);
@@ -2889,6 +3062,7 @@ function resolveCompletedMissions(summaryLines) {
 
     if (win) {
       hero.missionsCompleted = (hero.missionsCompleted || 0) + 1;
+      checkHeroEpithet(hero, summaryLines);
       if (S.stats) S.stats.missionsWon += 1;
       if (typeof recordMetaStat === "function") {
         recordMetaStat("totalMissionsWon", 1);
@@ -2897,17 +3071,18 @@ function resolveCompletedMissions(summaryLines) {
       }
       let rewardTxt = "";
       if (m.kind === "forage") {
-        const qty = odds.matches >= 2 ? 2 : 1;
+        const springBonus = (getCurrentSeasonMod().forageBonus || 0);
+        const qty = (odds.matches >= 2 ? 2 : 1) + springBonus;
         S.pantry[m.ingReward] = (S.pantry[m.ingReward] || 0) + qty;
         const ingObj = INGREDIENTS.find(g => g.id === m.ingReward);
-        rewardTxt = `+${qty} ${ingObj ? ingObj.name : m.ingReward}`;
+        rewardTxt = `+${qty} ${ingObj ? ingObj.name : m.ingReward}${springBonus ? " (🌸 Spring!)" : ""}`;
         if (odds.matches >= 2) {
           const bonusG = Math.round(10 * diff.payoutMult);
           S.gold += bonusG; rewardTxt += `, +${bonusG}g`;
           if (typeof recordMetaStat === "function") recordMetaStat("totalGoldEarned", bonusG);
         }
       } else {
-        const g = Math.round((m.goldReward || 0) * diff.payoutMult);
+        const g = Math.round((m.goldReward || 0) * diff.payoutMult * (getCurrentSeasonMod().missionGoldMult || 1.0) * (hasMutator("shadow_ops") ? 1.25 : 1.0));
         if (g > 0) {
           S.gold += g; rewardTxt += `+${g}g `;
           if (typeof recordMetaStat === "function") recordMetaStat("totalGoldEarned", g);
@@ -3080,7 +3255,7 @@ function bookWeekendBand(bandId) {
   if (!S || !S.stageBuilt || S.bookedBand || S.dayIdx > 4) return;
   const band = BANDS.find(b => b.id === bandId);
   if (!band) return;
-  const fee = getUpgradePrice(band.fee);
+  const fee = Math.round(getUpgradePrice(band.fee) * (getCurrentSeasonMod().bandFeeMult || 1.0));
   if (S.gold < fee) { addLog(`Need ${fee}g to book ${band.name}.`, "#ff9494"); return; }
   S.gold -= fee;
   S.bookedBand = band.id;
@@ -3573,7 +3748,8 @@ function getKingdomInfluenceSummary(st, forcePreFinale = false) {
       relicStart += Math.min(10, s.intel * 2);
     }
     const secretBonus = Math.min(8, s.secrets ? (s.secrets.strangerCoupBonus || 0) : 0) + (s.secrets && s.secrets.candleVowUsed ? 4 : 0);
-    coupOdds = Math.min(82, Math.max(0, Math.round(p + relicStart + secretBonus)));
+    const sanctumBonus = getSanctumCoupBonus(s) + (hasMutator("shadow_ops", s) ? 4 : 0);
+    coupOdds = Math.min(85, Math.max(0, Math.round(p + relicStart + secretBonus + sanctumBonus)));
   }
   return { total: districts.length, readyCnt, stirCnt, fearCnt, freeCnt, mapBonus, coupOdds };
 }
@@ -3711,6 +3887,14 @@ function advanceToNextMorning() {
         S.pantry.hops = (S.pantry.hops || 0) + 1;
         addLog("🌿 Hanging Hop Bundles dried +1 Free Hops for the pantry!", "#72e698");
       }
+      if (hasSanctumRenovation("sanctum_hearth") && S.suspicion > 0) {
+        adjustSuspicion(-1, "Smokeless Signal Hearth kept attic meetings hidden");
+        addLog("🔥 Smokeless Signal Hearth cooled -1 Suspicion at Sunday dawn!", "#72e698");
+      }
+      if (hasSanctumRenovation("sanctum_cipher_press")) {
+        S.intel = (S.intel || 0) + 1;
+        addLog("🖨️ Sanctum Cipher Press forged +1 Whispered Intel!", "#92d8ff");
+      }
       if (S.guildUnlocked) checkLegendaryQuestTrigger();
       S.hotLeadWonThisWeek = false;
       // Real Life: Unpredictable Regime Crackdown / Garrison Inspection RNG (Wk 4+)
@@ -3728,6 +3912,11 @@ function advanceToNextMorning() {
 
   if (!isFinaleMode()) {
     if (S.guildUnlocked) generateDailyBoard();
+    rollDailyShiftMod();
+    if (!newWeek && S.dayIdx === 4 && hasSanctumRenovation("sanctum_cipher_press")) {
+      S.intel = (S.intel || 0) + 1;
+      addLog("🖨️ Sanctum Cipher Press intercepted Thursday dispatches (+1 Whispered Intel)!", "#92d8ff");
+    }
   } else {
     generateFinaleDayMissions();
   }
@@ -3776,7 +3965,7 @@ function getLowPantryRestockPlan(targetUnits = 5) {
     const cur = S.pantry[ingId] || 0;
     const buyQty = Math.max(0, targetUnits - cur);
     if (buyQty > 0) {
-      const unitCost = costs[idx] || 8;
+      const unitCost = getEffectiveIngredientCost(idx);
       items.push({ ingId, name: INGREDIENTS[idx].name, qty: buyQty, unitCost, cost: buyQty * unitCost });
       totalCost += buyQty * unitCost;
     }

@@ -805,7 +805,7 @@ function showGameOverModal(won, title, detail) {
           : "HIGH MARSHAL VAREK OVERTHROWN — ALL SIX DISTRICTS REJOICE!"));
     const subhead = goldenDawn
       ? "Noble houses rally peacefully beneath the lavender banner; bells ring from Millbrook to the Harbor."
-      : `After 12 relentless weeks of quiet poured tankards and midnight dispatches, The Cobalt Chicken (Lv.${S.taproomLv}) lit the spark that freed the realm.`;
+      : `After 12 relentless weeks of quiet poured tankards and midnight dispatches, The Cobalt Chicken (Renown ${S.taproomLv}) lit the spark that freed the realm.`;
     const lastBand = (S.bookedBand && typeof BANDS !== "undefined") ? BANDS.find(x => x.id === S.bookedBand) : null;
     const relicStrip = claimedDefs.length
       ? `<div class="herald-relics">${claimedDefs.map(q => `<span class="herald-relic-chip">${getRelicIconHTML(q.relicIdx, q.artifactIcon, 18)} <b>${q.artifactName}</b></span>`).join("")}</div>`
@@ -847,6 +847,7 @@ function showGameOverModal(won, title, detail) {
     ${fallenHTML}
     ${rlNote}
     <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <button class="btn cyan" id="btn-share-run" data-action="share-run-summary">📋 Copy Shareable Run Card</button>
       ${won ? `<button class="btn primary" data-action="enter-endless">👑 Continue in Liberated Endless Mode</button>` : ""}
       <button class="btn gold" data-action="gameover-return">Return to Title Screen</button>
     </div>
@@ -1093,10 +1094,10 @@ function renderInspectCard() {
     const h = ent.data;
     el.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-        <b style="color:${ent.kind === "society" ? "#ff9ebb" : "var(--gold)"};">Lv.${h.lv} ${h.name}</b>
+        <b style="color:${ent.kind === "society" ? "#ff9ebb" : "var(--gold)"};">${(h.missionsCompleted || 0) >= 6 || h.lv >= 8 ? "★ " : (h.epithet ? "🏅 " : "")}Lv.${h.lv} ${typeof getHeroDisplayTitle === "function" ? getHeroDisplayTitle(h) : h.name}</b>
         <button class="btn" style="padding:1px 5px;font-size:9.5px;" data-action="close-inspect">✕</button>
       </div>
-      <div style="color:var(--muted);margin-bottom:4px;">${h.clsId} • Station: <b>${h.station}</b> • ${h.xp}/${XP_THRESHOLDS[Math.min(10, h.lv + 1)]} XP</div>
+      <div style="color:var(--muted);margin-bottom:4px;">${h.clsId} • Station: <b>${h.station}</b> • ${h.xp}/${XP_THRESHOLDS[Math.min(10, h.lv + 1)]} XP • ${h.missionsCompleted || 0} Ops Won</div>
       <div>${h.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${h.weakness}</span></div>
     `;
   }
@@ -1189,7 +1190,7 @@ function renderTitleScreenUI() {
     const rawSave = safeGetStorage("year_of_thorns_active_run");
     const parsedSave = rawSave ? JSON.parse(rawSave) : null;
     window._titleSavedWeek = (parsedSave && typeof parsedSave.week === "number") ? parsedSave.week : null;
-    const savedSoc = !!(parsedSave && ((parsedSave.taproomLv || 1) >= 3 || (parsedSave.week || 1) >= 51 || parsedSave.endlessMode));
+    const savedSoc = !!(parsedSave && ((parsedSave.taproomLv || 1) >= 3 || (parsedSave.week || 1) >= FINALE_WEEK || parsedSave.endlessMode));
     const metaSoc = !!(META && ((META.achievements && META.achievements.sanctum_open) || Object.values(META.victories || {}).some(v => v > 0)));
     window._titleSocietyUnlocked = savedSoc || metaSoc;
     if (parsedSave) {
@@ -1243,6 +1244,45 @@ function renderTitleScreenUI() {
     const d = DIFFICULTIES[selectedDiffId] || DIFFICULTIES.normal;
     detailBox.innerHTML = `<div style="font-weight:700;color:var(--gold);margin-bottom:2px;">${d.name} — ${d.subtitle}</div><div>${d.desc}</div>`;
   }
+  const origList = document.getElementById("origin-list");
+  if (origList && typeof BARKEEP_ORIGINS !== "undefined") {
+    if (!window._selectedOriginId) window._selectedOriginId = "innkeep";
+    const shortLabels = { innkeep: "Innkeep", quartermaster: "Quartermaster", alchemist: "Alchemist", outrider: "Outrider" };
+    const curOrig = BARKEEP_ORIGINS.find(o => o.id === window._selectedOriginId) || BARKEEP_ORIGINS[0];
+    const noteEl = document.getElementById("origin-perk-note");
+    if (noteEl && curOrig) noteEl.textContent = curOrig.short;
+    origList.innerHTML = BARKEEP_ORIGINS.map(o => {
+      const sel = window._selectedOriginId === o.id;
+      return `<button type="button" class="btn sm ${sel ? "gold active" : ""}" data-action="select-origin" data-origin="${o.id}" title="${o.desc}" style="padding:3px 5px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${o.icon} ${shortLabels[o.id] || o.name}</button>`;
+    }).join("");
+  }
+  const mutList = document.getElementById("mutator-list");
+  if (mutList && typeof CAMPAIGN_MUTATORS !== "undefined") {
+    if (!Array.isArray(window._selectedMutators)) window._selectedMutators = [];
+    const shortMuts = { vip_rush: "VIPs", shadow_ops: "Shadow", high_stakes: "Stakes" };
+    mutList.innerHTML = CAMPAIGN_MUTATORS.map(mt => {
+      const on = window._selectedMutators.includes(mt.id);
+      return `<button type="button" class="btn sm ${on ? "society active" : ""}" data-action="toggle-mutator" data-mut="${mt.id}" title="${mt.desc}" style="padding:3px 4px;font-size:9.5px;white-space:nowrap;">${on ? "✓" : mt.icon} ${shortMuts[mt.id] || mt.name}</button>`;
+    }).join("");
+  }
+}
+
+function buildShareableRunCard() {
+  if (!S) return "The Year of Thorns — Campaign Complete!";
+  const st = S.stats || {};
+  const won = S.phase === "victory" || S.endlessMode;
+  const orig = (typeof BARKEEP_ORIGINS !== "undefined" && BARKEEP_ORIGINS.find(o => o.id === S.originId)) || { icon: "🍺", name: "Honest Innkeep" };
+  const mutStr = (S.mutators && S.mutators.length) ? ` | Mutators: ${S.mutators.join(", ")}` : "";
+  const fallenCnt = (S.society && S.society.fallen) ? S.society.fallen.length : 0;
+  const relics = (S.legendary && S.legendary.completed) ? S.legendary.completed.length : 0;
+  return [
+    `🌹 THE YEAR OF THORNS — ${won ? "🏆 REALM LIBERATED!" : "🕯️ CAMPAIGN ENDED"}`,
+    `⚔️ ${getDiff().name} · ${orig.icon} ${orig.name}${mutStr}`,
+    `📅 Wk ${S.week}/12 · Renown ${S.taproomLv} (${(S.renovations || []).length}/18 Taproom · ${(S.sanctumRenovations || []).length}/8 Sanctum)`,
+    `🍺 ${st.totalServed || 0} Served (${st.totalPerfects || 0} Perfect, ×${st.bestStreak || 0} Streak) · 💰 ${(st.totalGoldEarned || 0).toLocaleString()}g`,
+    `🛡️ ${st.missionsWon || 0} Ops Won · 🌹 Coup ${S.endgame ? S.endgame.overthrowProb : 0}% · 🕯️ ${fallenCnt} Fallen · ✨ ${relics} Relic${relics === 1 ? "" : "s"}`,
+    `🔗 https://adamdeveaney.github.io/the-year-of-thorns/`
+  ].join("\n");
 }
 
 function setTitlePanelView(viewName) {
@@ -1487,11 +1527,16 @@ function renderHUD(force = false) {
     } else if (swillSt.servingSwillNow) {
       stTxt.innerHTML = `<b style="color:#ff8a6b;">⚠️ ${swillSt.shortMsg}</b>`;
     } else if (S.phase === "setup") {
+      const sModS = (typeof getCurrentSeasonMod === "function") ? getCurrentSeasonMod() : null;
+      const shModS = (typeof getActiveShiftMod === "function") ? getActiveShiftMod() : null;
+      const modTag = shModS
+        ? ` <span style="color:#ffe58f;">• ${shModS.icon} <b>${shModS.name}</b> (${shModS.shortDesc})</span>`
+        : (sModS && sModS.shortDesc ? ` <span style="color:#9ad8ff;">• ${sModS.icon} ${sModS.name}: ${sModS.shortDesc}</span>` : "");
       stTxt.innerHTML = S.endlessMode
         ? `<b style="color:#ffe58f;">👑 Liberated Freeplay (Wk ${S.week}):</b> Zero Regime pressure! Pour ales, host bands &amp; hunt remaining Legendary Relics.`
         : (S.guildUnlocked
-          ? `<b>12:00 PM Setup:</b> Curate Chalkboard, stock Pantry & dispatch Guild, then click <b>Open Tavern</b>.`
-          : `<b>12:00 PM Setup:</b> Curate your Chalkboard [M] & check Pantry stock, then click <b>Open Tavern</b> for your first shift.`);
+          ? `<b>12:00 PM Setup:</b> Curate Chalkboard, stock Pantry & dispatch Guild.${modTag}`
+          : `<b>12:00 PM Setup:</b> Curate Chalkboard [M] &amp; click <b>Open Tavern</b>.${modTag}`);
     } else if (S.phase === "service") {
       if (nextP) {
         const it = MENU_ITEMS.find(m => m.id === nextP.orderId);
@@ -1583,7 +1628,7 @@ function renderDeck() {
       : "";
     pantryEl.innerHTML = restockBtn + unlockedIngs.map(g => {
       const idx = INGREDIENTS.findIndex(x => x.id === g.id);
-      const cost = getDiff().ingCosts[idx];
+      const cost = (typeof getEffectiveIngredientCost === "function") ? getEffectiveIngredientCost(idx) : getDiff().ingCosts[idx];
       const qty = S.pantry[g.id] || 0;
       return `
         <div class="pantry-row">
@@ -1680,7 +1725,10 @@ function renderMenuModal() {
     const onBoard = S.chalkboard.includes(m.id);
     const priced = isItemPriced(m.id);
     const price = priced ? S.prices[m.id] : null;
-    const batchCost = m.ing.reduce((sum, id) => sum + getDiff().ingCosts[INGREDIENTS.findIndex(x => x.id === id)], 0);
+    const batchCost = m.ing.reduce((sum, id) => {
+      const ii = INGREDIENTS.findIndex(x => x.id === id);
+      return sum + (typeof getEffectiveIngredientCost === "function" ? getEffectiveIngredientCost(ii) : getDiff().ingCosts[ii]);
+    }, 0);
     const kr = S.knownReactions[m.id] || {};
     const histEntries = Object.entries(kr.history || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
     const hasCheap  = histEntries.some(([, em]) => em === "🤩");
@@ -1709,7 +1757,7 @@ function renderMenuModal() {
     const ingRowsHtml = m.ing.map(ingId => {
       const idx = INGREDIENTS.findIndex(x => x.id === ingId);
       const ingObj = INGREDIENTS[idx];
-      const cost = getDiff().ingCosts[idx];
+      const cost = (typeof getEffectiveIngredientCost === "function") ? getEffectiveIngredientCost(idx) : getDiff().ingCosts[idx];
       const haveQty = S.pantry[ingId] || 0;
       return `
         <div class="brew-stock-row">
@@ -1809,10 +1857,14 @@ function renderUpgradeModal() {
       </div>`;
   }
 
+  const sOwnedIds = Array.isArray(S.sanctumRenovations) ? S.sanctumRenovations : [];
+  const sAllPieces = (typeof SANCTUM_RENOVATIONS !== "undefined") ? SANCTUM_RENOVATIONS : [];
+  const sCoupBonus = (typeof getSanctumCoupBonus === "function") ? getSanctumCoupBonus(S) : 0;
   const tabsEl = document.getElementById("upgrade-tabs-bar");
   if (tabsEl) {
     tabsEl.innerHTML = `
       <button class="btn ${activeUpgradeTab === "pieces" ? "gold active" : ""}" data-action="upg-tab" data-tab="pieces">🔨 Taproom Pieces (${ownedCnt}/${totalPieces})</button>
+      <button class="btn ${activeUpgradeTab === "sanctum" ? "gold active" : ""}" data-action="upg-tab" data-tab="sanctum">🌹 Sanctum Pieces (${sOwnedIds.length}/${sAllPieces.length})</button>
       <button class="btn ${activeUpgradeTab === "wings" ? "gold active" : ""}" data-action="upg-tab" data-tab="wings">🏰 Wings, Taps &amp; Bar Staff</button>`;
   }
 
@@ -1875,6 +1927,46 @@ function renderUpgradeModal() {
               </div>
             </div>
             <button class="btn primary" data-action="buy-renovation" data-ren="${r.id}" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Piece (${cost}g)</button>`, prereq);
+      }
+    });
+  } else if (activeUpgradeTab === "sanctum") {
+    const sanctumUnlocked = (S.taproomLv || 1) >= 3;
+    sAllPieces.forEach(r => {
+      const isBuilt = sOwnedIds.includes(r.id);
+      const cost = getUpgradePrice(r.cost);
+      const perkPill = `<span class="ren-tip-tag" style="background:rgba(130,52,186,0.22);border-color:#b678f0;color:#621899;">${r.perkTag}</span>`;
+      const th = r.thumb || { x: 0.35, y: 0.35, w: 0.25, h: 0.25 };
+      const bgSizeX = Math.round(100 / Math.max(0.1, th.w));
+      const bgSizeY = Math.round(100 / Math.max(0.1, th.h));
+      const posX = Math.round((th.x / Math.max(0.01, 1 - th.w)) * 100);
+      const posY = Math.round((th.y / Math.max(0.01, 1 - th.h)) * 100);
+      const thumbHtml = `<div class="upg-thumb" style="background-image:url('Secret_Society_Room_Upgraded.jpg');background-size:${bgSizeX}% ${bgSizeY}%;background-position:${Math.min(100, Math.max(0, posX))}% ${Math.min(100, Math.max(0, posY))}%;background-repeat:no-repeat;" aria-label="${r.name}"></div>`;
+      if (isBuilt) {
+        builtCards.push(`
+          <div class="menu-card upg-card-built">
+            <div class="upg-thumb-row">
+              ${thumbHtml}
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;"><b>${r.icon} ${r.name}</b><span style="color:#1b6b36;font-weight:800;font-size:11.5px;">✓ BUILT</span></div>
+                <div class="p-muted" style="margin:2px 0;">${r.desc} ${perkPill}</div>
+              </div>
+            </div>
+          </div>`);
+      } else {
+        const need = r.reqPieces || 0;
+        let prereq = "";
+        if (!sanctumUnlocked) prereq = "Upstairs Sanctum unlocks at Tavern Renown III (9 Pieces or Secret Panel)";
+        else if (sOwnedIds.length < need) prereq = `${r.name} requires ${need} Sanctum Pieces (${sOwnedIds.length}/${need} built)`;
+        pushCard(`
+            <div class="upg-thumb-row">
+              ${thumbHtml}
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px;"><b>${r.icon} ${r.name}</b><b class="p-gold">${cost}g</b></div>
+                <div style="margin:2px 0 3px;"><span class="badge soc" style="font-size:10px;">${r.cat}</span> ${perkPill}</div>
+                <div class="p-muted" style="margin:2px 0 4px;">${r.desc}</div>
+              </div>
+            </div>
+            <button class="btn society" data-action="buy-sanctum-renovation" data-ren="${r.id}" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Outfit Sanctum (${cost}g)</button>`, prereq);
       }
     });
   } else {
@@ -2035,7 +2127,7 @@ function renderBandModal() {
   bandGrid.innerHTML = (S.bandOffers || []).map(id => {
     const b = BANDS.find(x => x.id === id);
     if (!b) return "";
-    const fee = getUpgradePrice(b.fee);
+    const fee = Math.round(getUpgradePrice(b.fee) * (typeof getCurrentSeasonMod === "function" ? (getCurrentSeasonMod().bandFeeMult || 1.0) : 1.0));
     const isBooked = S.bookedBand === b.id;
     const canBook = !S.bookedBand && S.dayIdx <= 4 && S.gold >= fee && !locked;
     const song = (typeof BAND_SONGS !== "undefined" && BAND_SONGS[b.id]) ? BAND_SONGS[b.id] : null;
@@ -2143,15 +2235,18 @@ function renderGuildModal() {
       <div class="menu-grid">
         ${S.guild.map(h => {
           const nextXP = h.lv < 10 ? XP_THRESHOLDS[h.lv + 1] : XP_THRESHOLDS[10];
-          const canInit = S.taproomLv >= 3 && h.lv >= 7 && !h.missionId && h.injuredDays === 0 && !S.society.initiatedThisWeek && S.society.active.length < 5;
+          const initCnt = S.society.initiatedCountThisWeek || (S.society.initiatedThisWeek ? 1 : 0);
+          const canInit = S.taproomLv >= 3 && h.lv >= 7 && !h.missionId && h.injuredDays === 0 && initCnt < 2 && S.society.active.length < 5;
           const varLbl = (typeof getHeroVariantLabel === "function") ? getHeroVariantLabel(h.assetKey) : "";
           const portrait = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(h) : "";
+          const dispName = (typeof getHeroDisplayTitle === "function") ? getHeroDisplayTitle(h) : h.name;
+          const vetStar = (h.missionsCompleted || 0) >= 6 || h.lv >= 8 ? "★ " : (h.epithet ? "🏅 " : "");
           return `
             <div class="menu-card">
               <div style="display:flex;gap:8px;align-items:center;">
-                ${portrait ? `<img src="${portrait}" alt="${h.name}" style="width:44px;height:44px;image-rendering:auto;border-radius:6px;border:1px solid #8a6434;background:#1b120b;flex-shrink:0;" />` : ""}
+                ${portrait ? `<img src="${portrait}" alt="${h.name}" style="width:44px;height:44px;image-rendering:auto;border-radius:6px;border:1px solid ${(h.missionsCompleted || 0) >= 6 || h.lv >= 8 ? "#f3c852" : "#8a6434"};background:#1b120b;flex-shrink:0;" />` : ""}
                 <div style="flex:1;min-width:0;">
-                  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;"><b>Lv.${h.lv} ${h.name} <span class="badge">${h.clsId || h.cls || "Operative"}</span>${varLbl ? ` <span class="badge" style="opacity:0.92;">${varLbl}</span>` : ""}</b><span style="color:#f0d7a8;font-weight:700;white-space:nowrap;flex-shrink:0;font-size:12px;">${h.xp}/${nextXP} XP</span></div>
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;"><b>${vetStar}Lv.${h.lv} ${dispName} <span class="badge">${h.clsId || h.cls || "Operative"}</span>${varLbl ? ` <span class="badge" style="opacity:0.92;">${varLbl}</span>` : ""}</b><span style="color:#f0d7a8;font-weight:700;white-space:nowrap;flex-shrink:0;font-size:12px;">${h.xp}/${nextXP} XP</span></div>
                   <div style="margin:4px 0;">${h.traits.map(renderTraitBadge).join(" ")} <span class="badge weak">Weak: ${h.weakness}</span></div>
                   <div class="hero-bio-line">"${typeof getHeroBio === "function" ? getHeroBio(h) : ""}"</div>
                 </div>
@@ -2321,13 +2416,14 @@ function renderGuildModal() {
               ${portrait ? `<img src="${portrait}" alt="${hero.name}" class="msn-hero-portrait" />` : ""}
               <div class="msn-hero-info">
                 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">
-                  <b style="font-size:12px;color:#fff4d6;">${chosen.isSoc ? "🌹 " : ""}${hero.name} <span style="font-weight:600;color:#bfa686;">Lv.${hero.lv} ${hero.clsId}</span></b>
+                  <b style="font-size:12px;color:#fff4d6;">${chosen.isSoc ? "🌹 " : ""}${typeof getHeroDisplayTitle === "function" ? getHeroDisplayTitle(hero) : hero.name} <span style="font-weight:600;color:#bfa686;">Lv.${hero.lv} ${hero.clsId}</span></b>
                   <span style="font-size:11.5px;font-weight:800;color:${winColor};">${odds.chance}% Win</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#cbb696;margin-top:1px;">
                   <span>${odds.matches === 2 ? "★ Perfect Trait Match" : (odds.matches === 1 ? "✓ Partial Trait Match" : "No Trait Match")}${odds.clashed ? " · ⚠️ Hazard Clash!" : ""}</span>
                   <span style="color:${odds.casRate > 0 ? "#ff9c9c" : "#8ae6a5"};font-weight:700;">${odds.casRate}% Risk</span>
                 </div>
+                ${(odds.bondNotes && odds.bondNotes.length) ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;">${odds.bondNotes.map(n => `<span class="msn-pill good" style="font-size:9.5px;padding:1px 5px;">${n}</span>`).join("")}</div>` : ""}
                 <div class="msn-odds-bar"><div class="msn-odds-fill" style="width:${odds.chance}%;background:${winColor};"></div></div>
               </div>
             </div>
@@ -2345,7 +2441,7 @@ function renderGuildModal() {
 
           <div class="msn-prep-row">
             <div class="msn-prep-group">
-              ${m.baseRate < 100 ? `<button type="button" class="msn-prep-btn ${prep.map ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="map" ${!canMap ? "disabled" : ""} title="Spend +1 Intel for +${diff.realLifeRules ? 8 : 10}% Win Chance">🗺️ Map +${diff.realLifeRules ? 8 : 10}% (1🕵️)</button>` : ""}
+              ${m.baseRate < 100 ? `<button type="button" class="msn-prep-btn ${prep.map ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="map" ${!canMap ? "disabled" : ""} title="Spend +${(typeof hasSanctumRenovation === "function" && hasSanctumRenovation("sanctum_cipher_press")) ? "0 (Cipher Press!)" : "1"} Intel for +${diff.realLifeRules ? 8 : 10}% Win Chance">🗺️ Map +${diff.realLifeRules ? 8 : 10}% (${(typeof hasSanctumRenovation === "function" && hasSanctumRenovation("sanctum_cipher_press")) ? "FREE" : "1🕵️"})</button>` : ""}
               ${(dCfg.enabled && (m.casBase > 0 || m.casClash > 0)) ? `<button type="button" class="msn-prep-btn ${prep.draught ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="draught" ${!canDraught ? "disabled" : ""} title="${draughtTitle}">🧪 ${freeDraught ? `Free Draught -${dCfg.riskPct}% (Alembic)` : `Draught -${dCfg.riskPct}% Risk (${draughtCostStr})`}</button>` : ""}
             </div>
             <button class="btn primary sm" data-action="dispatch-msn" data-msn="${m.id}" ${!canDispatch ? "disabled" : ""}>Dispatch ${chosen ? hero.name.split(" ")[0] : ""} →</button>
@@ -3048,8 +3144,31 @@ function bindAllEvents() {
         renderTitleScreenUI();
         break;
       }
+      case "select-origin": {
+        window._selectedOriginId = btn.getAttribute("data-origin") || "innkeep";
+        renderTitleScreenUI();
+        break;
+      }
+      case "toggle-mutator": {
+        const mId = btn.getAttribute("data-mut");
+        if (!Array.isArray(window._selectedMutators)) window._selectedMutators = [];
+        const ix = window._selectedMutators.indexOf(mId);
+        if (ix >= 0) window._selectedMutators.splice(ix, 1);
+        else if (mId) window._selectedMutators.push(mId);
+        renderTitleScreenUI();
+        break;
+      }
+      case "share-run-summary": {
+        const txt = buildShareableRunCard();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).catch(() => {});
+        }
+        btn.textContent = "✓ Copied Run Card!";
+        setTimeout(() => { btn.textContent = "📋 Copy Shareable Run Card"; }, 2200);
+        break;
+      }
       case "start-campaign": {
-        createNewCampaignState(selectedDiffId);
+        createNewCampaignState(selectedDiffId, window._selectedOriginId || "innkeep", window._selectedMutators || []);
         document.getElementById("title-screen").classList.add("hidden");
         closeAllModals(true);
         renderAllUI();
@@ -3164,6 +3283,11 @@ function bindAllEvents() {
         break;
       case "buy-renovation":
         buyRenovation(btn.getAttribute("data-ren"));
+        if (document.getElementById("modal-upgrade").classList.contains("open")) renderUpgradeModal();
+        renderAllUI();
+        break;
+      case "buy-sanctum-renovation":
+        buySanctumRenovation(btn.getAttribute("data-ren"));
         if (document.getElementById("modal-upgrade").classList.contains("open")) renderUpgradeModal();
         renderAllUI();
         break;

@@ -345,6 +345,99 @@ const TAPROOM_RENOVATION_DRAW_ORDER = [
   "iron_lanterns", "booth_lantern", "velvet_booth", "twin_chandeliers"
 ];
 
+/* ============================================================================
+   8 PIECE-BY-PIECE MODULAR UPSTAIRS SANCTUM RENOVATIONS
+   Each piece visibly composites its pixel-aligned zone from Secret_Society_Room_Upgraded.jpg
+   onto the crisp base Secret_Society_Room.png while granting late-game Coup, Intel & safety perks!
+   ============================================================================ */
+const SANCTUM_RENOVATIONS = [
+  {
+    id: "sanctum_hearth", name: "Smokeless Signal Hearth", cat: "Cover", icon: "🔥",
+    cost: 180, reqPieces: 0, coupBonus: 0,
+    perkTag: "-1 Suspicion Every Sunday",
+    desc: "Fits the attic woodstove with a smokeless copper flue & brass fittings — cools -1 Suspicion every Sunday morning.",
+    thumb: { x: 0.00, y: 0.42, w: 0.14, h: 0.36 },
+    regions: [
+      { kind: "rect", x: 0, y: 92, w: 94, h: 266, f: 10 }
+    ]
+  },
+  {
+    id: "sanctum_cipher_press", name: "Forged Cipher & Passport Press", cat: "Intelligence", icon: "🖨️",
+    cost: 240, reqPieces: 0, coupBonus: 0,
+    perkTag: "+1 Intel Sun & Thu · Free Maps",
+    desc: "Installs a green banker's lamp, forged-seal press & pinned map — yields +1 free Intel every Sunday & Thursday and makes Scout Maps FREE!",
+    thumb: { x: 0.07, y: 0.40, w: 0.16, h: 0.32 },
+    regions: [
+      { kind: "rect", x: 84, y: 186, w: 122, h: 142, f: 10 }
+    ]
+  },
+  {
+    id: "sanctum_drapes_chandelier", name: "Cobalt Blackout Drapes & Chandelier", cat: "Secrecy", icon: "🕯️",
+    cost: 280, reqPieces: 1, coupBonus: 4,
+    perkTag: "+4% Starting Coup · Shielded Windows",
+    desc: "Hangs heavy royal-cobalt blackout curtains & a glowing wrought-iron chandelier to hide late-night war councils.",
+    thumb: { x: 0.42, y: 0.10, w: 0.18, h: 0.28 },
+    regions: [
+      { kind: "rect", x: 84, y: 86, w: 108, h: 106, f: 10 },
+      { kind: "rect", x: 244, y: 86, w: 138, h: 170, f: 10 },
+      { kind: "rect", x: 422, y: 58, w: 124, h: 156, f: 12 }
+    ]
+  },
+  {
+    id: "sanctum_armory", name: "Thornbound Armory & Archive", cat: "Tactical", icon: "⚔️",
+    cost: 340, reqPieces: 2, coupBonus: 0,
+    perkTag: "+5% Thornbound Mission & Coup Odds",
+    desc: "Stocks the back alcove with steel blades, crossbows, cobalt shields & indexed garrison dossiers (+5% odds for all Thornbound).",
+    thumb: { x: 0.54, y: 0.25, w: 0.16, h: 0.32 },
+    regions: [
+      { kind: "rect", x: 446, y: 158, w: 106, h: 92, f: 8 },
+      { kind: "rect", x: 540, y: 118, w: 118, h: 146, f: 10 }
+    ]
+  },
+  {
+    id: "sanctum_banner_altar", name: "Gilded Petal & Thorn Banner & Altar", cat: "Morale", icon: "🌹",
+    cost: 360, reqPieces: 2, coupBonus: 5,
+    perkTag: "+5% Starting Coup · +15% Thornbound XP",
+    desc: "Replaces the tattered banner with a royal-cobalt & gold tapestry and lines the memorial bench in velvet (+15% XP for Thornbound).",
+    thumb: { x: 0.70, y: 0.12, w: 0.18, h: 0.36 },
+    regions: [
+      { kind: "rect", x: 676, y: 58, w: 188, h: 148, f: 10 },
+      { kind: "rect", x: 650, y: 196, w: 184, h: 118, f: 10 }
+    ]
+  },
+  {
+    id: "sanctum_apothecary", name: "Master Apothecary Cabinet", cat: "Survival", icon: "⚗️",
+    cost: 380, reqPieces: 3, coupBonus: 0,
+    perkTag: "-25% Thornbound & Weekly Casualty Risk",
+    desc: "Packs the east cabinet with glowing antidotes, cobalt tonics & brass scales — slashes casualty risk by 25% on high-stakes ops.",
+    thumb: { x: 0.86, y: 0.32, w: 0.14, h: 0.36 },
+    regions: [
+      { kind: "rect", x: 858, y: 156, w: 102, h: 186, f: 10 }
+    ]
+  },
+  {
+    id: "sanctum_escape_rug", name: "Royal Council Rug & Escape Trapdoor", cat: "Extraction", icon: "🚪",
+    cost: 420, reqPieces: 4, coupBonus: 3,
+    perkTag: "+3% Coup · Escape Hatch Saves 1st Fallen!",
+    desc: "Lays a royal-cobalt council carpet and cuts a flush iron-hinged escape hatch — rescues your FIRST Thornbound who would fall in action!",
+    thumb: { x: 0.08, y: 0.74, w: 0.22, h: 0.24 },
+    regions: [
+      { kind: "rect", x: 86, y: 344, w: 180, h: 86, f: 10 },
+      { kind: "poly", pts: [[248,354],[335,326],[628,326],[718,364],[480,446]], f: 12 }
+    ]
+  },
+  {
+    id: "sanctum_war_table", name: "Encrypted Tactical War Table", cat: "Command", icon: "🗺️",
+    cost: 520, reqPieces: 5, coupBonus: 8,
+    perkTag: "+8% Starting Coup · +6% Finale Op Odds",
+    desc: "Unrolls Ironspire battle charts, brass dividers & tactical pins around the Cobalt Rose — massive endgame Coup command boost!",
+    thumb: { x: 0.36, y: 0.56, w: 0.28, h: 0.26 },
+    regions: [
+      { kind: "poly", pts: [[342,276],[410,256],[550,256],[618,276],[618,326],[550,350],[410,350],[342,326]], f: 8 }
+    ]
+  }
+];
+
 // iconIdx matches exact 4x8 grid in Items_UI.png (row * 8 + col)
 const INGREDIENTS = [
   { id: "hops",    name: "Hops",             reqTapLv: 1, iconIdx: 12, emoji: "🌿" },
@@ -1399,4 +1492,74 @@ const SECRET_MEDALS = [
   { id: "lucky_rooster",     icon: "🐓", name: "Lucky Rooster",          desc: "Made the Cobalt Chicken courtyard sign crow five times!" },
   { id: "hearthstone_stash", icon: "🪨", name: "Innkeeper's Heirloom",   desc: "Found the hidden coin pouch behind the loose hearthstone." },
   { id: "candle_vow",        icon: "🕯️", name: "In Their Memory",        desc: "Honored a fallen operative's candle before launching the Coup." }
+];
+
+/* ============================================================================
+   SEASONAL GAMEPLAY MODIFIERS (3 WEEKS EACH) & DAILY SHIFT EVENTS
+   ============================================================================ */
+const SEASON_MODIFIERS = {
+  spring: {
+    id: "spring", icon: "🌸", name: "Spring Thaw",
+    shortDesc: "+1 Forage Yield · +10% Hero XP",
+    ingCostMult: 1.0, drinkTipMult: 1.0, foodTipMult: 1.0, allTipMult: 1.0,
+    vipChanceMult: 1.0, bandFeeMult: 1.0, xpMult: 1.10, forageBonus: 1, missionGoldMult: 1.0, soldierMult: 1.0
+  },
+  summer: {
+    id: "summer", icon: "☀️", name: "Summer Fair",
+    shortDesc: "+35% VIPs · +15% Tips · -15% Band Fees",
+    ingCostMult: 1.0, drinkTipMult: 1.0, foodTipMult: 1.0, allTipMult: 1.15,
+    vipChanceMult: 1.35, bandFeeMult: 0.85, xpMult: 1.0, forageBonus: 0, missionGoldMult: 1.0, soldierMult: 1.0
+  },
+  autumn: {
+    id: "autumn", icon: "🍂", name: "Autumn Harvest",
+    shortDesc: "-20% Pantry Costs · +20% Drink Tips",
+    ingCostMult: 0.80, drinkTipMult: 1.20, foodTipMult: 1.0, allTipMult: 1.0,
+    vipChanceMult: 1.0, bandFeeMult: 1.0, xpMult: 1.0, forageBonus: 0, missionGoldMult: 1.0, soldierMult: 1.0
+  },
+  winter: {
+    id: "winter", icon: "❄️", name: "Winter Siege",
+    shortDesc: "+25% Hot Food Tips · +10% Mission Gold",
+    ingCostMult: 1.0, drinkTipMult: 1.0, foodTipMult: 1.25, allTipMult: 1.0,
+    vipChanceMult: 1.0, bandFeeMult: 1.0, xpMult: 1.0, forageBonus: 0, missionGoldMult: 1.10, soldierMult: 1.10
+  }
+};
+
+const SHIFT_MODIFIERS = [
+  { id: "market_fair",     icon: "🎪", name: "Market Fair Day",   shortDesc: "+25% Guest Traffic · +20% Tips",        minTapLv: 1, spawnMult: 1.25, tipBonus: 0.20, patienceMult: 1.00, vipMult: 1.15, intelMult: 1.0, soldierMult: 1.0 },
+  { id: "storm_night",     icon: "🌧️", name: "Timberline Storm",  shortDesc: "+20% Patience · +15% Cozy Tips",        minTapLv: 1, spawnMult: 0.95, tipBonus: 0.15, patienceMult: 1.20, vipMult: 1.00, intelMult: 1.15, soldierMult: 0.85 },
+  { id: "noble_caravan",   icon: "🍷", name: "Noble Caravan",     shortDesc: "2× VIP Chance · High-Tier Guests",      minTapLv: 2, spawnMult: 1.10, tipBonus: 0.15, patienceMult: 1.00, vipMult: 2.00, intelMult: 1.15, soldierMult: 1.0 },
+  { id: "garrison_curfew", icon: "🛡️", name: "Garrison Curfew",   shortDesc: "2× Intel on Perfects · Extra Patrols",  minTapLv: 3, spawnMult: 0.88, tipBonus: 0.05, patienceMult: 0.95, vipMult: 0.80, intelMult: 2.00, soldierMult: 1.35 }
+];
+
+/* ============================================================================
+   HERO VETERAN EPITHETS (EARNED AT 3+ WINS -> +3% ODDS; 6+ WINS / LV.8+ -> +6% LEGEND!)
+   ============================================================================ */
+const HERO_EPITHETS = {
+  Vespera:    ["Rose of the Outskirts"],
+  Assassin:   ["the Unseen", "Nightblade", "Ghost-Step", "Quiet Dagger"],
+  Archer:     ["Longshot", "Hawkeye", "Silver-Fletch", "Ridgewatcher"],
+  Fighter:    ["Ironhand", "the Unbroken", "Hearthguard", "Shieldbreaker"],
+  Alchemist:  ["Cobalt-Thumb", "Ash-Brewer", "the Distiller", "Vial-Keeper"],
+  Bard:       ["Silver-Tongue", "Dawn-Singer", "the Balladeer", "Velvet-Voice"],
+  Knight:     ["Oathkeeper", "the Steadfast", "Steel-Vow", "Beacon-Shield"],
+  Cavalier:   ["Stormrider", "Swiftspur", "Outrider Prime", "Wind-Lancer"],
+  Nightwatch: ["Lantern-Bane", "Bell-Breaker", "the Watchful", "Dusk-Warden"],
+  Smith:      ["Anvil-Born", "Ember-Arm", "Cobalt-Forger", "Iron-Heart"],
+  Professor:  ["Cipher-Mind", "the Archivist", "Ink-Master", "Tactician"]
+};
+
+/* ============================================================================
+   BARKEEP ORIGINS & OPTIONAL REPLAYABILITY MUTATORS (NEW CAMPAIGN SETUP)
+   ============================================================================ */
+const BARKEEP_ORIGINS = [
+  { id: "innkeep",       icon: "🍺", name: "Honest Innkeep",       short: "+25g · +3 Hops",            desc: "Classic start: +25g bonus coin & +3 extra Hops stocked in the cellar." },
+  { id: "quartermaster", icon: "📦", name: "Quartermaster",        short: "-15% Pantry · +4 Hops",     desc: "Supply-line savvy: -15% ingredient prices all run & +4 starting Hops (-15g start)." },
+  { id: "alchemist",     icon: "⚗️", name: "Exiled Alchemist",     short: "+3 Intel · +10% Intel Rate",desc: "Sharp ear for secrets: +3 starting Intel & +10% Intel chance on pours (-10g start)." },
+  { id: "outrider",      icon: "⚔️", name: "Retired Outrider",     short: "+5% Ops Odds · +10% XP",    desc: "Field veteran: +5% mission success & +10% Hero XP all campaign (-15g start)." }
+];
+
+const CAMPAIGN_MUTATORS = [
+  { id: "vip_rush",      icon: "⭐", name: "VIP Rush",       desc: "2× VIP Regulars & +15% faster guest waves." },
+  { id: "shadow_ops",    icon: "🕵️", name: "Shadow Ops",     desc: "+25% Mission Gold & +4% Coup, but +1 Susp at Renown II." },
+  { id: "high_stakes",   icon: "🔥", name: "High Stakes",    desc: "+20% Tips, but patron patience drains 15% faster." }
 ];

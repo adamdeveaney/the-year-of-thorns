@@ -1624,10 +1624,91 @@ function drawCourtyardScene(ctx, dt = 0.016) {
   ctx.restore();
 }
 
+let _sanctumCompCanvas = null;
+let _sanctumMaskCanvas = null;
+let _sanctumPatchCanvas = null;
+window._sanctumCompKey = "";
+
+function getModularSanctumCanvas() {
+  const baseImg = LOADED_ASSETS.Secret_Society_Room;
+  if (!baseImg) return null;
+  const owned = (S && Array.isArray(S.sanctumRenovations)) ? S.sanctumRenovations : [];
+  if (!owned.length || typeof SANCTUM_RENOVATIONS === "undefined") return baseImg;
+  const upgImg = LOADED_ASSETS.Secret_Society_Room_Upgraded;
+  if (!upgImg) return baseImg;
+
+  const key = owned.slice().sort().join(",") + "|1";
+  if (_sanctumCompCanvas && window._sanctumCompKey === key) return _sanctumCompCanvas;
+
+  const CW = 1920, CH = 900;
+  if (!_sanctumCompCanvas) {
+    _sanctumCompCanvas = document.createElement("canvas");
+    _sanctumCompCanvas.width = CW; _sanctumCompCanvas.height = CH;
+    _sanctumMaskCanvas = document.createElement("canvas");
+    _sanctumMaskCanvas.width = CW; _sanctumMaskCanvas.height = CH;
+    _sanctumPatchCanvas = document.createElement("canvas");
+    _sanctumPatchCanvas.width = CW; _sanctumPatchCanvas.height = CH;
+  }
+
+  const cctx = _sanctumCompCanvas.getContext("2d");
+  const mctx = _sanctumMaskCanvas.getContext("2d");
+  const pctx = _sanctumPatchCanvas.getContext("2d");
+
+  cctx.imageSmoothingEnabled = true; cctx.imageSmoothingQuality = "high";
+  cctx.clearRect(0, 0, CW, CH);
+  cctx.drawImage(baseImg, 0, 0, CW, CH);
+
+  const sx = CW / 960, sy = CH / 450;
+  SANCTUM_RENOVATIONS.forEach(ren => {
+    if (!owned.includes(ren.id)) return;
+    (ren.regions || []).forEach(reg => {
+      mctx.save();
+      mctx.clearRect(0, 0, CW, CH);
+      mctx.fillStyle = "#ffffff";
+      mctx.filter = `blur(${Math.max(4, Math.round((reg.f || 10) * 0.9))}px)`;
+      if (reg.kind === "poly" && Array.isArray(reg.pts)) {
+        mctx.beginPath();
+        reg.pts.forEach((pt, idx) => {
+          if (idx === 0) mctx.moveTo(pt[0] * sx, pt[1] * sy);
+          else mctx.lineTo(pt[0] * sx, pt[1] * sy);
+        });
+        mctx.closePath();
+        mctx.fill();
+      } else {
+        const pad = Math.max(3, Math.round((reg.f || 10) * 0.5));
+        const rx = (reg.x + pad) * sx, ry = (reg.y + pad) * sy;
+        const rw = Math.max(4, (reg.w - pad * 2) * sx), rh = Math.max(4, (reg.h - pad * 2) * sy);
+        const rad = Math.max(6, (reg.f || 10) * 1.4);
+        mctx.beginPath();
+        if (mctx.roundRect) mctx.roundRect(rx, ry, rw, rh, rad);
+        else mctx.rect(rx, ry, rw, rh);
+        mctx.fill();
+      }
+      mctx.restore();
+
+      pctx.save();
+      pctx.globalCompositeOperation = "source-over";
+      pctx.clearRect(0, 0, CW, CH);
+      pctx.drawImage(_sanctumMaskCanvas, 0, 0);
+      pctx.globalCompositeOperation = "source-in";
+      pctx.imageSmoothingEnabled = true; pctx.imageSmoothingQuality = "high";
+      pctx.drawImage(upgImg, 0, 0, CW, CH);
+      pctx.restore();
+
+      cctx.drawImage(_sanctumPatchCanvas, 0, 0);
+    });
+  });
+
+  window._sanctumCompKey = key;
+  return _sanctumCompCanvas;
+}
+
 function drawSanctumScene(ctx) {
   if (typeof ensureAssetLoaded === "function") {
     ensureAssetLoaded("Secret_Society_Room");
+    ensureAssetLoaded("Secret_Society_Room_Upgraded");
     ensureAssetLoaded("Sanctum_Table");
+    ensureAssetLoaded("Sanctum_Table_Upgraded");
     ensureAssetLoaded("Sanctum_ChairBacks");
     // Ensure ALL seated Inner Circle Council hero sprite sheets load immediately (zero fallback boxes!)
     if (S && S.society && Array.isArray(S.society.active)) {
@@ -1638,7 +1719,7 @@ function drawSanctumScene(ctx) {
       });
     }
   }
-  const bg = LOADED_ASSETS.Secret_Society_Room;
+  const bg = getModularSanctumCanvas();
   const now = performance.now() * 0.001;
 
   if (bg) {
@@ -1684,13 +1765,16 @@ function drawSanctumScene(ctx) {
   // 5 Inner Circle Council Operatives around the Rose War Table (properly zoomed & depth-sorted with Sanctum_Table.png!)
   const seats = MAP_COORDS.sanctumCouncil || DEFAULT_MAP_COORDS.sanctumCouncil;
   const q = [];
-  if (LOADED_ASSETS.Sanctum_Table) {
+  const activeTableImg = (typeof hasSanctumRenovation === "function" && hasSanctumRenovation("sanctum_war_table") && LOADED_ASSETS.Sanctum_Table_Upgraded)
+    ? LOADED_ASSETS.Sanctum_Table_Upgraded
+    : LOADED_ASSETS.Sanctum_Table;
+  if (activeTableImg) {
     q.push({
       footY: 342,
       draw: () => {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(LOADED_ASSETS.Sanctum_Table, 0, 0, 960, 450);
+        ctx.drawImage(activeTableImg, 0, 0, 960, 450);
       }
     });
   }
@@ -1764,13 +1848,24 @@ function drawSanctumScene(ctx) {
   if (!SPRITE_RENDER_CFG.reducedEffects) {
     ctx.save();
     ctx.globalCompositeOperation = "screen";
-    // Warm flickering wall sconce & overhead lantern halos
-    [[290, 200, 68], [484, 152, 74], [628, 178, 56], [740, 188, 56], [122, 268, 62]].forEach(([lx, ly, lr], li) => {
+    // Warm flickering wall sconce, chandelier & green banker's lamp halos (piece-accurate!)
+    const hasChandelier = (typeof hasSanctumRenovation === "function") && hasSanctumRenovation("sanctum_drapes_chandelier");
+    const hasPress      = (typeof hasSanctumRenovation === "function") && hasSanctumRenovation("sanctum_cipher_press");
+    const hasBanner     = (typeof hasSanctumRenovation === "function") && hasSanctumRenovation("sanctum_banner_altar");
+    const sLights = [
+      [232, 186, 62, "255, 198, 92"],
+      [486, hasChandelier ? 114 : 110, hasChandelier ? 98 : 66, "255, 206, 108"],
+      [684, 158, hasBanner ? 68 : 52, "255, 198, 92"],
+      [826, 166, hasBanner ? 68 : 52, "255, 198, 92"],
+      [44,  302, 58, "255, 148, 52"]
+    ];
+    if (hasPress) sLights.push([110, 234, 48, "104, 240, 152"]);
+    sLights.forEach(([lx, ly, lr, rgb], li) => {
       const fl = 0.14 + 0.04 * Math.sin(now * 6.8 + li * 2.3) + 0.02 * Math.cos(now * 11.4 + li);
       const g = ctx.createRadialGradient(lx, ly, 3, lx, ly, lr);
-      g.addColorStop(0, `rgba(255, 198, 92, ${fl.toFixed(3)})`);
-      g.addColorStop(0.5, `rgba(255, 140, 42, ${(fl * 0.42).toFixed(3)})`);
-      g.addColorStop(1, "rgba(255, 110, 24, 0)");
+      g.addColorStop(0, `rgba(${rgb}, ${fl.toFixed(3)})`);
+      g.addColorStop(0.5, `rgba(${rgb}, ${(fl * 0.42).toFixed(3)})`);
+      g.addColorStop(1, `rgba(${rgb}, 0)`);
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
     });
@@ -1796,7 +1891,7 @@ function drawSanctumScene(ctx) {
     ctx.restore();
   }
 
-  if (typeof isFinaleMode === "function" ? isFinaleMode() : (S.week >= 51 && !S.endlessMode)) {
+  if (typeof isFinaleMode === "function" ? isFinaleMode() : (S.week >= FINALE_WEEK && !S.endlessMode)) {
     ctx.fillStyle = "rgba(22, 6, 15, 0.88)";
     ctx.fillRect(270, 396, 420, 38);
     ctx.strokeStyle = "#d14f6e"; ctx.lineWidth = 2;

@@ -457,7 +457,10 @@ function preloadCampaignAssets(st) {
   }
   if (lv >= 3 || st.week >= FINALE_WEEK) {
     ensureAssetLoaded("Secret_Society_Room");
+    ensureAssetLoaded("Secret_Society_Room_Upgraded");
     ensureAssetLoaded("Sanctum_Table");
+    ensureAssetLoaded("Sanctum_Table_Upgraded");
+    ensureAssetLoaded("Sanctum_ChairBacks");
   }
   // Load Patrons & Regime tiers reachable at this Taproom level
   for (let t = 1; t <= Math.min(5, lv + 1); t++) {

@@ -7,7 +7,7 @@ const repoRoot = path.resolve(__dirname, "..");
 const wwwDir = path.join(__dirname, "www");
 
 const ASSET_EXTS = new Set([".png", ".jpg", ".jpeg", ".jfif", ".webp", ".gif", ".svg", ".mp3", ".ogg", ".wav"]);
-const SKIP_DIRS = new Set(["v6_backup", ".git", "node_modules", "Archive", "Band_Concepts"]);
+const SKIP_DIRS = new Set(["v6_backup", ".git", "node_modules", "Archive"]);
 
 fs.rmSync(wwwDir, { recursive: true, force: true });
 fs.mkdirSync(wwwDir, { recursive: true });
@@ -53,7 +53,7 @@ function copyDir(relDir) {
   }
 }
 
-for (const dir of ["src/ui", "Audio", "Hero_Variants", "Band_Sheets"]) {
+for (const dir of ["src/ui", "Audio", "Hero_Variants", "Band_Sheets", "Band_Concepts"]) {
   copyDir(dir);
 }
 
