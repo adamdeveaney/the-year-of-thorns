@@ -1065,14 +1065,16 @@ function drawTaproomScene(ctx, dt) {
     });
   });
 
-  // Hired Full Bar Staff (2 Barmaids + 1 Barback weaving trays through the Taproom!)
+  // Hired Full Bar Staff (2 Barmaids + 1 Barback weaving trays through the Taproom — outfits upgrade at Renown I–II, III–IV & V!)
   if (S.barStaffHired && typeof barStaffEntities !== "undefined" && barStaffEntities.length) {
     barStaffEntities.forEach((st, sIdx) => {
+      const staffKey = (typeof getBarStaffAssetKey === "function") ? getBarStaffAssetKey(st.assetKey) : st.assetKey;
+      if (typeof ensureAssetLoaded === "function" && !LOADED_ASSETS[staffKey]) ensureAssetLoaded(staffKey);
       renderQueue.push({
         footY: st.y,
         draw: () => {
           const pose = st.state === "serving" ? "action" : ((st.state === "fetching" || st.state === "delivering" || st.state === "returning") ? "entering" : "idle");
-          drawCharacterSprite(ctx, st.assetKey, st.x, st.y, st.clock || 6, pose, 90 + sIdx * 7, 1.0, false);
+          drawCharacterSprite(ctx, LOADED_ASSETS[staffKey] ? staffKey : st.assetKey, st.x, st.y, st.clock || 6, pose, 90 + sIdx * 7, 1.0, false);
         }
       });
     });

@@ -1063,12 +1063,13 @@ function renderInspectCard() {
       returning: "Returning to Bar"
     };
     const tapQual = S.tapTier >= 3 ? "100% Perfect (Alchemist Tap)" : "Auto-Good / 38% Perfect (Brass Tap)";
+    const outfitLabel = (S.taproomLv || 1) >= 5 ? "Royal Cobalt Gala (Renown V)" : ((S.taproomLv || 1) >= 3 ? "Tavern Finery (Renown III–IV)" : "Rustic Linen (Renown I–II)");
     el.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <b style="color:#ffe58f;">🍻 ${st.name} (${st.role})</b>
         <button class="btn" style="padding:1px 5px;font-size:9.5px;" data-action="close-inspect">✕</button>
       </div>
-      <div style="color:var(--muted);">Status: <b>${statusMap[st.state] || st.state}</b></div>
+      <div style="color:var(--muted);">Status: <b>${statusMap[st.state] || st.state}</b> • Attire: <b>${outfitLabel}</b></div>
       <div style="color:#8ae6a5;margin-top:3px;font-size:10.5px;">Service: <b>${tapQual}</b></div>
     `;
   } else if (ent.kind === "fallen") {
@@ -1894,9 +1895,10 @@ function renderUpgradeModal() {
     if (!S.barStaffHired) {
       const cost = getUpgradePrice(260);
       const prereq = S.tapTier < 2 ? "Full Bar Staff requires Pressurized Brass Tap" : "";
+      const staffThumb = S.taproomLv >= 5 ? "Barmaid_1_Lv5.png" : (S.taproomLv <= 2 ? "Barmaid_1_Lv1.png" : "Barmaid_1.png");
       pushCard(`
           <div class="upg-thumb-row">
-            <div class="upg-thumb" style="background-image:url('Barmaid_1.png');background-size:500% 500%;background-position:0% 100%;background-repeat:no-repeat;" aria-label="Full Bar Staff"></div>
+            <div class="upg-thumb" style="background-image:url('${staffThumb}');background-size:500% 500%;background-position:0% 100%;background-repeat:no-repeat;" aria-label="Full Bar Staff"></div>
             <div style="flex:1;min-width:0;">
               <div style="display:flex;justify-content:space-between;"><b>🍻 Full Bar Staff (2 Barmaids &amp; 1 Barback)</b><b class="p-gold">${cost}g</b></div>
               <div class="p-muted" style="margin:3px 0 5px;"><b>100% Automated Serving!</b> Tessa, Elena &amp; Bram weave trays to every seat &amp; standing spot — drawing <b>~3× guests</b> smoothly even at <b>3× speed</b>.</div>

@@ -678,6 +678,13 @@ function getActiveBarkeepAssetKey() {
   return `Barkeep_${g}_${tier}`;
 }
 
+function getBarStaffAssetKey(baseKey, tapLv = null) {
+  const lv = tapLv !== null ? tapLv : (S ? (S.taproomLv || 1) : 1);
+  if (lv >= 5) return `${baseKey}_Lv5`;
+  if (lv <= 2) return `${baseKey}_Lv1`;
+  return baseKey;
+}
+
 function saveActiveRun(force = false) {
   if (!S || (!hasLiveCampaign && !force)) return false;
   if (S.phase === "gameover") return false;

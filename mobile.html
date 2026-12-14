@@ -3738,9 +3738,15 @@ const ASSET_MANIFEST = {
   Barkeep_Female_Lv1:   { file: "Barkeep_Female_Lv1.png",   fallbacks: ["Barkeep_Male_Lv1.png"],      keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
   Barkeep_Female_Lv3:   { file: "Barkeep_Female_Lv3.png",   fallbacks: ["Barkeep_Female_Lv1.png"],    keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
   Barkeep_Female_Lv5:   { file: "Barkeep_Female_Lv5.png",   fallbacks: ["Barkeep_Female_Lv3.png"],    keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
+  Barmaid_1_Lv1:        { file: "Barmaid_1_Lv1.png",        fallbacks: ["Barmaid_1.png"],             keyMode: "skip",   category: "char",  layout: "barkeep_5x5" },
   Barmaid_1:            { file: "Barmaid_1.png",            fallbacks: [],                            keyMode: "skip",   category: "char",  layout: "barkeep_5x5" },
+  Barmaid_1_Lv5:        { file: "Barmaid_1_Lv5.png",        fallbacks: ["Barmaid_1.png"],             keyMode: "skip",   category: "char",  layout: "barkeep_5x5" },
+  Barmaid_2_Lv1:        { file: "Barmaid_2_Lv1.png",        fallbacks: ["Barmaid_2.png"],             keyMode: "skip",   category: "char",  layout: "barkeep_5x5" },
   Barmaid_2:            { file: "Barmaid_2.png",            fallbacks: [],                            keyMode: "skip",   category: "char",  layout: "barkeep_5x5" },
+  Barmaid_2_Lv5:        { file: "Barmaid_2_Lv5.png",        fallbacks: ["Barmaid_2.png"],             keyMode: "skip",   category: "char",  layout: "barkeep_5x5" },
+  Barback_Male_Lv1:     { file: "Barback_Male_Lv1.png",     fallbacks: ["Barback_Male.png"],          keyMode: "skip",   category: "char",  layout: "barkeep_5x5" },
   Barback_Male:         { file: "Barback_Male.png",         fallbacks: [],                            keyMode: "skip",   category: "char",  layout: "barkeep_5x5" },
+  Barback_Male_Lv5:     { file: "Barback_Male_Lv5.png",     fallbacks: ["Barback_Male.png"],          keyMode: "skip",   category: "char",  layout: "barkeep_5x5" },
   Vespera_Botanist:     { file: "Vespera_Botanist.png",     fallbacks: ["Vespera_Botanist.jfif"],     keyMode: "flood",  category: "char",  layout: "vespera_5x5" },
   Horses:               { file: "Horses.png",               fallbacks: ["Horses.jfif"],               keyMode: "flood",  category: "mount", layout: "horse_4x4" },
   Stage_Band:           { file: "Stage_Band.png",           fallbacks: ["Stage_Band.jfif"],           keyMode: "flood",  category: "char",  layout: "band_3x4" },
@@ -6000,9 +6006,10 @@ function preloadCampaignAssets(st) {
   }
   if (st.stablesBuilt) ensureAssetLoaded("Horses");
   if (st.barStaffHired) {
-    ensureAssetLoaded("Barmaid_1");
-    ensureAssetLoaded("Barmaid_2");
-    ensureAssetLoaded("Barback_Male");
+    const sf = lv >= 5 ? "_Lv5" : (lv <= 2 ? "_Lv1" : "");
+    ensureAssetLoaded(`Barmaid_1${sf}`);
+    ensureAssetLoaded(`Barmaid_2${sf}`);
+    ensureAssetLoaded(`Barback_Male${sf}`);
   }
   if (st.guildUnlocked || st.blacksmithLv > 0 || st.stablesBuilt) {
     const sKey = st.stablesBuilt ? (lv >= 5 ? "S2-5" : "S1") : (lv >= 5 ? "S0-5" : "S0");
@@ -8390,6 +8397,13 @@ function getActiveBarkeepAssetKey() {
   const lv = S ? (S.taproomLv || 1) : 1;
   const tier = lv >= 5 ? "Lv5" : (lv >= 3 ? "Lv3" : "Lv1");
   return `Barkeep_${g}_${tier}`;
+}
+
+function getBarStaffAssetKey(baseKey, tapLv = null) {
+  const lv = tapLv !== null ? tapLv : (S ? (S.taproomLv || 1) : 1);
+  if (lv >= 5) return `${baseKey}_Lv5`;
+  if (lv <= 2) return `${baseKey}_Lv1`;
+  return baseKey;
 }
 
 function saveActiveRun(force = false) {
@@ -12869,14 +12883,16 @@ function drawTaproomScene(ctx, dt) {
     });
   });
 
-  // Hired Full Bar Staff (2 Barmaids + 1 Barback weaving trays through the Taproom!)
+  // Hired Full Bar Staff (2 Barmaids + 1 Barback weaving trays through the Taproom — outfits upgrade at Renown I–II, III–IV & V!)
   if (S.barStaffHired && typeof barStaffEntities !== "undefined" && barStaffEntities.length) {
     barStaffEntities.forEach((st, sIdx) => {
+      const staffKey = (typeof getBarStaffAssetKey === "function") ? getBarStaffAssetKey(st.assetKey) : st.assetKey;
+      if (typeof ensureAssetLoaded === "function" && !LOADED_ASSETS[staffKey]) ensureAssetLoaded(staffKey);
       renderQueue.push({
         footY: st.y,
         draw: () => {
           const pose = st.state === "serving" ? "action" : ((st.state === "fetching" || st.state === "delivering" || st.state === "returning") ? "entering" : "idle");
-          drawCharacterSprite(ctx, st.assetKey, st.x, st.y, st.clock || 6, pose, 90 + sIdx * 7, 1.0, false);
+          drawCharacterSprite(ctx, LOADED_ASSETS[staffKey] ? staffKey : st.assetKey, st.x, st.y, st.clock || 6, pose, 90 + sIdx * 7, 1.0, false);
         }
       });
     });
@@ -16047,12 +16063,13 @@ function renderInspectCard() {
       returning: "Returning to Bar"
     };
     const tapQual = S.tapTier >= 3 ? "100% Perfect (Alchemist Tap)" : "Auto-Good / 38% Perfect (Brass Tap)";
+    const outfitLabel = (S.taproomLv || 1) >= 5 ? "Royal Cobalt Gala (Renown V)" : ((S.taproomLv || 1) >= 3 ? "Tavern Finery (Renown III–IV)" : "Rustic Linen (Renown I–II)");
     el.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <b style="color:#ffe58f;">🍻 ${st.name} (${st.role})</b>
         <button class="btn" style="padding:1px 5px;font-size:9.5px;" data-action="close-inspect">✕</button>
       </div>
-      <div style="color:var(--muted);">Status: <b>${statusMap[st.state] || st.state}</b></div>
+      <div style="color:var(--muted);">Status: <b>${statusMap[st.state] || st.state}</b> • Attire: <b>${outfitLabel}</b></div>
       <div style="color:#8ae6a5;margin-top:3px;font-size:10.5px;">Service: <b>${tapQual}</b></div>
     `;
   } else if (ent.kind === "fallen") {
@@ -16878,9 +16895,10 @@ function renderUpgradeModal() {
     if (!S.barStaffHired) {
       const cost = getUpgradePrice(260);
       const prereq = S.tapTier < 2 ? "Full Bar Staff requires Pressurized Brass Tap" : "";
+      const staffThumb = S.taproomLv >= 5 ? "Barmaid_1_Lv5.png" : (S.taproomLv <= 2 ? "Barmaid_1_Lv1.png" : "Barmaid_1.png");
       pushCard(`
           <div class="upg-thumb-row">
-            <div class="upg-thumb" style="background-image:url('Barmaid_1.png');background-size:500% 500%;background-position:0% 100%;background-repeat:no-repeat;" aria-label="Full Bar Staff"></div>
+            <div class="upg-thumb" style="background-image:url('${staffThumb}');background-size:500% 500%;background-position:0% 100%;background-repeat:no-repeat;" aria-label="Full Bar Staff"></div>
             <div style="flex:1;min-width:0;">
               <div style="display:flex;justify-content:space-between;"><b>🍻 Full Bar Staff (2 Barmaids &amp; 1 Barback)</b><b class="p-gold">${cost}g</b></div>
               <div class="p-muted" style="margin:3px 0 5px;"><b>100% Automated Serving!</b> Tessa, Elena &amp; Bram weave trays to every seat &amp; standing spot — drawing <b>~3× guests</b> smoothly even at <b>3× speed</b>.</div>

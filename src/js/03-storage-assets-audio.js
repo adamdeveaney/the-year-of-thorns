@@ -446,9 +446,10 @@ function preloadCampaignAssets(st) {
   }
   if (st.stablesBuilt) ensureAssetLoaded("Horses");
   if (st.barStaffHired) {
-    ensureAssetLoaded("Barmaid_1");
-    ensureAssetLoaded("Barmaid_2");
-    ensureAssetLoaded("Barback_Male");
+    const sf = lv >= 5 ? "_Lv5" : (lv <= 2 ? "_Lv1" : "");
+    ensureAssetLoaded(`Barmaid_1${sf}`);
+    ensureAssetLoaded(`Barmaid_2${sf}`);
+    ensureAssetLoaded(`Barback_Male${sf}`);
   }
   if (st.guildUnlocked || st.blacksmithLv > 0 || st.stablesBuilt) {
     const sKey = st.stablesBuilt ? (lv >= 5 ? "S2-5" : "S1") : (lv >= 5 ? "S0-5" : "S0");
