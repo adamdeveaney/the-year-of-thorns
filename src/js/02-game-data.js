@@ -5,28 +5,28 @@
 const DIFFICULTIES = {
   easy: {
     id: "easy", name: "Easy", subtitle: "Quiet Trade Road", startGold: 180, payoutMult: 1.35, costMult: 0.75,
-    ingCosts: [5, 10, 14, 18, 22], fairTolUp: 0.16, patienceMult: 1.25,
+    ingCosts: [5, 8, 11, 14, 18], fairTolUp: 0.16, patienceMult: 1.25,
     msnMod: 14, msnCap: 99, casMult: 0.30, hirePerLv: 24, pourNarrow: 1.0,
     stipendGold: 20, nonActiveGold: 10, boardingPerStar: 3, realLifeRules: false,
     desc: "180g start, +35% payouts, -25% build costs, +14% mission odds, 0.3x casualty risk (relaxed 12-week campaign)."
   },
   normal: {
     id: "normal", name: "Normal", subtitle: "Under the Red Banner", startGold: 100, payoutMult: 1.10, costMult: 0.90,
-    ingCosts: [7, 14, 21, 28, 35], fairTolUp: 0.10, patienceMult: 1.08,
+    ingCosts: [7, 11, 15, 20, 25], fairTolUp: 0.10, patienceMult: 1.08,
     msnMod: 5, msnCap: 97, casMult: 0.65, hirePerLv: 30, pourNarrow: 1.0,
     stipendGold: 18, nonActiveGold: 10, boardingPerStar: 2.5, realLifeRules: false,
     desc: "100g start, +10% payouts, -10% build costs, +5% mission odds, lightened casualties (crisp ~1-hour campaign)."
   },
   hard: {
     id: "hard", name: "Hard", subtitle: "The Iron Tithe", startGold: 55, payoutMult: 0.90, costMult: 1.15,
-    ingCosts: [10, 18, 28, 38, 48], fairTolUp: 0.00, patienceMult: 0.88,
+    ingCosts: [9, 14, 20, 26, 32], fairTolUp: 0.00, patienceMult: 0.88,
     msnMod: -4, msnCap: 94, casMult: 1.10, hirePerLv: 40, pourNarrow: 0.88,
     stipendGold: 15, nonActiveGold: 8, boardingPerStar: 2, realLifeRules: false,
     desc: "55g start, -10% payouts, +15% build costs, -4% mission odds, 1.1x fatal casualties. Clearing Hard unlocks Real Life."
   },
   reallife: {
     id: "reallife", name: "Real Life", subtitle: "Varek's Reign", startGold: 25, payoutMult: 0.75, costMult: 1.35,
-    ingCosts: [12, 20, 32, 44, 58], fairTolUp: 0.00, patienceMult: 0.78,
+    ingCosts: [11, 16, 23, 30, 38], fairTolUp: 0.00, patienceMult: 0.78,
     msnMod: -10, msnCap: 95, casMult: 1.40, hirePerLv: 48, pourNarrow: 0.68,
     stipendGold: 0, nonActiveGold: 6, boardingPerStar: 0, realLifeRules: true,
     desc: "Brutal Pure RNG (No Caveats): 25g start, -25% payouts, +35% costs, 0% mission floor, 100% fatal casualties, random Regime crackdowns, no safety floors or stipends."
@@ -158,7 +158,7 @@ const TAPROOM_TIERS = [
 const TAPROOM_RENOVATIONS = [
   {
     id: "patch_hearth_wall", name: "Patch Fireplace Wall Hole", cat: "Repairs", icon: "🧱",
-    cost: 60, tipPct: 0.02, reqPieces: 0, srcLv: 3,
+    cost: 65, tipPct: 0.01, reqPieces: 0, srcLv: 3,
     desc: "Repairs the cracked plaster & exposed brick hole beside the hearth.",
     thumb: { lv: 3, x: 0.00, y: 0.42, w: 0.16, h: 0.34 },
     regions: [
@@ -168,7 +168,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "patch_stair_wall", name: "Repair Stair Wall & Frame Art", cat: "Repairs", icon: "🖼️",
-    cost: 75, tipPct: 0.02, reqPieces: 0, srcLv: 2,
+    cost: 80, tipPct: 0.01, reqPieces: 0, srcLv: 2,
     desc: "Seals the brick hole above the stairs and hangs a framed landscape.",
     thumb: { lv: 2, x: 0.21, y: 0.14, w: 0.18, h: 0.32 },
     regions: [
@@ -177,7 +177,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "patch_back_walls", name: "Patch Balcony & Side Plaster", cat: "Repairs", icon: "🪵",
-    cost: 85, tipPct: 0.02, reqPieces: 0, srcLv: 4,
+    cost: 95, tipPct: 0.01, reqPieces: 0, srcLv: 4,
     desc: "Seals the crumbling plaster holes along the upper balcony and east wall.",
     thumb: { lv: 2, x: 0.58, y: 0.06, w: 0.18, h: 0.24 },
     regions: [
@@ -188,7 +188,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "hang_herb_bundles", name: "Hang Dried Hops & Herb Bundles", cat: "Atmosphere", icon: "🌿",
-    cost: 95, tipPct: 0.03, reqPieces: 0, srcLv: 4,
+    cost: 110, tipPct: 0.02, reqPieces: 0, srcLv: 4,
     desc: "Aromatic rafters & bar herb racks (+1 Free Hops every Sunday morning!).",
     thumb: { lv: 4, x: 0.64, y: 0.06, w: 0.14, h: 0.22 },
     regions: [
@@ -198,7 +198,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "iron_lanterns", name: "Hang Glowing Iron Lanterns", cat: "Lighting", icon: "🏮",
-    cost: 130, tipPct: 0.03, reqPieces: 2, srcLv: 3,
+    cost: 150, tipPct: 0.01, reqPieces: 2, srcLv: 3,
     desc: "Replaces dim wall candles with bright iron sconces (-8% patron patience drain!).",
     thumb: { lv: 3, x: 0.37, y: 0.05, w: 0.12, h: 0.20 },
     regions: [
@@ -211,7 +211,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "booth_lantern", name: "Install Guild Booth Pendant", cat: "Lighting", icon: "💡",
-    cost: 145, tipPct: 0.03, reqPieces: 2, srcLv: 3,
+    cost: 175, tipPct: 0.01, reqPieces: 2, srcLv: 3,
     desc: "Suspends a warm brass lantern above Vespera's back-right Guild booth.",
     thumb: { lv: 3, x: 0.79, y: 0.24, w: 0.14, h: 0.24 },
     regions: [
@@ -220,7 +220,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "sweep_cobwebs", name: "Sweep Rafters & Refinish Beams", cat: "Repairs", icon: "🧹",
-    cost: 160, tipPct: 0.03, reqPieces: 3, srcLv: 4,
+    cost: 200, tipPct: 0.01, reqPieces: 3, srcLv: 4,
     desc: "Clears cobwebs from the high rafters and oils every overhead timber beam.",
     thumb: { lv: 4, x: 0.16, y: 0.00, w: 0.26, h: 0.18 },
     regions: [
@@ -230,7 +230,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "alcove_shelves", name: "Stock Upper Alcove Shelves", cat: "Decor", icon: "🏺",
-    cost: 185, tipPct: 0.03, reqPieces: 4, srcLv: 4,
+    cost: 240, tipPct: 0.02, reqPieces: 4, srcLv: 4,
     desc: "Fills the bare timber shelves above the Guild alcove with vintage bottles.",
     thumb: { lv: 4, x: 0.79, y: 0.08, w: 0.14, h: 0.18 },
     regions: [
@@ -239,7 +239,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "backbar_bottles", name: "Stock Gleaming Back-Bar Shelves", cat: "Bar & Decor", icon: "🍾",
-    cost: 220, tipPct: 0.04, reqPieces: 4, srcLv: 4,
+    cost: 285, tipPct: 0.02, reqPieces: 4, srcLv: 4,
     desc: "Stocks the bar shelves with rare tinted spirits, stemmed glassware & oak cask.",
     thumb: { lv: 4, x: 0.52, y: 0.30, w: 0.20, h: 0.24 },
     regions: [
@@ -248,7 +248,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "heraldic_shields", name: "Mount Shields & Cobalt Banner", cat: "Decor", icon: "🛡️",
-    cost: 270, tipPct: 0.04, reqPieces: 6, srcLv: 4,
+    cost: 400, tipPct: 0.02, reqPieces: 6, srcLv: 4,
     desc: "Mounts knightly iron shields, a hearth crest & the stitched Cobalt Chicken tapestry.",
     thumb: { lv: 4, x: 0.25, y: 0.08, w: 0.15, h: 0.28 },
     regions: [
@@ -259,7 +259,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "timber_walls", name: "Warm Timber Paneling & Brick", cat: "Architecture", icon: "🏛️",
-    cost: 340, tipPct: 0.04, reqPieces: 6, srcLv: 4,
+    cost: 480, tipPct: 0.02, reqPieces: 6, srcLv: 4,
     desc: "Upgrades rough plaster into rich brick hearth masonry and oiled oak wall paneling.",
     thumb: { lv: 4, x: 0.02, y: 0.12, w: 0.22, h: 0.34 },
     regions: [
@@ -270,7 +270,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "secret_panel", name: "Unbolt Secret Upstairs Panel", cat: "Architecture", icon: "🌹",
-    cost: 360, tipPct: 0.04, reqPieces: 7, srcLv: 5,
+    cost: 560, tipPct: 0.02, reqPieces: 7, srcLv: 5,
     desc: "Unbolts the hidden landing war-room — opens Upstairs Sanctum early at 8 pieces (or +2 Intel if open)!",
     thumb: { lv: 5, x: 0.43, y: 0.06, w: 0.12, h: 0.22 },
     regions: [
@@ -279,7 +279,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "refinish_floor", name: "Refinish Polished Oak Floor", cat: "Architecture", icon: "✨",
-    cost: 420, tipPct: 0.04, reqPieces: 9, srcLv: 5,
+    cost: 640, tipPct: 0.02, reqPieces: 9, srcLv: 5,
     desc: "Sands and varnishes every floorboard to a warm candlelit amber glow.",
     thumb: { lv: 5, x: 0.56, y: 0.68, w: 0.24, h: 0.26 },
     regions: [
@@ -289,7 +289,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "stair_carpet", name: "Lay Royal Cobalt Stair Runner", cat: "Luxury", icon: "🟦",
-    cost: 460, tipPct: 0.04, reqPieces: 10, srcLv: 5,
+    cost: 780, tipPct: 0.02, reqPieces: 10, srcLv: 5,
     desc: "Rolls plush royal-cobalt carpet with brass stair rods down the grand staircase.",
     thumb: { lv: 5, x: 0.29, y: 0.34, w: 0.14, h: 0.28 },
     regions: [
@@ -298,7 +298,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "velvet_booth", name: "Upholster Cobalt Velvet Booth", cat: "Luxury", icon: "🛋️",
-    cost: 520, tipPct: 0.05, reqPieces: 11, srcLv: 5,
+    cost: 920, tipPct: 0.02, reqPieces: 11, srcLv: 5,
     desc: "Fits the Guild booth with plush tufted cobalt-blue velvet cushions & pillows.",
     thumb: { lv: 5, x: 0.78, y: 0.36, w: 0.14, h: 0.24 },
     regions: [
@@ -307,7 +307,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "marble_bar", name: "Marble Bar Top & Cobalt Stools", cat: "Luxury", icon: "🍸",
-    cost: 680, tipPct: 0.05, reqPieces: 12, srcLv: 5,
+    cost: 1100, tipPct: 0.02, reqPieces: 12, srcLv: 5,
     desc: "Crowns the bar with polished white marble and padded cobalt-velvet barstools.",
     thumb: { lv: 5, x: 0.45, y: 0.48, w: 0.24, h: 0.22 },
     regions: [
@@ -316,7 +316,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "carved_tables", name: "Carved Chairs & Marble Tables", cat: "Luxury", icon: "🪑",
-    cost: 760, tipPct: 0.05, reqPieces: 13, srcLv: 5,
+    cost: 1280, tipPct: 0.02, reqPieces: 13, srcLv: 5,
     desc: "Replaces rustic tables & chairs with carved oak high-backs and white marble tops.",
     thumb: { lv: 5, x: 0.16, y: 0.68, w: 0.22, h: 0.26 },
     regions: [
@@ -325,7 +325,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "twin_chandeliers", name: "Twin Chandeliers, Banners & Gold Trim", cat: "Luxury", icon: "👑",
-    cost: 950, tipPct: 0.06, reqPieces: 14, srcLv: 5,
+    cost: 1500, tipPct: 0.02, reqPieces: 14, srcLv: 5,
     desc: "Suspends twin iron chandeliers, triple Cobalt Chicken hearth banners & gold molding!",
     thumb: { lv: 5, x: 0.35, y: 0.00, w: 0.16, h: 0.24 },
     regions: [
@@ -446,8 +446,8 @@ const SANCTUM_RENOVATIONS = [
 const COURTYARD_RENOVATIONS = [
   {
     id: "ext_cobble_road", name: "Cobblestone Trade Road & Entry", cat: "Grounds", icon: "🪨",
-    cost: 140, tipPct: 0.02, reqPieces: 0, src: "v5",
-    perkTag: "+12% Guest Traffic · +2% Tips",
+    cost: 180, tipPct: 0.01, reqPieces: 0, src: "v5",
+    perkTag: "+8% Guest Traffic · +1% Tips",
     desc: "Paves the muddy forest track & front walkway in dressed cobblestones (branches cleanly to Forge & Stables!).",
     thumb: { img: "Courtyard_BS0-S0-5.png", x: 0.16, y: 0.72, w: 0.36, h: 0.26 },
     regions: [
@@ -458,8 +458,8 @@ const COURTYARD_RENOVATIONS = [
   },
   {
     id: "ext_street_lamps", name: "Wrought-Iron Street Lamps", cat: "Lighting", icon: "🏮",
-    cost: 160, tipPct: 0.02, reqPieces: 0, src: "v5",
-    perkTag: "+15% Guest Patience · +2% Tips",
+    cost: 210, tipPct: 0.01, reqPieces: 0, src: "v5",
+    perkTag: "+15% Guest Patience · +1% Tips",
     desc: "Installs twin glowing iron street lamps flanking the trade road — welcomes evening travelers & calms patience!",
     thumb: { img: "Courtyard_BS0-S0-5.png", x: 0.78, y: 0.44, w: 0.16, h: 0.38 },
     regions: [
@@ -469,8 +469,8 @@ const COURTYARD_RENOVATIONS = [
   },
   {
     id: "ext_flower_planter", name: "Round Stone Flower Bed", cat: "Gardens", icon: "🌸",
-    cost: 175, tipPct: 0.02, reqPieces: 1, src: "v5",
-    perkTag: "+15% VIP Chance · +2% Tips",
+    cost: 240, tipPct: 0.01, reqPieces: 1, src: "v5",
+    perkTag: "+15% VIP Chance · +1% Tips",
     desc: "Builds a circular stone planter brimming with meadow blooms right beside the tavern entry.",
     thumb: { img: "Courtyard_BS0-S0-5.png", x: 0.53, y: 0.60, w: 0.18, h: 0.24 },
     regions: [
@@ -479,8 +479,8 @@ const COURTYARD_RENOVATIONS = [
   },
   {
     id: "ext_manicured_lawn", name: "Manicured Lawn & Wall Flower Beds", cat: "Gardens", icon: "🌿",
-    cost: 210, tipPct: 0.03, reqPieces: 1, src: "estate",
-    perkTag: "+1 Free Herbs Every Wed · +3% Tips",
+    cost: 290, tipPct: 0.01, reqPieces: 1, src: "estate",
+    perkTag: "+1 Free Herbs Every Wed · +1% Tips",
     desc: "Clears woodpile clutter for lush trimmed grass & vibrant lavender/marigold flower beds hugging the stone walls!",
     thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.22, y: 0.58, w: 0.22, h: 0.22 },
     regions: [
@@ -491,8 +491,8 @@ const COURTYARD_RENOVATIONS = [
   },
   {
     id: "ext_window_boxes", name: "Leaded Windows & Flower Boxes", cat: "Architecture", icon: "🪟",
-    cost: 250, tipPct: 0.03, reqPieces: 2, src: "estate",
-    perkTag: "-10% Patience Drain · +3% Tips",
+    cost: 350, tipPct: 0.02, reqPieces: 2, src: "estate",
+    perkTag: "-10% Patience Drain · +2% Tips",
     desc: "Upgrades rough shutters into warm glowing leaded glass casements crowned with overflowing ivy flower boxes!",
     thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.56, y: 0.34, w: 0.18, h: 0.24 },
     regions: [
@@ -506,8 +506,8 @@ const COURTYARD_RENOVATIONS = [
   },
   {
     id: "ext_grand_entry", name: "Carved Oak Portico & Gilded Sign", cat: "Architecture", icon: "🚪",
-    cost: 310, tipPct: 0.04, reqPieces: 2, src: "estate",
-    perkTag: "+15% VIP Gift Gold · +4% Tips",
+    cost: 440, tipPct: 0.02, reqPieces: 2, src: "estate",
+    perkTag: "+15% VIP Gift Gold · +2% Tips",
     desc: "Frames the front tavern entrance with a dressed-stone timber portico, arched oak door, lantern & gilded crest!",
     thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.36, y: 0.42, w: 0.16, h: 0.28 },
     regions: [
@@ -516,8 +516,8 @@ const COURTYARD_RENOVATIONS = [
   },
   {
     id: "ext_copper_roof", name: "Slate Standing-Seam & Copper Roof", cat: "Architecture", icon: "🏠",
-    cost: 340, tipPct: 0.04, reqPieces: 3, src: "estate",
-    perkTag: "Stormproof (+15% Storm Tips) · +4% Tips",
+    cost: 510, tipPct: 0.02, reqPieces: 3, src: "estate",
+    perkTag: "Stormproof (+10% Storm Tips) · +2% Tips",
     desc: "Replaces weathered wood shingles with a sleek dark slate standing-seam metal roof & hammered copper ridge caps!",
     thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.36, y: 0.14, w: 0.36, h: 0.28 },
     regions: [
@@ -527,8 +527,8 @@ const COURTYARD_RENOVATIONS = [
   },
   {
     id: "ext_cobalt_garden", name: "Royal Cobalt Rose Hedges & Planter", cat: "Estate", icon: "🌹",
-    cost: 420, tipPct: 0.05, reqPieces: 4, src: "estate",
-    perkTag: "+3% Starting Coup · +5% Tips",
+    cost: 620, tipPct: 0.02, reqPieces: 4, src: "estate",
+    perkTag: "+3% Starting Coup · +2% Tips",
     desc: "Plants lush cobalt-blue roses in the stone planter & trims emerald boxwood hedges along the front entry walk!",
     thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.30, y: 0.62, w: 0.36, h: 0.22 },
     regions: [
@@ -549,16 +549,16 @@ const INGREDIENTS = [
 
 const MENU_ITEMS = [
   { id: "cobalt_ale",    name: "Cobalt Ale",           cat: "drink", reqTapLv: 1, sweet: 6,  ing: ["hops"],            iconIdx: 0,  emoji: "🍺" },
-  { id: "flatbread",     name: "Herb Flatbread",       cat: "food",  reqTapLv: 2, sweet: 9,  ing: ["herbs"],           iconIdx: 8,  emoji: "🥖" },
-  { id: "woods_ale",     name: "Whispering Woods Ale", cat: "drink", reqTapLv: 2, sweet: 14, ing: ["hops","herbs"],    iconIdx: 1,  emoji: "🍵" },
-  { id: "berry_tart",    name: "Glazed Berry Tart",    cat: "food",  reqTapLv: 3, sweet: 21, ing: ["hops","berries"],  iconIdx: 9,  emoji: "🥧" },
-  { id: "cider",         name: "Brambleberry Cider",   cat: "drink", reqTapLv: 3, sweet: 25, ing: ["herbs","berries"], iconIdx: 2,  emoji: "🍷" },
-  { id: "spiced_pastry", name: "Spiced Pastry",        cat: "food",  reqTapLv: 4, sweet: 28, ing: ["herbs","spice"],   iconIdx: 10, emoji: "🥟" },
-  { id: "amber_reserve", name: "Spiced Amber Reserve", cat: "drink", reqTapLv: 4, sweet: 33, ing: ["berries","spice"], iconIdx: 3,  emoji: "🥃" },
-  { id: "berry_pie",          name: "Berry Pie",                cat: "food",  reqTapLv: 5, sweet: 40, ing: ["berries","honey"], iconIdx: 11, emoji: "🍰" },
-  { id: "moonwine",           name: "Moonwine",                 cat: "drink", reqTapLv: 5, sweet: 47, ing: ["spice","honey"],   iconIdx: 4,  emoji: "🍾" },
-  { id: "hearthfire_reserve", name: "Hearthfire Mulled Reserve",cat: "drink", reqTapLv: 3, sweet: 36, ing: ["herbs","berries"], iconIdx: 2,  relicIdx: 12, emoji: "🔥", secret: true, secretHint: "Serve 10 Perfect Brambleberry Ciders in Winter" },
-  { id: "cobalt_nightcap",    name: "Cobalt Nightcap",          cat: "drink", reqTapLv: 3, sweet: 34, ing: ["herbs","berries"], iconIdx: 4,  relicIdx: 13, emoji: "💙", secret: true, secretHint: "Station a Lv.5+ Alchemist in the Herb Garden during Autumn" }
+  { id: "flatbread",     name: "Herb Flatbread",       cat: "food",  reqTapLv: 2, sweet: 8,  ing: ["herbs"],           iconIdx: 8,  emoji: "🥖" },
+  { id: "woods_ale",     name: "Whispering Woods Ale", cat: "drink", reqTapLv: 2, sweet: 10, ing: ["hops","herbs"],    iconIdx: 1,  emoji: "🍵" },
+  { id: "berry_tart",    name: "Glazed Berry Tart",    cat: "food",  reqTapLv: 3, sweet: 12, ing: ["hops","berries"],  iconIdx: 9,  emoji: "🥧" },
+  { id: "cider",         name: "Brambleberry Cider",   cat: "drink", reqTapLv: 3, sweet: 14, ing: ["herbs","berries"], iconIdx: 2,  emoji: "🍷" },
+  { id: "spiced_pastry", name: "Spiced Pastry",        cat: "food",  reqTapLv: 4, sweet: 16, ing: ["herbs","spice"],   iconIdx: 10, emoji: "🥟" },
+  { id: "amber_reserve", name: "Spiced Amber Reserve", cat: "drink", reqTapLv: 4, sweet: 18, ing: ["berries","spice"], iconIdx: 3,  emoji: "🥃" },
+  { id: "berry_pie",          name: "Berry Pie",                cat: "food",  reqTapLv: 5, sweet: 20, ing: ["berries","honey"], iconIdx: 11, emoji: "🍰" },
+  { id: "moonwine",           name: "Moonwine",                 cat: "drink", reqTapLv: 5, sweet: 24, ing: ["spice","honey"],   iconIdx: 4,  emoji: "🍾" },
+  { id: "hearthfire_reserve", name: "Hearthfire Mulled Reserve",cat: "drink", reqTapLv: 3, sweet: 19, ing: ["herbs","berries"], iconIdx: 2,  relicIdx: 12, emoji: "🔥", secret: true, secretHint: "Serve 10 Perfect Brambleberry Ciders in Winter" },
+  { id: "cobalt_nightcap",    name: "Cobalt Nightcap",          cat: "drink", reqTapLv: 3, sweet: 18, ing: ["herbs","berries"], iconIdx: 4,  relicIdx: 13, emoji: "💙", secret: true, secretHint: "Station a Lv.5+ Alchemist in the Herb Garden during Autumn" }
 ];
 
 // Extra icon indices from Items_UI.png for HUD, traits, reactions & UI badges

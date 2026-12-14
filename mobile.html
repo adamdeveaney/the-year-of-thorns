@@ -3773,7 +3773,7 @@ const CAMPAIGN_WEEKS = 12;       // 12-week (~1 hour) campaign (3 wks/season, Wk
 const FINALE_WEEK = 12;          // Week 12 = 7-day / 14-op Coup Finale
 const SHIFT_DURATION = 30;       // 30s active shift (12:00 PM - 12:00 AM; 2.5s = 1 hr)
 const SPAWN_CUTOFF_SEC = 27;     // Stop walk-ins at 27s so final guests can be served
-const SPAWN_RATE_SCALE = 0.78;   // Crisp 30s shift guest throughput
+const SPAWN_RATE_SCALE = 1.05;   // Natural, lively 30s shift guest throughput (never overstuffed!)
 const BREW_BATCH_SIZE = 8;       // 8 ready servings per brewed/prepped ingredient
 const OPS_DURATION = 12;         // 12s Operations Days during Week 12 Coup Finale
 const DAYS_OF_WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -4154,20 +4154,20 @@ const DEFAULT_MAP_COORDS = {
     { id: "T3_BL", type: "chair", reqLv: 3, seatX: 425, seatY: 362, approachX: 446, approachY: 422, clock: 2  },
     { id: "T3_BR", type: "chair", reqLv: 3, seatX: 518, seatY: 360, approachX: 560, approachY: 416, clock: 10 },
     { id: "C17",   type: "chair", reqLv: 3, seatX: 174, seatY: 371, approachX: 168, approachY: 412, clock: 12 },
-    // 13 Standing Drinking Locations (Bar Corners, Hearthside, Center Mingling & Stage-Front Crowd!)
+    // 13 Standing Drinking Locations (progressive unlock from Renown I -> V so crowds grow organically!)
     { id: "ST_BAR_L",  type: "standing", reqLv: 1, seatX: 398, seatY: 300, approachX: 432, approachY: 312, clock: 2  },
     { id: "ST_BAR_E1", type: "standing", reqLv: 1, seatX: 668, seatY: 318, approachX: 632, approachY: 328, clock: 11 },
     { id: "ST_BAR_E2", type: "standing", reqLv: 2, seatX: 758, seatY: 314, approachX: 742, approachY: 324, clock: 9  },
-    { id: "ST_HRTH_1", type: "standing", reqLv: 1, seatX: 282, seatY: 416, approachX: 334, approachY: 412, clock: 10 },
-    { id: "ST_HRTH_2", type: "standing", reqLv: 2, seatX: 378, seatY: 352, approachX: 394, approachY: 320, clock: 8  },
-    { id: "ST_HRTH_3", type: "standing", reqLv: 2, seatX: 214, seatY: 422, approachX: 280, approachY: 422, clock: 1  },
-    { id: "ST_FLR_1",  type: "standing", reqLv: 2, seatX: 316, seatY: 364, approachX: 354, approachY: 392, clock: 4  },
-    { id: "ST_FLR_2",  type: "standing", reqLv: 2, seatX: 584, seatY: 342, approachX: 564, approachY: 336, clock: 10 },
-    { id: "ST_FLR_3",  type: "standing", reqLv: 2, seatX: 636, seatY: 364, approachX: 616, approachY: 380, clock: 9  },
-    { id: "ST_FLR_4",  type: "standing", reqLv: 2, seatX: 598, seatY: 408, approachX: 560, approachY: 416, clock: 11 },
-    { id: "ST_STG_1",  type: "standing", reqLv: 2, seatX: 690, seatY: 382, approachX: 616, approachY: 380, clock: 3  },
-    { id: "ST_STG_2",  type: "standing", reqLv: 2, seatX: 738, seatY: 410, approachX: 616, approachY: 380, clock: 2  },
-    { id: "ST_STG_3",  type: "standing", reqLv: 2, seatX: 662, seatY: 422, approachX: 560, approachY: 416, clock: 2  }
+    { id: "ST_HRTH_1", type: "standing", reqLv: 2, seatX: 282, seatY: 416, approachX: 334, approachY: 412, clock: 10 },
+    { id: "ST_HRTH_2", type: "standing", reqLv: 3, seatX: 378, seatY: 352, approachX: 394, approachY: 320, clock: 8  },
+    { id: "ST_HRTH_3", type: "standing", reqLv: 4, seatX: 214, seatY: 422, approachX: 280, approachY: 422, clock: 1  },
+    { id: "ST_FLR_1",  type: "standing", reqLv: 3, seatX: 316, seatY: 364, approachX: 354, approachY: 392, clock: 4  },
+    { id: "ST_FLR_2",  type: "standing", reqLv: 3, seatX: 584, seatY: 342, approachX: 564, approachY: 336, clock: 10 },
+    { id: "ST_FLR_3",  type: "standing", reqLv: 4, seatX: 636, seatY: 364, approachX: 616, approachY: 380, clock: 9  },
+    { id: "ST_FLR_4",  type: "standing", reqLv: 4, seatX: 598, seatY: 408, approachX: 560, approachY: 416, clock: 11 },
+    { id: "ST_STG_1",  type: "standing", reqLv: 5, seatX: 690, seatY: 382, approachX: 616, approachY: 380, clock: 3  },
+    { id: "ST_STG_2",  type: "standing", reqLv: 5, seatX: 738, seatY: 410, approachX: 616, approachY: 380, clock: 2  },
+    { id: "ST_STG_3",  type: "standing", reqLv: 5, seatX: 662, seatY: 422, approachX: 560, approachY: 416, clock: 2  }
   ],
   // 20 Guild Floor Slots — G_01 seats Vespera on the Back Booth Bench; G_02 & G_03 seat heroes on the Left & Right Side Booth Benches!
   guildSlots: [
@@ -4254,28 +4254,28 @@ const DEFAULT_MAP_COORDS = {
 const DIFFICULTIES = {
   easy: {
     id: "easy", name: "Easy", subtitle: "Quiet Trade Road", startGold: 180, payoutMult: 1.35, costMult: 0.75,
-    ingCosts: [5, 10, 14, 18, 22], fairTolUp: 0.16, patienceMult: 1.25,
+    ingCosts: [5, 8, 11, 14, 18], fairTolUp: 0.16, patienceMult: 1.25,
     msnMod: 14, msnCap: 99, casMult: 0.30, hirePerLv: 24, pourNarrow: 1.0,
     stipendGold: 20, nonActiveGold: 10, boardingPerStar: 3, realLifeRules: false,
     desc: "180g start, +35% payouts, -25% build costs, +14% mission odds, 0.3x casualty risk (relaxed 12-week campaign)."
   },
   normal: {
     id: "normal", name: "Normal", subtitle: "Under the Red Banner", startGold: 100, payoutMult: 1.10, costMult: 0.90,
-    ingCosts: [7, 14, 21, 28, 35], fairTolUp: 0.10, patienceMult: 1.08,
+    ingCosts: [7, 11, 15, 20, 25], fairTolUp: 0.10, patienceMult: 1.08,
     msnMod: 5, msnCap: 97, casMult: 0.65, hirePerLv: 30, pourNarrow: 1.0,
     stipendGold: 18, nonActiveGold: 10, boardingPerStar: 2.5, realLifeRules: false,
     desc: "100g start, +10% payouts, -10% build costs, +5% mission odds, lightened casualties (crisp ~1-hour campaign)."
   },
   hard: {
     id: "hard", name: "Hard", subtitle: "The Iron Tithe", startGold: 55, payoutMult: 0.90, costMult: 1.15,
-    ingCosts: [10, 18, 28, 38, 48], fairTolUp: 0.00, patienceMult: 0.88,
+    ingCosts: [9, 14, 20, 26, 32], fairTolUp: 0.00, patienceMult: 0.88,
     msnMod: -4, msnCap: 94, casMult: 1.10, hirePerLv: 40, pourNarrow: 0.88,
     stipendGold: 15, nonActiveGold: 8, boardingPerStar: 2, realLifeRules: false,
     desc: "55g start, -10% payouts, +15% build costs, -4% mission odds, 1.1x fatal casualties. Clearing Hard unlocks Real Life."
   },
   reallife: {
     id: "reallife", name: "Real Life", subtitle: "Varek's Reign", startGold: 25, payoutMult: 0.75, costMult: 1.35,
-    ingCosts: [12, 20, 32, 44, 58], fairTolUp: 0.00, patienceMult: 0.78,
+    ingCosts: [11, 16, 23, 30, 38], fairTolUp: 0.00, patienceMult: 0.78,
     msnMod: -10, msnCap: 95, casMult: 1.40, hirePerLv: 48, pourNarrow: 0.68,
     stipendGold: 0, nonActiveGold: 6, boardingPerStar: 0, realLifeRules: true,
     desc: "Brutal Pure RNG (No Caveats): 25g start, -25% payouts, +35% costs, 0% mission floor, 100% fatal casualties, random Regime crackdowns, no safety floors or stipends."
@@ -4407,7 +4407,7 @@ const TAPROOM_TIERS = [
 const TAPROOM_RENOVATIONS = [
   {
     id: "patch_hearth_wall", name: "Patch Fireplace Wall Hole", cat: "Repairs", icon: "🧱",
-    cost: 60, tipPct: 0.02, reqPieces: 0, srcLv: 3,
+    cost: 65, tipPct: 0.01, reqPieces: 0, srcLv: 3,
     desc: "Repairs the cracked plaster & exposed brick hole beside the hearth.",
     thumb: { lv: 3, x: 0.00, y: 0.42, w: 0.16, h: 0.34 },
     regions: [
@@ -4417,7 +4417,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "patch_stair_wall", name: "Repair Stair Wall & Frame Art", cat: "Repairs", icon: "🖼️",
-    cost: 75, tipPct: 0.02, reqPieces: 0, srcLv: 2,
+    cost: 80, tipPct: 0.01, reqPieces: 0, srcLv: 2,
     desc: "Seals the brick hole above the stairs and hangs a framed landscape.",
     thumb: { lv: 2, x: 0.21, y: 0.14, w: 0.18, h: 0.32 },
     regions: [
@@ -4426,7 +4426,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "patch_back_walls", name: "Patch Balcony & Side Plaster", cat: "Repairs", icon: "🪵",
-    cost: 85, tipPct: 0.02, reqPieces: 0, srcLv: 4,
+    cost: 95, tipPct: 0.01, reqPieces: 0, srcLv: 4,
     desc: "Seals the crumbling plaster holes along the upper balcony and east wall.",
     thumb: { lv: 2, x: 0.58, y: 0.06, w: 0.18, h: 0.24 },
     regions: [
@@ -4437,7 +4437,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "hang_herb_bundles", name: "Hang Dried Hops & Herb Bundles", cat: "Atmosphere", icon: "🌿",
-    cost: 95, tipPct: 0.03, reqPieces: 0, srcLv: 4,
+    cost: 110, tipPct: 0.02, reqPieces: 0, srcLv: 4,
     desc: "Aromatic rafters & bar herb racks (+1 Free Hops every Sunday morning!).",
     thumb: { lv: 4, x: 0.64, y: 0.06, w: 0.14, h: 0.22 },
     regions: [
@@ -4447,7 +4447,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "iron_lanterns", name: "Hang Glowing Iron Lanterns", cat: "Lighting", icon: "🏮",
-    cost: 130, tipPct: 0.03, reqPieces: 2, srcLv: 3,
+    cost: 150, tipPct: 0.01, reqPieces: 2, srcLv: 3,
     desc: "Replaces dim wall candles with bright iron sconces (-8% patron patience drain!).",
     thumb: { lv: 3, x: 0.37, y: 0.05, w: 0.12, h: 0.20 },
     regions: [
@@ -4460,7 +4460,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "booth_lantern", name: "Install Guild Booth Pendant", cat: "Lighting", icon: "💡",
-    cost: 145, tipPct: 0.03, reqPieces: 2, srcLv: 3,
+    cost: 175, tipPct: 0.01, reqPieces: 2, srcLv: 3,
     desc: "Suspends a warm brass lantern above Vespera's back-right Guild booth.",
     thumb: { lv: 3, x: 0.79, y: 0.24, w: 0.14, h: 0.24 },
     regions: [
@@ -4469,7 +4469,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "sweep_cobwebs", name: "Sweep Rafters & Refinish Beams", cat: "Repairs", icon: "🧹",
-    cost: 160, tipPct: 0.03, reqPieces: 3, srcLv: 4,
+    cost: 200, tipPct: 0.01, reqPieces: 3, srcLv: 4,
     desc: "Clears cobwebs from the high rafters and oils every overhead timber beam.",
     thumb: { lv: 4, x: 0.16, y: 0.00, w: 0.26, h: 0.18 },
     regions: [
@@ -4479,7 +4479,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "alcove_shelves", name: "Stock Upper Alcove Shelves", cat: "Decor", icon: "🏺",
-    cost: 185, tipPct: 0.03, reqPieces: 4, srcLv: 4,
+    cost: 240, tipPct: 0.02, reqPieces: 4, srcLv: 4,
     desc: "Fills the bare timber shelves above the Guild alcove with vintage bottles.",
     thumb: { lv: 4, x: 0.79, y: 0.08, w: 0.14, h: 0.18 },
     regions: [
@@ -4488,7 +4488,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "backbar_bottles", name: "Stock Gleaming Back-Bar Shelves", cat: "Bar & Decor", icon: "🍾",
-    cost: 220, tipPct: 0.04, reqPieces: 4, srcLv: 4,
+    cost: 285, tipPct: 0.02, reqPieces: 4, srcLv: 4,
     desc: "Stocks the bar shelves with rare tinted spirits, stemmed glassware & oak cask.",
     thumb: { lv: 4, x: 0.52, y: 0.30, w: 0.20, h: 0.24 },
     regions: [
@@ -4497,7 +4497,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "heraldic_shields", name: "Mount Shields & Cobalt Banner", cat: "Decor", icon: "🛡️",
-    cost: 270, tipPct: 0.04, reqPieces: 6, srcLv: 4,
+    cost: 400, tipPct: 0.02, reqPieces: 6, srcLv: 4,
     desc: "Mounts knightly iron shields, a hearth crest & the stitched Cobalt Chicken tapestry.",
     thumb: { lv: 4, x: 0.25, y: 0.08, w: 0.15, h: 0.28 },
     regions: [
@@ -4508,7 +4508,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "timber_walls", name: "Warm Timber Paneling & Brick", cat: "Architecture", icon: "🏛️",
-    cost: 340, tipPct: 0.04, reqPieces: 6, srcLv: 4,
+    cost: 480, tipPct: 0.02, reqPieces: 6, srcLv: 4,
     desc: "Upgrades rough plaster into rich brick hearth masonry and oiled oak wall paneling.",
     thumb: { lv: 4, x: 0.02, y: 0.12, w: 0.22, h: 0.34 },
     regions: [
@@ -4519,7 +4519,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "secret_panel", name: "Unbolt Secret Upstairs Panel", cat: "Architecture", icon: "🌹",
-    cost: 360, tipPct: 0.04, reqPieces: 7, srcLv: 5,
+    cost: 560, tipPct: 0.02, reqPieces: 7, srcLv: 5,
     desc: "Unbolts the hidden landing war-room — opens Upstairs Sanctum early at 8 pieces (or +2 Intel if open)!",
     thumb: { lv: 5, x: 0.43, y: 0.06, w: 0.12, h: 0.22 },
     regions: [
@@ -4528,7 +4528,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "refinish_floor", name: "Refinish Polished Oak Floor", cat: "Architecture", icon: "✨",
-    cost: 420, tipPct: 0.04, reqPieces: 9, srcLv: 5,
+    cost: 640, tipPct: 0.02, reqPieces: 9, srcLv: 5,
     desc: "Sands and varnishes every floorboard to a warm candlelit amber glow.",
     thumb: { lv: 5, x: 0.56, y: 0.68, w: 0.24, h: 0.26 },
     regions: [
@@ -4538,7 +4538,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "stair_carpet", name: "Lay Royal Cobalt Stair Runner", cat: "Luxury", icon: "🟦",
-    cost: 460, tipPct: 0.04, reqPieces: 10, srcLv: 5,
+    cost: 780, tipPct: 0.02, reqPieces: 10, srcLv: 5,
     desc: "Rolls plush royal-cobalt carpet with brass stair rods down the grand staircase.",
     thumb: { lv: 5, x: 0.29, y: 0.34, w: 0.14, h: 0.28 },
     regions: [
@@ -4547,7 +4547,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "velvet_booth", name: "Upholster Cobalt Velvet Booth", cat: "Luxury", icon: "🛋️",
-    cost: 520, tipPct: 0.05, reqPieces: 11, srcLv: 5,
+    cost: 920, tipPct: 0.02, reqPieces: 11, srcLv: 5,
     desc: "Fits the Guild booth with plush tufted cobalt-blue velvet cushions & pillows.",
     thumb: { lv: 5, x: 0.78, y: 0.36, w: 0.14, h: 0.24 },
     regions: [
@@ -4556,7 +4556,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "marble_bar", name: "Marble Bar Top & Cobalt Stools", cat: "Luxury", icon: "🍸",
-    cost: 680, tipPct: 0.05, reqPieces: 12, srcLv: 5,
+    cost: 1100, tipPct: 0.02, reqPieces: 12, srcLv: 5,
     desc: "Crowns the bar with polished white marble and padded cobalt-velvet barstools.",
     thumb: { lv: 5, x: 0.45, y: 0.48, w: 0.24, h: 0.22 },
     regions: [
@@ -4565,7 +4565,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "carved_tables", name: "Carved Chairs & Marble Tables", cat: "Luxury", icon: "🪑",
-    cost: 760, tipPct: 0.05, reqPieces: 13, srcLv: 5,
+    cost: 1280, tipPct: 0.02, reqPieces: 13, srcLv: 5,
     desc: "Replaces rustic tables & chairs with carved oak high-backs and white marble tops.",
     thumb: { lv: 5, x: 0.16, y: 0.68, w: 0.22, h: 0.26 },
     regions: [
@@ -4574,7 +4574,7 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "twin_chandeliers", name: "Twin Chandeliers, Banners & Gold Trim", cat: "Luxury", icon: "👑",
-    cost: 950, tipPct: 0.06, reqPieces: 14, srcLv: 5,
+    cost: 1500, tipPct: 0.02, reqPieces: 14, srcLv: 5,
     desc: "Suspends twin iron chandeliers, triple Cobalt Chicken hearth banners & gold molding!",
     thumb: { lv: 5, x: 0.35, y: 0.00, w: 0.16, h: 0.24 },
     regions: [
@@ -4695,8 +4695,8 @@ const SANCTUM_RENOVATIONS = [
 const COURTYARD_RENOVATIONS = [
   {
     id: "ext_cobble_road", name: "Cobblestone Trade Road & Entry", cat: "Grounds", icon: "🪨",
-    cost: 140, tipPct: 0.02, reqPieces: 0, src: "v5",
-    perkTag: "+12% Guest Traffic · +2% Tips",
+    cost: 180, tipPct: 0.01, reqPieces: 0, src: "v5",
+    perkTag: "+8% Guest Traffic · +1% Tips",
     desc: "Paves the muddy forest track & front walkway in dressed cobblestones (branches cleanly to Forge & Stables!).",
     thumb: { img: "Courtyard_BS0-S0-5.png", x: 0.16, y: 0.72, w: 0.36, h: 0.26 },
     regions: [
@@ -4707,8 +4707,8 @@ const COURTYARD_RENOVATIONS = [
   },
   {
     id: "ext_street_lamps", name: "Wrought-Iron Street Lamps", cat: "Lighting", icon: "🏮",
-    cost: 160, tipPct: 0.02, reqPieces: 0, src: "v5",
-    perkTag: "+15% Guest Patience · +2% Tips",
+    cost: 210, tipPct: 0.01, reqPieces: 0, src: "v5",
+    perkTag: "+15% Guest Patience · +1% Tips",
     desc: "Installs twin glowing iron street lamps flanking the trade road — welcomes evening travelers & calms patience!",
     thumb: { img: "Courtyard_BS0-S0-5.png", x: 0.78, y: 0.44, w: 0.16, h: 0.38 },
     regions: [
@@ -4718,8 +4718,8 @@ const COURTYARD_RENOVATIONS = [
   },
   {
     id: "ext_flower_planter", name: "Round Stone Flower Bed", cat: "Gardens", icon: "🌸",
-    cost: 175, tipPct: 0.02, reqPieces: 1, src: "v5",
-    perkTag: "+15% VIP Chance · +2% Tips",
+    cost: 240, tipPct: 0.01, reqPieces: 1, src: "v5",
+    perkTag: "+15% VIP Chance · +1% Tips",
     desc: "Builds a circular stone planter brimming with meadow blooms right beside the tavern entry.",
     thumb: { img: "Courtyard_BS0-S0-5.png", x: 0.53, y: 0.60, w: 0.18, h: 0.24 },
     regions: [
@@ -4728,8 +4728,8 @@ const COURTYARD_RENOVATIONS = [
   },
   {
     id: "ext_manicured_lawn", name: "Manicured Lawn & Wall Flower Beds", cat: "Gardens", icon: "🌿",
-    cost: 210, tipPct: 0.03, reqPieces: 1, src: "estate",
-    perkTag: "+1 Free Herbs Every Wed · +3% Tips",
+    cost: 290, tipPct: 0.01, reqPieces: 1, src: "estate",
+    perkTag: "+1 Free Herbs Every Wed · +1% Tips",
     desc: "Clears woodpile clutter for lush trimmed grass & vibrant lavender/marigold flower beds hugging the stone walls!",
     thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.22, y: 0.58, w: 0.22, h: 0.22 },
     regions: [
@@ -4740,8 +4740,8 @@ const COURTYARD_RENOVATIONS = [
   },
   {
     id: "ext_window_boxes", name: "Leaded Windows & Flower Boxes", cat: "Architecture", icon: "🪟",
-    cost: 250, tipPct: 0.03, reqPieces: 2, src: "estate",
-    perkTag: "-10% Patience Drain · +3% Tips",
+    cost: 350, tipPct: 0.02, reqPieces: 2, src: "estate",
+    perkTag: "-10% Patience Drain · +2% Tips",
     desc: "Upgrades rough shutters into warm glowing leaded glass casements crowned with overflowing ivy flower boxes!",
     thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.56, y: 0.34, w: 0.18, h: 0.24 },
     regions: [
@@ -4755,8 +4755,8 @@ const COURTYARD_RENOVATIONS = [
   },
   {
     id: "ext_grand_entry", name: "Carved Oak Portico & Gilded Sign", cat: "Architecture", icon: "🚪",
-    cost: 310, tipPct: 0.04, reqPieces: 2, src: "estate",
-    perkTag: "+15% VIP Gift Gold · +4% Tips",
+    cost: 440, tipPct: 0.02, reqPieces: 2, src: "estate",
+    perkTag: "+15% VIP Gift Gold · +2% Tips",
     desc: "Frames the front tavern entrance with a dressed-stone timber portico, arched oak door, lantern & gilded crest!",
     thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.36, y: 0.42, w: 0.16, h: 0.28 },
     regions: [
@@ -4765,8 +4765,8 @@ const COURTYARD_RENOVATIONS = [
   },
   {
     id: "ext_copper_roof", name: "Slate Standing-Seam & Copper Roof", cat: "Architecture", icon: "🏠",
-    cost: 340, tipPct: 0.04, reqPieces: 3, src: "estate",
-    perkTag: "Stormproof (+15% Storm Tips) · +4% Tips",
+    cost: 510, tipPct: 0.02, reqPieces: 3, src: "estate",
+    perkTag: "Stormproof (+10% Storm Tips) · +2% Tips",
     desc: "Replaces weathered wood shingles with a sleek dark slate standing-seam metal roof & hammered copper ridge caps!",
     thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.36, y: 0.14, w: 0.36, h: 0.28 },
     regions: [
@@ -4776,8 +4776,8 @@ const COURTYARD_RENOVATIONS = [
   },
   {
     id: "ext_cobalt_garden", name: "Royal Cobalt Rose Hedges & Planter", cat: "Estate", icon: "🌹",
-    cost: 420, tipPct: 0.05, reqPieces: 4, src: "estate",
-    perkTag: "+3% Starting Coup · +5% Tips",
+    cost: 620, tipPct: 0.02, reqPieces: 4, src: "estate",
+    perkTag: "+3% Starting Coup · +2% Tips",
     desc: "Plants lush cobalt-blue roses in the stone planter & trims emerald boxwood hedges along the front entry walk!",
     thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.30, y: 0.62, w: 0.36, h: 0.22 },
     regions: [
@@ -4798,16 +4798,16 @@ const INGREDIENTS = [
 
 const MENU_ITEMS = [
   { id: "cobalt_ale",    name: "Cobalt Ale",           cat: "drink", reqTapLv: 1, sweet: 6,  ing: ["hops"],            iconIdx: 0,  emoji: "🍺" },
-  { id: "flatbread",     name: "Herb Flatbread",       cat: "food",  reqTapLv: 2, sweet: 9,  ing: ["herbs"],           iconIdx: 8,  emoji: "🥖" },
-  { id: "woods_ale",     name: "Whispering Woods Ale", cat: "drink", reqTapLv: 2, sweet: 14, ing: ["hops","herbs"],    iconIdx: 1,  emoji: "🍵" },
-  { id: "berry_tart",    name: "Glazed Berry Tart",    cat: "food",  reqTapLv: 3, sweet: 21, ing: ["hops","berries"],  iconIdx: 9,  emoji: "🥧" },
-  { id: "cider",         name: "Brambleberry Cider",   cat: "drink", reqTapLv: 3, sweet: 25, ing: ["herbs","berries"], iconIdx: 2,  emoji: "🍷" },
-  { id: "spiced_pastry", name: "Spiced Pastry",        cat: "food",  reqTapLv: 4, sweet: 28, ing: ["herbs","spice"],   iconIdx: 10, emoji: "🥟" },
-  { id: "amber_reserve", name: "Spiced Amber Reserve", cat: "drink", reqTapLv: 4, sweet: 33, ing: ["berries","spice"], iconIdx: 3,  emoji: "🥃" },
-  { id: "berry_pie",          name: "Berry Pie",                cat: "food",  reqTapLv: 5, sweet: 40, ing: ["berries","honey"], iconIdx: 11, emoji: "🍰" },
-  { id: "moonwine",           name: "Moonwine",                 cat: "drink", reqTapLv: 5, sweet: 47, ing: ["spice","honey"],   iconIdx: 4,  emoji: "🍾" },
-  { id: "hearthfire_reserve", name: "Hearthfire Mulled Reserve",cat: "drink", reqTapLv: 3, sweet: 36, ing: ["herbs","berries"], iconIdx: 2,  relicIdx: 12, emoji: "🔥", secret: true, secretHint: "Serve 10 Perfect Brambleberry Ciders in Winter" },
-  { id: "cobalt_nightcap",    name: "Cobalt Nightcap",          cat: "drink", reqTapLv: 3, sweet: 34, ing: ["herbs","berries"], iconIdx: 4,  relicIdx: 13, emoji: "💙", secret: true, secretHint: "Station a Lv.5+ Alchemist in the Herb Garden during Autumn" }
+  { id: "flatbread",     name: "Herb Flatbread",       cat: "food",  reqTapLv: 2, sweet: 8,  ing: ["herbs"],           iconIdx: 8,  emoji: "🥖" },
+  { id: "woods_ale",     name: "Whispering Woods Ale", cat: "drink", reqTapLv: 2, sweet: 10, ing: ["hops","herbs"],    iconIdx: 1,  emoji: "🍵" },
+  { id: "berry_tart",    name: "Glazed Berry Tart",    cat: "food",  reqTapLv: 3, sweet: 12, ing: ["hops","berries"],  iconIdx: 9,  emoji: "🥧" },
+  { id: "cider",         name: "Brambleberry Cider",   cat: "drink", reqTapLv: 3, sweet: 14, ing: ["herbs","berries"], iconIdx: 2,  emoji: "🍷" },
+  { id: "spiced_pastry", name: "Spiced Pastry",        cat: "food",  reqTapLv: 4, sweet: 16, ing: ["herbs","spice"],   iconIdx: 10, emoji: "🥟" },
+  { id: "amber_reserve", name: "Spiced Amber Reserve", cat: "drink", reqTapLv: 4, sweet: 18, ing: ["berries","spice"], iconIdx: 3,  emoji: "🥃" },
+  { id: "berry_pie",          name: "Berry Pie",                cat: "food",  reqTapLv: 5, sweet: 20, ing: ["berries","honey"], iconIdx: 11, emoji: "🍰" },
+  { id: "moonwine",           name: "Moonwine",                 cat: "drink", reqTapLv: 5, sweet: 24, ing: ["spice","honey"],   iconIdx: 4,  emoji: "🍾" },
+  { id: "hearthfire_reserve", name: "Hearthfire Mulled Reserve",cat: "drink", reqTapLv: 3, sweet: 19, ing: ["herbs","berries"], iconIdx: 2,  relicIdx: 12, emoji: "🔥", secret: true, secretHint: "Serve 10 Perfect Brambleberry Ciders in Winter" },
+  { id: "cobalt_nightcap",    name: "Cobalt Nightcap",          cat: "drink", reqTapLv: 3, sweet: 18, ing: ["herbs","berries"], iconIdx: 4,  relicIdx: 13, emoji: "💙", secret: true, secretHint: "Station a Lv.5+ Alchemist in the Herb Garden during Autumn" }
 ];
 
 // Extra icon indices from Items_UI.png for HUD, traits, reactions & UI badges
@@ -8140,6 +8140,7 @@ let tabPaused = false;
 const holdState = {
   active: false,
   latched: false,
+  alchAuto: false,
   targetPatronId: null,
   priorityPatronId: null,
   startedFromCanvas: false,
@@ -8250,8 +8251,11 @@ function updateBarStaff(dt) {
       return;
     }
 
+    const isAlchStaff = S.tapTier === 3 && !diff.realLifeRules;
+    const fetchSpd = isAlchStaff ? 330 : 265;
+    const delivSpd = isAlchStaff ? 355 : 285;
     if (st.state === "fetching") {
-      if (moveToward(st, st.pickupX, st.pickupY, 265)) {
+      if (moveToward(st, st.pickupX, st.pickupY, fetchSpd)) {
         st.clock = 12;
         st.timer -= dt;
         if (st.timer <= 0) st.state = "delivering";
@@ -8259,15 +8263,14 @@ function updateBarStaff(dt) {
     } else if (st.state === "delivering") {
       const destX = target.x + (target.x > st.x ? -18 : 18);
       const destY = Math.max(274, Math.min(426, target.y + 14));
-      if (moveToward(st, destX, destY, 285)) {
+      if (moveToward(st, destX, destY, delivSpd)) {
         st.clock = getClockAngle(st.x, st.y, target.x, target.y);
-        const isAlch = S.tapTier === 3 && !diff.realLifeRules;
-        const quality = isAlch ? "perfect" : (Math.random() < (diff.realLifeRules ? 0.25 : 0.40) ? "perfect" : "good");
+        const quality = isAlchStaff ? "perfect" : (Math.random() < (diff.realLifeRules ? 0.25 : 0.40) ? "perfect" : "good");
         completeServePatron(target, quality, { x: st.x, y: st.y - 26 });
         claimedIds.delete(target.id);
         st.targetPatronId = null;
         st.state = "serving";
-        st.timer = 0.24;
+        st.timer = isAlchStaff ? 0.16 : 0.24;
       }
     }
   });
@@ -9987,6 +9990,8 @@ function getPourZones() {
 
 function beginHoldServe(targetPatronId = null, fromCanvas = false) {
   if (!S || S.phase !== "service" || isSimulationPaused()) return;
+  // Prevent click-spamming while an Alchemist Tap infusion is already charging!
+  if (holdState.active && holdState.alchAuto) return;
   const target = targetPatronId
     ? S.patrons.find(p => p.id === targetPatronId && p.state === "waiting")
     : getNextWaitingPatron();
@@ -9995,6 +10000,7 @@ function beginHoldServe(targetPatronId = null, fromCanvas = false) {
     if (S.patrons.some(p => p.state === "entering")) {
       holdState.latched = true;
       holdState.active = false;
+      holdState.alchAuto = false;
       holdState.startedFromCanvas = false;
       const st = document.getElementById("serve-status-text");
       if (st) st.innerHTML = `<b style="color:var(--gold);">Tap Ready:</b> Holding latch — will begin pouring the instant your guest sits!`;
@@ -10004,6 +10010,7 @@ function beginHoldServe(targetPatronId = null, fromCanvas = false) {
 
   holdState.latched = false;
   holdState.active = true;
+  holdState.alchAuto = (S.tapTier === 3 && !getDiff().realLifeRules);
   holdState.targetPatronId = target.id;
   holdState.startedFromCanvas = !!fromCanvas;
   holdState.pct = 0;
@@ -10014,23 +10021,20 @@ function beginHoldServe(targetPatronId = null, fromCanvas = false) {
   // Glide Barkeep behind the bar counter toward the draft tap or the served barstool patron!
   barkeepAnim.targetX = Math.max(452, Math.min(624, target.y < 292 ? target.x : (MAP_COORDS.barTap ? MAP_COORDS.barTap.x : 565)));
   barkeepAnim.clock = getClockAngle(barkeepAnim.x, barkeepAnim.y, target.x, target.y);
-
-  if (S.tapTier === 3 && !getDiff().realLifeRules) {
-    holdState.pct = 76;
-    holdState.startedFromCanvas = false;
-    releaseHoldServe();
-  }
 }
 
-function releaseHoldServe() {
+function releaseHoldServe(fromAlchComplete = false) {
   holdState.latched = false;
   if (!holdState.active) return;
+  // Alchemist Tap auto-infuses to 76% Gold Perfect over ~0.84s; early key-up does not spam-fire or cancel it!
+  if (holdState.alchAuto && !fromAlchComplete) return;
   const pct = holdState.pct;
   const fromCanvas = holdState.startedFromCanvas;
+  const wasAlch = holdState.alchAuto;
   holdState.active = false;
+  holdState.alchAuto = false;
   holdState.startedFromCanvas = false;
   barkeepAnim.pose = "idle";
-  if (S.barStaffHired) resetBarStaffPositions();
   barkeepAnim.targetX = MAP_COORDS.barkeepHome.x || 536;
   barkeepAnim.clock = MAP_COORDS.barkeepHome.clock || 6;
 
@@ -10041,7 +10045,7 @@ function releaseHoldServe() {
   if (!patron) return;
 
   // Quick-click (<16% fill) directly on a patron locks them as Priority Serve First without spilling a Sloppy drink!
-  if (fromCanvas && pct < 16 && !(S.tapTier === 3 && !getDiff().realLifeRules)) {
+  if (fromCanvas && pct < 16 && !wasAlch) {
     holdState.priorityPatronId = patron.id;
     SoundEngine.playSFX("ui_click");
     addFloatText(patron.x, patron.y - 84, "🎯 Serve First!", "#7be0ff");
@@ -10053,7 +10057,7 @@ function releaseHoldServe() {
 
   const zones = getPourZones();
   let quality = "sloppy";
-  if (S.tapTier === 3 && !getDiff().realLifeRules) quality = "perfect";
+  if (wasAlch) quality = "perfect";
   else if (pct >= zones.perfStart && pct <= zones.perfEnd) quality = "perfect";
   else if (pct >= zones.goodStart && pct <= zones.goodEnd) quality = "good";
   else if (S.tapTier >= 2 && !getDiff().realLifeRules) quality = "good";
@@ -10067,9 +10071,9 @@ function sendPatronOut(patron, bubble = "") {
   patron.bubbleTimer = bubble ? 2.0 : 0;
   if (holdState.targetPatronId === patron.id) {
     holdState.active = false;
+    holdState.alchAuto = false;
     holdState.targetPatronId = null;
     barkeepAnim.pose = "idle";
-  if (S.barStaffHired) resetBarStaffPositions();
   }
   // Immediately step cleanly off the stool/chair onto its foot point BEFORE routing to the door!
   const seat = (MAP_COORDS.seats || []).find(s => s.id === patron.seatId);
@@ -10157,9 +10161,9 @@ function completeServePatron(patron, quality, sourcePos = null) {
   } else {
     S.pourStreak = 0;
   }
-  const streakBonus = S.pourStreak >= 8 ? 0.35 : (S.pourStreak >= 5 ? 0.20 : (S.pourStreak >= 3 ? 0.10 : 0));
-  const lastCallBonus = S.lastCallRung ? 0.30 : 0;
-  const vipBonus = (patron.vipId && (reaction === "fair" || reaction === "cheap")) ? 0.50 : 0;
+  const streakBonus = S.pourStreak >= 8 ? 0.20 : (S.pourStreak >= 5 ? 0.12 : (S.pourStreak >= 3 ? 0.06 : 0));
+  const lastCallBonus = S.lastCallRung ? 0.15 : 0;
+  const vipBonus = (patron.vipId && (reaction === "fair" || reaction === "cheap")) ? 0.25 : 0;
 
   const baseEarned = Math.max(1, Math.round(price * diff.payoutMult));
   let tipGold = 0;
@@ -10169,41 +10173,43 @@ function completeServePatron(patron, quality, sourcePos = null) {
     const snobZero = pDef.snobLv1 && item.reqTapLv === 1;
     if (!snobZero) {
       let tipChance = 0.40 + pDef.tipBonus;
-      let stageSizeMult = 1.0;
+      let stageTipAdd = 0;
 
       if (S.stageBuilt) {
-        const stChanceByLv = [0, 0.08, 0.12, 0.16, 0.20, 0.24][S.taproomLv] || 0.08;
-        const stSizeByLv   = [0, 0.08, 0.14, 0.20, 0.26, 0.32][S.taproomLv] || 0.08;
+        const stChanceByLv = [0, 0.06, 0.09, 0.12, 0.15, 0.18][S.taproomLv] || 0.06;
+        const stAddByLv    = [0, 0.04, 0.06, 0.08, 0.10, 0.12][S.taproomLv] || 0.04;
         tipChance += stChanceByLv;
-        stageSizeMult += stSizeByLv;
+        stageTipAdd += stAddByLv;
         if (isWeekendBandActive()) {
-          const bandBoost = [0, 0.10, 0.14, 0.18, 0.22, 0.25][S.taproomLv] || 0.10;
+          const bandBoost = [0, 0.06, 0.08, 0.10, 0.12, 0.14][S.taproomLv] || 0.06;
           tipChance += bandBoost;
-          stageSizeMult += bandBoost * 0.7;
-          if (S.bookedBand === "caitlin") tipChance = Math.max(tipChance, 0.94);
+          stageTipAdd += bandBoost * 0.5;
+          if (S.bookedBand === "caitlin") tipChance = Math.max(tipChance, 0.90);
         }
       }
-      if (reaction === "cheap") tipChance += 0.15;
+      if (reaction === "cheap") tipChance += 0.12;
       if (reaction === "pricey") tipChance *= 0.45;
 
-      if (Math.random() < Math.min(0.96, tipChance)) {
-        const sweetBonus = reaction === "fair" ? 0.22 : 0.0;
-        const pourBonus = quality === "perfect" ? 0.42 : (quality === "good" ? 0.18 : 0.0);
-        let bandItemMult = 1.0;
+      if (Math.random() < Math.min(0.92, tipChance)) {
+        // Clean ADDITIVE tip stack (never compounding 6x multipliers!)
+        const sweetBonus = reaction === "fair" ? 0.15 : 0.0;
+        const pourBonus = quality === "perfect" ? 0.25 : (quality === "good" ? 0.10 : 0.0);
+        let bandItemAdd = 0;
         if (isWeekendBandActive()) {
-          if (S.bookedBand === "heavyhearts" && (item.id === "cobalt_ale" || item.id === "woods_ale")) bandItemMult += 0.30;
-          if (S.bookedBand === "coldfront" && item.cat === "food") bandItemMult += 0.30;
-          if (S.bookedBand === "glassharbor" && item.reqTapLv >= 4) bandItemMult += 0.32;
-          if (S.bookedBand === "silverline") bandItemMult += 0.35;
+          if (S.bookedBand === "heavyhearts" && (item.id === "cobalt_ale" || item.id === "woods_ale")) bandItemAdd += 0.12;
+          if (S.bookedBand === "coldfront" && item.cat === "food") bandItemAdd += 0.12;
+          if (S.bookedBand === "glassharbor" && item.reqTapLv >= 4) bandItemAdd += 0.14;
+          if (S.bookedBand === "silverline") bandItemAdd += 0.15;
         }
-        const renTipMult = 1 + (typeof getRenovationTipBonus === "function" ? getRenovationTipBonus() : 0);
+        const renTipAdd = (typeof getRenovationTipBonus === "function") ? getRenovationTipBonus() : 0;
         const sModC = getCurrentSeasonMod();
         const shModC = getActiveShiftMod();
-        const seasonTipMult = (sModC.allTipMult || 1.0) * (item.cat === "food" ? (sModC.foodTipMult || 1.0) : (sModC.drinkTipMult || 1.0));
-        const stormRoofBonus = (shModC && shModC.id === "storm_night" && hasCourtyardRenovation("ext_copper_roof")) ? 0.15 : 0;
+        const seasonTipAdd = ((sModC.allTipMult || 1.0) - 1.0) + ((item.cat === "food" ? (sModC.foodTipMult || 1.0) : (sModC.drinkTipMult || 1.0)) - 1.0);
+        const stormRoofBonus = (shModC && shModC.id === "storm_night" && hasCourtyardRenovation("ext_copper_roof")) ? 0.10 : 0;
         const shiftTipAdd = (shModC ? (shModC.tipBonus || 0) : 0) + (hasMutator("high_stakes") ? 0.20 : 0) + stormRoofBonus;
-        const cappedPct = Math.min(1.25, sweetBonus + pourBonus + streakBonus + lastCallBonus + vipBonus + (S.eventTipBonus || 0) + shiftTipAdd);
-        const rawTip = price * cappedPct * stageSizeMult * bandItemMult * renTipMult * seasonTipMult * diff.payoutMult;
+        const tipCap = (patron.vipId || hasMutator("high_stakes")) ? 1.15 : 1.00;
+        const totalTipPct = Math.max(0, Math.min(tipCap, sweetBonus + pourBonus + streakBonus + lastCallBonus + vipBonus + stageTipAdd + bandItemAdd + renTipAdd + seasonTipAdd + (S.eventTipBonus || 0) + shiftTipAdd));
+        const rawTip = price * totalTipPct * diff.payoutMult;
         if (rawTip >= 0.5) tipGold = Math.max(1, Math.round(rawTip));
       }
     }
@@ -10370,12 +10376,12 @@ function updateServiceShift(rawDt) {
     saveActiveRun();
   }
 
-  // 11:00 PM "Last Call Bell" (+30% Bonus Tips on Final Wave!)
+  // 11:00 PM "Last Call Bell" (+15% Bonus Tips on Final Wave!)
   if (!S.lastCallRung && S.shiftElapsed >= SHIFT_DURATION - 6) {
     S.lastCallRung = true;
     SoundEngine.playSFX("last_call_bell");
-    addLog("🔔 LAST CALL (11:00 PM)! Clear the final wave for +30% Bonus Tips!", "#ffe58f");
-    addFloatText(480, 120, "🔔 LAST CALL! +30% BONUS TIPS!", "#ffe58f");
+    addLog("🔔 LAST CALL (11:00 PM)! Clear the final wave for +15% Bonus Tips!", "#ffe58f");
+    addFloatText(480, 120, "🔔 LAST CALL! +15% BONUS TIPS!", "#ffe58f");
   }
 
   // Mid-Shift Rowdy Brawl / Pickpocket Tap-to-Stop Mini-Event (Lv.2+, max 1/shift)
@@ -10452,15 +10458,15 @@ function updateServiceShift(rawDt) {
     S.spawnTimer -= dt;
     if (S.spawnTimer <= 0) {
       spawnPatron();
-      // Triple-guest rush once Full Bar Staff is hired: pairs of guests walk in together to pack all 30 drinking spots!
-      if (S.barStaffHired && Math.random() < 0.65) {
+      // Occasional pair of friends walks in together once Bar Staff is hired (lively, never overstuffed!)
+      if (S.barStaffHired && Math.random() < 0.22) {
         spawnPatron();
       }
-      const baseByLv = [0, 2.55, 2.10, 1.75, 1.45, 1.18][S.taproomLv] || 2.3;
-      const staffMult = S.barStaffHired ? 0.50 : 1.0;
+      const baseByLv = [0, 2.85, 2.45, 2.15, 1.85, 1.60][S.taproomLv] || 2.5;
+      const staffMult = S.barStaffHired ? 0.78 : 1.0;
       const shModSp = getActiveShiftMod();
-      const shiftSpMult = (shModSp ? (1 / Math.max(0.5, shModSp.spawnMult || 1.0)) : 1.0) * (hasMutator("vip_rush") ? 0.87 : 1.0) * (hasCourtyardRenovation("ext_cobble_road") ? 0.89 : 1.0);
-      const jitter = 0.82 + Math.random() * 0.36;
+      const shiftSpMult = (shModSp ? (1 / Math.max(0.5, shModSp.spawnMult || 1.0)) : 1.0) * (hasMutator("vip_rush") ? 0.87 : 1.0) * (hasCourtyardRenovation("ext_cobble_road") ? 0.92 : 1.0);
+      const jitter = 0.84 + Math.random() * 0.32;
       S.spawnTimer = baseByLv * SPAWN_RATE_SCALE * staffMult * shiftSpMult * (S.eventRushMult || 1.0) * jitter;
     }
   }
@@ -10468,16 +10474,30 @@ function updateServiceShift(rawDt) {
   // Update hired Full Bar Staff (2 Barmaids + 1 Barback auto-serving across the Taproom!)
   if (S.barStaffHired) updateBarStaff(dt);
 
-  // Keep pour meter needle at natural human speed (rawDt) even when shift speed is 1.5x or 2x!
+  // Keep pour meter needle at natural human speed (rawDt) even when shift speed is 2x or 3x!
   if (holdState.active) {
-    const sweepSpeed = 84;
-    holdState.pct += holdState.dir * sweepSpeed * rawDt;
-    if (holdState.pct >= 100) { holdState.pct = 100; holdState.dir = -1; }
-    if (holdState.pct <= 0)   { holdState.pct = 0;   holdState.dir = 1;  }
-    holdState.tickAccum += rawDt;
-    if (holdState.tickAccum >= 0.10) {
-      holdState.tickAccum = 0;
-      SoundEngine.playSFX("pour_tick");
+    if (holdState.alchAuto) {
+      // Alchemist Tap: smooth ~0.84s infusion charge to 76% Gold Perfect (cannot be 0ms click-spammed!)
+      holdState.pct += 90 * rawDt;
+      holdState.tickAccum += rawDt;
+      if (holdState.tickAccum >= 0.12) {
+        holdState.tickAccum = 0;
+        SoundEngine.playSFX("pour_tick");
+      }
+      if (holdState.pct >= 76) {
+        holdState.pct = 76;
+        releaseHoldServe(true);
+      }
+    } else {
+      const sweepSpeed = 84;
+      holdState.pct += holdState.dir * sweepSpeed * rawDt;
+      if (holdState.pct >= 100) { holdState.pct = 100; holdState.dir = -1; }
+      if (holdState.pct <= 0)   { holdState.pct = 0;   holdState.dir = 1;  }
+      holdState.tickAccum += rawDt;
+      if (holdState.tickAccum >= 0.10) {
+        holdState.tickAccum = 0;
+        SoundEngine.playSFX("pour_tick");
+      }
     }
   }
 
@@ -11340,26 +11360,26 @@ function buyUpgrade(upgKey) {
   if (!S || S.phase !== "setup") return;
   const diff = getDiff();
   if (upgKey === "tap_brass" && S.tapTier === 1 && S.taproomLv >= 2) {
-    const cost = getUpgradePrice(120);
+    const cost = getUpgradePrice(160);
     if (S.gold < cost) return;
     S.gold -= cost; S.tapTier = 2;
     SoundEngine.playSFX("coin");
     addLog(diff.realLifeRules ? `Installed Pressurized Brass Tap (Widened Pour Zones)!` : `Installed Pressurized Brass Tap (Auto-Good Pour Floor)! Full Bar Staff is now unlocked!`, "#72e698");
   } else if (upgKey === "bar_staff" && !S.barStaffHired && S.tapTier >= 2) {
-    const cost = getUpgradePrice(260);
+    const cost = getUpgradePrice(360);
     if (S.gold < cost) return;
     S.gold -= cost; S.barStaffHired = true;
     resetBarStaffPositions();
     SoundEngine.playSFX("victory");
-    addLog(`🍻 Hired Full Bar Staff (Tessa, Elena & Bram)! Your tavern now auto-serves triple guest volume — even at 3× speed!`, "#ffe58f");
-  } else if (upgKey === "tap_alch" && S.tapTier === 2 && S.taproomLv >= 3 && !diff.realLifeRules) {
-    const cost = getUpgradePrice(800);
+    addLog(`🍻 Hired Full Bar Staff (Tessa, Elena & Bram)! Your tavern now auto-serves every table & standing spot — even at 3× speed!`, "#ffe58f");
+  } else if (upgKey === "tap_alch" && S.tapTier === 2 && S.barStaffHired && S.taproomLv >= 3 && !diff.realLifeRules) {
+    const cost = getUpgradePrice(950);
     if (S.gold < cost) return;
     S.gold -= cost; S.tapTier = 3;
     SoundEngine.playSFX("victory");
-    addLog(`Installed Master Alchemist Tap (Auto-Perfect Service)!`, "#ffe58f");
+    addLog(`Installed Master Alchemist Tap! Bar Staff now serve 100% PERFECT (+25% speed) & manual tap auto-infuses Gold Perfect!`, "#ffe58f");
   } else if (upgKey === "stage" && !S.stageBuilt && S.week >= 2) {
-    const cost = getUpgradePrice(200);
+    const cost = getUpgradePrice(240);
     if (S.gold < cost) return;
     S.gold -= cost; S.stageBuilt = true;
     refreshBandOffers();
@@ -11367,7 +11387,7 @@ function buyUpgrade(upgKey) {
     addLog(`Built Live Music Stage! Bards & Weekend Bands unlocked!`, "#ffe58f");
     if (typeof showTutorialPopup === "function") showTutorialPopup("stage_bands");
   } else if (upgKey === "stables" && !S.stablesBuilt && S.taproomLv >= 2) {
-    const cost = getUpgradePrice(320);
+    const cost = getUpgradePrice(400);
     if (S.gold < cost) return;
     S.gold -= cost; S.stablesBuilt = true;
     refreshHorseMarket();
@@ -11375,7 +11395,7 @@ function buyUpgrade(upgKey) {
     addLog(`Built 6-Stall Courtyard Warhorse Stables! Knights, Cavaliers & Breeding unlocked!`, "#72e698");
     if (typeof showTutorialPopup === "function") showTutorialPopup("stables_breeding");
   } else if (upgKey === "bs_1" && S.blacksmithLv === 0) {
-    const cost = getUpgradePrice(260);
+    const cost = getUpgradePrice(320);
     if (S.gold < cost) return;
     S.gold -= cost; S.blacksmithLv = 1;
     SoundEngine.playSFX("anvil");
@@ -11383,14 +11403,14 @@ function buyUpgrade(upgKey) {
     addLog(`Built Courtyard Blacksmith Stage 1 (+5% Global Mission Success)!`, "#72e698");
     if (typeof showTutorialPopup === "function") showTutorialPopup("forge_blacksmith");
   } else if (upgKey === "bs_2" && S.blacksmithLv === 1 && S.bsUnlock1Done && S.taproomLv >= 3) {
-    const cost = getUpgradePrice(900);
+    const cost = getUpgradePrice(950);
     if (S.gold < cost) return;
     S.gold -= cost; S.blacksmithLv = 2;
     SoundEngine.playSFX("anvil");
     generateWeeklyBoard();
     addLog(`Built Reinforced Forge Stage 2 (+10% Global Mission Success)!`, "#ffe58f");
   } else if (upgKey === "bs_3" && S.blacksmithLv === 2 && S.bsUnlock2B && S.taproomLv >= 5) {
-    const cost = getUpgradePrice(diff.realLifeRules ? 2200 : 1600);
+    const cost = getUpgradePrice(diff.realLifeRules ? 2400 : 1800);
     if (S.gold < cost) return;
     S.gold -= cost; S.blacksmithLv = 3;
     SoundEngine.playSFX("anvil");
@@ -12188,6 +12208,8 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
   let gold = diff.startGold, intel = 0, susp = 0, tapLv = 1, tapTier = 1, barStaff = false;
   let stage = false, bsLv = 0, stables = false, lv3Week = 0, lv5Week = 0;
   const simRens = [];
+  const simSanctum = [];
+  const simExt = [];
   const eg = rollEndgameTraits();
   const others = TRAITS.filter(t => t !== eg.strengthTrait && t !== eg.hazardWeakness);
   let recon30 = false, recon40 = false;
@@ -12197,9 +12219,10 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
   let relicSpawned = false, relicWon = false, vesperaRelic = false, strangerBonus = 0;
   let hasWardens = false, hasAegis = false, hasBow = false, hasCodex = false, aegisUsed = false;
 
-  const avgOrderByLv = [0, 6.0, 10.5, 16.5, 22.5, 30.0];
-  const avgIngShareByLv = [0, 0.20, 0.25, 0.26, 0.27, 0.28]; // 8 servings/batch = half ingredient overhead!
+  const avgOrderByLv = [0, 6.0, 9.0, 13.0, 17.0, 22.0];
+  const avgIngShareByLv = [0, 0.20, 0.24, 0.26, 0.27, 0.28];
   const ingScale = diff.ingCosts[0] / 7.0;
+  let wk2Lv = 1, wk6Lv = 1, wk2NightGold = 0, wk6NightGold = 0, wk10NightGold = 0;
 
   for (let wk = 1; wk <= 11; wk++) {
     let brawlCooledThisWk = false;
@@ -12220,8 +12243,8 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       }
     }
     const tryBuy = (base, fn) => { const c = Math.round(base * diff.costMult); if (gold >= c) { gold -= c; fn(); return true; } return false; };
-    // Buy piece-by-piece taproom renovations (up to 3 per week as budget allows!)
-    for (let rb = 0; rb < 3; rb++) {
+    // Uncapped realistic player buying loop — tests true tech-tree pacing without artificial caps!
+    for (let rb = 0; rb < 18; rb++) {
       const nextRen = (typeof TAPROOM_RENOVATIONS !== "undefined")
         ? TAPROOM_RENOVATIONS.find(r => !simRens.includes(r.id) && simRens.length >= (r.reqPieces || 0))
         : null;
@@ -12231,14 +12254,23 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
         if (nl > tapLv) { tapLv = nl; if (tapLv >= 3 && !lv3Week) lv3Week = wk; if (tapLv >= 5 && !lv5Week) lv5Week = wk; }
       })) { /* bought piece */ } else break;
     }
-    if (tapTier === 1 && tapLv >= 2) tryBuy(120, () => { tapTier = 2; });
-    if (!barStaff && tapTier >= 2) tryBuy(260, () => { barStaff = true; });
-    if (!stage && wk >= 2) tryBuy(200, () => { stage = true; });
-    if (bsLv === 0 && wk >= 2) tryBuy(260, () => { bsLv = 1; });
-    if (!stables && tapLv >= 2) tryBuy(320, () => { stables = true; horses = [1.0, 1.0]; });
-    if (tapTier === 2 && !rl && tapLv >= 3) tryBuy(800, () => { tapTier = 3; });
-    if (bsLv === 1 && tapLv >= 3) tryBuy(900, () => { bsLv = 2; });
-    if (bsLv === 2 && tapLv >= 5) tryBuy(rl ? 2200 : 1600, () => { bsLv = 3; });
+    if (tapTier === 1 && tapLv >= 2) tryBuy(160, () => { tapTier = 2; });
+    if (!barStaff && tapTier >= 2) tryBuy(360, () => { barStaff = true; });
+    if (!stage && wk >= 2) tryBuy(240, () => { stage = true; });
+    if (bsLv === 0 && wk >= 2) tryBuy(320, () => { bsLv = 1; });
+    if (!stables && tapLv >= 2) tryBuy(400, () => { stables = true; horses = [1.0, 1.0]; });
+    if (tapTier === 2 && barStaff && !rl && tapLv >= 3) tryBuy(950, () => { tapTier = 3; });
+    if (bsLv === 1 && tapLv >= 3) tryBuy(950, () => { bsLv = 2; });
+    if (bsLv === 2 && tapLv >= 5) tryBuy(rl ? 2400 : 1800, () => { bsLv = 3; });
+    // Also invest in Courtyard Exterior & Upstairs Sanctum renovations like a real player!
+    if (tapLv >= 2 && typeof COURTYARD_RENOVATIONS !== "undefined") {
+      const nextExt = COURTYARD_RENOVATIONS.find(r => !simExt.includes(r.id) && simExt.length >= (r.reqPieces || 0));
+      if (nextExt && gold >= Math.round(nextExt.cost * diff.costMult) + 200) tryBuy(nextExt.cost, () => simExt.push(nextExt.id));
+    }
+    if (tapLv >= 3 && typeof SANCTUM_RENOVATIONS !== "undefined") {
+      const nextSan = SANCTUM_RENOVATIONS.find(r => !simSanctum.includes(r.id) && simSanctum.length >= (r.reqPieces || 0));
+      if (nextSan) tryBuy(nextSan.cost, () => simSanctum.push(nextSan.id));
+    }
 
     if (stables && horses.length >= 2) {
       for (let br = 0; br < 2; br++) {
@@ -12297,23 +12329,28 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
     }
 
     for (let d = 0; d < 7; d++) {
-      const baseByLv = [0, 2.55, 2.10, 1.75, 1.45, 1.18][tapLv];
-      const staffMult = barStaff ? 0.50 : 1.0;
-      const customers = Math.round((27 / (baseByLv * SPAWN_RATE_SCALE * staffMult)) * (barStaff ? 1.55 : 1.0));
+      const baseByLv = [0, 2.85, 2.45, 2.15, 1.85, 1.60][tapLv];
+      const staffMult = barStaff ? 0.78 : 1.0;
+      const customers = Math.round((27 / (baseByLv * SPAWN_RATE_SCALE * staffMult)) * (barStaff ? 1.22 : 1.0));
       const renTipSum = simRens.reduce((acc, id) => {
         const rr = (typeof TAPROOM_RENOVATIONS !== "undefined") ? TAPROOM_RENOVATIONS.find(x => x.id === id) : null;
         return acc + (rr ? rr.tipPct : 0);
       }, 0);
       const avgP = avgOrderByLv[tapLv];
-      const ingPerSrv = avgP * avgIngShareByLv[tapLv] * ingScale * (Math.random() < skillRate ? 0.72 : 1.0);
+      const ingPerSrv = avgP * avgIngShareByLv[tapLv] * ingScale * (Math.random() < skillRate ? 0.78 : 1.0);
       const sRatio = tapLv < 3 ? 0 : (susp >= 7 ? 0.65 : (susp >= 4 ? 0.40 : (susp >= 2 ? 0.18 : 0)));
       const civs = Math.round(customers * (1 - sRatio));
-      const tipProb = Math.min(0.94, 0.44 + tapLv * 0.04 + (stage ? 0.10 + tapLv * 0.025 : 0));
-      const tipFrac = Math.min(1.15, (tapTier === 3 && !rl ? 0.64 : (tapTier === 2 && !rl ? 0.44 : (skillRate * 0.36))) + (skillRate >= 0.8 ? 0.12 : 0.04));
-      const stageSize = stage ? (1 + tapLv * 0.064 + (d >= 4 ? 0.12 : 0)) : 1.0;
+      const tipProb = Math.min(0.92, 0.42 + tapLv * 0.04 + (stage ? 0.06 + tapLv * 0.025 + (d >= 4 ? 0.08 : 0) : 0));
+      const baseTipPct = (tapTier === 3 && !rl ? 0.38 : (tapTier === 2 && !rl ? 0.26 : (skillRate * 0.24))) + (skillRate >= 0.8 ? 0.12 : 0.05);
+      const stageAdd = stage ? (0.04 + tapLv * 0.018 + (d >= 4 ? 0.08 : 0)) : 0;
+      const totalTipPct = Math.min(1.00, baseTipPct + stageAdd + renTipSum);
       const dailySales = Math.round(customers * Math.max(1, avgP * diff.payoutMult - ingPerSrv));
-      const dailyTips = Math.round(civs * tipProb * avgP * tipFrac * stageSize * (1 + renTipSum) * diff.payoutMult);
-      gold += dailySales + dailyTips;
+      const dailyTips = Math.round(civs * tipProb * avgP * totalTipPct * diff.payoutMult);
+      const dayNet = dailySales + dailyTips;
+      if (wk === 2 && d === 3) wk2NightGold = dayNet;
+      if (wk === 6 && d === 3) wk6NightGold = dayNet;
+      if (wk === 10 && d === 3) wk10NightGold = dayNet;
+      gold += dayNet;
       gold += Math.round(guild.length * 12 * diff.payoutMult) + ((!rl && tapLv >= 2) ? diff.stipendGold : 0);
       if (stables && !rl) gold += horses.reduce((s, h) => s + Math.max(2, Math.round(h * diff.boardingPerStar)), 0);
       if (stage && d >= 4) gold -= Math.round(30 * diff.costMult / 3);
@@ -12350,6 +12387,8 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
         }
       }
     }
+    if (wk === 2) wk2Lv = tapLv;
+    if (wk === 6) wk6Lv = tapLv;
   }
 
   const startMap = { easy: 24, normal: 21, hard: 15, reallife: 10 };
@@ -12360,8 +12399,12 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
     if (susp === 0) startProb += cleanZero;
     else if (susp <= 4) startProb += cleanLow;
   }
+  const sanctumCoup = simSanctum.reduce((acc, id) => {
+    const sr = (typeof SANCTUM_RENOVATIONS !== "undefined") ? SANCTUM_RENOVATIONS.find(x => x.id === id) : null;
+    return acc + (sr ? (sr.coupBonus || 0) : 0);
+  }, 0) + (simExt.includes("ext_cobalt_garden") ? 3 : 0);
   const relicStart = relicWon ? (vesperaRelic ? 10 : 8) : 0;
-  startProb = Math.min(82, startProb + relicStart + (hasCodex ? Math.min(10, intel * 2) : 0) + strangerBonus);
+  startProb = Math.min(82, startProb + sanctumCoup + relicStart + (hasCodex ? Math.min(10, intel * 2) : 0) + strangerBonus);
   let prob = startProb;
   const maxCap = 100;
   const finCfg = {
@@ -12415,7 +12458,7 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
   if (!rl && prob >= 85) won = true;
   else if (!rl && prob < 25) won = false;
   else won = Math.random() * 100 < prob;
-  return { won, raided: false, startProb, endProb: prob, gold, lv3Week, lv5Week, relicSpawned, relics: relicWon ? 1 : 0 };
+  return { won, raided: false, startProb, endProb: prob, gold, lv3Week, lv5Week, wk2Lv, wk6Lv, wk2NightGold, wk6NightGold, wk10NightGold, renCount: simRens.length, relicSpawned, relics: relicWon ? 1 : 0 };
 }
 
 function runCampaignSimulation() {
@@ -13832,7 +13875,7 @@ function drawTaproomScene(ctx, dt) {
   if (S && S.phase === "service" && (S.pourStreak || 0) >= 3) {
     const st = S.pourStreak;
     const isFever = st >= 8;
-    const bonusPct = isFever ? 35 : (st >= 5 ? 20 : 10);
+    const bonusPct = isFever ? 20 : (st >= 5 ? 12 : 6);
     const label = isFever ? `🔥 FEVER ×${st} (+${bonusPct}% TIPS!)` : `🔥 STREAK ×${st} (+${bonusPct}% TIPS)`;
     ctx.save();
     ctx.font = "bold 11.5px 'Bitter', Georgia, serif";
@@ -15228,7 +15271,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 
     const patrons = [
       { k: "Patron_1_Female", x: 88,  y: 196, clk: 4, lbl: "🤩 4g: CHEAP",        sub: "Nudge price up",    col: "#66d9ff", bg: "rgba(14,42,60,0.95)" },
-      { k: "Patron_2_Male",   x: 240, y: 192, clk: 6, lbl: "😊 6g: FAIR SWEET!",  sub: "+25% Bonus Tips!",  col: "#72e698", bg: "rgba(18,58,32,0.96)" },
+      { k: "Patron_2_Male",   x: 240, y: 192, clk: 6, lbl: "😊 6g: FAIR SWEET!",  sub: "+15% Bonus Tips!",  col: "#72e698", bg: "rgba(18,58,32,0.96)" },
       { k: "Patron_2_Female", x: 392, y: 196, clk: 8, lbl: "😡 12g: OUTRAGEOUS!", sub: "Drop price fast!",  col: "#ff7878", bg: "rgba(74,16,18,0.96)" }
     ];
     const activeIdx = Math.floor(cyc / 2.0) % 3;
@@ -15386,7 +15429,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     } else {
       const rise = Math.min(1, (cyc - 3.4) / 1.3);
       drawDemoPill(ctx, 164, 78 - rise * 22, "✨ PERFECT! +10g (+5g tip)", "rgba(54,34,10,0.96)", "#ffe58f", "#ffe58f", 10);
-      drawDemoPill(ctx, 240, 194, "🔥 FEVER ×5 (+25% TIPS!) — CHAIN 3+ GOOD/PERFECT!", "rgba(96,24,12,0.96)", "#ff9c42", "#ffe68f", 10);
+      drawDemoPill(ctx, 240, 194, "🔥 FEVER ×5 (+12% TIPS!) — CHAIN 3+ GOOD/PERFECT!", "rgba(96,24,12,0.96)", "#ff9c42", "#ffe68f", 10);
     }
     ctx.restore();
     return;
@@ -16021,7 +16064,7 @@ const TUTORIAL_POPUPS = {
     body: "Every new drink and food recipe arrives <b>unpriced (??g)</b> so you can discover its hidden fair market value yourself. You must set an initial price before brewing or adding it to your board.",
     steps: [
       "Open <b>🍺 Chalkboard [M]</b> and type a number directly into the <b>??g</b> box — or tap <b>-5 / -1 / +1 / +5</b> — to set your starting price.",
-      "Serve patrons and watch the reaction above their head: <b>🤩 Cheap</b> (raise it), <b>😊 Fair Sweet Spot</b> (best profit + <b>+25% Bonus Tip</b>!), <b>😒 Pricey</b>, or <b>😡 Outrageous</b>.",
+      "Serve patrons and watch the reaction above their head: <b>🤩 Cheap</b> (raise it), <b>😊 Fair Sweet Spot</b> (best profit + <b>+15% Bonus Tip</b>!), <b>😒 Pricey</b>, or <b>😡 Outrageous</b>.",
       "Too high? Open <b>🍺 Chalkboard [M]</b> <b>mid-shift</b> — the shift pauses automatically so you can drop prices immediately!"
     ],
     tip: "<b>Pro Tip:</b> Every price you test is pinned automatically on the recipe's <b>Price Discovery Bar</b> so you never lose track."
@@ -16044,7 +16087,7 @@ const TUTORIAL_POPUPS = {
     caption: "Live Demo: Hold SPACE or the Pour button, release in Green/Gold, click any guest to serve them first, and build Fever!",
     body: "When guests arrive at a barstool, table, or standing spot, their circular order medallion pops up with a draining patience ring. Serve them cleanly before patience runs out!",
     steps: [
-      "<b>Hold to Pour:</b> Press &amp; hold <b>SPACE</b>, the bottom-right <b>Pour</b> button, or directly on a waiting patron — release in <b>Green (GOOD +20%)</b> or <b>Gold (PERFECT +50% + Intel!)</b>.",
+      "<b>Hold to Pour:</b> Press &amp; hold <b>SPACE</b>, the bottom-right <b>Pour</b> button, or directly on a waiting patron — release in <b>Green (GOOD +10%)</b> or <b>Gold (PERFECT +25% + Intel!)</b>.",
       "<b>Pick Who Goes First:</b> Click or tap any waiting guest (seated or standing) to lock onto them and serve them ahead of the queue — essential for patrols &amp; impatient guests.",
       "<b>🔥 Fever Streaks &amp; Automation:</b> Chain <b>3+ Good/Perfect</b> pours for rising tip multipliers! Once you install the <b>Brass Tap</b> and hire <b>Full Bar Staff</b>, your crew auto-serves the room for you."
     ],
@@ -16081,7 +16124,7 @@ const TUTORIAL_POPUPS = {
     body: "Reinvest tavern profits during <b>12:00 PM Setup</b> to transform every corner of The Cobalt Chicken piece by piece — every renovation visibly upgrades the art and adds permanent bonuses!",
     steps: [
       "<b>🍺 Taproom (18 Pieces) &amp; 🏡 Exterior (8 Pieces):</b> Open <b>☰ Menu → Upgrades [U]</b> to patch walls, hang lanterns, lay cobalt carpet, pave the cobblestone road, raise street lamps &amp; install a slate-copper roof — each adds permanent <b>Tip %</b> and builds <b>Tavern Renown (I → V)</b>.",
-      "<b>Taps &amp; Full Bar Staff:</b> At <b>Renown II (4 Taproom pieces)</b>, install the <b>Brass Tap</b> — then immediately hire <b>Full Bar Staff (2 Barmaids &amp; 1 Barback)</b> to <b>100% automate service</b> for triple crowds even at <b>3× speed</b>! Unlock the <b>Alchemist Tap</b> at Renown III.",
+      "<b>Taps &amp; Full Bar Staff:</b> At <b>Renown II (4 Taproom pieces)</b>, install the <b>Brass Tap</b> — then hire <b>Full Bar Staff (2 Barmaids &amp; 1 Barback)</b> to <b>100% automate service</b> even at <b>3× speed</b>! At Renown III, add the <b>Alchemist Tap</b> to upgrade every Bar Staff delivery to <b>100% Perfect (+25% speed)</b>.",
       "<b>Wings &amp; 🌹 Sanctum:</b> Build the <b>Music Stage</b> (Week 2+), <b>Blacksmith Forge</b>, and <b>Warhorse Stables</b> (Renown II+). At Renown III (or unbolting the <b>Secret Upstairs Panel</b> at 7+ pieces), unlock <b>8 Sanctum Renovations</b> for massive endgame Coup &amp; Cover perks!"
     ],
     tip: "<b>Visual Polish:</b> Both your Barkeep and Full Bar Staff upgrade into finer tavern attire automatically as your Tavern Renown climbs (I–II → III–IV → V)!"
@@ -17960,21 +18003,21 @@ function renderUpgradeModal() {
     });
   } else {
     if (S.tapTier === 1) {
-      const cost = getUpgradePrice(120);
+      const cost = getUpgradePrice(160);
       const prereq = S.taproomLv < 2 ? "Pressurized Brass Tap requires Tavern Renown II (4 Pieces)" : "";
       pushCard(`
           <div class="upg-thumb-row">
             <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:380% 315%;background-position:50.5% 9%;" aria-label="Pressurized Brass Tap"></div>
             <div style="flex:1;min-width:0;">
               <div style="display:flex;justify-content:space-between;"><b>⚙️ Pressurized Brass Tap</b><b class="p-gold">${cost}g</b></div>
-              <div class="p-muted" style="margin:3px 0 5px;">${rl ? "Widens Good (+4%) &amp; Perfect (+2%) pour zones — unlocks Full Bar Staff." : "Guarantees at least a <b>GOOD (+20% tip)</b> pour/plate on every release &amp; unlocks Full Bar Staff."}</div>
+              <div class="p-muted" style="margin:3px 0 5px;">${rl ? "Widens Good (+4%) &amp; Perfect (+2%) pour zones — unlocks Full Bar Staff." : "Guarantees at least a <b>GOOD (+10% tip)</b> pour/plate on every release &amp; unlocks Full Bar Staff."}</div>
             </div>
           </div>
           <button class="btn primary" data-action="buy-upgrade" data-upg="tap_brass" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Install Brass Tap (${cost}g)</button>`, prereq);
     }
 
     if (!S.barStaffHired) {
-      const cost = getUpgradePrice(260);
+      const cost = getUpgradePrice(360);
       const prereq = S.tapTier < 2 ? "Full Bar Staff requires Pressurized Brass Tap" : "";
       const staffThumb = S.taproomLv >= 5 ? "Barmaid_1_Lv5.png" : (S.taproomLv <= 2 ? "Barmaid_1_Lv1.png" : "Barmaid_1.png");
       pushCard(`
@@ -17982,16 +18025,17 @@ function renderUpgradeModal() {
             <div class="upg-thumb" style="background-image:url('${staffThumb}');background-size:500% 500%;background-position:0% 100%;background-repeat:no-repeat;" aria-label="Full Bar Staff"></div>
             <div style="flex:1;min-width:0;">
               <div style="display:flex;justify-content:space-between;"><b>🍻 Full Bar Staff (2 Barmaids &amp; 1 Barback)</b><b class="p-gold">${cost}g</b></div>
-              <div class="p-muted" style="margin:3px 0 5px;"><b>100% Automated Serving!</b> Tessa, Elena &amp; Bram weave trays to every seat &amp; standing spot — drawing <b>~3× guests</b> smoothly even at <b>3× speed</b>.</div>
+              <div class="p-muted" style="margin:3px 0 5px;"><b>100% Automated Serving!</b> Tessa, Elena &amp; Bram weave trays to every seat &amp; standing spot — smoothly handling busier nights even at <b>3× speed</b>.</div>
             </div>
           </div>
           <button class="btn primary" data-action="buy-upgrade" data-upg="bar_staff" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Hire Bar Staff (${cost}g)</button>`, prereq);
     }
 
     if (S.tapTier < 3 && !rl) {
-      const cost = getUpgradePrice(800);
+      const cost = getUpgradePrice(950);
       const missing = [];
       if (S.tapTier < 2) missing.push("Pressurized Brass Tap");
+      if (!S.barStaffHired) missing.push("Full Bar Staff");
       if (S.taproomLv < 3) missing.push("Tavern Renown III (9 Pieces)");
       const prereq = missing.length ? `Master Alchemist Tap requires ${missing.join(" & ")}` : "";
       pushCard(`
@@ -17999,14 +18043,14 @@ function renderUpgradeModal() {
             <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:400% 262%;background-position:94% 4%;" aria-label="Master Alchemist Tap"></div>
             <div style="flex:1;min-width:0;">
               <div style="display:flex;justify-content:space-between;"><b>⚗️ Master Alchemist Tap</b><b class="p-gold">${cost}g</b></div>
-              <div class="p-muted" style="margin:3px 0 5px;">Instant <b>AUTO-PERFECT (+50% tip & 45% Intel)</b> service on touch (and 100% Perfect for Bar Staff!).</div>
+              <div class="p-muted" style="margin:3px 0 5px;">Upgrades all <b>Full Bar Staff</b> deliveries to <b>100% PERFECT (+25% speed &amp; +45% Intel)</b> and auto-infuses manual pours cleanly to Gold Perfect!</div>
             </div>
           </div>
           <button class="btn primary" data-action="buy-upgrade" data-upg="tap_alch" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Install Alchemist Tap (${cost}g)</button>`, prereq);
     }
 
     if (!S.stageBuilt) {
-      const cost = getUpgradePrice(200);
+      const cost = getUpgradePrice(240);
       const prereq = S.week < 2 ? "Live Music Stage requires Week 2" : "";
       pushCard(`
           <div class="upg-thumb-row">
@@ -18020,7 +18064,7 @@ function renderUpgradeModal() {
     }
 
     if (!S.stablesBuilt) {
-      const cost = getUpgradePrice(320);
+      const cost = getUpgradePrice(400);
       const prereq = S.taproomLv < 2 ? "Warhorse Stables requires Tavern Renown II (4 Pieces)" : "";
       pushCard(`
           <div class="upg-thumb-row">
@@ -18034,7 +18078,7 @@ function renderUpgradeModal() {
     }
 
     if (S.blacksmithLv === 0) {
-      const cost = getUpgradePrice(260);
+      const cost = getUpgradePrice(320);
       pushCard(`
           <div class="upg-thumb-row">
             <img class="upg-thumb" src="Courtyard_BS1-S0.png" alt="Blacksmith Forge" style="object-fit:cover;">
@@ -18045,7 +18089,7 @@ function renderUpgradeModal() {
           </div>
           <button class="btn primary" data-action="buy-upgrade" data-upg="bs_1" ${(locked || S.gold < cost) ? "disabled" : ""}>Build Blacksmith (${cost}g)</button>`);
     } else if (S.blacksmithLv === 1) {
-      const cost = getUpgradePrice(900);
+      const cost = getUpgradePrice(950);
       const missing = [];
       if (S.taproomLv < 3) missing.push("Tavern Renown III (9 Pieces)");
       if (!S.bsUnlock1Done) missing.push("'Forge Blueprint' Weekly Mission");
@@ -18060,7 +18104,7 @@ function renderUpgradeModal() {
           </div>
           <button class="btn primary" data-action="buy-upgrade" data-upg="bs_2" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Upgrade Forge (${cost}g)</button>`, prereq);
     } else if (S.blacksmithLv === 2) {
-      const cost = getUpgradePrice(rl ? 2200 : 1600);
+      const cost = getUpgradePrice(rl ? 2400 : 1800);
       const missing = [];
       if (S.taproomLv < 5) missing.push("Tavern Renown V (17 Pieces)");
       if (!S.bsUnlock2B) missing.push(`Foundry Weekly Contracts (${S.bsUnlock2A ? "1/2" : "0/2"} done)`);

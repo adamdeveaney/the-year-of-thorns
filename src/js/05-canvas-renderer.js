@@ -1378,7 +1378,7 @@ function drawTaproomScene(ctx, dt) {
   if (S && S.phase === "service" && (S.pourStreak || 0) >= 3) {
     const st = S.pourStreak;
     const isFever = st >= 8;
-    const bonusPct = isFever ? 35 : (st >= 5 ? 20 : 10);
+    const bonusPct = isFever ? 20 : (st >= 5 ? 12 : 6);
     const label = isFever ? `🔥 FEVER ×${st} (+${bonusPct}% TIPS!)` : `🔥 STREAK ×${st} (+${bonusPct}% TIPS)`;
     ctx.save();
     ctx.font = "bold 11.5px 'Bitter', Georgia, serif";
@@ -2774,7 +2774,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 
     const patrons = [
       { k: "Patron_1_Female", x: 88,  y: 196, clk: 4, lbl: "🤩 4g: CHEAP",        sub: "Nudge price up",    col: "#66d9ff", bg: "rgba(14,42,60,0.95)" },
-      { k: "Patron_2_Male",   x: 240, y: 192, clk: 6, lbl: "😊 6g: FAIR SWEET!",  sub: "+25% Bonus Tips!",  col: "#72e698", bg: "rgba(18,58,32,0.96)" },
+      { k: "Patron_2_Male",   x: 240, y: 192, clk: 6, lbl: "😊 6g: FAIR SWEET!",  sub: "+15% Bonus Tips!",  col: "#72e698", bg: "rgba(18,58,32,0.96)" },
       { k: "Patron_2_Female", x: 392, y: 196, clk: 8, lbl: "😡 12g: OUTRAGEOUS!", sub: "Drop price fast!",  col: "#ff7878", bg: "rgba(74,16,18,0.96)" }
     ];
     const activeIdx = Math.floor(cyc / 2.0) % 3;
@@ -2932,7 +2932,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     } else {
       const rise = Math.min(1, (cyc - 3.4) / 1.3);
       drawDemoPill(ctx, 164, 78 - rise * 22, "✨ PERFECT! +10g (+5g tip)", "rgba(54,34,10,0.96)", "#ffe58f", "#ffe58f", 10);
-      drawDemoPill(ctx, 240, 194, "🔥 FEVER ×5 (+25% TIPS!) — CHAIN 3+ GOOD/PERFECT!", "rgba(96,24,12,0.96)", "#ff9c42", "#ffe68f", 10);
+      drawDemoPill(ctx, 240, 194, "🔥 FEVER ×5 (+12% TIPS!) — CHAIN 3+ GOOD/PERFECT!", "rgba(96,24,12,0.96)", "#ff9c42", "#ffe68f", 10);
     }
     ctx.restore();
     return;

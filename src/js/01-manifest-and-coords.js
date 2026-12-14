@@ -6,7 +6,7 @@ const CAMPAIGN_WEEKS = 12;       // 12-week (~1 hour) campaign (3 wks/season, Wk
 const FINALE_WEEK = 12;          // Week 12 = 7-day / 14-op Coup Finale
 const SHIFT_DURATION = 30;       // 30s active shift (12:00 PM - 12:00 AM; 2.5s = 1 hr)
 const SPAWN_CUTOFF_SEC = 27;     // Stop walk-ins at 27s so final guests can be served
-const SPAWN_RATE_SCALE = 0.78;   // Crisp 30s shift guest throughput
+const SPAWN_RATE_SCALE = 1.05;   // Natural, lively 30s shift guest throughput (never overstuffed!)
 const BREW_BATCH_SIZE = 8;       // 8 ready servings per brewed/prepped ingredient
 const OPS_DURATION = 12;         // 12s Operations Days during Week 12 Coup Finale
 const DAYS_OF_WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -387,20 +387,20 @@ const DEFAULT_MAP_COORDS = {
     { id: "T3_BL", type: "chair", reqLv: 3, seatX: 425, seatY: 362, approachX: 446, approachY: 422, clock: 2  },
     { id: "T3_BR", type: "chair", reqLv: 3, seatX: 518, seatY: 360, approachX: 560, approachY: 416, clock: 10 },
     { id: "C17",   type: "chair", reqLv: 3, seatX: 174, seatY: 371, approachX: 168, approachY: 412, clock: 12 },
-    // 13 Standing Drinking Locations (Bar Corners, Hearthside, Center Mingling & Stage-Front Crowd!)
+    // 13 Standing Drinking Locations (progressive unlock from Renown I -> V so crowds grow organically!)
     { id: "ST_BAR_L",  type: "standing", reqLv: 1, seatX: 398, seatY: 300, approachX: 432, approachY: 312, clock: 2  },
     { id: "ST_BAR_E1", type: "standing", reqLv: 1, seatX: 668, seatY: 318, approachX: 632, approachY: 328, clock: 11 },
     { id: "ST_BAR_E2", type: "standing", reqLv: 2, seatX: 758, seatY: 314, approachX: 742, approachY: 324, clock: 9  },
-    { id: "ST_HRTH_1", type: "standing", reqLv: 1, seatX: 282, seatY: 416, approachX: 334, approachY: 412, clock: 10 },
-    { id: "ST_HRTH_2", type: "standing", reqLv: 2, seatX: 378, seatY: 352, approachX: 394, approachY: 320, clock: 8  },
-    { id: "ST_HRTH_3", type: "standing", reqLv: 2, seatX: 214, seatY: 422, approachX: 280, approachY: 422, clock: 1  },
-    { id: "ST_FLR_1",  type: "standing", reqLv: 2, seatX: 316, seatY: 364, approachX: 354, approachY: 392, clock: 4  },
-    { id: "ST_FLR_2",  type: "standing", reqLv: 2, seatX: 584, seatY: 342, approachX: 564, approachY: 336, clock: 10 },
-    { id: "ST_FLR_3",  type: "standing", reqLv: 2, seatX: 636, seatY: 364, approachX: 616, approachY: 380, clock: 9  },
-    { id: "ST_FLR_4",  type: "standing", reqLv: 2, seatX: 598, seatY: 408, approachX: 560, approachY: 416, clock: 11 },
-    { id: "ST_STG_1",  type: "standing", reqLv: 2, seatX: 690, seatY: 382, approachX: 616, approachY: 380, clock: 3  },
-    { id: "ST_STG_2",  type: "standing", reqLv: 2, seatX: 738, seatY: 410, approachX: 616, approachY: 380, clock: 2  },
-    { id: "ST_STG_3",  type: "standing", reqLv: 2, seatX: 662, seatY: 422, approachX: 560, approachY: 416, clock: 2  }
+    { id: "ST_HRTH_1", type: "standing", reqLv: 2, seatX: 282, seatY: 416, approachX: 334, approachY: 412, clock: 10 },
+    { id: "ST_HRTH_2", type: "standing", reqLv: 3, seatX: 378, seatY: 352, approachX: 394, approachY: 320, clock: 8  },
+    { id: "ST_HRTH_3", type: "standing", reqLv: 4, seatX: 214, seatY: 422, approachX: 280, approachY: 422, clock: 1  },
+    { id: "ST_FLR_1",  type: "standing", reqLv: 3, seatX: 316, seatY: 364, approachX: 354, approachY: 392, clock: 4  },
+    { id: "ST_FLR_2",  type: "standing", reqLv: 3, seatX: 584, seatY: 342, approachX: 564, approachY: 336, clock: 10 },
+    { id: "ST_FLR_3",  type: "standing", reqLv: 4, seatX: 636, seatY: 364, approachX: 616, approachY: 380, clock: 9  },
+    { id: "ST_FLR_4",  type: "standing", reqLv: 4, seatX: 598, seatY: 408, approachX: 560, approachY: 416, clock: 11 },
+    { id: "ST_STG_1",  type: "standing", reqLv: 5, seatX: 690, seatY: 382, approachX: 616, approachY: 380, clock: 3  },
+    { id: "ST_STG_2",  type: "standing", reqLv: 5, seatX: 738, seatY: 410, approachX: 616, approachY: 380, clock: 2  },
+    { id: "ST_STG_3",  type: "standing", reqLv: 5, seatX: 662, seatY: 422, approachX: 560, approachY: 416, clock: 2  }
   ],
   // 20 Guild Floor Slots — G_01 seats Vespera on the Back Booth Bench; G_02 & G_03 seat heroes on the Left & Right Side Booth Benches!
   guildSlots: [

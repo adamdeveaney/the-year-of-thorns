@@ -15,6 +15,7 @@ let tabPaused = false;
 const holdState = {
   active: false,
   latched: false,
+  alchAuto: false,
   targetPatronId: null,
   priorityPatronId: null,
   startedFromCanvas: false,
@@ -125,8 +126,11 @@ function updateBarStaff(dt) {
       return;
     }
 
+    const isAlchStaff = S.tapTier === 3 && !diff.realLifeRules;
+    const fetchSpd = isAlchStaff ? 330 : 265;
+    const delivSpd = isAlchStaff ? 355 : 285;
     if (st.state === "fetching") {
-      if (moveToward(st, st.pickupX, st.pickupY, 265)) {
+      if (moveToward(st, st.pickupX, st.pickupY, fetchSpd)) {
         st.clock = 12;
         st.timer -= dt;
         if (st.timer <= 0) st.state = "delivering";
@@ -134,15 +138,14 @@ function updateBarStaff(dt) {
     } else if (st.state === "delivering") {
       const destX = target.x + (target.x > st.x ? -18 : 18);
       const destY = Math.max(274, Math.min(426, target.y + 14));
-      if (moveToward(st, destX, destY, 285)) {
+      if (moveToward(st, destX, destY, delivSpd)) {
         st.clock = getClockAngle(st.x, st.y, target.x, target.y);
-        const isAlch = S.tapTier === 3 && !diff.realLifeRules;
-        const quality = isAlch ? "perfect" : (Math.random() < (diff.realLifeRules ? 0.25 : 0.40) ? "perfect" : "good");
+        const quality = isAlchStaff ? "perfect" : (Math.random() < (diff.realLifeRules ? 0.25 : 0.40) ? "perfect" : "good");
         completeServePatron(target, quality, { x: st.x, y: st.y - 26 });
         claimedIds.delete(target.id);
         st.targetPatronId = null;
         st.state = "serving";
-        st.timer = 0.24;
+        st.timer = isAlchStaff ? 0.16 : 0.24;
       }
     }
   });
@@ -1862,6 +1865,8 @@ function getPourZones() {
 
 function beginHoldServe(targetPatronId = null, fromCanvas = false) {
   if (!S || S.phase !== "service" || isSimulationPaused()) return;
+  // Prevent click-spamming while an Alchemist Tap infusion is already charging!
+  if (holdState.active && holdState.alchAuto) return;
   const target = targetPatronId
     ? S.patrons.find(p => p.id === targetPatronId && p.state === "waiting")
     : getNextWaitingPatron();
@@ -1870,6 +1875,7 @@ function beginHoldServe(targetPatronId = null, fromCanvas = false) {
     if (S.patrons.some(p => p.state === "entering")) {
       holdState.latched = true;
       holdState.active = false;
+      holdState.alchAuto = false;
       holdState.startedFromCanvas = false;
       const st = document.getElementById("serve-status-text");
       if (st) st.innerHTML = `<b style="color:var(--gold);">Tap Ready:</b> Holding latch — will begin pouring the instant your guest sits!`;
@@ -1879,6 +1885,7 @@ function beginHoldServe(targetPatronId = null, fromCanvas = false) {
 
   holdState.latched = false;
   holdState.active = true;
+  holdState.alchAuto = (S.tapTier === 3 && !getDiff().realLifeRules);
   holdState.targetPatronId = target.id;
   holdState.startedFromCanvas = !!fromCanvas;
   holdState.pct = 0;
@@ -1889,23 +1896,20 @@ function beginHoldServe(targetPatronId = null, fromCanvas = false) {
   // Glide Barkeep behind the bar counter toward the draft tap or the served barstool patron!
   barkeepAnim.targetX = Math.max(452, Math.min(624, target.y < 292 ? target.x : (MAP_COORDS.barTap ? MAP_COORDS.barTap.x : 565)));
   barkeepAnim.clock = getClockAngle(barkeepAnim.x, barkeepAnim.y, target.x, target.y);
-
-  if (S.tapTier === 3 && !getDiff().realLifeRules) {
-    holdState.pct = 76;
-    holdState.startedFromCanvas = false;
-    releaseHoldServe();
-  }
 }
 
-function releaseHoldServe() {
+function releaseHoldServe(fromAlchComplete = false) {
   holdState.latched = false;
   if (!holdState.active) return;
+  // Alchemist Tap auto-infuses to 76% Gold Perfect over ~0.84s; early key-up does not spam-fire or cancel it!
+  if (holdState.alchAuto && !fromAlchComplete) return;
   const pct = holdState.pct;
   const fromCanvas = holdState.startedFromCanvas;
+  const wasAlch = holdState.alchAuto;
   holdState.active = false;
+  holdState.alchAuto = false;
   holdState.startedFromCanvas = false;
   barkeepAnim.pose = "idle";
-  if (S.barStaffHired) resetBarStaffPositions();
   barkeepAnim.targetX = MAP_COORDS.barkeepHome.x || 536;
   barkeepAnim.clock = MAP_COORDS.barkeepHome.clock || 6;
 
@@ -1916,7 +1920,7 @@ function releaseHoldServe() {
   if (!patron) return;
 
   // Quick-click (<16% fill) directly on a patron locks them as Priority Serve First without spilling a Sloppy drink!
-  if (fromCanvas && pct < 16 && !(S.tapTier === 3 && !getDiff().realLifeRules)) {
+  if (fromCanvas && pct < 16 && !wasAlch) {
     holdState.priorityPatronId = patron.id;
     SoundEngine.playSFX("ui_click");
     addFloatText(patron.x, patron.y - 84, "🎯 Serve First!", "#7be0ff");
@@ -1928,7 +1932,7 @@ function releaseHoldServe() {
 
   const zones = getPourZones();
   let quality = "sloppy";
-  if (S.tapTier === 3 && !getDiff().realLifeRules) quality = "perfect";
+  if (wasAlch) quality = "perfect";
   else if (pct >= zones.perfStart && pct <= zones.perfEnd) quality = "perfect";
   else if (pct >= zones.goodStart && pct <= zones.goodEnd) quality = "good";
   else if (S.tapTier >= 2 && !getDiff().realLifeRules) quality = "good";
@@ -1942,9 +1946,9 @@ function sendPatronOut(patron, bubble = "") {
   patron.bubbleTimer = bubble ? 2.0 : 0;
   if (holdState.targetPatronId === patron.id) {
     holdState.active = false;
+    holdState.alchAuto = false;
     holdState.targetPatronId = null;
     barkeepAnim.pose = "idle";
-  if (S.barStaffHired) resetBarStaffPositions();
   }
   // Immediately step cleanly off the stool/chair onto its foot point BEFORE routing to the door!
   const seat = (MAP_COORDS.seats || []).find(s => s.id === patron.seatId);
@@ -2032,9 +2036,9 @@ function completeServePatron(patron, quality, sourcePos = null) {
   } else {
     S.pourStreak = 0;
   }
-  const streakBonus = S.pourStreak >= 8 ? 0.35 : (S.pourStreak >= 5 ? 0.20 : (S.pourStreak >= 3 ? 0.10 : 0));
-  const lastCallBonus = S.lastCallRung ? 0.30 : 0;
-  const vipBonus = (patron.vipId && (reaction === "fair" || reaction === "cheap")) ? 0.50 : 0;
+  const streakBonus = S.pourStreak >= 8 ? 0.20 : (S.pourStreak >= 5 ? 0.12 : (S.pourStreak >= 3 ? 0.06 : 0));
+  const lastCallBonus = S.lastCallRung ? 0.15 : 0;
+  const vipBonus = (patron.vipId && (reaction === "fair" || reaction === "cheap")) ? 0.25 : 0;
 
   const baseEarned = Math.max(1, Math.round(price * diff.payoutMult));
   let tipGold = 0;
@@ -2044,41 +2048,43 @@ function completeServePatron(patron, quality, sourcePos = null) {
     const snobZero = pDef.snobLv1 && item.reqTapLv === 1;
     if (!snobZero) {
       let tipChance = 0.40 + pDef.tipBonus;
-      let stageSizeMult = 1.0;
+      let stageTipAdd = 0;
 
       if (S.stageBuilt) {
-        const stChanceByLv = [0, 0.08, 0.12, 0.16, 0.20, 0.24][S.taproomLv] || 0.08;
-        const stSizeByLv   = [0, 0.08, 0.14, 0.20, 0.26, 0.32][S.taproomLv] || 0.08;
+        const stChanceByLv = [0, 0.06, 0.09, 0.12, 0.15, 0.18][S.taproomLv] || 0.06;
+        const stAddByLv    = [0, 0.04, 0.06, 0.08, 0.10, 0.12][S.taproomLv] || 0.04;
         tipChance += stChanceByLv;
-        stageSizeMult += stSizeByLv;
+        stageTipAdd += stAddByLv;
         if (isWeekendBandActive()) {
-          const bandBoost = [0, 0.10, 0.14, 0.18, 0.22, 0.25][S.taproomLv] || 0.10;
+          const bandBoost = [0, 0.06, 0.08, 0.10, 0.12, 0.14][S.taproomLv] || 0.06;
           tipChance += bandBoost;
-          stageSizeMult += bandBoost * 0.7;
-          if (S.bookedBand === "caitlin") tipChance = Math.max(tipChance, 0.94);
+          stageTipAdd += bandBoost * 0.5;
+          if (S.bookedBand === "caitlin") tipChance = Math.max(tipChance, 0.90);
         }
       }
-      if (reaction === "cheap") tipChance += 0.15;
+      if (reaction === "cheap") tipChance += 0.12;
       if (reaction === "pricey") tipChance *= 0.45;
 
-      if (Math.random() < Math.min(0.96, tipChance)) {
-        const sweetBonus = reaction === "fair" ? 0.22 : 0.0;
-        const pourBonus = quality === "perfect" ? 0.42 : (quality === "good" ? 0.18 : 0.0);
-        let bandItemMult = 1.0;
+      if (Math.random() < Math.min(0.92, tipChance)) {
+        // Clean ADDITIVE tip stack (never compounding 6x multipliers!)
+        const sweetBonus = reaction === "fair" ? 0.15 : 0.0;
+        const pourBonus = quality === "perfect" ? 0.25 : (quality === "good" ? 0.10 : 0.0);
+        let bandItemAdd = 0;
         if (isWeekendBandActive()) {
-          if (S.bookedBand === "heavyhearts" && (item.id === "cobalt_ale" || item.id === "woods_ale")) bandItemMult += 0.30;
-          if (S.bookedBand === "coldfront" && item.cat === "food") bandItemMult += 0.30;
-          if (S.bookedBand === "glassharbor" && item.reqTapLv >= 4) bandItemMult += 0.32;
-          if (S.bookedBand === "silverline") bandItemMult += 0.35;
+          if (S.bookedBand === "heavyhearts" && (item.id === "cobalt_ale" || item.id === "woods_ale")) bandItemAdd += 0.12;
+          if (S.bookedBand === "coldfront" && item.cat === "food") bandItemAdd += 0.12;
+          if (S.bookedBand === "glassharbor" && item.reqTapLv >= 4) bandItemAdd += 0.14;
+          if (S.bookedBand === "silverline") bandItemAdd += 0.15;
         }
-        const renTipMult = 1 + (typeof getRenovationTipBonus === "function" ? getRenovationTipBonus() : 0);
+        const renTipAdd = (typeof getRenovationTipBonus === "function") ? getRenovationTipBonus() : 0;
         const sModC = getCurrentSeasonMod();
         const shModC = getActiveShiftMod();
-        const seasonTipMult = (sModC.allTipMult || 1.0) * (item.cat === "food" ? (sModC.foodTipMult || 1.0) : (sModC.drinkTipMult || 1.0));
-        const stormRoofBonus = (shModC && shModC.id === "storm_night" && hasCourtyardRenovation("ext_copper_roof")) ? 0.15 : 0;
+        const seasonTipAdd = ((sModC.allTipMult || 1.0) - 1.0) + ((item.cat === "food" ? (sModC.foodTipMult || 1.0) : (sModC.drinkTipMult || 1.0)) - 1.0);
+        const stormRoofBonus = (shModC && shModC.id === "storm_night" && hasCourtyardRenovation("ext_copper_roof")) ? 0.10 : 0;
         const shiftTipAdd = (shModC ? (shModC.tipBonus || 0) : 0) + (hasMutator("high_stakes") ? 0.20 : 0) + stormRoofBonus;
-        const cappedPct = Math.min(1.25, sweetBonus + pourBonus + streakBonus + lastCallBonus + vipBonus + (S.eventTipBonus || 0) + shiftTipAdd);
-        const rawTip = price * cappedPct * stageSizeMult * bandItemMult * renTipMult * seasonTipMult * diff.payoutMult;
+        const tipCap = (patron.vipId || hasMutator("high_stakes")) ? 1.15 : 1.00;
+        const totalTipPct = Math.max(0, Math.min(tipCap, sweetBonus + pourBonus + streakBonus + lastCallBonus + vipBonus + stageTipAdd + bandItemAdd + renTipAdd + seasonTipAdd + (S.eventTipBonus || 0) + shiftTipAdd));
+        const rawTip = price * totalTipPct * diff.payoutMult;
         if (rawTip >= 0.5) tipGold = Math.max(1, Math.round(rawTip));
       }
     }
@@ -2245,12 +2251,12 @@ function updateServiceShift(rawDt) {
     saveActiveRun();
   }
 
-  // 11:00 PM "Last Call Bell" (+30% Bonus Tips on Final Wave!)
+  // 11:00 PM "Last Call Bell" (+15% Bonus Tips on Final Wave!)
   if (!S.lastCallRung && S.shiftElapsed >= SHIFT_DURATION - 6) {
     S.lastCallRung = true;
     SoundEngine.playSFX("last_call_bell");
-    addLog("🔔 LAST CALL (11:00 PM)! Clear the final wave for +30% Bonus Tips!", "#ffe58f");
-    addFloatText(480, 120, "🔔 LAST CALL! +30% BONUS TIPS!", "#ffe58f");
+    addLog("🔔 LAST CALL (11:00 PM)! Clear the final wave for +15% Bonus Tips!", "#ffe58f");
+    addFloatText(480, 120, "🔔 LAST CALL! +15% BONUS TIPS!", "#ffe58f");
   }
 
   // Mid-Shift Rowdy Brawl / Pickpocket Tap-to-Stop Mini-Event (Lv.2+, max 1/shift)
@@ -2327,15 +2333,15 @@ function updateServiceShift(rawDt) {
     S.spawnTimer -= dt;
     if (S.spawnTimer <= 0) {
       spawnPatron();
-      // Triple-guest rush once Full Bar Staff is hired: pairs of guests walk in together to pack all 30 drinking spots!
-      if (S.barStaffHired && Math.random() < 0.65) {
+      // Occasional pair of friends walks in together once Bar Staff is hired (lively, never overstuffed!)
+      if (S.barStaffHired && Math.random() < 0.22) {
         spawnPatron();
       }
-      const baseByLv = [0, 2.55, 2.10, 1.75, 1.45, 1.18][S.taproomLv] || 2.3;
-      const staffMult = S.barStaffHired ? 0.50 : 1.0;
+      const baseByLv = [0, 2.85, 2.45, 2.15, 1.85, 1.60][S.taproomLv] || 2.5;
+      const staffMult = S.barStaffHired ? 0.78 : 1.0;
       const shModSp = getActiveShiftMod();
-      const shiftSpMult = (shModSp ? (1 / Math.max(0.5, shModSp.spawnMult || 1.0)) : 1.0) * (hasMutator("vip_rush") ? 0.87 : 1.0) * (hasCourtyardRenovation("ext_cobble_road") ? 0.89 : 1.0);
-      const jitter = 0.82 + Math.random() * 0.36;
+      const shiftSpMult = (shModSp ? (1 / Math.max(0.5, shModSp.spawnMult || 1.0)) : 1.0) * (hasMutator("vip_rush") ? 0.87 : 1.0) * (hasCourtyardRenovation("ext_cobble_road") ? 0.92 : 1.0);
+      const jitter = 0.84 + Math.random() * 0.32;
       S.spawnTimer = baseByLv * SPAWN_RATE_SCALE * staffMult * shiftSpMult * (S.eventRushMult || 1.0) * jitter;
     }
   }
@@ -2343,16 +2349,30 @@ function updateServiceShift(rawDt) {
   // Update hired Full Bar Staff (2 Barmaids + 1 Barback auto-serving across the Taproom!)
   if (S.barStaffHired) updateBarStaff(dt);
 
-  // Keep pour meter needle at natural human speed (rawDt) even when shift speed is 1.5x or 2x!
+  // Keep pour meter needle at natural human speed (rawDt) even when shift speed is 2x or 3x!
   if (holdState.active) {
-    const sweepSpeed = 84;
-    holdState.pct += holdState.dir * sweepSpeed * rawDt;
-    if (holdState.pct >= 100) { holdState.pct = 100; holdState.dir = -1; }
-    if (holdState.pct <= 0)   { holdState.pct = 0;   holdState.dir = 1;  }
-    holdState.tickAccum += rawDt;
-    if (holdState.tickAccum >= 0.10) {
-      holdState.tickAccum = 0;
-      SoundEngine.playSFX("pour_tick");
+    if (holdState.alchAuto) {
+      // Alchemist Tap: smooth ~0.84s infusion charge to 76% Gold Perfect (cannot be 0ms click-spammed!)
+      holdState.pct += 90 * rawDt;
+      holdState.tickAccum += rawDt;
+      if (holdState.tickAccum >= 0.12) {
+        holdState.tickAccum = 0;
+        SoundEngine.playSFX("pour_tick");
+      }
+      if (holdState.pct >= 76) {
+        holdState.pct = 76;
+        releaseHoldServe(true);
+      }
+    } else {
+      const sweepSpeed = 84;
+      holdState.pct += holdState.dir * sweepSpeed * rawDt;
+      if (holdState.pct >= 100) { holdState.pct = 100; holdState.dir = -1; }
+      if (holdState.pct <= 0)   { holdState.pct = 0;   holdState.dir = 1;  }
+      holdState.tickAccum += rawDt;
+      if (holdState.tickAccum >= 0.10) {
+        holdState.tickAccum = 0;
+        SoundEngine.playSFX("pour_tick");
+      }
     }
   }
 
@@ -3215,26 +3235,26 @@ function buyUpgrade(upgKey) {
   if (!S || S.phase !== "setup") return;
   const diff = getDiff();
   if (upgKey === "tap_brass" && S.tapTier === 1 && S.taproomLv >= 2) {
-    const cost = getUpgradePrice(120);
+    const cost = getUpgradePrice(160);
     if (S.gold < cost) return;
     S.gold -= cost; S.tapTier = 2;
     SoundEngine.playSFX("coin");
     addLog(diff.realLifeRules ? `Installed Pressurized Brass Tap (Widened Pour Zones)!` : `Installed Pressurized Brass Tap (Auto-Good Pour Floor)! Full Bar Staff is now unlocked!`, "#72e698");
   } else if (upgKey === "bar_staff" && !S.barStaffHired && S.tapTier >= 2) {
-    const cost = getUpgradePrice(260);
+    const cost = getUpgradePrice(360);
     if (S.gold < cost) return;
     S.gold -= cost; S.barStaffHired = true;
     resetBarStaffPositions();
     SoundEngine.playSFX("victory");
-    addLog(`🍻 Hired Full Bar Staff (Tessa, Elena & Bram)! Your tavern now auto-serves triple guest volume — even at 3× speed!`, "#ffe58f");
-  } else if (upgKey === "tap_alch" && S.tapTier === 2 && S.taproomLv >= 3 && !diff.realLifeRules) {
-    const cost = getUpgradePrice(800);
+    addLog(`🍻 Hired Full Bar Staff (Tessa, Elena & Bram)! Your tavern now auto-serves every table & standing spot — even at 3× speed!`, "#ffe58f");
+  } else if (upgKey === "tap_alch" && S.tapTier === 2 && S.barStaffHired && S.taproomLv >= 3 && !diff.realLifeRules) {
+    const cost = getUpgradePrice(950);
     if (S.gold < cost) return;
     S.gold -= cost; S.tapTier = 3;
     SoundEngine.playSFX("victory");
-    addLog(`Installed Master Alchemist Tap (Auto-Perfect Service)!`, "#ffe58f");
+    addLog(`Installed Master Alchemist Tap! Bar Staff now serve 100% PERFECT (+25% speed) & manual tap auto-infuses Gold Perfect!`, "#ffe58f");
   } else if (upgKey === "stage" && !S.stageBuilt && S.week >= 2) {
-    const cost = getUpgradePrice(200);
+    const cost = getUpgradePrice(240);
     if (S.gold < cost) return;
     S.gold -= cost; S.stageBuilt = true;
     refreshBandOffers();
@@ -3242,7 +3262,7 @@ function buyUpgrade(upgKey) {
     addLog(`Built Live Music Stage! Bards & Weekend Bands unlocked!`, "#ffe58f");
     if (typeof showTutorialPopup === "function") showTutorialPopup("stage_bands");
   } else if (upgKey === "stables" && !S.stablesBuilt && S.taproomLv >= 2) {
-    const cost = getUpgradePrice(320);
+    const cost = getUpgradePrice(400);
     if (S.gold < cost) return;
     S.gold -= cost; S.stablesBuilt = true;
     refreshHorseMarket();
@@ -3250,7 +3270,7 @@ function buyUpgrade(upgKey) {
     addLog(`Built 6-Stall Courtyard Warhorse Stables! Knights, Cavaliers & Breeding unlocked!`, "#72e698");
     if (typeof showTutorialPopup === "function") showTutorialPopup("stables_breeding");
   } else if (upgKey === "bs_1" && S.blacksmithLv === 0) {
-    const cost = getUpgradePrice(260);
+    const cost = getUpgradePrice(320);
     if (S.gold < cost) return;
     S.gold -= cost; S.blacksmithLv = 1;
     SoundEngine.playSFX("anvil");
@@ -3258,14 +3278,14 @@ function buyUpgrade(upgKey) {
     addLog(`Built Courtyard Blacksmith Stage 1 (+5% Global Mission Success)!`, "#72e698");
     if (typeof showTutorialPopup === "function") showTutorialPopup("forge_blacksmith");
   } else if (upgKey === "bs_2" && S.blacksmithLv === 1 && S.bsUnlock1Done && S.taproomLv >= 3) {
-    const cost = getUpgradePrice(900);
+    const cost = getUpgradePrice(950);
     if (S.gold < cost) return;
     S.gold -= cost; S.blacksmithLv = 2;
     SoundEngine.playSFX("anvil");
     generateWeeklyBoard();
     addLog(`Built Reinforced Forge Stage 2 (+10% Global Mission Success)!`, "#ffe58f");
   } else if (upgKey === "bs_3" && S.blacksmithLv === 2 && S.bsUnlock2B && S.taproomLv >= 5) {
-    const cost = getUpgradePrice(diff.realLifeRules ? 2200 : 1600);
+    const cost = getUpgradePrice(diff.realLifeRules ? 2400 : 1800);
     if (S.gold < cost) return;
     S.gold -= cost; S.blacksmithLv = 3;
     SoundEngine.playSFX("anvil");
@@ -4063,6 +4083,8 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
   let gold = diff.startGold, intel = 0, susp = 0, tapLv = 1, tapTier = 1, barStaff = false;
   let stage = false, bsLv = 0, stables = false, lv3Week = 0, lv5Week = 0;
   const simRens = [];
+  const simSanctum = [];
+  const simExt = [];
   const eg = rollEndgameTraits();
   const others = TRAITS.filter(t => t !== eg.strengthTrait && t !== eg.hazardWeakness);
   let recon30 = false, recon40 = false;
@@ -4072,9 +4094,10 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
   let relicSpawned = false, relicWon = false, vesperaRelic = false, strangerBonus = 0;
   let hasWardens = false, hasAegis = false, hasBow = false, hasCodex = false, aegisUsed = false;
 
-  const avgOrderByLv = [0, 6.0, 10.5, 16.5, 22.5, 30.0];
-  const avgIngShareByLv = [0, 0.20, 0.25, 0.26, 0.27, 0.28]; // 8 servings/batch = half ingredient overhead!
+  const avgOrderByLv = [0, 6.0, 9.0, 13.0, 17.0, 22.0];
+  const avgIngShareByLv = [0, 0.20, 0.24, 0.26, 0.27, 0.28];
   const ingScale = diff.ingCosts[0] / 7.0;
+  let wk2Lv = 1, wk6Lv = 1, wk2NightGold = 0, wk6NightGold = 0, wk10NightGold = 0;
 
   for (let wk = 1; wk <= 11; wk++) {
     let brawlCooledThisWk = false;
@@ -4095,8 +4118,8 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       }
     }
     const tryBuy = (base, fn) => { const c = Math.round(base * diff.costMult); if (gold >= c) { gold -= c; fn(); return true; } return false; };
-    // Buy piece-by-piece taproom renovations (up to 3 per week as budget allows!)
-    for (let rb = 0; rb < 3; rb++) {
+    // Uncapped realistic player buying loop — tests true tech-tree pacing without artificial caps!
+    for (let rb = 0; rb < 18; rb++) {
       const nextRen = (typeof TAPROOM_RENOVATIONS !== "undefined")
         ? TAPROOM_RENOVATIONS.find(r => !simRens.includes(r.id) && simRens.length >= (r.reqPieces || 0))
         : null;
@@ -4106,14 +4129,23 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
         if (nl > tapLv) { tapLv = nl; if (tapLv >= 3 && !lv3Week) lv3Week = wk; if (tapLv >= 5 && !lv5Week) lv5Week = wk; }
       })) { /* bought piece */ } else break;
     }
-    if (tapTier === 1 && tapLv >= 2) tryBuy(120, () => { tapTier = 2; });
-    if (!barStaff && tapTier >= 2) tryBuy(260, () => { barStaff = true; });
-    if (!stage && wk >= 2) tryBuy(200, () => { stage = true; });
-    if (bsLv === 0 && wk >= 2) tryBuy(260, () => { bsLv = 1; });
-    if (!stables && tapLv >= 2) tryBuy(320, () => { stables = true; horses = [1.0, 1.0]; });
-    if (tapTier === 2 && !rl && tapLv >= 3) tryBuy(800, () => { tapTier = 3; });
-    if (bsLv === 1 && tapLv >= 3) tryBuy(900, () => { bsLv = 2; });
-    if (bsLv === 2 && tapLv >= 5) tryBuy(rl ? 2200 : 1600, () => { bsLv = 3; });
+    if (tapTier === 1 && tapLv >= 2) tryBuy(160, () => { tapTier = 2; });
+    if (!barStaff && tapTier >= 2) tryBuy(360, () => { barStaff = true; });
+    if (!stage && wk >= 2) tryBuy(240, () => { stage = true; });
+    if (bsLv === 0 && wk >= 2) tryBuy(320, () => { bsLv = 1; });
+    if (!stables && tapLv >= 2) tryBuy(400, () => { stables = true; horses = [1.0, 1.0]; });
+    if (tapTier === 2 && barStaff && !rl && tapLv >= 3) tryBuy(950, () => { tapTier = 3; });
+    if (bsLv === 1 && tapLv >= 3) tryBuy(950, () => { bsLv = 2; });
+    if (bsLv === 2 && tapLv >= 5) tryBuy(rl ? 2400 : 1800, () => { bsLv = 3; });
+    // Also invest in Courtyard Exterior & Upstairs Sanctum renovations like a real player!
+    if (tapLv >= 2 && typeof COURTYARD_RENOVATIONS !== "undefined") {
+      const nextExt = COURTYARD_RENOVATIONS.find(r => !simExt.includes(r.id) && simExt.length >= (r.reqPieces || 0));
+      if (nextExt && gold >= Math.round(nextExt.cost * diff.costMult) + 200) tryBuy(nextExt.cost, () => simExt.push(nextExt.id));
+    }
+    if (tapLv >= 3 && typeof SANCTUM_RENOVATIONS !== "undefined") {
+      const nextSan = SANCTUM_RENOVATIONS.find(r => !simSanctum.includes(r.id) && simSanctum.length >= (r.reqPieces || 0));
+      if (nextSan) tryBuy(nextSan.cost, () => simSanctum.push(nextSan.id));
+    }
 
     if (stables && horses.length >= 2) {
       for (let br = 0; br < 2; br++) {
@@ -4172,23 +4204,28 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
     }
 
     for (let d = 0; d < 7; d++) {
-      const baseByLv = [0, 2.55, 2.10, 1.75, 1.45, 1.18][tapLv];
-      const staffMult = barStaff ? 0.50 : 1.0;
-      const customers = Math.round((27 / (baseByLv * SPAWN_RATE_SCALE * staffMult)) * (barStaff ? 1.55 : 1.0));
+      const baseByLv = [0, 2.85, 2.45, 2.15, 1.85, 1.60][tapLv];
+      const staffMult = barStaff ? 0.78 : 1.0;
+      const customers = Math.round((27 / (baseByLv * SPAWN_RATE_SCALE * staffMult)) * (barStaff ? 1.22 : 1.0));
       const renTipSum = simRens.reduce((acc, id) => {
         const rr = (typeof TAPROOM_RENOVATIONS !== "undefined") ? TAPROOM_RENOVATIONS.find(x => x.id === id) : null;
         return acc + (rr ? rr.tipPct : 0);
       }, 0);
       const avgP = avgOrderByLv[tapLv];
-      const ingPerSrv = avgP * avgIngShareByLv[tapLv] * ingScale * (Math.random() < skillRate ? 0.72 : 1.0);
+      const ingPerSrv = avgP * avgIngShareByLv[tapLv] * ingScale * (Math.random() < skillRate ? 0.78 : 1.0);
       const sRatio = tapLv < 3 ? 0 : (susp >= 7 ? 0.65 : (susp >= 4 ? 0.40 : (susp >= 2 ? 0.18 : 0)));
       const civs = Math.round(customers * (1 - sRatio));
-      const tipProb = Math.min(0.94, 0.44 + tapLv * 0.04 + (stage ? 0.10 + tapLv * 0.025 : 0));
-      const tipFrac = Math.min(1.15, (tapTier === 3 && !rl ? 0.64 : (tapTier === 2 && !rl ? 0.44 : (skillRate * 0.36))) + (skillRate >= 0.8 ? 0.12 : 0.04));
-      const stageSize = stage ? (1 + tapLv * 0.064 + (d >= 4 ? 0.12 : 0)) : 1.0;
+      const tipProb = Math.min(0.92, 0.42 + tapLv * 0.04 + (stage ? 0.06 + tapLv * 0.025 + (d >= 4 ? 0.08 : 0) : 0));
+      const baseTipPct = (tapTier === 3 && !rl ? 0.38 : (tapTier === 2 && !rl ? 0.26 : (skillRate * 0.24))) + (skillRate >= 0.8 ? 0.12 : 0.05);
+      const stageAdd = stage ? (0.04 + tapLv * 0.018 + (d >= 4 ? 0.08 : 0)) : 0;
+      const totalTipPct = Math.min(1.00, baseTipPct + stageAdd + renTipSum);
       const dailySales = Math.round(customers * Math.max(1, avgP * diff.payoutMult - ingPerSrv));
-      const dailyTips = Math.round(civs * tipProb * avgP * tipFrac * stageSize * (1 + renTipSum) * diff.payoutMult);
-      gold += dailySales + dailyTips;
+      const dailyTips = Math.round(civs * tipProb * avgP * totalTipPct * diff.payoutMult);
+      const dayNet = dailySales + dailyTips;
+      if (wk === 2 && d === 3) wk2NightGold = dayNet;
+      if (wk === 6 && d === 3) wk6NightGold = dayNet;
+      if (wk === 10 && d === 3) wk10NightGold = dayNet;
+      gold += dayNet;
       gold += Math.round(guild.length * 12 * diff.payoutMult) + ((!rl && tapLv >= 2) ? diff.stipendGold : 0);
       if (stables && !rl) gold += horses.reduce((s, h) => s + Math.max(2, Math.round(h * diff.boardingPerStar)), 0);
       if (stage && d >= 4) gold -= Math.round(30 * diff.costMult / 3);
@@ -4225,6 +4262,8 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
         }
       }
     }
+    if (wk === 2) wk2Lv = tapLv;
+    if (wk === 6) wk6Lv = tapLv;
   }
 
   const startMap = { easy: 24, normal: 21, hard: 15, reallife: 10 };
@@ -4235,8 +4274,12 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
     if (susp === 0) startProb += cleanZero;
     else if (susp <= 4) startProb += cleanLow;
   }
+  const sanctumCoup = simSanctum.reduce((acc, id) => {
+    const sr = (typeof SANCTUM_RENOVATIONS !== "undefined") ? SANCTUM_RENOVATIONS.find(x => x.id === id) : null;
+    return acc + (sr ? (sr.coupBonus || 0) : 0);
+  }, 0) + (simExt.includes("ext_cobalt_garden") ? 3 : 0);
   const relicStart = relicWon ? (vesperaRelic ? 10 : 8) : 0;
-  startProb = Math.min(82, startProb + relicStart + (hasCodex ? Math.min(10, intel * 2) : 0) + strangerBonus);
+  startProb = Math.min(82, startProb + sanctumCoup + relicStart + (hasCodex ? Math.min(10, intel * 2) : 0) + strangerBonus);
   let prob = startProb;
   const maxCap = 100;
   const finCfg = {
@@ -4290,7 +4333,7 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
   if (!rl && prob >= 85) won = true;
   else if (!rl && prob < 25) won = false;
   else won = Math.random() * 100 < prob;
-  return { won, raided: false, startProb, endProb: prob, gold, lv3Week, lv5Week, relicSpawned, relics: relicWon ? 1 : 0 };
+  return { won, raided: false, startProb, endProb: prob, gold, lv3Week, lv5Week, wk2Lv, wk6Lv, wk2NightGold, wk6NightGold, wk10NightGold, renCount: simRens.length, relicSpawned, relics: relicWon ? 1 : 0 };
 }
 
 function runCampaignSimulation() {

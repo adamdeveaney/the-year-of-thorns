@@ -154,7 +154,7 @@ const TUTORIAL_POPUPS = {
     body: "Every new drink and food recipe arrives <b>unpriced (??g)</b> so you can discover its hidden fair market value yourself. You must set an initial price before brewing or adding it to your board.",
     steps: [
       "Open <b>🍺 Chalkboard [M]</b> and type a number directly into the <b>??g</b> box — or tap <b>-5 / -1 / +1 / +5</b> — to set your starting price.",
-      "Serve patrons and watch the reaction above their head: <b>🤩 Cheap</b> (raise it), <b>😊 Fair Sweet Spot</b> (best profit + <b>+25% Bonus Tip</b>!), <b>😒 Pricey</b>, or <b>😡 Outrageous</b>.",
+      "Serve patrons and watch the reaction above their head: <b>🤩 Cheap</b> (raise it), <b>😊 Fair Sweet Spot</b> (best profit + <b>+15% Bonus Tip</b>!), <b>😒 Pricey</b>, or <b>😡 Outrageous</b>.",
       "Too high? Open <b>🍺 Chalkboard [M]</b> <b>mid-shift</b> — the shift pauses automatically so you can drop prices immediately!"
     ],
     tip: "<b>Pro Tip:</b> Every price you test is pinned automatically on the recipe's <b>Price Discovery Bar</b> so you never lose track."
@@ -177,7 +177,7 @@ const TUTORIAL_POPUPS = {
     caption: "Live Demo: Hold SPACE or the Pour button, release in Green/Gold, click any guest to serve them first, and build Fever!",
     body: "When guests arrive at a barstool, table, or standing spot, their circular order medallion pops up with a draining patience ring. Serve them cleanly before patience runs out!",
     steps: [
-      "<b>Hold to Pour:</b> Press &amp; hold <b>SPACE</b>, the bottom-right <b>Pour</b> button, or directly on a waiting patron — release in <b>Green (GOOD +20%)</b> or <b>Gold (PERFECT +50% + Intel!)</b>.",
+      "<b>Hold to Pour:</b> Press &amp; hold <b>SPACE</b>, the bottom-right <b>Pour</b> button, or directly on a waiting patron — release in <b>Green (GOOD +10%)</b> or <b>Gold (PERFECT +25% + Intel!)</b>.",
       "<b>Pick Who Goes First:</b> Click or tap any waiting guest (seated or standing) to lock onto them and serve them ahead of the queue — essential for patrols &amp; impatient guests.",
       "<b>🔥 Fever Streaks &amp; Automation:</b> Chain <b>3+ Good/Perfect</b> pours for rising tip multipliers! Once you install the <b>Brass Tap</b> and hire <b>Full Bar Staff</b>, your crew auto-serves the room for you."
     ],
@@ -214,7 +214,7 @@ const TUTORIAL_POPUPS = {
     body: "Reinvest tavern profits during <b>12:00 PM Setup</b> to transform every corner of The Cobalt Chicken piece by piece — every renovation visibly upgrades the art and adds permanent bonuses!",
     steps: [
       "<b>🍺 Taproom (18 Pieces) &amp; 🏡 Exterior (8 Pieces):</b> Open <b>☰ Menu → Upgrades [U]</b> to patch walls, hang lanterns, lay cobalt carpet, pave the cobblestone road, raise street lamps &amp; install a slate-copper roof — each adds permanent <b>Tip %</b> and builds <b>Tavern Renown (I → V)</b>.",
-      "<b>Taps &amp; Full Bar Staff:</b> At <b>Renown II (4 Taproom pieces)</b>, install the <b>Brass Tap</b> — then immediately hire <b>Full Bar Staff (2 Barmaids &amp; 1 Barback)</b> to <b>100% automate service</b> for triple crowds even at <b>3× speed</b>! Unlock the <b>Alchemist Tap</b> at Renown III.",
+      "<b>Taps &amp; Full Bar Staff:</b> At <b>Renown II (4 Taproom pieces)</b>, install the <b>Brass Tap</b> — then hire <b>Full Bar Staff (2 Barmaids &amp; 1 Barback)</b> to <b>100% automate service</b> even at <b>3× speed</b>! At Renown III, add the <b>Alchemist Tap</b> to upgrade every Bar Staff delivery to <b>100% Perfect (+25% speed)</b>.",
       "<b>Wings &amp; 🌹 Sanctum:</b> Build the <b>Music Stage</b> (Week 2+), <b>Blacksmith Forge</b>, and <b>Warhorse Stables</b> (Renown II+). At Renown III (or unbolting the <b>Secret Upstairs Panel</b> at 7+ pieces), unlock <b>8 Sanctum Renovations</b> for massive endgame Coup &amp; Cover perks!"
     ],
     tip: "<b>Visual Polish:</b> Both your Barkeep and Full Bar Staff upgrade into finer tavern attire automatically as your Tavern Renown climbs (I–II → III–IV → V)!"
@@ -2093,21 +2093,21 @@ function renderUpgradeModal() {
     });
   } else {
     if (S.tapTier === 1) {
-      const cost = getUpgradePrice(120);
+      const cost = getUpgradePrice(160);
       const prereq = S.taproomLv < 2 ? "Pressurized Brass Tap requires Tavern Renown II (4 Pieces)" : "";
       pushCard(`
           <div class="upg-thumb-row">
             <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:380% 315%;background-position:50.5% 9%;" aria-label="Pressurized Brass Tap"></div>
             <div style="flex:1;min-width:0;">
               <div style="display:flex;justify-content:space-between;"><b>⚙️ Pressurized Brass Tap</b><b class="p-gold">${cost}g</b></div>
-              <div class="p-muted" style="margin:3px 0 5px;">${rl ? "Widens Good (+4%) &amp; Perfect (+2%) pour zones — unlocks Full Bar Staff." : "Guarantees at least a <b>GOOD (+20% tip)</b> pour/plate on every release &amp; unlocks Full Bar Staff."}</div>
+              <div class="p-muted" style="margin:3px 0 5px;">${rl ? "Widens Good (+4%) &amp; Perfect (+2%) pour zones — unlocks Full Bar Staff." : "Guarantees at least a <b>GOOD (+10% tip)</b> pour/plate on every release &amp; unlocks Full Bar Staff."}</div>
             </div>
           </div>
           <button class="btn primary" data-action="buy-upgrade" data-upg="tap_brass" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Install Brass Tap (${cost}g)</button>`, prereq);
     }
 
     if (!S.barStaffHired) {
-      const cost = getUpgradePrice(260);
+      const cost = getUpgradePrice(360);
       const prereq = S.tapTier < 2 ? "Full Bar Staff requires Pressurized Brass Tap" : "";
       const staffThumb = S.taproomLv >= 5 ? "Barmaid_1_Lv5.png" : (S.taproomLv <= 2 ? "Barmaid_1_Lv1.png" : "Barmaid_1.png");
       pushCard(`
@@ -2115,16 +2115,17 @@ function renderUpgradeModal() {
             <div class="upg-thumb" style="background-image:url('${staffThumb}');background-size:500% 500%;background-position:0% 100%;background-repeat:no-repeat;" aria-label="Full Bar Staff"></div>
             <div style="flex:1;min-width:0;">
               <div style="display:flex;justify-content:space-between;"><b>🍻 Full Bar Staff (2 Barmaids &amp; 1 Barback)</b><b class="p-gold">${cost}g</b></div>
-              <div class="p-muted" style="margin:3px 0 5px;"><b>100% Automated Serving!</b> Tessa, Elena &amp; Bram weave trays to every seat &amp; standing spot — drawing <b>~3× guests</b> smoothly even at <b>3× speed</b>.</div>
+              <div class="p-muted" style="margin:3px 0 5px;"><b>100% Automated Serving!</b> Tessa, Elena &amp; Bram weave trays to every seat &amp; standing spot — smoothly handling busier nights even at <b>3× speed</b>.</div>
             </div>
           </div>
           <button class="btn primary" data-action="buy-upgrade" data-upg="bar_staff" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Hire Bar Staff (${cost}g)</button>`, prereq);
     }
 
     if (S.tapTier < 3 && !rl) {
-      const cost = getUpgradePrice(800);
+      const cost = getUpgradePrice(950);
       const missing = [];
       if (S.tapTier < 2) missing.push("Pressurized Brass Tap");
+      if (!S.barStaffHired) missing.push("Full Bar Staff");
       if (S.taproomLv < 3) missing.push("Tavern Renown III (9 Pieces)");
       const prereq = missing.length ? `Master Alchemist Tap requires ${missing.join(" & ")}` : "";
       pushCard(`
@@ -2132,14 +2133,14 @@ function renderUpgradeModal() {
             <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:400% 262%;background-position:94% 4%;" aria-label="Master Alchemist Tap"></div>
             <div style="flex:1;min-width:0;">
               <div style="display:flex;justify-content:space-between;"><b>⚗️ Master Alchemist Tap</b><b class="p-gold">${cost}g</b></div>
-              <div class="p-muted" style="margin:3px 0 5px;">Instant <b>AUTO-PERFECT (+50% tip & 45% Intel)</b> service on touch (and 100% Perfect for Bar Staff!).</div>
+              <div class="p-muted" style="margin:3px 0 5px;">Upgrades all <b>Full Bar Staff</b> deliveries to <b>100% PERFECT (+25% speed &amp; +45% Intel)</b> and auto-infuses manual pours cleanly to Gold Perfect!</div>
             </div>
           </div>
           <button class="btn primary" data-action="buy-upgrade" data-upg="tap_alch" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Install Alchemist Tap (${cost}g)</button>`, prereq);
     }
 
     if (!S.stageBuilt) {
-      const cost = getUpgradePrice(200);
+      const cost = getUpgradePrice(240);
       const prereq = S.week < 2 ? "Live Music Stage requires Week 2" : "";
       pushCard(`
           <div class="upg-thumb-row">
@@ -2153,7 +2154,7 @@ function renderUpgradeModal() {
     }
 
     if (!S.stablesBuilt) {
-      const cost = getUpgradePrice(320);
+      const cost = getUpgradePrice(400);
       const prereq = S.taproomLv < 2 ? "Warhorse Stables requires Tavern Renown II (4 Pieces)" : "";
       pushCard(`
           <div class="upg-thumb-row">
@@ -2167,7 +2168,7 @@ function renderUpgradeModal() {
     }
 
     if (S.blacksmithLv === 0) {
-      const cost = getUpgradePrice(260);
+      const cost = getUpgradePrice(320);
       pushCard(`
           <div class="upg-thumb-row">
             <img class="upg-thumb" src="Courtyard_BS1-S0.png" alt="Blacksmith Forge" style="object-fit:cover;">
@@ -2178,7 +2179,7 @@ function renderUpgradeModal() {
           </div>
           <button class="btn primary" data-action="buy-upgrade" data-upg="bs_1" ${(locked || S.gold < cost) ? "disabled" : ""}>Build Blacksmith (${cost}g)</button>`);
     } else if (S.blacksmithLv === 1) {
-      const cost = getUpgradePrice(900);
+      const cost = getUpgradePrice(950);
       const missing = [];
       if (S.taproomLv < 3) missing.push("Tavern Renown III (9 Pieces)");
       if (!S.bsUnlock1Done) missing.push("'Forge Blueprint' Weekly Mission");
@@ -2193,7 +2194,7 @@ function renderUpgradeModal() {
           </div>
           <button class="btn primary" data-action="buy-upgrade" data-upg="bs_2" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Upgrade Forge (${cost}g)</button>`, prereq);
     } else if (S.blacksmithLv === 2) {
-      const cost = getUpgradePrice(rl ? 2200 : 1600);
+      const cost = getUpgradePrice(rl ? 2400 : 1800);
       const missing = [];
       if (S.taproomLv < 5) missing.push("Tavern Renown V (17 Pieces)");
       if (!S.bsUnlock2B) missing.push(`Foundry Weekly Contracts (${S.bsUnlock2A ? "1/2" : "0/2"} done)`);
