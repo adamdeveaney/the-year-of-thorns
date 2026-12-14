@@ -2,7 +2,7 @@
    MODULE 1: 76-FILE ASSET MANIFEST, VERIFIED SPRITE GRIDS, CROP BOXES & COORDS
    ============================================================================ */
 
-const SHIFT_DURATION = 90;       // 90s active shift (8:00 AM - 8:00 PM; 7.5s = 1 hr)
+const SHIFT_DURATION = 90;       // 90s active shift (12:00 PM - 12:00 AM; 7.5s = 1 hr)
 const SPAWN_CUTOFF_SEC = 84;     // Stop walk-ins at 84s so final guests can be served
 const SPAWN_RATE_SCALE = 0.75;   // +33.3% spawn rate (interval * 0.75) matching 120s baseline
 const OPS_DURATION = 30;         // 30s Operations Days during Weeks 51-52 Coup Finale

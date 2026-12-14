@@ -240,9 +240,52 @@ const HORSE_TIERS = [
   { stars: 5.0, title: "Grand Champion Warhorse", buy: 1000, sell: 800 }
 ];
 
-const HERO_NAMES_M = ["Garrick","Thorne","Kaelen","Bram","Corvus","Alden","Vane","Rowan","Dorian","Malrik","Soren","Lucian","Baird","Caspian","Oswin","Roderick"];
-const HERO_NAMES_F = ["Lyra","Sera","Mireille","Astrid","Freya","Isolde","Talia","Sylvi","Nadia","Brienne","Evelyn","Clara","Maeve","Verona","Linnea","Sabine"];
-const HORSE_NAMES  = ["Cobalt Star","Bramble","Cinder","Nightwind","Ironhoof","Sunspire","Whisper","Oakheart","Silvermane","Stormcrest","Thornfoot","Amberjack","Duskrunner","Valiant"];
+const HERO_NAMES_M = [
+  "Garrick","Thorne","Kaelen","Bram","Corvus","Alden","Vane","Dorian","Malrik","Soren","Lucian","Baird","Caspian","Oswin","Roderick","Alaric",
+  "Bastian","Cedric","Declan","Eamon","Fletcher","Gideon","Hadrian","Ivor","Jasper","Kendrick","Leander","Magnus","Nolan","Orin","Percival","Quentin",
+  "Ronan","Stellan","Toby","Ulric","Victor","Willem","Xander","Yorick","Zane","Ansel","Bertram","Callum","Darius","Edric","Fenris","Gavin",
+  "Harlan","Ignatius","Julian","Kieran","Lachlan","Maddox","Niall","Osric","Perrin","Quinlan","Rafferty","Silas","Tristan","Uther","Vance","Warren",
+  "Balthazar","Caleb","Damian","Elias","Finnian","Godric","Hector","Isaac","Jonah","Kellan","Landon","Marcus","Nathaniel","Owen","Patrick","Randall",
+  "Sebastian","Thaddeus","Uriah","Vincent","Walter","Wyatt","Arthur","Benedict","Conrad","Desmond","Edmund","Frederick","Geoffrey","Henry","Ivo","Jareth",
+  "Kenelm","Leofric","Martin","Nicholas","Oliver","Philip","Raymond","Simon","Thomas","Ulf","Valerian","Wilfred","Aldous","Barnaby","Cuthbert","Dunstan",
+  "Egbert","Fulke","Gilbert","Hugh","Ingram","Jocelyn","Lambert","Milo","Nigel","Odo","Peter","Ralph","Stephen","Theobald","Upton","Vernon",
+  "Walden","Wymond","Aethel","Beorn","Cerdic","Drystan","Eadric","Farley","Gareth","Hal","Idris","Jory","Kester","Llewellyn","Merek","Neville",
+  "Oren","Piers","Ranulf","Samson","Tarrant","Urvil","Viggo","Warrick","Alton","Bramwell","Collin","Derrick","Emrys","Fulk","Gerard","Humphrey",
+  "Ianto","Jude","Kevan","Lorin","Merton","Norbert","Orson","Pascual","Reginald","Sayer","Tudor","Usher","Vaughn","Weston","Arden","Beren",
+  "Cassian","Daveth","Evander","Fintan","Gawain","Halvor","Ilian","Jorik","Kael","Lorcan","Malachy","Nereus","Othmar","Phelan","Rainer","Severin",
+  "Tavish","Ulrik","Weylin","Aidan","Bran","Cormac","Diarmuid","Ewan","Fergus","Gael","Hamish","Iain","Kenneth","Liam","Malcolm","Neil",
+  "Oscar","Padraig","Rory","Seamus","Tadhg","Wallace","Alasdair","Brody","Calder","Douglas","Fraser","Gordon","Innes","Keith","Lennox","Munro",
+  "Ramsay","Sinclair","Taggart","Ambrose","Blaise","Crispin","Dante","Enzo","Fabian","Giles","Horatio","Isidore","Lazarus","Matteo","Octavian","Corbin"
+];
+const HERO_NAMES_F = [
+  "Lyra","Sera","Mireille","Astrid","Freya","Isolde","Talia","Sylvi","Nadia","Brienne","Evelyn","Clara","Maeve","Verona","Linnea","Sabine",
+  "Adeline","Beatrice","Camille","Delilah","Eleanor","Fiona","Gwendolyn","Helena","Imogen","Juliet","Katrina","Lydia","Margot","Naomi","Ophelia","Penelope",
+  "Quinn","Rosalind","Seraphina","Tabitha","Ursula","Valerie","Winifred","Yvette","Zara","Aurelia","Bridget","Cecilia","Daphne","Elise","Flora","Genevieve",
+  "Hannah","Ingrid","Josephine","Kirsten","Laurel","Matilda","Nora","Odette","Phoebe","Rhiannon","Simone","Tessa","Una","Vivienne","Willa","Ysolde",
+  "Zelda","Agnes","Blanche","Colette","Dorothea","Edith","Felicity","Greta","Harriet","Iris","Joan","Kendra","Lillian","Mabel","Nell","Olive",
+  "Prudence","Rose","Sybil","Theodora","Ulla","Vera","Wren","Yvonne","Abigail","Berenice","Constance","Daria","Emmeline","Frances","Giselle","Hilda",
+  "Irene","Joceline","Karina","Lenore","Millicent","Nadine","Orla","Pauline","Regina","Selene","Theresa","Undine","Viola","Wilhelmina","Alina","Brenna",
+  "Cora","Deirdre","Elspeth","Faye","Gwen","Heidi","Ilona","Jillian","Keira","Lorna","Moira","Niamh","Oona","Phaedra","Roisin","Siobhan",
+  "Tara","Ula","Veda","Wendy","Ailis","Bronwyn","Carys","Deryn","Eira","Ffion","Gwenllian","Heledd","Iona","Jana","Klara","Liese",
+  "Maren","Nessa","Orlaith","Petra","Riona","Sadhbh","Tamsin","Valora","Wynne","Ariadne","Bianca","Chiara","Dalia","Elena","Fiora","Giulia",
+  "Ilaria","Jolie","Lavinia","Lucia","Marcella","Noemi","Ornella","Pia","Raffaella","Sofia","Tullia","Valentina","Zita","Amara","Bryn","Calla",
+  "Dahlia","Esme","Fern","Gemma","Hazel","Isla","Juno","Kestrel","Lark","Meadow","Neve","Opal","Poppy","Rue","Saffron","Thalia",
+  "Verbena","Willow","Yarrow","Zinnia","Aeliana","Bellatrix","Calista","Drusilla","Elowen","Faelina","Galatea","Hespera","Ianthe","Kallisto","Leandra","Melisande",
+  "Nerissa","Octavia","Portia","Quintina","Rowena","Sophronia","Titania","Valeria","Xanthe","Ygraine","Zephyra","Anneliese","Brigitta","Carina","Dagmar","Elfriede",
+  "Frida","Gisela","Helga","Inge","Johanna","Katrin","Liesel","Marlene","Nanna","Oda","Paloma","Renate","Sigrid","Trude","Ulrike","Waverly"
+];
+const HORSE_NAMES = [
+  "Cobalt Star","Bramble","Cinder","Nightwind","Ironhoof","Sunspire","Whisper","Oakheart","Silvermane","Stormcrest",
+  "Thornfoot","Amberjack","Duskrunner","Valiant","Ashfall","Blackthorn","Breeze","Copperhead","Dawnbreaker","Ember",
+  "Frostbite","Gale","Hawkeye","Ivory","Jetstream","Kestrel","Larkspur","Midnight","Northstar","Onyx",
+  "Pebble","Quicksilver","Redwood","Moonshadow","Tempest","Umber","Valkyrie","Wildfire","Zephyr","Acorn",
+  "Barley","Chestnut","Dapple","Ebony","Flint","Granite","Heather","Indigo","Juniper","Kodiak",
+  "Lantern","Maple","Nutmeg","Oatmeal","Patchwork","Quartz","Russet","Sorrel","Thistle","Velvet",
+  "Walnut","Yarrow","Arrow","Banner","Cavalier","Defender","Eclipse","Falcon","Gallant","Herald",
+  "Javelin","Knightfall","Lancer","Monarch","Noble","Outrider","Paladin","Quest","Ranger","Sentinel",
+  "Triumph","Vanguard","Warden","Brigand","Comet","Drifter","Fable","Gossamer","Harbor","Ironside",
+  "Jubilee","Kingfisher","Lodestar","Marigold","Obsidian","Peregrine","Riptide","Sable","Timber","Windward"
+];
 
 // FTL-Style Weekly Random Tavern Events (12 Branching Narrative Encounters)
 const TAVERN_EVENTS = [

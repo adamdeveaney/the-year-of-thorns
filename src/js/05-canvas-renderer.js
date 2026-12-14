@@ -964,14 +964,14 @@ function drawTaproomScene(ctx, dt) {
   renderQueue.sort((a, b) => a.footY - b.footY);
   renderQueue.forEach(item => item.draw());
 
-  // Dynamic Taproom 8:00 AM -> 8:00 PM Lighting & Flickering Hearth Firelight Glow
+  // Dynamic Taproom 12:00 PM -> 12:00 AM Lighting & Flickering Hearth Firelight Glow
   if (!SPRITE_RENDER_CFG.reducedEffects && S) {
     const dayFrac = S.phase === "service"
       ? Math.max(0, Math.min(1, (S.shiftElapsed || 0) / SHIFT_DURATION))
       : (S.phase === "eod" ? 1 : 0);
     ctx.save();
     if (dayFrac < 0.30) {
-      // Crisp 8:00 AM Morning Sunbeams slanting gently from upper-left rafters
+      // Crisp 12:00 PM Midday Sunbeams slanting gently from upper-left rafters
       const mAlpha = (1 - dayFrac / 0.30) * 0.085;
       const sunGrad = ctx.createLinearGradient(120, 0, 620, 420);
       sunGrad.addColorStop(0, `rgba(255, 244, 205, ${mAlpha.toFixed(3)})`);
@@ -1043,7 +1043,7 @@ function drawTaproomScene(ctx, dt) {
     ctx.font = "bold 13px 'Cinzel', Georgia, serif";
     ctx.textAlign = "center";
     ctx.fillStyle = "#ffe9a6";
-    ctx.fillText(window._shiftBannerText || "Doors Open — 8:00 AM", 480, by + 22);
+    ctx.fillText(window._shiftBannerText || "Doors Open — 12:00 PM", 480, by + 22);
     ctx.restore();
   }
 
@@ -1171,7 +1171,7 @@ function drawTaproomScene(ctx, dt) {
     });
   }
 
-  // Live Last Call Banner (7:30 PM - 8:00 PM Final Wave Bonus — shifted below Mobile HUD!)
+  // Live Last Call Banner (11:30 PM - 12:00 AM Final Wave Bonus — shifted below Mobile HUD!)
   if (S && S.phase === "service" && S.lastCallRung) {
     const pulse = 0.80 + 0.20 * Math.sin(now * 7);
     const ly = isMobTap ? 56 : 10;
@@ -2435,7 +2435,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 
     // Top-left Chalkboard + HUD bar + Top-right Menu
     drawDemoUiButton(ctx, "oak", 8, 8, 92, 24, "🍺 Chalkboard", cyc < 1.5, 9.2);
-    drawDemoPill(ctx, 224, 20, "Wk 1 · Sun  |  8:00 AM  |  💰 85g  |  🕵️ 0", "rgba(20,12,7,0.92)", "#9e7736", "#f7e7c5", 8.5);
+    drawDemoPill(ctx, 224, 20, "Wk 1 · Sun  |  12:00 PM  |  💰 85g  |  🕵️ 0", "rgba(20,12,7,0.92)", "#9e7736", "#f7e7c5", 8.5);
     drawDemoUiButton(ctx, "oak", 396, 8, 76, 24, "☰ Menu", cyc >= 1.5 && cyc < 3.0, 9.5);
 
     // Bottom-left Room & Shift stack

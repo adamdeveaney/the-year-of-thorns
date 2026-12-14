@@ -1128,10 +1128,14 @@ SoundEngine.stepMusic = function(dt) {
     }
   }
 
-  // Determine desired mastered soundtrack key
+  // Determine desired mastered soundtrack key (live Band Audition overrides room theme cleanly!)
   let desiredKey = "title";
   let targetVol = 0.42;
-  if (!onTitle && S) {
+  const isAuditioning = !!(this.auditionKey && SOUNDTRACK_FILES[this.auditionKey]);
+  if (isAuditioning) {
+    desiredKey = this.auditionKey;
+    targetVol = 0.54;
+  } else if (!onTitle && S) {
     if (S.room === "taproom" && typeof isWeekendBandActive === "function" && isWeekendBandActive() && S.bookedBand && SOUNDTRACK_FILES["band_" + S.bookedBand]) {
       desiredKey = "band_" + S.bookedBand;
       targetVol = paused ? 0.22 : 0.48;
@@ -1149,7 +1153,7 @@ SoundEngine.stepMusic = function(dt) {
 
   // Scale target music volume by player's Music Volume slider (META.musicVol)
   const mVolMult = (typeof META.musicVol === "number") ? META.musicVol : 0.78;
-  targetVol *= mVolMult;
+  targetVol *= isAuditioning ? Math.max(0.45, mVolMult) : mVolMult;
 
   // Stream & crossfade mastered MP3 tracks once user has interacted (respecting browser autoplay rules!)
   const desiredPlayer = this.audioUnlocked ? this.getOrCreateBgm(desiredKey) : null;
@@ -1166,8 +1170,8 @@ SoundEngine.stepMusic = function(dt) {
       desiredPlayer.play().catch(() => {});
     }
 
-    // Smooth ~1.1s crossfade across all active/fading audio tracks
-    const fadeSpeed = 0.42; // volume units per second
+    // Smooth ~1.1s crossfade across all active/fading audio tracks (faster fade when auditioning)
+    const fadeSpeed = isAuditioning ? 1.6 : 0.42; // volume units per second
     Object.keys(this.bgmPlayers).forEach(k => {
       const a = this.bgmPlayers[k];
       if (!a) return;

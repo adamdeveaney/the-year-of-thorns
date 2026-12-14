@@ -98,7 +98,7 @@
       <button class="btn sm" data-action="return-title" title="Save & Return to Title Screen">☰ Title</button>
       <button class="btn gold sm" id="btn-mob-chalkboard" data-action="open-modal" data-modal="modal-menu" title="Chalkboard, Brewing & Pantry [M]" style="display:none;"><span class="px-ico" data-px="mug"></span>Chalkboard</button>
       <div class="stat-pill"><span class="px-ico" data-px="cal"></span><span id="hud-calendar">Wk 1/52 • Sun</span></div>
-      <div class="stat-pill"><span class="px-ico" data-px="clk"></span><span id="hud-clock">8:00 AM (Setup)</span></div>
+      <div class="stat-pill"><span class="px-ico" data-px="clk"></span><span id="hud-clock">12:00 PM (Setup)</span></div>
       <div class="stat-pill gold-pill"><span id="hud-gold-ico"></span> <span id="hud-gold">75g</span></div>
       <div class="stat-pill intel-pill" id="hud-intel-pill" style="display:none;" title="Whispered Intel"><span id="hud-intel-ico"></span> <span id="hud-intel">0</span></div>
       <div class="stat-pill finale-pill" id="hud-overthrow-pill" style="display:none;">🌹 Coup: <span id="hud-overthrow">25%</span></div>
@@ -122,6 +122,7 @@
       <button class="btn sm" id="btn-mobile-deck" data-action="toggle-mobile-deck" title="Toggle Pantry, Guild & Ledger Deck"><span class="px-ico" data-px="ledger"></span>Deck</button>
       <button class="btn sm" id="btn-fullscreen" data-action="toggle-fullscreen" title="Toggle Fullscreen">⛶ Full</button>
       <button class="btn sm" id="btn-settings" data-action="open-modal" data-modal="modal-compendium" title="Compendium, Settings & Tools"><span class="px-ico" data-px="gear"></span>Settings</button>
+      <button class="btn primary" id="btn-phase" data-action="phase-btn">🚪 Open Tavern (90s Shift)</button>
       <button class="btn gold sm" id="btn-mobile-more" data-action="toggle-mobile-more" title="Tavern Menu">☰ Menu</button>
     </div>
   </div>
@@ -154,7 +155,6 @@
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
         <button class="btn sm" id="btn-speed" data-action="cycle-speed" title="Toggle Shift Speed (1x / 1.5x / 2x)" style="display:none;">⏩ 1×</button>
-        <button class="btn primary" id="btn-phase" data-action="phase-btn">🚪 Open Tavern (90s Shift)</button>
       </div>
     </div>
 
@@ -166,7 +166,7 @@
 
     <div class="banner-strip">
       <div id="serve-status-text" style="flex:1;min-width:165px;">
-        <b>8:00 AM Setup:</b> Curate Chalkboard, stock Pantry & dispatch Guild, then click <b>Open Tavern</b>.
+        <b>12:00 PM Setup:</b> Curate Chalkboard, stock Pantry & dispatch Guild, then click <b>Open Tavern</b>.
       </div>
       <div class="serve-dock" id="serve-dock">
         <span class="badge" id="tap-tier-badge">🪵 Oak Spigot</span>
@@ -311,10 +311,10 @@
   </div>
 </div>
 
-<!-- 6. 8:00 PM END-OF-DAY SUMMARY -->
+<!-- 6. 12:00 AM MIDNIGHT END-OF-DAY SUMMARY -->
 <div class="modal-backdrop" id="modal-eod">
   <div class="modal skin-parchment">
-    <h2><span id="eod-title">🌙 8:00 PM — End of Shift Ledger</span></h2>
+    <h2><span id="eod-title">🌙 12:00 AM — End of Shift Ledger</span></h2>
     <div id="eod-body"></div>
   </div>
 </div>
@@ -327,6 +327,21 @@
       <button class="btn" data-action="close-modals">✕ Close</button>
     </h2>
     <div id="compendium-body"></div>
+  </div>
+</div>
+
+<!-- 7B. CONFIRMATION DIALOG (DISMISS HERO / RETIRE THORNBOUND / SELL HORSE) -->
+<div class="modal-backdrop confirm-backdrop" id="modal-confirm">
+  <div class="modal skin-oak confirm-modal">
+    <h2>
+      <span id="confirm-title">⚠️ Are You Sure?</span>
+      <button class="btn" data-action="confirm-cancel">✕</button>
+    </h2>
+    <div id="confirm-body" class="confirm-body"></div>
+    <div class="confirm-actions">
+      <button class="btn" id="btn-confirm-cancel" data-action="confirm-cancel">Cancel</button>
+      <button class="btn warn" id="btn-confirm-ok" data-action="confirm-ok">Confirm</button>
+    </div>
   </div>
 </div>
 

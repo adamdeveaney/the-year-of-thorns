@@ -158,13 +158,40 @@ function rollEndgameTraits() {
   return { strengthTrait, hazardWeakness };
 }
 
+function pickUniqueHeroName(gender) {
+  const pool = gender === "Female" ? HERO_NAMES_F : HERO_NAMES_M;
+  const used = new Set();
+  if (S) {
+    (S.guild || []).forEach(h => { if (h && h.name) used.add(h.name); });
+    (S.recruits || []).forEach(h => { if (h && h.name) used.add(h.name); });
+    if (S.society) {
+      (S.society.active || []).forEach(h => { if (h && h.name) used.add(h.name); });
+      (S.society.nonActive || []).forEach(h => { if (h && h.name) used.add(h.name); });
+    }
+    (S.fallen || []).forEach(f => { if (f && f.name) used.add(f.name); });
+  }
+  const avail = pool.filter(n => !used.has(n));
+  const src = avail.length ? avail : pool;
+  return src[Math.floor(Math.random() * src.length)];
+}
+
+function pickUniqueHorseName(extraUsed = null) {
+  const used = new Set(extraUsed || []);
+  if (S) {
+    (S.horses || []).forEach(h => { if (h && h.name) used.add(h.name); });
+    (S.horseMarket || []).forEach(h => { if (h && h.name) used.add(h.name); });
+  }
+  const avail = HORSE_NAMES.filter(n => !used.has(n));
+  const src = avail.length ? avail : HORSE_NAMES;
+  return src[Math.floor(Math.random() * src.length)];
+}
+
 function rollHero(clsId, level = 1, forceVespera = false) {
   const cls = CLASSES.find(c => c.id === clsId) || CLASSES[0];
   const remTraits = TRAITS.filter(t => !cls.traits.includes(t));
   const weakness = remTraits[Math.floor(Math.random() * remTraits.length)];
   const gender = forceVespera ? "Female" : (Math.random() < 0.5 ? "Male" : "Female");
-  const namePool = gender === "Female" ? HERO_NAMES_F : HERO_NAMES_M;
-  const baseName = forceVespera ? 'Vespera ("The Botanist")' : namePool[Math.floor(Math.random() * namePool.length)];
+  const baseName = forceVespera ? 'Vespera ("The Botanist")' : pickUniqueHeroName(gender);
   const lv = Math.max(1, Math.min(10, level));
   const baseAssetKey = forceVespera ? "Vespera_Botanist" : `${cls.id}_${gender}`;
   const existingPool = (S ? [...(S.guild || []), ...(S.recruits || []), ...((S.society && S.society.active) || [])] : []);
@@ -1377,7 +1404,7 @@ function startServiceShift() {
   holdState.latched = false;
   holdState.priorityPatronId = null;
   holdState.startedFromCanvas = false;
-  addLog(`Doors opened at 8:00 AM! Chalkboard slots locked — adjust prices live anytime [M].`, "#f3c852");
+  addLog(`Doors opened at 12:00 PM! Chalkboard slots locked — adjust prices live anytime [M].`, "#f3c852");
   const bandObj = (isWeekendBandActive() && S.bookedBand && typeof BANDS !== "undefined") ? BANDS.find(b => b.id === S.bookedBand) : null;
   window._shiftBannerText = `☀️ Week ${S.week} · ${DAYS_OF_WEEK[S.dayIdx]}${bandObj ? ` — 🎸 ${bandObj.name} Live!` : " — Doors Open!"}`;
   window._shiftBannerTimer = 2.6;
@@ -1797,11 +1824,11 @@ function updateServiceShift(rawDt) {
     saveActiveRun();
   }
 
-  // 7:30 PM "Last Call Bell" (+30% Bonus Tips on Final Wave!)
+  // 11:30 PM "Last Call Bell" (+30% Bonus Tips on Final Wave!)
   if (!S.lastCallRung && S.shiftElapsed >= SHIFT_DURATION - 15) {
     S.lastCallRung = true;
     SoundEngine.playSFX("last_call_bell");
-    addLog("🔔 LAST CALL (7:30 PM)! Clear the final wave for +30% Bonus Tips!", "#ffe58f");
+    addLog("🔔 LAST CALL (11:30 PM)! Clear the final wave for +30% Bonus Tips!", "#ffe58f");
     addFloatText(480, 120, "🔔 LAST CALL! +30% BONUS TIPS!", "#ffe58f");
   }
 
@@ -2844,13 +2871,15 @@ function getHorseVal(stars) {
   const clamped = Math.max(0, Math.min(5, Math.round(stars * 2) / 2));
   return HORSE_TIERS.find(t => t.stars === clamped) || HORSE_TIERS[0];
 }
-function makeMarketHorse(maxStars, gender) {
+function makeMarketHorse(maxStars, gender, extraUsed = null) {
   const steps = Math.round(maxStars * 2);
   const stars = Math.floor(Math.random() * (steps + 1)) * 0.5;
   const val = getHorseVal(stars);
+  const name = pickUniqueHorseName(extraUsed);
+  if (extraUsed) extraUsed.add(name);
   return {
     id: nextUid("hrs"),
-    name: HORSE_NAMES[Math.floor(Math.random() * HORSE_NAMES.length)],
+    name,
     gender, stars, buyPrice: val.buy, sellPrice: val.sell,
     breeding: false, gen1: [], gen2: [], gen3: []
   };
@@ -2858,9 +2887,10 @@ function makeMarketHorse(maxStars, gender) {
 function refreshHorseMarket() {
   if (!S || !S.stablesBuilt) return;
   const capStars = S.taproomLv >= 3 ? 3.0 : 2.0;
+  const batchUsed = new Set();
   S.horseMarket = [
-    makeMarketHorse(capStars, "M"), makeMarketHorse(capStars, "M"),
-    makeMarketHorse(capStars, "F"), makeMarketHorse(capStars, "F")
+    makeMarketHorse(capStars, "M", batchUsed), makeMarketHorse(capStars, "M", batchUsed),
+    makeMarketHorse(capStars, "F", batchUsed), makeMarketHorse(capStars, "F", batchUsed)
   ];
 }
 function buyMarketHorse(hId) {
@@ -2951,7 +2981,7 @@ function resolveHorseBreeding(summaryLines) {
     const val = getHorseVal(foalStars);
     const foal = {
       id: nextUid("foal"),
-      name: HORSE_NAMES[Math.floor(Math.random() * HORSE_NAMES.length)],
+      name: pickUniqueHorseName(),
       gender: Math.random() < 0.5 ? "M" : "F",
       stars: foalStars, buyPrice: val.buy, sellPrice: val.sell, breeding: false,
       gen1: [sire.id, dam.id],
@@ -2972,7 +3002,7 @@ function resolveHorseBreeding(summaryLines) {
 }
 
 /* ============================================================================
-   PHASE 3: PETAL & THORN, WEEKS 51-52 COUP FINALE & 8:00 PM END-OF-DAY
+   PHASE 3: PETAL & THORN, WEEKS 51-52 COUP FINALE & 12:00 AM MIDNIGHT END-OF-DAY
    ============================================================================ */
 function initiateIntoSociety(heroId) {
   if (!S || S.taproomLv < 3) return;

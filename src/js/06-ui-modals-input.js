@@ -9,6 +9,16 @@ let bandAuditionStep = 0;
 
 function stopBandAudition() {
   if (bandAuditionTimer) { clearInterval(bandAuditionTimer); bandAuditionTimer = null; }
+  if (typeof SoundEngine !== "undefined" && SoundEngine.auditionKey) {
+    const prevKey = SoundEngine.auditionKey;
+    SoundEngine.auditionKey = null;
+    const prevPlayer = SoundEngine.bgmPlayers && SoundEngine.bgmPlayers[prevKey];
+    if (prevPlayer) {
+      try { prevPlayer.pause(); prevPlayer.currentTime = 0; } catch (e) {}
+      if (SoundEngine.bgmVol) SoundEngine.bgmVol[prevKey] = 0;
+    }
+    if (SoundEngine.bgmActiveKey === prevKey) SoundEngine.bgmActiveKey = null;
+  }
   bandAuditionId = null;
   bandAuditionStep = 0;
 }
@@ -20,21 +30,91 @@ function toggleBandAudition(bandId) {
     return;
   }
   stopBandAudition();
+  const trackKey = "band_" + bandId;
+  const hasMp3 = (typeof SOUNDTRACK_FILES !== "undefined" && !!SOUNDTRACK_FILES[trackKey]);
   const song = (typeof BAND_SONGS !== "undefined" && BAND_SONGS[bandId]) ? BAND_SONGS[bandId] : null;
-  if (!song) return;
+  if (!hasMp3 && !song) return;
+
   bandAuditionId = bandId;
   bandAuditionStep = 0;
   SoundEngine.muted = false;
+  SoundEngine.audioUnlocked = true;
   SoundEngine.resume();
-  SoundEngine.playBandStep(bandId, bandAuditionStep++);
-  bandAuditionTimer = setInterval(() => {
-    if (!bandAuditionId || !document.getElementById("modal-bands").classList.contains("open")) {
-      stopBandAudition();
-      return;
+
+  const startSynthFallback = () => {
+    if (!song || bandAuditionId !== bandId) return;
+    SoundEngine.auditionKey = null;
+    SoundEngine.playBandStep(bandId, bandAuditionStep++);
+    bandAuditionTimer = setInterval(() => {
+      if (!bandAuditionId || !document.getElementById("modal-bands").classList.contains("open")) {
+        stopBandAudition();
+        return;
+      }
+      SoundEngine.playBandStep(bandAuditionId, bandAuditionStep++);
+    }, Math.round(song.stepSec * 1000));
+  };
+
+  if (hasMp3 && typeof SoundEngine.getOrCreateBgm === "function") {
+    const player = SoundEngine.getOrCreateBgm(trackKey);
+    if (player) {
+      // Immediately pause other BGM tracks so the auditioned band plays crystal-clear
+      Object.keys(SoundEngine.bgmPlayers || {}).forEach(k => {
+        if (k !== trackKey && SoundEngine.bgmPlayers[k]) {
+          try { SoundEngine.bgmPlayers[k].pause(); } catch (e) {}
+          if (SoundEngine.bgmVol) SoundEngine.bgmVol[k] = 0;
+        }
+      });
+      const mVolMult = (typeof META !== "undefined" && typeof META.musicVol === "number") ? META.musicVol : 0.78;
+      const audVol = Math.max(0.25, Math.min(1, 0.54 * Math.max(0.45, mVolMult)));
+      SoundEngine.auditionKey = trackKey;
+      SoundEngine.bgmActiveKey = trackKey;
+      if (SoundEngine.bgmVol) SoundEngine.bgmVol[trackKey] = audVol;
+      try {
+        player.currentTime = 0;
+        player.volume = audVol;
+      } catch (e) {}
+      const p = player.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          if (bandAuditionId === bandId) startSynthFallback();
+        });
+      }
+      if (typeof showNowPlayingToast === "function" && typeof SOUNDTRACK_TITLES !== "undefined" && SOUNDTRACK_TITLES[trackKey]) {
+        showNowPlayingToast(SOUNDTRACK_TITLES[trackKey]);
+      }
+    } else {
+      startSynthFallback();
     }
-    SoundEngine.playBandStep(bandAuditionId, bandAuditionStep++);
-  }, Math.round(song.stepSec * 1000));
+  } else {
+    startSynthFallback();
+  }
+
   if (document.getElementById("modal-bands").classList.contains("open")) renderBandModal();
+}
+
+let pendingConfirmAction = null;
+function openConfirmModal(opts) {
+  const modal = document.getElementById("modal-confirm");
+  if (!modal) {
+    if (opts && typeof opts.onConfirm === "function") opts.onConfirm();
+    return;
+  }
+  const titleEl = document.getElementById("confirm-title");
+  const bodyEl = document.getElementById("confirm-body");
+  const okBtn = document.getElementById("btn-confirm-ok");
+  const cancelBtn = document.getElementById("btn-confirm-cancel");
+  if (titleEl) titleEl.textContent = (opts && opts.title) || "⚠️ Are You Sure?";
+  if (bodyEl) bodyEl.innerHTML = (opts && opts.body) || "Confirm this action?";
+  if (okBtn) okBtn.textContent = (opts && opts.confirmLabel) || "Confirm";
+  if (cancelBtn) cancelBtn.textContent = (opts && opts.cancelLabel) || "Cancel";
+  pendingConfirmAction = (opts && typeof opts.onConfirm === "function") ? opts.onConfirm : null;
+  SoundEngine.playSFX("click");
+  modal.classList.add("open");
+}
+function closeConfirmModal() {
+  pendingConfirmAction = null;
+  const modal = document.getElementById("modal-confirm");
+  if (modal) modal.classList.remove("open");
 }
 
 const TUTORIAL_ORDER = [
@@ -59,11 +139,11 @@ const TUTORIAL_POPUPS = {
     kicker: "DAY 1 · TAVERN & COURTYARD CONTROLS",
     title: "Your Bar & Courtyard Buttons",
     caption: "Live Demo: Switch between Taproom & Courtyard, open Chalkboard or Menu, toggle 1×/2× speed, and Open Bar!",
-    body: "Everything at <b>The Cobalt Chicken</b> lives around the edges of the scene so the room stays wide open. Each morning starts in calm <b>8:00 AM Setup</b> until you open the doors.",
+    body: "Everything at <b>The Cobalt Chicken</b> lives around the edges of the scene so the room stays wide open. Each day starts in calm <b>12:00 PM Setup</b> until you open the doors (service runs until <b>Midnight</b>).",
     steps: [
       "<b>Top-Left 🍺 Chalkboard [M]:</b> Set prices, buy ingredients, and brew drinks &amp; food (works before AND mid-shift!).",
-      "<b>Bottom-Left Room &amp; Shift Stack:</b> Switch between <b>Tavern [1]</b>, <b>Yard [2]</b> (Courtyard), and later <b>Sanctum [3]</b>; toggle <b>1× / 2×</b> speed; and tap the big green <b>Open Bar</b> / red <b>End Shift</b> button.",
-      "<b>Top-Right ☰ Menu &amp; Courtyard Plaques:</b> Open <b>Guild</b>, <b>Missions</b>, <b>Upgrades</b>, <b>Map</b>, <b>Stables</b>, and <b>Settings</b>. In the <b>Courtyard</b>, watch your Forge &amp; Stables status, road wagons, stationed heroes, and grazing horses!"
+      "<b>Bottom-Left Room Stack:</b> Switch cleanly between <b>Tavern [1]</b>, <b>Yard [2]</b> (Courtyard), and later <b>Sanctum [3]</b>; toggle <b>1× / 2×</b> shift speed.",
+      "<b>Top-Right Open Bar &amp; ☰ Menu:</b> Tap the green <b>Open Bar</b> / red <b>End Shift</b> button up top (safe from accidental room taps!) and open <b>☰ Menu</b> for <b>Guild</b>, <b>Missions</b>, <b>Upgrades</b>, <b>Map</b>, <b>Stables</b>, and <b>Settings</b>."
     ],
     tip: "<b>Pro Tip:</b> Tap any hero, guest, or memorial candle right on the canvas to inspect their stats and status live."
   },
@@ -131,7 +211,7 @@ const TUTORIAL_POPUPS = {
     kicker: "CAMPUS EXPANSION",
     title: "How to Upgrade the Tavern",
     caption: "Live Demo: Renovate Taproom Lv.1→5, unlock gated Draft Taps, Music Stage, Blacksmith Forge & Warhorse Stables!",
-    body: "Reinvest tavern profits during <b>8:00 AM Setup</b> to renovate The Cobalt Chicken from a modest roadhouse into a grand rebel stronghold.",
+    body: "Reinvest tavern profits during <b>12:00 PM Setup</b> to renovate The Cobalt Chicken from a modest roadhouse into a grand rebel stronghold.",
     steps: [
       "Open <b>☰ Menu → Upgrades [U]</b> (Setup phase only) to advance <b>Taproom Level (1 → 5)</b> — unlocking richer patrons, more Guild slots, new recipes, and upgraded Barkeep outfits.",
       "<b>Gated Draft Taps:</b> Install the <b>Brass Tap</b> at <b>Taproom Lv.2</b> and the <b>Alchemist Auto-Perfect Tap</b> at <b>Taproom Lv.3</b> (standard modes).",
@@ -1006,14 +1086,14 @@ function renderInspectCard() {
 
 /* --- TOP HUD (DIRTY-CHECKED SO IT NEVER THRASHES DOM AT 60FPS) --- */
 function formatShiftClock() {
-  if (!S) return "8:00 AM";
-  if (S.phase === "setup") return (typeof isFinaleMode === "function" && isFinaleMode()) ? "8:00 AM (Briefing)" : "8:00 AM (Setup)";
-  if (S.phase === "eod") return "8:00 PM (Summary)";
+  if (!S) return "12:00 PM";
+  if (S.phase === "setup") return (typeof isFinaleMode === "function" && isFinaleMode()) ? "12:00 PM (Briefing)" : "12:00 PM (Setup)";
+  if (S.phase === "eod") return "12:00 AM (Midnight)";
   if (S.phase === "ops") return `Coup Ops (${Math.max(0, Math.ceil(OPS_DURATION - S.shiftElapsed))}s)`;
   const hrsElapsed = Math.min(12, Math.floor(S.shiftElapsed / 7.5));
-  const h24 = 8 + hrsElapsed;
-  const suffix = h24 >= 12 ? "PM" : "AM";
-  const h12 = h24 > 12 ? h24 - 12 : h24;
+  const h24 = 12 + hrsElapsed;
+  const suffix = h24 >= 24 ? "AM" : "PM";
+  const h12 = h24 === 12 || h24 === 24 ? 12 : (h24 - 12);
   const secLeft = Math.max(0, Math.ceil(SHIFT_DURATION - S.shiftElapsed));
   return `${h12}:00 ${suffix} (${secLeft}s)${isSimulationPaused() ? " PAUSED" : ""}`;
 }
@@ -1307,14 +1387,14 @@ function renderHUD(force = false) {
         btnPhase.textContent = isMob ? `⚔️ Ops (${assigned}/2)` : `⚔️ Launch Coup Ops (${assigned}/2 Assigned)`;
         btnPhase.className = "btn society";
       } else {
-        btnPhase.textContent = isMob ? `⏩ Resolve` : `⏩ Resolve Ops Now (8:00 PM)`;
+        btnPhase.textContent = isMob ? `⏩ Resolve` : `⏩ Resolve Ops Now (12:00 AM)`;
         btnPhase.className = "btn warn";
       }
     } else if (S.phase === "setup") {
       btnPhase.innerHTML = `${pxIco("door")}${isMob ? "Open Bar" : "Open Tavern (90s Shift)"}`;
       btnPhase.className = "btn primary";
     } else {
-      btnPhase.textContent = isMob ? `🔔 End Shift` : `🔔 End Shift Early (8:00 PM)`;
+      btnPhase.textContent = isMob ? `🔔 End Shift` : `🔔 End Shift Early (12:00 AM)`;
       btnPhase.className = "btn warn";
     }
   }
@@ -1390,8 +1470,8 @@ function renderHUD(force = false) {
       stTxt.innerHTML = S.endlessMode
         ? `<b style="color:#ffe58f;">👑 Liberated Freeplay (Wk ${S.week}):</b> Zero Regime pressure! Pour ales, host bands &amp; hunt remaining Legendary Relics.`
         : (S.guildUnlocked
-          ? `<b>8:00 AM Setup:</b> Curate Chalkboard, stock Pantry & dispatch Guild, then click <b>Open Tavern</b>.`
-          : `<b>8:00 AM Setup:</b> Curate your Chalkboard [M] & check Pantry stock, then click <b>Open Tavern</b> for your first shift.`);
+          ? `<b>12:00 PM Setup:</b> Curate Chalkboard, stock Pantry & dispatch Guild, then click <b>Open Tavern</b>.`
+          : `<b>12:00 PM Setup:</b> Curate your Chalkboard [M] & check Pantry stock, then click <b>Open Tavern</b> for your first shift.`);
     } else if (S.phase === "service") {
       if (nextP) {
         const it = MENU_ITEMS.find(m => m.id === nextP.orderId);
@@ -1679,16 +1759,33 @@ function renderMenuModal() {
 function renderUpgradeModal() {
   if (!S) return;
   const locked = S.phase !== "setup";
-  const cards = [];
+  const unlockedCards = [];
+  const lockedCards = [];
   const rl = getDiff().realLifeRules;
+
+  const pushCard = (innerHtml, reqText = "") => {
+    if (reqText) {
+      lockedCards.push(`
+        <div class="menu-card upg-card-locked">
+          ${innerHtml}
+          <div class="upg-lock-overlay">
+            <div class="upg-lock-block">
+              <div class="upg-lock-kicker">🔒 PREREQUISITE LOCKED</div>
+              <div class="upg-lock-req">${reqText}</div>
+            </div>
+          </div>
+        </div>`);
+    } else {
+      unlockedCards.push(`<div class="menu-card">${innerHtml}</div>`);
+    }
+  };
 
   if (S.taproomLv < 5) {
     const nextLv = S.taproomLv + 1;
     const tDef = TAPROOM_TIERS[nextLv];
     const cost = getUpgradePrice(tDef.cost);
     const newItems = MENU_ITEMS.filter(m => !m.secret && m.reqTapLv === nextLv).map(m => m.name).join(" & ");
-    cards.push(`
-      <div class="menu-card">
+    pushCard(`
         <div class="upg-thumb-row">
           <img class="upg-thumb" src="Taproom_Level_${nextLv}.jfif" alt="Taproom Level ${nextLv}" style="object-fit:cover;">
           <div style="flex:1;min-width:0;">
@@ -1696,13 +1793,13 @@ function renderUpgradeModal() {
             <div class="p-muted" style="margin:3px 0 5px;">Expands Guild to ${tDef.guildCap} slots, unlocks ${newItems}${nextLv === 3 ? ", and unbolts the locked upstairs room..." : "."}</div>
           </div>
         </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="taproom_next" ${(locked || S.gold < cost) ? "disabled" : ""}>Upgrade Taproom (${cost}g)</button>
-      </div>`);
+        <button class="btn primary" data-action="buy-upgrade" data-upg="taproom_next" ${(locked || S.gold < cost) ? "disabled" : ""}>Upgrade Taproom (${cost}g)</button>`);
   }
-  if (S.tapTier === 1 && S.taproomLv >= 2) {
+
+  if (S.tapTier === 1) {
     const cost = getUpgradePrice(150);
-    cards.push(`
-      <div class="menu-card">
+    const prereq = S.taproomLv < 2 ? "Pressurized Brass Tap requires Taproom Level 2" : "";
+    pushCard(`
         <div class="upg-thumb-row">
           <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:380% 315%;background-position:50.5% 9%;" aria-label="Pressurized Brass Tap"></div>
           <div style="flex:1;min-width:0;">
@@ -1710,12 +1807,16 @@ function renderUpgradeModal() {
             <div class="p-muted" style="margin:3px 0 5px;">${rl ? "Widens Good (+4%) &amp; Perfect (+2%) pour zones — sloppy pours still spill on Real Life." : "Guarantees at least a <b>GOOD (+20% tip)</b> pour/plate on every release."}</div>
           </div>
         </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="tap_brass" ${(locked || S.gold < cost) ? "disabled" : ""}>Install Brass Tap (${cost}g)</button>
-      </div>`);
-  } else if (S.tapTier === 2 && S.taproomLv >= 3 && !rl) {
+        <button class="btn primary" data-action="buy-upgrade" data-upg="tap_brass" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Install Brass Tap (${cost}g)</button>`, prereq);
+  }
+
+  if (S.tapTier < 3 && !rl) {
     const cost = getUpgradePrice(1400);
-    cards.push(`
-      <div class="menu-card">
+    const missing = [];
+    if (S.tapTier < 2) missing.push("Pressurized Brass Tap");
+    if (S.taproomLv < 3) missing.push("Taproom Level 3");
+    const prereq = missing.length ? `Master Alchemist Tap requires ${missing.join(" & ")}` : "";
+    pushCard(`
         <div class="upg-thumb-row">
           <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:400% 262%;background-position:94% 4%;" aria-label="Master Alchemist Tap"></div>
           <div style="flex:1;min-width:0;">
@@ -1723,13 +1824,13 @@ function renderUpgradeModal() {
             <div class="p-muted" style="margin:3px 0 5px;">Instant <b>AUTO-PERFECT (+50% tip & 45% Intel)</b> service on touch!</div>
           </div>
         </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="tap_alch" ${(locked || S.gold < cost) ? "disabled" : ""}>Install Alchemist Tap (${cost}g)</button>
-      </div>`);
+        <button class="btn primary" data-action="buy-upgrade" data-upg="tap_alch" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Install Alchemist Tap (${cost}g)</button>`, prereq);
   }
-  if (!S.stageBuilt && S.week >= 2) {
+
+  if (!S.stageBuilt) {
     const cost = getUpgradePrice(300);
-    cards.push(`
-      <div class="menu-card">
+    const prereq = S.week < 2 ? "Live Music Stage requires Week 2" : "";
+    pushCard(`
         <div class="upg-thumb-row">
           <img class="upg-thumb" src="Band_Concepts/01_caitlin.jpg" alt="Velvet Live Music Stage" style="object-fit:cover;">
           <div style="flex:1;min-width:0;">
@@ -1737,13 +1838,13 @@ function renderUpgradeModal() {
             <div class="p-muted" style="margin:3px 0 5px;">Boosts daily tip chance & size, unlocks <b>Bard</b> recruits, Stage Idle station & Thu–Sat Bands.</div>
           </div>
         </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="stage" ${(locked || S.gold < cost) ? "disabled" : ""}>Build Stage (${cost}g)</button>
-      </div>`);
+        <button class="btn primary" data-action="buy-upgrade" data-upg="stage" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Stage (${cost}g)</button>`, prereq);
   }
-  if (!S.stablesBuilt && S.taproomLv >= 2) {
+
+  if (!S.stablesBuilt) {
     const cost = getUpgradePrice(500);
-    cards.push(`
-      <div class="menu-card">
+    const prereq = S.taproomLv < 2 ? "Warhorse Stables requires Taproom Level 2" : "";
+    pushCard(`
         <div class="upg-thumb-row">
           <img class="upg-thumb" src="Courtyard_BS0-S1.png" alt="Warhorse Stables" style="object-fit:cover;">
           <div style="flex:1;min-width:0;">
@@ -1751,13 +1852,12 @@ function renderUpgradeModal() {
             <div class="p-muted" style="margin:3px 0 5px;">6-stall courtyard paddock, 3-generation breeding up to 5.0★ (800g foals), unlocks <b>Knights &amp; Cavaliers</b>.</div>
           </div>
         </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="stables" ${(locked || S.gold < cost) ? "disabled" : ""}>Build Stables (${cost}g)</button>
-      </div>`);
+        <button class="btn primary" data-action="buy-upgrade" data-upg="stables" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Stables (${cost}g)</button>`, prereq);
   }
+
   if (S.blacksmithLv === 0) {
     const cost = getUpgradePrice(400);
-    cards.push(`
-      <div class="menu-card">
+    pushCard(`
         <div class="upg-thumb-row">
           <img class="upg-thumb" src="Courtyard_BS1-S0.png" alt="Blacksmith Forge" style="object-fit:cover;">
           <div style="flex:1;min-width:0;">
@@ -1765,39 +1865,42 @@ function renderUpgradeModal() {
             <div class="p-muted" style="margin:3px 0 5px;">+5% Global Mission Success, Forge idle station, unlocks <b>Smiths &amp; Professors</b> at Taproom Lv.3+.</div>
           </div>
         </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="bs_1" ${(locked || S.gold < cost) ? "disabled" : ""}>Build Blacksmith (${cost}g)</button>
-      </div>`);
-  } else if (S.blacksmithLv === 1 && S.taproomLv >= 3) {
+        <button class="btn primary" data-action="buy-upgrade" data-upg="bs_1" ${(locked || S.gold < cost) ? "disabled" : ""}>Build Blacksmith (${cost}g)</button>`);
+  } else if (S.blacksmithLv === 1) {
     const cost = getUpgradePrice(1800);
-    cards.push(`
-      <div class="menu-card">
+    const missing = [];
+    if (S.taproomLv < 3) missing.push("Taproom Level 3");
+    if (!S.bsUnlock1Done) missing.push("'Forge Blueprint' Weekly Mission");
+    const prereq = missing.length ? `Forge Lv.2 requires ${missing.join(" & ")}` : "";
+    pushCard(`
         <div class="upg-thumb-row">
           <img class="upg-thumb" src="Courtyard_BS2-S0.png" alt="Reinforced Forge" style="object-fit:cover;">
           <div style="flex:1;min-width:0;">
             <div style="display:flex;justify-content:space-between;"><b>⚒️ Reinforced Forge (Stage 2)</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">+10% Global Mission Success. ${S.bsUnlock1Done ? "✅ Blueprint Ready!" : "🔒 Complete 'Forge Blueprint' Weekly Mission first."}</div>
+            <div class="p-muted" style="margin:3px 0 5px;">+10% Global Mission Success. ${S.bsUnlock1Done ? "✅ Blueprint Ready!" : "Complete 'Forge Blueprint' Weekly Mission."}</div>
           </div>
         </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="bs_2" ${(locked || !S.bsUnlock1Done || S.gold < cost) ? "disabled" : ""}>Upgrade Forge (${cost}g)</button>
-      </div>`);
-  } else if (S.blacksmithLv === 2 && (S.taproomLv >= 4 || S.bsUnlock2A)) {
+        <button class="btn primary" data-action="buy-upgrade" data-upg="bs_2" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Upgrade Forge (${cost}g)</button>`, prereq);
+  } else if (S.blacksmithLv === 2) {
     const cost = getUpgradePrice(rl ? 4500 : 3000);
-    const gateTxt = S.bsUnlock2B && S.taproomLv >= 5 ? "✅ Crucible Ready!" : `🔒 Requires Taproom Lv.5 + Foundry Weekly Parts 1 & 2 (${S.bsUnlock2A ? "1/2" : "0/2"} done).`;
-    cards.push(`
-      <div class="menu-card">
+    const missing = [];
+    if (S.taproomLv < 5) missing.push("Taproom Level 5");
+    if (!S.bsUnlock2B) missing.push(`Foundry Weekly Contracts (${S.bsUnlock2A ? "1/2" : "0/2"} done)`);
+    const prereq = missing.length ? `Forge Lv.3 requires ${missing.join(" & ")}` : "";
+    pushCard(`
         <div class="upg-thumb-row">
           <img class="upg-thumb" src="Courtyard_BS3-S0.png" alt="Masterwork Foundry" style="object-fit:cover;">
           <div style="flex:1;min-width:0;">
             <div style="display:flex;justify-content:space-between;"><b>⚒️ Masterwork Foundry (Stage 3)</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">+15% Global Mission Success. ${gateTxt}</div>
+            <div class="p-muted" style="margin:3px 0 5px;">+15% Global Mission Success. ${S.bsUnlock2B && S.taproomLv >= 5 ? "✅ Crucible Ready!" : "Complete Foundry Parts 1 & 2 Weekly Missions."}</div>
           </div>
         </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="bs_3" ${(locked || !S.bsUnlock2B || S.taproomLv < 5 || S.gold < cost) ? "disabled" : ""}>Build Foundry (${cost}g)</button>
-      </div>`);
+        <button class="btn primary" data-action="buy-upgrade" data-upg="bs_3" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Foundry (${cost}g)</button>`, prereq);
   }
 
+  const cards = [...unlockedCards, ...lockedCards];
   const grid = document.getElementById("upgrade-list-grid");
-  if (grid) grid.innerHTML = cards.length ? cards.join("") : `<div class="menu-card">All currently revealed Campus Upgrades have been constructed!</div>`;
+  if (grid) grid.innerHTML = cards.length ? cards.join("") : `<div class="menu-card">All Campus Upgrades have been constructed!</div>`;
 }
 
 function renderBandModal() {
@@ -1818,7 +1921,7 @@ function renderBandModal() {
     } else if (S.dayIdx > 4) {
       statusEl.innerHTML = `<span class="p-muted">Weekend shows are already underway — new touring bands arrive for booking on <b>Sunday morning</b>.</span>`;
     } else if (locked) {
-      statusEl.innerHTML = `<b style="color:#8b5314;">🔔 Doors are open:</b> You can audition bands right now, and confirm your booking during <b>8:00 AM Setup</b> (Sun–Thu).`;
+      statusEl.innerHTML = `<b style="color:#8b5314;">🔔 Doors are open:</b> You can audition bands right now, and confirm your booking during <b>12:00 PM Setup</b> (Sun–Thu).`;
     } else {
       statusEl.innerHTML = `Audition &amp; book one touring band before Thursday evening — they'll take the stage live every <b>Thursday, Friday &amp; Saturday</b>!`;
     }
@@ -1916,11 +2019,11 @@ function renderStablesModal() {
 
 function getRevealedStationsList() {
   const list = [
-    { id: "floor",   name: "Taproom Floor & Bouncer", desc: "9g/day (15g Str/Cha) + clears -1 Suspicion/day if Cha/Stealth/Edu." },
+    { id: "floor",   name: "Taproom Floor & Bouncer", desc: "9g/day (15g Str/Cha) + clears -1 Suspicion/day if Cha/Stealth/Edu. Cap: Unlimited (∞)." },
     { id: "garden",  name: "Out-Back Herb Garden",    desc: `1 free unlocked ingredient/day (+2g Surv/Edu). Cap: ${getStationCap("garden")}.` }
   ];
-  if (S.stageBuilt) list.push({ id: "stage", name: "Live Music Stage", desc: "11g/day, slows patron patience drain (-15% / -25% Stealth/Cha) + cover." });
-  if (S.blacksmithLv >= 1) list.push({ id: "forge", name: "Courtyard Blacksmith Forge", desc: "12g/day (18g Str/Edu)." });
+  if (S.stageBuilt) list.push({ id: "stage", name: "Live Music Stage", desc: `11g/day, slows patron patience drain (-15% / -25% Stealth/Cha) + cover. Cap: ${getStationCap("stage")}.` });
+  if (S.blacksmithLv >= 1) list.push({ id: "forge", name: "Courtyard Blacksmith Forge", desc: `12g/day (18g Str/Edu). Cap: ${getStationCap("forge")}.` });
   if (S.stablesBuilt) list.push({ id: "stables", name: "Courtyard Warhorse Stables", desc: `11g/day (17g Surv) + boosts upward foal mutation (38% / 45%). Cap: ${getStationCap("stables")}.` });
   return list;
 }
@@ -1957,7 +2060,12 @@ function renderGuildModal() {
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:6px;flex-wrap:wrap;">
                 ${h.missionId ? `<span style="color:var(--cyan);">Away on Mission</span>` : (h.injuredDays > 0 ? `<span style="color:#ff8a8a;">🩹 Recovering (${h.injuredDays}d)</span>` : `
-                  <select data-action="station-select" data-hero="${h.id}">${stations.map(st => `<option value="${st.id}" ${h.station === st.id ? "selected" : ""}>${st.name}</option>`).join("")}</select>
+                  <select data-action="station-select" data-hero="${h.id}">${stations.map(st => {
+                    const cnt = S.guild.filter(x => !x.missionId && x.station === st.id).length;
+                    const stCap = st.id === "floor" ? "∞" : getStationCap(st.id);
+                    const isFull = st.id !== "floor" && h.station !== st.id && cnt >= stCap;
+                    return `<option value="${st.id}" ${h.station === st.id ? "selected" : ""} ${isFull ? "disabled" : ""}>${st.name} (${cnt}/${stCap}${isFull ? " · Full" : ""})</option>`;
+                  }).join("")}</select>
                 `)}
                 <div style="display:flex;gap:4px;">
                   ${S.taproomLv >= 3 && h.lv >= 7 ? `<button class="btn society" data-action="initiate-soc" data-id="${h.id}" ${canInit ? "" : "disabled"}>🌹 Initiate</button>` : ""}
@@ -1990,7 +2098,7 @@ function renderGuildModal() {
       </div>`;
   } else if (activeGuildTab === "stations") {
     body.innerHTML = `
-      <div style="margin-bottom:8px;font-size:12px;"><b>Bar Campus Idle Stations</b> (Resolved nightly at 8:00 PM for +12 XP + Gold/Stock):</div>
+      <div style="margin-bottom:8px;font-size:12px;"><b>Bar Campus Idle Stations</b> (Resolved nightly at 12:00 AM Midnight for +12 XP + Gold/Stock):</div>
       <div class="menu-grid">
         ${stations.map(st => {
           const assigned = S.guild.filter(h => !h.missionId && h.station === st.id);
@@ -2172,7 +2280,7 @@ function renderGuildModal() {
             <div class="msn-prog-track"><div class="msn-prog-fill" style="width:${pct}%;"></div></div>
             <div style="display:flex;justify-content:space-between;font-size:10px;color:#bba585;margin-top:3px;">
               <span>Day ${Math.min(tot, doneDays + 1)} of ${tot}</span>
-              <span>${am.daysLeft <= 1 ? "Returning at 8:00 PM tonight!" : "En route…"}</span>
+              <span>${am.daysLeft <= 1 ? "Returning at 12:00 AM Midnight!" : "En route…"}</span>
             </div>
           </div>`;
       }).join("")}</div>`;
@@ -2403,7 +2511,7 @@ function renderEODModal() {
   const body = document.getElementById("eod-body");
   const title = document.getElementById("eod-title");
   if (!body || !S) return;
-  if (title) title.textContent = `🌙 8:00 PM — Week ${S.week} ${DAYS_OF_WEEK[S.dayIdx]} Ledger`;
+  if (title) title.textContent = `🌙 12:00 AM — Week ${S.week} ${DAYS_OF_WEEK[S.dayIdx]} Ledger`;
 
   const rl = getDiff().realLifeRules;
   const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= 51 && !S.endlessMode);
@@ -2489,7 +2597,7 @@ function renderEODModal() {
     ${stipendHTML}
     <div style="display:flex;justify-content:flex-end;">
       <button class="btn primary" style="padding:8px 16px;font-size:13px;" data-action="next-morning">
-        ${!S.endlessMode && S.week === 52 && S.dayIdx === 6 ? "⚔️ Resolve Final Week 52 Coup!" : "☀️ Advance to 8:00 AM Setup"}
+        ${!S.endlessMode && S.week === 52 && S.dayIdx === 6 ? "⚔️ Resolve Final Week 52 Coup!" : "☀️ Advance to 12:00 PM Setup"}
       </button>
     </div>`;
 }
@@ -3004,10 +3112,31 @@ function bindAllEvents() {
         hireRecruit(btn.getAttribute("data-id"));
         renderGuildModal(); renderAllUI();
         break;
-      case "dismiss-hero":
-        dismissHero(btn.getAttribute("data-id"));
-        renderGuildModal(); renderAllUI();
+      case "confirm-cancel":
+        closeConfirmModal();
         break;
+      case "confirm-ok": {
+        const cb = pendingConfirmAction;
+        closeConfirmModal();
+        if (typeof cb === "function") cb();
+        break;
+      }
+      case "dismiss-hero": {
+        const heroId = btn.getAttribute("data-id");
+        const h = S && S.guild ? S.guild.find(x => x.id === heroId) : null;
+        if (!h || h.isVespera || h.missionId) break;
+        openConfirmModal({
+          title: "⚠️ Dismiss Guild Operative?",
+          body: `Are you sure you want to permanently dismiss <b>Lv.${h.lv} ${h.name}</b> (${h.clsId || h.cls || "Operative"}) from your Guild?<br><br><span style="color:#ff9e9e;">This cannot be undone — they will leave the tavern for good.</span>`,
+          confirmLabel: "Dismiss Operative",
+          onConfirm: () => {
+            dismissHero(heroId);
+            renderGuildModal();
+            renderAllUI();
+          }
+        });
+        break;
+      }
       case "msn-subtab":
         window._msnSubTab = btn.getAttribute("data-sub") || "daily";
         renderGuildModal();
@@ -3064,16 +3193,43 @@ function bindAllEvents() {
         if (document.getElementById("modal-guild").classList.contains("open")) renderGuildModal();
         renderAllUI();
         break;
-      case "retire-soc":
-        retireSocietyMember(btn.getAttribute("data-id"));
-        renderSocietyModal(); renderAllUI();
+      case "retire-soc": {
+        const heroId = btn.getAttribute("data-id");
+        const h = S && S.society && S.society.active ? S.society.active.find(x => x.id === heroId) : null;
+        if (!h || h.missionId) break;
+        openConfirmModal({
+          title: "🌹 Retire Thornbound Operative?",
+          body: `Move <b>Lv.${h.lv} ${h.name}</b> permanently to <b>Non-Active Cover</b> (+${getDiff().nonActiveGold}g/day)?<br><br><span style="color:#e0b8ff;">They will step down from active field missions permanently to open a Thornbound seat.</span>`,
+          confirmLabel: "Retire to Cover",
+          onConfirm: () => {
+            retireSocietyMember(heroId);
+            renderSocietyModal();
+            renderAllUI();
+          }
+        });
         break;
+      }
       case "toggle-briefing":
         assignFinaleOperative(parseInt(btn.getAttribute("data-slot"), 10), null, true);
         renderSocietyModal(); renderHUD(true);
         break;
       case "buy-horse": buyMarketHorse(btn.getAttribute("data-id")); renderStablesModal(); renderAllUI(); break;
-      case "sell-horse": sellHorse(btn.getAttribute("data-id")); renderStablesModal(); renderAllUI(); break;
+      case "sell-horse": {
+        const horseId = btn.getAttribute("data-id");
+        const hr = S && S.horses ? S.horses.find(x => x.id === horseId) : null;
+        if (!hr || hr.breeding) break;
+        openConfirmModal({
+          title: "🐎 Sell Horse?",
+          body: `Are you sure you want to sell <b>${hr.gender === "M" ? "♂" : "♀"} ${hr.name}</b> (<b>${hr.stars.toFixed(1)}★</b> ${getHorseVal(hr.stars).title}) for <b style="color:var(--gold);">${hr.sellPrice}g</b>?<br><br><span style="color:#ff9e9e;">This horse will permanently leave your Warhorse Stables.</span>`,
+          confirmLabel: `Sell for ${hr.sellPrice}g`,
+          onConfirm: () => {
+            sellHorse(horseId);
+            renderStablesModal();
+            renderAllUI();
+          }
+        });
+        break;
+      }
       case "breed-horses": {
         const sId = document.getElementById("breed-sire-select").value;
         const dId = document.getElementById("breed-dam-select").value;
@@ -3412,7 +3568,9 @@ function bindAllEvents() {
     if (!isTitleHidden()) return;
 
     if (e.key === "Escape") {
-      if (document.querySelector(".modal-backdrop.open")) { e.preventDefault(); closeAllModals(); }
+      const confEl = document.getElementById("modal-confirm");
+      if (confEl && confEl.classList.contains("open")) { e.preventDefault(); closeConfirmModal(); }
+      else if (document.querySelector(".modal-backdrop.open")) { e.preventDefault(); closeAllModals(); }
       else if (inspectedEntity) { inspectedEntity = null; renderInspectCard(); }
       return;
     }

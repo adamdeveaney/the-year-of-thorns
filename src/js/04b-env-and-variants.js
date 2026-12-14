@@ -138,15 +138,14 @@ function getLocalTimeOfDayId(hr) {
 }
 
 function getGameTimeOfDayId() {
-  if (!S) return "morning";
-  if (S.phase === "setup") return "dawn";
+  if (!S) return "noon";
+  if (S.phase === "setup") return "noon";
   if (S.phase === "eod") return "night";
-  const pct = Math.max(0, Math.min(1, (S.shiftSec || 0) / Math.max(1, SHIFT_DURATION)));
-  if (pct < 0.14) return "dawn";
-  if (pct < 0.40) return "morning";
-  if (pct < 0.65) return "noon";
-  if (pct < 0.84) return "golden";
-  return "dusk";
+  const pct = Math.max(0, Math.min(1, (S.shiftElapsed || 0) / Math.max(1, SHIFT_DURATION)));
+  if (pct < 0.30) return "noon";
+  if (pct < 0.55) return "golden";
+  if (pct < 0.72) return "dusk";
+  return "night";
 }
 
 // Build & cache pixel-level seasonal foliage/snow transformation for any Courtyard or Title backdrop
