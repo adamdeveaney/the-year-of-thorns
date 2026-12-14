@@ -1635,7 +1635,8 @@ function drawCourtyardScene(ctx, dt = 0.016) {
   const stLv = S.stablesLv || (S.stablesBuilt ? 1 : 0);
   const plaqueTxt = `${sObj.name} · ${tObj.name}   ✦   Forge: ${S.blacksmithLv > 0 ? `Lv.${S.blacksmithLv}` : "Unbuilt"}   ✦   Stables: ${stLv > 0 ? `Lv.${stLv}` : "Unbuilt"}`;
   const isMobLayout = !!(typeof document !== "undefined" && ((document.documentElement && document.documentElement.classList.contains("mobile-edition")) || (document.body && document.body.classList.contains("mobile-edition"))));
-  const px = isMobLayout ? 18 : 10;
+  const mobPrepOpen = isMobLayout && S.phase === "setup" && !window._prepChecklistCollapsed;
+  const px = mobPrepOpen ? 232 : (isMobLayout ? 18 : 10);
   const py = isMobLayout ? 56 : 10;
   ctx.save();
   ctx.font = "bold 11.5px Bitter, Georgia, serif";
@@ -2937,7 +2938,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     drawCharacterSprite(ctx, "Knight_Male", hx, 218, marchDir, "walking", 2, 1.04, false);
 
     drawDemoPill(ctx, 93, 242, vespDead ? "Guild Booth · Recruits" : "Vespera · Guild Master", "rgba(42,18,58,0.95)", "#c995f5", "#eed6ff", 9.8);
-    drawDemoPill(ctx, 334, 242, cyc < 3.0 ? "🗺️ Scout Map +10% · Veteran Epithets!" : "✓ +4 Herbs · +Gold · +XP & Camaraderie!", "rgba(20,12,7,0.96)", "#72e698", "#ffe89e", 9.2);
+    drawDemoPill(ctx, 334, 242, cyc < 3.0 ? "⚔️ Forge & Stables Passives · Veteran Epithets!" : "✓ +4 Herbs · +Gold · +XP & Camaraderie!", "rgba(20,12,7,0.96)", "#72e698", "#ffe89e", 9.2);
     ctx.restore();
     return;
   }

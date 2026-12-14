@@ -202,7 +202,7 @@ const TUTORIAL_POPUPS = {
     body: "<b>The Adventurers Guild</b> operates from your back booth — hiring heroes to forage free Pantry stock, earn gold &amp; Intel, and train for the rebellion.",
     steps: [
       "Open <b>☰ Menu → Guild [G] → Recruits</b> to interview and hire adventurers across 10 classes (1 hire per day; fresh board every Sunday).",
-      "Open <b>Missions</b>, tap hero portraits to pick the best match (<b>✓ Trait Match +15%</b>, avoid <b>🚨 Hazard Clash -25%</b>), and optionally toggle prep boosts (<b>🗺️ Scout Map</b> or <b>🧪 Draught</b> where enabled) before dispatching.",
+      "Open <b>Missions</b>, pick a <b>Daily</b> or <b>Weekly</b> contract, tap hero chips to pick your best match (<b>✓ Trait Match +15%</b>, avoid <b>🚨 Hazard Clash -25%</b>), and hit <b>Dispatch</b> — Forge &amp; Stables upgrades boost every mission automatically!",
       "Assign idle heroes to <b>Taproom Floor</b>, <b>Herb Garden</b>, <b>Forge</b>, or <b>Stables</b> stations for nightly XP, gold, and free ingredients!"
     ],
     tip: "<b>Pro Tip:</b> Heroes gain permanent <b>Veteran Epithets</b> (+3% at 3 wins, <b>★ Legend +6%</b> at 6+ wins/Lv.8+) and <b>+5% Squad Camaraderie</b> on 2-hero ops!"
@@ -1590,6 +1590,7 @@ function renderHUD(force = false) {
     }
   }
   renderOnboardingBanner();
+  renderPrepChecklist();
 }
 
 const MENU_UNIT_PLURALS = {
@@ -2364,16 +2365,13 @@ function renderGuildModal() {
     if (S.legendary && S.legendary.active && document.getElementById("modal-guild") && document.getElementById("modal-guild").classList.contains("open")) {
       showTutorialPopup("legendary_quests");
     }
-    if (typeof window._msnSubTab === "undefined") window._msnSubTab = "daily";
+    if (typeof window._msnSubTab === "undefined" || (window._msnSubTab !== "contracts" && window._msnSubTab !== "active")) {
+      window._msnSubTab = "contracts";
+    }
     if (typeof window._msnHeroSel === "undefined") window._msnHeroSel = {};
-    if (typeof window._msnPrepSel === "undefined") window._msnPrepSel = {};
 
     const idleGuild = S.guild.filter(h => !h.missionId && h.injuredDays === 0);
     const idleSoc = S.society.active.filter(h => !h.missionId && h.injuredDays === 0);
-    const reports = Array.isArray(S.missionReports) ? S.missionReports : [];
-    const dCfg = (typeof getDraughtConfig === "function") ? getDraughtConfig() : { enabled: true, riskPct: 50, injuryMercy: true, ingId: "hops", ingCount: 1, goldCost: 0 };
-    const draughtIngObj = INGREDIENTS.find(g => g.id === dCfg.ingId) || INGREDIENTS[0];
-    const draughtStock = (S.pantry && S.pantry[dCfg.ingId]) || 0;
     const diff = getDiff();
 
     const buildRewardPills = (m) => {
@@ -2388,33 +2386,28 @@ function renderGuildModal() {
           const clr = m.suspClear || (m.kind === "daily_cover" ? 1 : (diff.id === "easy" ? 4 : (diff.realLifeRules ? 2 : 3)));
           pills.push(`<span class="msn-pill good">🛡️ -${clr} Susp</span>`);
         }
-        if (m.kind === "std_weekly" || m.kind === "chain_weekly") {
-          pills.push(`<span class="msn-pill good">📦 +${m.kind === "chain_weekly" ? "3–4" : "2–3"} Top Pantry</span>`);
+        if (m.kind === "std_weekly") {
+          pills.push(`<span class="msn-pill good">📦 +2–3 Pantry</span>`);
         }
         if (m.kind === "bs_unlock_1" || m.kind === "bs_unlock_2a" || m.kind === "bs_unlock_2b") {
-          pills.push(`<span class="msn-pill gold">⚒️ Forge Upgrade</span>`);
+          pills.push(`<span class="msn-pill gold">⚒️ Forge Unlock</span>`);
         }
         if (m.kind === "recon_30" || m.kind === "recon_40") {
           pills.push(`<span class="msn-pill cyan">🎯 Finale Intel</span>`);
         }
       }
-      if (m.hotLead && m.hotLead.bonusIng > 0) pills.push(`<span class="msn-pill gold">📦 +${m.hotLead.bonusIng} Bonus Pantry</span>`);
       pills.push(`<span class="msn-pill">⭐ +${m.xp || 35} XP</span>`);
-      if (m.intelCost > 0) pills.push(`<span class="msn-pill cyan">Cost: ${m.intelCost} 🕵️</span>`);
+      if (m.intelCost > 0) pills.push(`<span class="msn-pill cyan">-${m.intelCost} 🕵️</span>`);
       const lSusp = (typeof getMissionLaunchSusp === "function") ? getMissionLaunchSusp(m) : (m.launchSusp || 0);
-      if (lSusp > 0) pills.push(`<span class="msn-pill warn">⚠️ +${lSusp} Susp on launch</span>`);
-      else if (m.hotLead && m.hotLead.zeroSusp) pills.push(`<span class="msn-pill good">🤫 0 Launch Susp!</span>`);
+      if (lSusp > 0) pills.push(`<span class="msn-pill warn">+${lSusp} Susp</span>`);
       return pills.join("");
     };
 
     const renderMsnCard = (m) => {
       const rawCands = m.societyOnly ? idleSoc : ((m.kind === "recon_30" || m.kind === "recon_40") ? [...idleSoc, ...idleGuild] : idleGuild);
-      // Sort candidates Best Match first (highest win %, lowest casualty risk)
-      const prep = window._msnPrepSel[m.id] || { map: false, draught: false };
-      if (!dCfg.enabled && prep.draught) prep.draught = false;
       const ranked = rawCands.map(h => {
         const isSoc = S.society.active.some(s => s.id === h.id);
-        const odds = calcMissionOdds(h, m, false, prep);
+        const odds = calcMissionOdds(h, m, false);
         return { h, isSoc, odds, key: `${h.id}|${isSoc ? "1" : "0"}` };
       }).sort((a, b) => (b.odds.chance - a.odds.chance) || (a.odds.casRate - b.odds.casRate) || (b.h.lv - a.h.lv));
 
@@ -2426,89 +2419,70 @@ function renderGuildModal() {
       const odds = chosen ? chosen.odds : null;
       const portrait = (hero && typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(hero) : "";
       const winColor = !odds ? "#666" : (odds.chance >= 75 ? "#57d982" : (odds.chance >= 48 ? "#f0b93b" : "#e65c5c"));
-      const needIntel = (m.intelCost || 0) + (prep.map ? 1 : 0);
-      const freeDraught = (typeof hasRelic === "function") && hasRelic("eternal_alembic");
-      const canMap = m.baseRate < 100 && (S.intel >= (m.intelCost || 0) + 1 || prep.map);
-      const hasDraughtCost = freeDraught || (draughtStock >= dCfg.ingCount && S.gold >= dCfg.goldCost);
-      const canDraught = dCfg.enabled && (m.casBase > 0 || m.casClash > 0) && (hasDraughtCost || prep.draught);
-      const canDispatch = !!chosen && S.intel >= needIntel && (!dCfg.enabled || !prep.draught || hasDraughtCost);
-      const draughtShortIng = draughtIngObj.name.split(" ").slice(-1)[0];
-      const draughtCostStr = dCfg.goldCost > 0 ? `${dCfg.goldCost}g + ${dCfg.ingCount} ${draughtShortIng}` : `${dCfg.ingCount} ${draughtShortIng}`;
-      const draughtTitle = freeDraught
-        ? `Alembic of Eternal Foam brews free Healing Draughts (-${dCfg.riskPct}% Casualty Risk${dCfg.injuryMercy ? " + injury mercy" : ", no fatal-to-injury mercy on Hard"})!`
-        : `Spend ${dCfg.goldCost > 0 ? `${dCfg.goldCost}g + ` : ""}${dCfg.ingCount} ${draughtIngObj.name} to cut Casualty Risk by ${dCfg.riskPct}%${dCfg.injuryMercy ? "" : " (no fatal-to-injury mercy on Hard)"}`;
+      const needIntel = m.intelCost || 0;
+      const canDispatch = !!chosen && S.intel >= needIntel;
+
+      const ed = (typeof getEffectiveMissionDays === "function") ? getEffectiveMissionDays(m.days) : m.days;
+      const dayTag = ed < m.days
+        ? `<span class="msn-day-tag relay">${ed}d ⚡</span>`
+        : `<span class="msn-day-tag">${m.days}d</span>`;
 
       const traitPills = (m.reqTraits || []).map(t => {
         const matched = hero && hero.traits && hero.traits.includes(t);
         return `<span class="msn-pill ${matched ? "match" : ""}">${matched ? "✓ " : ""}${TRAIT_ICONS[t] || ""} ${t}${matched ? " +15%" : ""}</span>`;
       }).join("");
       const hazPill = m.hazard
-        ? `<span class="msn-pill ${odds && odds.clashed ? "clash" : "warn"}">${odds && odds.clashed ? "🚨 CLASH: " : "⚠️ Hazard: "}${TRAIT_ICONS[m.hazard] || ""} ${m.hazard}${odds && odds.clashed ? " (-25%)" : ""}</span>`
-        : `<span class="msn-pill good">🛡️ 0% Casualty</span>`;
+        ? `<span class="msn-pill ${odds && odds.clashed ? "clash" : "warn"}">${odds && odds.clashed ? "🚨 Clash: " : "⚠️ "}${TRAIT_ICONS[m.hazard] || ""} ${m.hazard}${odds && odds.clashed ? " -25%" : ""}</span>`
+        : `<span class="msn-pill good">🛡️ 0% Risk</span>`;
 
-      const cardCls = [
-        "menu-card msn-card",
-        m.societyOnly ? "society-card" : "",
-        m.hotLead ? "hot-lead" : "",
-        m.isChain ? "chain-op" : ""
-      ].filter(Boolean).join(" ");
+      const bondTitle = (odds && odds.bondNotes && odds.bondNotes.length) ? ` title="${odds.bondNotes.join(" · ")}"` : "";
 
       return `
-        <div class="${cardCls}">
-          ${m.isChain ? `<div><span class="msn-banner-pill chain">🔗 CHAIN PAYOFF (PART 2)</span></div>` : ""}
-          ${m.hotLead ? `<div><span class="msn-banner-pill hot">${m.hotLead.badge}</span></div>` : ""}
-          <div class="msn-head">
-            <div>
-              <div class="msn-title">${m.societyOnly ? "🌹 " : ""}${m.title}</div>
-              <div class="msn-loc">📍 ${m.region || "Outskirts Hollow"} · ${(() => { const ed = (typeof getEffectiveMissionDays === "function") ? getEffectiveMissionDays(m.days) : m.days; return ed < m.days ? `<b style="color:#72e698;">${ed} ${ed === 1 ? "Day" : "Days"} ⚡Relay</b> <span style="text-decoration:line-through;opacity:0.65;">${m.days}d</span>` : `${m.days} ${m.days === 1 ? "Day" : "Days"}`; })()}</div>
+        <div class="menu-card msn-card msn-compact ${m.societyOnly ? "society-card" : ""}">
+          <div class="msn-line1">
+            <div class="msn-title-wrap">
+              <span class="msn-title">${m.societyOnly ? "🌹 " : ""}${m.title}</span>
+              ${dayTag}
             </div>
-            <span class="badge ${m.societyOnly ? "soc" : ""}">${m.days === 1 ? "Daily" : (m.societyOnly ? "Society" : "Weekly")}</span>
+            <div class="msn-pills">${buildRewardPills(m)}</div>
           </div>
-          ${m.brief ? `<div class="msn-brief">${m.brief}</div>` : ""}
-          <div class="msn-pills">${buildRewardPills(m)}</div>
-          <div class="msn-pills">${traitPills} ${hazPill}</div>
-
+          <div class="msn-pills msn-line2">${traitPills} ${hazPill}</div>
           ${chosen ? `
-            <div class="msn-hero-box">
-              ${portrait ? `<img src="${portrait}" alt="${hero.name}" class="msn-hero-portrait" />` : ""}
-              <div class="msn-hero-info">
-                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">
-                  <b style="font-size:12px;color:#fff4d6;">${chosen.isSoc ? "🌹 " : ""}${typeof getHeroDisplayTitle === "function" ? getHeroDisplayTitle(hero) : hero.name} <span style="font-weight:600;color:#bfa686;">Lv.${hero.lv} ${hero.clsId}</span></b>
-                  <span style="font-size:11.5px;font-weight:800;color:${winColor};">${odds.chance}% Win</span>
+            <div class="msn-line3">
+              <div class="msn-hero-compact"${bondTitle}>
+                ${portrait ? `<img src="${portrait}" alt="${hero.name}" class="msn-hero-portrait sm" />` : ""}
+                <div class="msn-hero-info">
+                  <div class="msn-hero-name">${chosen.isSoc ? "🌹 " : ""}${hero.name.split(" ")[0]} <span class="msn-hero-cls">Lv.${hero.lv} ${hero.clsId}</span></div>
+                  <div class="msn-hero-odds">
+                    <b style="color:${winColor};">${odds.chance}% Win</b>
+                    <span style="color:${odds.casRate > 0 ? "#ff9c9c" : "#8ae6a5"};">${odds.casRate}% Risk</span>
+                  </div>
                 </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#cbb696;margin-top:1px;">
-                  <span>${odds.matches === 2 ? "★ Perfect Trait Match" : (odds.matches === 1 ? "✓ Partial Trait Match" : "No Trait Match")}${odds.clashed ? " · ⚠️ Hazard Clash!" : ""}</span>
-                  <span style="color:${odds.casRate > 0 ? "#ff9c9c" : "#8ae6a5"};font-weight:700;">${odds.casRate}% Risk</span>
-                </div>
-                ${(odds.bondNotes && odds.bondNotes.length) ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;">${odds.bondNotes.map(n => `<span class="msn-pill good" style="font-size:9.5px;padding:1px 5px;">${n}</span>`).join("")}</div>` : ""}
-                <div class="msn-odds-bar"><div class="msn-odds-fill" style="width:${odds.chance}%;background:${winColor};"></div></div>
+                <button class="btn primary sm msn-go-btn" data-action="dispatch-msn" data-msn="${m.id}" ${!canDispatch ? "disabled" : ""}>Dispatch →</button>
               </div>
+              ${ranked.length > 1 ? `
+                <div class="msn-roster-strip">
+                  ${ranked.map(r => {
+                    const pUrl = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(r.h) : "";
+                    return `<button type="button" class="msn-hero-chip ${r.key === chosen.key ? "selected" : ""}" data-action="msn-pick-hero" data-msn="${m.id}" data-hero="${r.key}" title="Select ${r.h.name} (${r.odds.chance}% Win / ${r.odds.casRate}% Risk)">
+                      ${pUrl ? `<img src="${pUrl}" alt="${r.h.name}" />` : ""}
+                      <span>${r.h.name.split(" ")[0]} ${r.odds.chance}%</span>
+                    </button>`;
+                  }).join("")}
+                </div>` : ""}
             </div>
-            ${ranked.length > 1 ? `
-              <div class="msn-roster-strip">
-                ${ranked.map(r => {
-                  const pUrl = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(r.h) : "";
-                  return `<button type="button" class="msn-hero-chip ${r.key === chosen.key ? "selected" : ""}" data-action="msn-pick-hero" data-msn="${m.id}" data-hero="${r.key}" title="Select ${r.h.name} (${r.odds.chance}% Win / ${r.odds.casRate}% Risk)">
-                    ${pUrl ? `<img src="${pUrl}" alt="${r.h.name}" />` : ""}
-                    <span>${r.h.name.split(" ")[0]} · ${r.odds.chance}%</span>
-                  </button>`;
-                }).join("")}
-              </div>` : ""}
-          ` : `<div class="msn-hero-box" style="justify-content:center;color:#c9a68a;font-size:11px;">No idle ${m.societyOnly ? "Petal & Thorn" : "Guild"} operatives available right now.</div>`}
-
-          <div class="msn-prep-row">
-            <div class="msn-prep-group">
-              ${m.baseRate < 100 ? `<button type="button" class="msn-prep-btn ${prep.map ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="map" ${!canMap ? "disabled" : ""} title="Spend +${(typeof hasSanctumRenovation === "function" && hasSanctumRenovation("sanctum_cipher_press")) ? "0 (Cipher Press!)" : "1"} Intel for +${diff.realLifeRules ? 8 : 10}% Win Chance">🗺️ Map +${diff.realLifeRules ? 8 : 10}% (${(typeof hasSanctumRenovation === "function" && hasSanctumRenovation("sanctum_cipher_press")) ? "FREE" : "1🕵️"})</button>` : ""}
-              ${(dCfg.enabled && (m.casBase > 0 || m.casClash > 0)) ? `<button type="button" class="msn-prep-btn ${prep.draught ? "on" : ""}" data-action="msn-toggle-prep" data-msn="${m.id}" data-prep="draught" ${!canDraught ? "disabled" : ""} title="${draughtTitle}">🧪 ${freeDraught ? `Free Draught -${dCfg.riskPct}% (Alembic)` : `Draught -${dCfg.riskPct}% Risk (${draughtCostStr})`}</button>` : ""}
+          ` : `
+            <div class="msn-hero-compact empty">
+              <span>No idle ${m.societyOnly ? "Thornbound" : "Guild"} operatives available.</span>
+              <button class="btn primary sm msn-go-btn" disabled>Dispatch →</button>
             </div>
-            <button class="btn primary sm" data-action="dispatch-msn" data-msn="${m.id}" ${!canDispatch ? "disabled" : ""}>Dispatch ${chosen ? hero.name.split(" ")[0] : ""} →</button>
-          </div>
+          `}
         </div>`;
     };
 
     const renderActiveOps = () => {
       if (!S.activeMissions.length) {
-        return `<div class="menu-card" style="text-align:center;padding:18px;">No operatives currently in the field. Dispatch heroes from <b>Daily</b> or <b>Weekly</b> contracts!</div>`;
+        return `<div class="menu-card" style="text-align:center;padding:18px;">No operatives currently in the field. Dispatch heroes from <b>Contracts</b>!</div>`;
       }
       return `<div class="menu-grid">${S.activeMissions.map(am => {
         const h = [...S.guild, ...S.society.active].find(x => x.id === am.heroId);
@@ -2516,20 +2490,18 @@ function renderGuildModal() {
         const tot = Math.max(1, am.totalDays || am.days || 1);
         const doneDays = Math.max(0, tot - (am.daysLeft || 0));
         const pct = Math.max(12, Math.min(100, Math.round(((doneDays + 0.5) / tot) * 100)));
-        const gear = [am.prepMap ? "🗺️ Scout Map" : "", am.prepDraught ? "🧪 Healing Draught" : ""].filter(Boolean).join(" · ");
         return `
           <div class="menu-card ${am.societyOnly ? "society-card" : ""}">
             <div style="display:flex;gap:8px;align-items:center;">
-              ${portrait ? `<img src="${portrait}" alt="${h ? h.name : "Operative"}" class="msn-hero-portrait" />` : ""}
+              ${portrait ? `<img src="${portrait}" alt="${h ? h.name : "Operative"}" class="msn-hero-portrait sm" />` : ""}
               <div style="flex:1;min-width:0;">
                 <div class="msn-title">${am.title}</div>
                 <div class="msn-loc">${h ? `${h.name} (Lv.${h.lv} ${h.clsId})` : (am.heroName || "Operative")} · 📍 ${am.region || "Field"}</div>
-                ${gear ? `<div style="font-size:10px;color:#8fe2ff;margin-top:2px;">Gear: ${gear}</div>` : ""}
               </div>
               <span class="msn-pill cyan">${am.daysLeft}d left</span>
             </div>
             <div class="msn-prog-track"><div class="msn-prog-fill" style="width:${pct}%;"></div></div>
-            <div style="display:flex;justify-content:space-between;font-size:10px;color:#bba585;margin-top:3px;">
+            <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#bba585;margin-top:3px;">
               <span>Day ${Math.min(tot, doneDays + 1)} of ${tot}</span>
               <span>${am.daysLeft <= 1 ? "Returning at 12:00 AM Midnight!" : "En route…"}</span>
             </div>
@@ -2537,40 +2509,15 @@ function renderGuildModal() {
       }).join("")}</div>`;
     };
 
-    const renderReports = () => {
-      if (!reports.length) {
-        return `<div class="menu-card" style="text-align:center;padding:18px;">No completed field reports yet. Completed missions archive full procedural debriefs here!</div>`;
-      }
-      return reports.map(rep => {
-        const fakeHero = rep.heroAssetKey ? { assetKey: rep.heroAssetKey, isVespera: rep.heroAssetKey === "Vespera_Botanist" } : null;
-        const portrait = (fakeHero && typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(fakeHero) : "";
-        const tag = rep.outcome === "win" ? `<span class="msn-pill good">✅ SUCCESS</span>`
-                  : rep.outcome === "injured" ? `<span class="msn-pill gold">🩹 INJURED</span>`
-                  : rep.outcome === "fallen" ? `<span class="msn-pill clash">🕯️ FALLEN</span>`
-                  : `<span class="msn-pill warn">❌ ABORTED</span>`;
-        return `
-          <div class="menu-card msn-report-card ${rep.outcome || "win"}">
-            ${portrait ? `<img src="${portrait}" alt="${rep.heroName}" class="msn-hero-portrait" />` : ""}
-            <div style="flex:1;min-width:0;">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;">
-                <b style="font-size:12.5px;color:#fff2cf;">${rep.title} <span style="font-weight:600;color:#b89f80;font-size:11px;">(Wk ${rep.week} ${DAYS_OF_WEEK[rep.dayIdx || 0]} · 📍 ${rep.region})</span></b>
-                ${tag}
-              </div>
-              <div style="font-size:11.5px;line-height:1.45;color:#e5d6ba;margin-top:4px;">${rep.summary}</div>
-              ${rep.rewardTxt ? `<div style="font-size:10.5px;color:#ffe28a;margin-top:3px;font-weight:700;">Outcome: ${rep.rewardTxt}</div>` : ""}
-            </div>
-          </div>`;
-      }).join("");
-    };
-
     const sub = window._msnSubTab;
-    const subContent = sub === "daily"
-      ? `<div class="menu-grid">${S.dailyBoard.map(renderMsnCard).join("") || `<div class="menu-card">All daily contracts dispatched for today! New contracts arrive tomorrow morning.</div>`}</div>`
-      : sub === "weekly"
-      ? `<div class="menu-grid">${S.weeklyBoard.map(renderMsnCard).join("") || `<div class="menu-card">All weekly expeditions dispatched! New expeditions arrive Sunday morning.</div>`}</div>`
-      : sub === "active"
-      ? renderActiveOps()
-      : renderReports();
+    const totalContracts = S.dailyBoard.length + S.weeklyBoard.length;
+    const renderContractsTab = () => `
+      <div class="msn-section-hd">☀️ Daily Contracts <span>1 Day · Refreshes Every Morning</span></div>
+      <div class="menu-grid">${S.dailyBoard.map(renderMsnCard).join("") || `<div class="menu-card" style="text-align:center;padding:12px;">All daily contracts dispatched! New ones arrive tomorrow morning.</div>`}</div>
+      <div class="msn-section-hd" style="margin-top:12px;">🗺️ Weekly Expeditions <span>Multi-Day · Refreshes Sunday</span></div>
+      <div class="menu-grid">${S.weeklyBoard.map(renderMsnCard).join("") || `<div class="menu-card" style="text-align:center;padding:12px;">All weekly expeditions dispatched! New ones arrive Sunday morning.</div>`}</div>`;
+
+    const subContent = sub === "active" ? renderActiveOps() : renderContractsTab();
 
     const renderLegendaryBanner = () => {
       if (!S.legendary) return "";
@@ -2648,14 +2595,11 @@ function renderGuildModal() {
       ${renderLegendaryBanner()}
       <div class="msn-topbar">
         <div class="msn-subtabs">
-          <button type="button" class="msn-subtab ${sub === "daily" ? "active" : ""}" data-action="msn-subtab" data-sub="daily">☀️ Daily (${S.dailyBoard.length})</button>
-          <button type="button" class="msn-subtab ${sub === "weekly" ? "active" : ""}" data-action="msn-subtab" data-sub="weekly">🗺️ Weekly (${S.weeklyBoard.length})</button>
-          <button type="button" class="msn-subtab ${sub === "active" ? "active" : ""}" data-action="msn-subtab" data-sub="active">⏳ Active (${S.activeMissions.length})</button>
-          <button type="button" class="msn-subtab ${sub === "reports" ? "active" : ""}" data-action="msn-subtab" data-sub="reports">📜 Field Reports (${reports.length})</button>
+          <button type="button" class="msn-subtab ${sub === "contracts" ? "active" : ""}" data-action="msn-subtab" data-sub="contracts">📜 Contracts (${totalContracts})</button>
+          <button type="button" class="msn-subtab ${sub === "active" ? "active" : ""}" data-action="msn-subtab" data-sub="active">⏳ Active Ops (${S.activeMissions.length})</button>
         </div>
         <div class="msn-res-strip">
           <span>🕵️ <b>${S.intel}</b> Intel</span>
-          ${dCfg.enabled ? `<span>🧪 <b>${draughtStock}</b> ${draughtIngObj.name.split(" ").slice(-1)[0]}</span>` : ""}
           <span>🛡️ <b>${idleGuild.length}</b>/${S.guild.length} Guild Idle</span>
           ${S.society.active.length ? `<span>🌹 <b>${idleSoc.length}</b>/${S.society.active.length} Society Idle</span>` : ""}
         </div>
@@ -3146,10 +3090,200 @@ function renderDevModal() {
   if (box && !box.value) box.value = JSON.stringify(MAP_COORDS, null, 2);
 }
 
+function renderPrepChecklist() {
+  const el = document.getElementById("prep-checklist");
+  if (!el) return;
+  const titleHidden = (typeof isTitleHidden === "function") ? isTitleHidden() : true;
+  if (!S || S.phase !== "setup" || !titleHidden) {
+    el.classList.add("hidden");
+    return;
+  }
+  el.classList.remove("hidden");
+  const ob = document.getElementById("onboarding-banner");
+  el.classList.toggle("under-onboarding", !!(ob && !ob.classList.contains("hidden")));
+
+  const collapsed = !!window._prepChecklistCollapsed;
+  el.classList.toggle("collapsed", collapsed);
+
+  const items = [];
+  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= FINALE_WEEK && !S.endlessMode);
+
+  if (finMode) {
+    const ops = (S.endgame && Array.isArray(S.endgame.finaleMissionsToday)) ? S.endgame.finaleMissionsToday : [];
+    const assigned = ops.filter(o => o && o.heroId).length;
+    const idleSoc = (S.society && Array.isArray(S.society.active)) ? S.society.active.filter(h => !h.missionId && h.injuredDays === 0).length : 0;
+    items.push({
+      done: assigned >= Math.min(2, ops.length || 2),
+      urgent: assigned === 0,
+      label: `Assign Coup Ops (${assigned}/2)`,
+      sub: assigned >= 2 ? "Ready to Resolve Ops" : `${idleSoc} Thornbound idle`,
+      attrs: `data-action="open-society"`
+    });
+  } else {
+    // 1. Unpriced unlocked items (urgent if any!)
+    const unlockedMenu = MENU_ITEMS.filter(m => (typeof isRecipeUnlocked === "function") ? isRecipeUnlocked(m) : (!m.secret && m.reqTapLv <= S.taproomLv));
+    const unpriced = unlockedMenu.filter(m => !isItemPriced(m.id));
+    if (unpriced.length > 0) {
+      items.push({
+        done: false,
+        urgent: true,
+        label: `Set Menu Prices (${unpriced.length})`,
+        sub: unpriced.slice(0, 2).map(m => m.name).join(", "),
+        attrs: `data-action="open-modal" data-modal="modal-menu"`
+      });
+    }
+
+    // 2. Food & Drink Prep (stock & pantry check for active chalkboard)
+    const activeMenu = (S.chalkboard || []).filter(Boolean).map(id => MENU_ITEMS.find(m => m.id === id)).filter(Boolean);
+    const outItems = activeMenu.filter(m => !canStockItem(m));
+    const lowItems = activeMenu.filter(m => {
+      const sv = (S.servings && S.servings[m.id]) || 0;
+      return sv < 6;
+    });
+    const totalServings = activeMenu.reduce((acc, m) => acc + ((S.servings && S.servings[m.id]) || 0), 0);
+    if (outItems.length > 0) {
+      items.push({
+        done: false,
+        urgent: true,
+        label: `Prep Food & Drink`,
+        sub: `Out: ${outItems.slice(0, 2).map(m => m.name.split(" ").slice(-1)[0]).join(", ")}`,
+        attrs: `data-action="open-modal" data-modal="modal-menu"`
+      });
+    } else if (lowItems.length > 0) {
+      items.push({
+        done: false,
+        urgent: false,
+        label: `Prep Food & Drink`,
+        sub: `${lowItems.length} item${lowItems.length === 1 ? "" : "s"} low (${totalServings} ready)`,
+        attrs: `data-action="open-modal" data-modal="modal-menu"`
+      });
+    } else {
+      items.push({
+        done: true,
+        urgent: false,
+        label: `Food & Drink Stocked`,
+        sub: `${totalServings} servings ready`,
+        attrs: `data-action="open-modal" data-modal="modal-menu"`
+      });
+    }
+
+    // 3. Guild Recruits (hire 1/day when slot open)
+    if (S.guildUnlocked) {
+      const cap = (TAPROOM_TIERS[S.taproomLv] && TAPROOM_TIERS[S.taproomLv].guildCap) || 3;
+      const openSlots = Math.max(0, cap - S.guild.length);
+      const recs = Array.isArray(S.recruits) ? S.recruits : [];
+      const cheapest = recs.length ? Math.min(...recs.map(r => r.cost || 999)) : 999;
+      if (openSlots > 0 && !S.hiredToday && recs.length > 0) {
+        items.push({
+          done: false,
+          urgent: false,
+          label: `Hire Recruit (${S.guild.length}/${cap})`,
+          sub: S.gold >= cheapest ? `1 hire ready (from ${cheapest}g)` : `Need ${cheapest}g to hire`,
+          attrs: `data-action="open-guild" data-tab="recruits"`
+        });
+      } else {
+        items.push({
+          done: true,
+          urgent: false,
+          label: `Guild Roster (${S.guild.length}/${cap})`,
+          sub: S.hiredToday ? "Hired today" : "Roster full",
+          attrs: `data-action="open-guild" data-tab="roster"`
+        });
+      }
+
+      // 4. Idle Heroes & Mission Contracts
+      const idleGuild = S.guild.filter(h => !h.missionId && h.injuredDays === 0);
+      const idleSoc = (S.society && Array.isArray(S.society.active)) ? S.society.active.filter(h => !h.missionId && h.injuredDays === 0) : [];
+      const totalIdle = idleGuild.length + idleSoc.length;
+      const guildContracts = S.dailyBoard.length + S.weeklyBoard.filter(m => !m.societyOnly).length;
+      const socContracts = S.weeklyBoard.filter(m => m.societyOnly || m.kind === "recon_30" || m.kind === "recon_40").length;
+      const legReady = !!(S.legendary && S.legendary.active && !S.legendary.active.inProgress);
+      const canDispatchAny = (idleGuild.length > 0 && guildContracts > 0) || (idleSoc.length > 0 && socContracts > 0) || legReady;
+      items.push({
+        done: !canDispatchAny,
+        urgent: false,
+        label: totalIdle > 0 ? `Idle Heroes (${totalIdle})` : `Heroes Deployed`,
+        sub: canDispatchAny
+          ? `${guildContracts + socContracts} contract${(guildContracts + socContracts) === 1 ? "" : "s"}${legReady ? " + ✨Relic" : ""}`
+          : `${S.activeMissions.length} active op${S.activeMissions.length === 1 ? "" : "s"}`,
+        attrs: `data-action="open-guild" data-tab="missions"`
+      });
+    }
+
+    // 5. Weekend Band Booking (Stage built, Sun–Thu, none booked yet)
+    if (S.stageBuilt && !S.bookedBand && S.dayIdx <= 4) {
+      items.push({
+        done: false,
+        urgent: false,
+        label: `Book Weekend Band`,
+        sub: `Stage open (Thu–Sat)`,
+        attrs: `data-action="open-modal" data-modal="modal-bands"`
+      });
+    }
+
+    // 6. Thornbound Initiation (Renown III+, slot open, Lv.7+ hero ready)
+    if (S.taproomLv >= 3 && S.society && S.society.active.length < 5) {
+      const elig = S.guild.filter(h => h.lv >= 7 && !h.missionId && h.injuredDays === 0).length;
+      if (elig > 0) {
+        items.push({
+          done: false,
+          urgent: false,
+          label: `Initiate Thornbound`,
+          sub: `${elig} Lv.7+ hero ready (${S.society.active.length}/5)`,
+          attrs: `data-action="open-society"`
+        });
+      }
+    }
+
+    // 7. Affordable Renovation / Wing Upgrade hint
+    const hasAffRen = (typeof TAPROOM_RENOVATIONS !== "undefined") && TAPROOM_RENOVATIONS.some(r => !(S.renovations || []).includes(r.id) && (S.renovations || []).length >= (r.reqPieces || 0) && S.gold >= getUpgradePrice(r.cost));
+    const hasAffExt = (typeof COURTYARD_RENOVATIONS !== "undefined") && COURTYARD_RENOVATIONS.some(r => !(S.courtyardRenovations || []).includes(r.id) && (S.courtyardRenovations || []).length >= (r.reqPieces || 0) && S.gold >= getUpgradePrice(r.cost));
+    const hasAffSan = S.taproomLv >= 3 && (typeof SANCTUM_RENOVATIONS !== "undefined") && SANCTUM_RENOVATIONS.some(r => !(S.sanctumRenovations || []).includes(r.id) && (S.sanctumRenovations || []).length >= (r.reqPieces || 0) && S.gold >= getUpgradePrice(r.cost));
+    const hasAffWing = (S.tapTier === 1 && S.taproomLv >= 2 && S.gold >= getUpgradePrice(220))
+      || (S.tapTier === 2 && S.taproomLv >= 3 && S.gold >= getUpgradePrice(750))
+      || (!S.stageBuilt && S.week >= 2 && S.gold >= getUpgradePrice(240))
+      || (S.blacksmithLv === 0 && S.week >= 2 && S.gold >= getUpgradePrice(320))
+      || ((S.stablesLv || 0) === 0 && S.taproomLv >= 2 && S.gold >= getUpgradePrice(400));
+    if (hasAffRen || hasAffExt || hasAffSan || hasAffWing) {
+      items.push({
+        done: false,
+        urgent: false,
+        label: `Upgrade Affordable`,
+        sub: `${Math.round(S.gold)}g ready to invest`,
+        attrs: `data-action="open-modal" data-modal="modal-upgrade"`
+      });
+    }
+  }
+
+  const todoCnt = items.filter(x => !x.done).length;
+  const rowsHtml = collapsed ? "" : `
+    <div class="prep-list">
+      ${items.map(it => `
+        <button type="button" class="prep-item ${it.done ? "done" : (it.urgent ? "urgent" : "todo")}" ${it.attrs}>
+          <span class="prep-chk">${it.done ? "✅" : (it.urgent ? "⚠️" : "☐")}</span>
+          <span class="prep-txt">
+            <div class="prep-lbl">${it.label}</div>
+            <div class="prep-sub">${it.sub}</div>
+          </span>
+        </button>`).join("")}
+    </div>`;
+
+  el.innerHTML = `
+    <button type="button" class="prep-hd" data-action="toggle-prep-checklist" title="${collapsed ? "Expand" : "Collapse"} Morning Prep Checklist">
+      <span>📋 Morning Prep</span>
+      <span style="display:inline-flex;align-items:center;gap:5px;">
+        <span class="prep-badge ${todoCnt === 0 ? "all-done" : ""}">${todoCnt === 0 ? "✓" : todoCnt}</span>
+        <span>${collapsed ? "▸" : "▾"}</span>
+      </span>
+    </button>
+    ${rowsHtml}`;
+}
+
 function renderAllUI() {
   renderTitleScreenUI();
   if (!S) return;
   renderHUD(true);
+  renderPrepChecklist();
   renderDeck();
   renderInspectCard();
 }
@@ -3275,6 +3409,7 @@ function bindAllEvents() {
         setTitlePanelView("main");
         document.getElementById("title-screen").classList.remove("hidden");
         renderTitleScreenUI();
+        renderPrepChecklist();
         break;
       }
       case "gameover-return": {
@@ -3282,6 +3417,7 @@ function bindAllEvents() {
         setTitlePanelView("main");
         document.getElementById("title-screen").classList.remove("hidden");
         renderTitleScreenUI();
+        renderPrepChecklist();
         break;
       }
       case "enter-endless": {
@@ -3294,6 +3430,10 @@ function bindAllEvents() {
         }
         break;
       }
+      case "toggle-prep-checklist":
+        window._prepChecklistCollapsed = !window._prepChecklistCollapsed;
+        renderPrepChecklist();
+        break;
       case "toggle-pause": manualPaused = !manualPaused; renderHUD(true); break;
       case "toggle-audio": SoundEngine.toggleMute(); break;
       case "open-modal": openModal(btn.getAttribute("data-modal")); break;
@@ -3440,7 +3580,7 @@ function bindAllEvents() {
         break;
       }
       case "msn-subtab":
-        window._msnSubTab = btn.getAttribute("data-sub") || "daily";
+        window._msnSubTab = btn.getAttribute("data-sub") || "contracts";
         renderGuildModal();
         break;
       case "msn-pick-hero": {
@@ -3448,20 +3588,6 @@ function bindAllEvents() {
         const hKey = btn.getAttribute("data-hero");
         if (!window._msnHeroSel) window._msnHeroSel = {};
         if (mId && hKey) window._msnHeroSel[mId] = hKey;
-        renderGuildModal();
-        break;
-      }
-      case "msn-toggle-prep": {
-        const mId = btn.getAttribute("data-msn");
-        const prepKind = btn.getAttribute("data-prep");
-        if (!window._msnPrepSel) window._msnPrepSel = {};
-        const cur = window._msnPrepSel[mId] || { map: false, draught: false };
-        if (prepKind === "map") cur.map = !cur.map;
-        if (prepKind === "draught") {
-          if (typeof getDraughtConfig === "function" && !getDraughtConfig().enabled) break;
-          cur.draught = !cur.draught;
-        }
-        window._msnPrepSel[mId] = cur;
         renderGuildModal();
         break;
       }
@@ -3481,10 +3607,8 @@ function bindAllEvents() {
         const selVal = (window._msnHeroSel && window._msnHeroSel[mId]) || (document.getElementById(`sel-msn-${mId}`) && document.getElementById(`sel-msn-${mId}`).value);
         if (selVal) {
           const [hId, socFlag] = selVal.split("|");
-          const prep = (window._msnPrepSel && window._msnPrepSel[mId]) || { map: false, draught: false };
-          dispatchMission(mId, hId, socFlag === "1", prep);
+          dispatchMission(mId, hId, socFlag === "1");
           if (window._msnHeroSel) delete window._msnHeroSel[mId];
-          if (window._msnPrepSel) delete window._msnPrepSel[mId];
           renderGuildModal(); renderAllUI();
         }
         break;

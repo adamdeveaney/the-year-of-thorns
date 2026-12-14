@@ -1181,6 +1181,7 @@ function calcLegendaryStageOdds(hero, qDef, stageIdx, usePart4Boost = false) {
   const stCasMultL = [1.0, 0.85, 0.75, 0.65][stLvL] || 1.0;
   let casRate = Math.round((clashed ? riskBase * 1.9 : riskBase) * diff.casMult * stCasMultL);
   if (stageIdx === 3 && usePart4Boost) casRate = Math.round(casRate * (diff.realLifeRules ? 0.75 : 0.5));
+  if (hasRelic("eternal_alembic")) casRate = Math.round(casRate * 0.75);
   if (hasRelic("umbral_signet") && (qDef.traits || []).includes("Stealth")) casRate = Math.round(casRate * 0.5);
   return { chance, matches, clashed, casRate: Math.min(diff.realLifeRules ? 100 : 95, casRate), campusMet };
 }
@@ -1218,8 +1219,8 @@ function checkLegendaryQuestTrigger() {
 
   if (!vespHero && !candidates.length) return false;
 
-  // Per-week discovery roll across 6 eligible weeks (Wk 5–10): ~18–20% cumulative per run!
-  const rollChance = S.endlessMode ? 0.35 : (S.hotLeadWonThisWeek ? 0.042 : 0.034);
+  // Per-week discovery roll across 6 eligible weeks (Wk 5–10): ~20% cumulative per run!
+  const rollChance = S.endlessMode ? 0.35 : 0.038;
   if (Math.random() > rollChance) return false;
 
   if (!S.endlessMode) S.legendary.questSpawnedThisRun = true;
@@ -1308,8 +1309,7 @@ function dispatchLegendaryStage(heroId, usePart4Boost = false) {
     heroName: hero.name,
     heroCls: hero.clsId,
     heroAssetKey: hero.assetKey,
-    fromSociety,
-    prepDraught: getDraughtConfig().enabled && hasRelic("eternal_alembic")
+    fromSociety
   });
   SoundEngine.playSFX("wax_seal");
   addLog(`✨ Dispatched ${hero.name} on ${qDef.title} (${stg.title}, ${effDays}d${effDays < stg.days ? " ⚡Relay!" : ""})${doBoost ? " [Tactical Edge Active!]" : ""}.`, "#ffe58f");
@@ -2531,31 +2531,13 @@ function rollTwoDistinctTraits() {
 
 function getMissionLaunchSusp(msn) {
   if (!msn) return 0;
-  if (msn.hotLead && msn.hotLead.zeroSusp) return 0;
   const diff = getDiff();
   if (msn.kind === "risky_daily") return 1;
-  if (msn.kind === "std_weekly" || msn.kind === "chain_weekly") return diff.id === "easy" ? 1 : 2;
+  if (msn.kind === "std_weekly") return diff.id === "easy" ? 1 : 2;
   if (msn.kind === "bs_unlock_1" || msn.kind === "bs_unlock_2a" || msn.kind === "bs_unlock_2b") return (diff.id === "hard" || diff.realLifeRules) ? 3 : 2;
   if (msn.kind === "society_weekly") return diff.realLifeRules ? 3 : 2;
   if (msn.kind === "recon_30" || msn.kind === "recon_40") return (diff.id === "hard" || diff.realLifeRules) ? 3 : 2;
   return 0;
-}
-
-function maybeAttachHotLead(msn, chance) {
-  if (!msn || typeof MISSION_HOT_LEADS === "undefined" || Math.random() >= chance) return;
-  // Filter zero_susp only for missions that actually cost launch suspicion
-  const baseSusp = getMissionLaunchSusp(msn);
-  const pool = MISSION_HOT_LEADS.filter(h => {
-    if (h.zeroSusp && baseSusp <= 0) return false;
-    if (h.goldMult > 1 && !(msn.goldReward > 0)) return false;
-    return true;
-  });
-  if (!pool.length) return;
-  const hl = pool[Math.floor(Math.random() * pool.length)];
-  msn.hotLead = Object.assign({}, hl);
-  if (hl.goldMult > 1 && msn.goldReward) msn.goldReward = Math.round(msn.goldReward * hl.goldMult);
-  if (hl.xpMult > 1 && msn.xp) msn.xp = Math.round(msn.xp * hl.xpMult);
-  msn.launchSusp = getMissionLaunchSusp(msn);
 }
 
 function generateDailyBoard() {
@@ -2617,11 +2599,6 @@ function generateDailyBoard() {
     board.push(m);
   }
 
-  // Highlight up to 1 exciting "Hot Lead" bonus modifier on the Daily Board
-  if (board.length) {
-    const pick = board[Math.floor(Math.random() * board.length)];
-    maybeAttachHotLead(pick, 0.50);
-  }
   S.dailyBoard = board;
 }
 
@@ -2643,25 +2620,6 @@ function generateWeeklyBoard() {
     return copy;
   };
 
-  // Inject any unlocked Two-Stage Chain Payoff Operations at the top of the Weekly Board!
-  if (Array.isArray(S.pendingChainOps) && S.pendingChainOps.length) {
-    while (S.pendingChainOps.length) {
-      const ch = S.pendingChainOps.shift();
-      const [t1, t2] = rollTwoDistinctTraits();
-      const hazPool = TRAITS.filter(t => t !== t1 && t !== t2);
-      const m = {
-        id: nextUid("cmsn"), kind: "chain_weekly", isChain: true, societyOnly: !!ch.societyOnly,
-        title: ch.title, brief: ch.brief, region: ch.region || "Harbor Quarter", landmark: ch.landmark || "the hidden vault",
-        days: 3, intelCost: ch.societyOnly ? 4 : 2, baseRate: ch.societyOnly ? (rl ? 45 : 52) : 48,
-        reqTraits: [t1, t2], hazard: hazPool[Math.floor(Math.random() * hazPool.length)],
-        casBase: ch.societyOnly ? 26 : 18, casClash: ch.societyOnly ? 55 : 44,
-        goldReward: Math.round((ch.societyOnly ? 320 : stdGold) * 1.45), xp: ch.societyOnly ? 300 : 250
-      };
-      m.launchSusp = getMissionLaunchSusp(m);
-      board.push(m);
-    }
-  }
-
   for (let i = 0; i < count; i++) {
     const [t1, t2] = rollTwoDistinctTraits();
     const hazPool = TRAITS.filter(t => t !== t1 && t !== t2);
@@ -2669,7 +2627,6 @@ function generateWeeklyBoard() {
     const m = {
       id: nextUid("wmsn"), kind: "std_weekly",
       title: copy.title, brief: copy.brief, region: copy.region, landmark: copy.landmark,
-      chainTitle: copy.chainTitle, chainBrief: copy.chainBrief,
       days: 3, intelCost: 2, baseRate: 44, reqTraits: [t1, t2],
       hazard: hazPool[Math.floor(Math.random() * hazPool.length)],
       casBase: 20, casClash: 45, goldReward: stdGold, xp: 210
@@ -2734,7 +2691,6 @@ function generateWeeklyBoard() {
       const m = {
         id: nextUid("smsn"), kind: "society_weekly", societyOnly: true,
         title: copy.title, brief: copy.brief, region: copy.region, landmark: copy.landmark,
-        chainTitle: copy.chainTitle, chainBrief: copy.chainBrief,
         days: 3, intelCost: 4, baseRate: rl ? 45 : 52, reqTraits: [t1, t2],
         hazard: hazPool[Math.floor(Math.random() * hazPool.length)],
         casBase: 26, casClash: 58, goldReward: 240 + s * 70, xp: 280
@@ -2742,12 +2698,6 @@ function generateWeeklyBoard() {
       m.launchSusp = getMissionLaunchSusp(m);
       board.push(m);
     }
-  }
-
-  // Highlight up to 1 exciting "Hot Lead" bonus modifier on standard/society weeklies
-  const hlPool = board.filter(x => x.kind === "std_weekly" || x.kind === "society_weekly" || x.kind === "counter_weekly");
-  if (hlPool.length) {
-    maybeAttachHotLead(hlPool[Math.floor(Math.random() * hlPool.length)], 0.60);
   }
 
   if (S.week >= 7 && !S.endgame.recon30Done) {
@@ -2777,33 +2727,14 @@ function generateWeeklyBoard() {
   S.weeklyBoard = board;
 }
 
-function getDraughtIngId() {
-  return (S && S.taproomLv >= 2) ? "herbs" : "hops";
-}
-
-function getDraughtConfig() {
-  const diff = getDiff();
-  if (diff.realLifeRules) {
-    return { enabled: false, riskMult: 1.0, riskPct: 0, injuryMercy: false, ingId: "herbs", ingCount: 0, goldCost: 0 };
-  }
-  const ingId = getDraughtIngId();
-  if (diff.id === "hard") {
-    return { enabled: true, riskMult: 0.80, riskPct: 20, injuryMercy: false, ingId, ingCount: 2, goldCost: 50 };
-  }
-  return { enabled: true, riskMult: 0.50, riskPct: 50, injuryMercy: true, ingId, ingCount: 1, goldCost: 0 };
-}
-
 function getEffectiveMissionDays(baseDays) {
   const d = Math.max(1, baseDays || 1);
   const stLv = S ? (S.stablesLv || (S.stablesBuilt ? 1 : 0)) : 0;
   return (stLv >= 2 && d > 1) ? Math.max(1, d - 1) : d;
 }
 
-function calcMissionOdds(hero, msn, useBriefing = false, prepOpts = null) {
+function calcMissionOdds(hero, msn, useBriefing = false) {
   if (!hero || !msn) return { chance: 10, matches: 0, clashed: false, casRate: 0 };
-  const dCfg = getDraughtConfig();
-  const prepMap = !!(prepOpts ? prepOpts.map : msn.prepMap);
-  const prepDraught = dCfg.enabled && !!(prepOpts ? prepOpts.draught : msn.prepDraught);
   if (msn.baseRate >= 100) {
     let matches = 0;
     (msn.reqTraits || []).forEach(t => { if (hero.traits.includes(t)) matches++; });
@@ -2815,7 +2746,6 @@ function calcMissionOdds(hero, msn, useBriefing = false, prepOpts = null) {
   const clashed = !!(msn.hazard && hero.weakness === msn.hazard);
   const bsBonus = [0, 5, 10, 15][S ? S.blacksmithLv : 0] || 0;
   const briefBonus = (useBriefing && !diff.realLifeRules) ? 10 : 0;
-  const mapBonus = prepMap ? (diff.realLifeRules ? 8 : 10) : 0;
 
   // Legendary Artifact Tactical Passives!
   let relicOdds = 0;
@@ -2827,7 +2757,10 @@ function calcMissionOdds(hero, msn, useBriefing = false, prepOpts = null) {
       if (isFinaleOp) relicCasMult *= 0.5;
     }
     if (hasRelic("breakers_gauntlets") && (msn.reqTraits || []).includes("Strength")) relicOdds += 15;
-    if (hasRelic("eternal_alembic") && isFinaleOp && ((msn.reqTraits || []).includes("Survival") || (msn.reqTraits || []).includes("Education"))) relicOdds += 15;
+    if (hasRelic("eternal_alembic")) {
+      relicCasMult *= 0.75;
+      if (isFinaleOp && ((msn.reqTraits || []).includes("Survival") || (msn.reqTraits || []).includes("Education"))) relicOdds += 15;
+    }
     if (hasRelic("gilded_lute") && isFinaleOp && S.dayIdx <= 2) relicOdds += 10;
     if (hasRelic("astral_spurs")) relicOdds += (isFinaleOp ? 12 : 5);
     if (hasRelic("wardens_ring") && isFinaleOp) relicOdds += 15;
@@ -2839,6 +2772,7 @@ function calcMissionOdds(hero, msn, useBriefing = false, prepOpts = null) {
   const isThornbound = !!(S && S.society && Array.isArray(S.society.active) && S.society.active.some(x => x && x.id === hero.id));
   let sanctumOdds = 0;
   if (isThornbound && hasSanctumRenovation("sanctum_armory")) sanctumOdds += 5;
+  if (!isFinaleOp && (msn.days || 1) > 1 && hasSanctumRenovation("sanctum_cipher_press")) sanctumOdds += 5;
   if (isFinaleOp && hasSanctumRenovation("sanctum_war_table")) sanctumOdds += 6;
   const sanctumCasMult = (hasSanctumRenovation("sanctum_apothecary") && (isThornbound || msn.days >= 3 || isFinaleOp)) ? 0.75 : 1.0;
 
@@ -2846,19 +2780,18 @@ function calcMissionOdds(hero, msn, useBriefing = false, prepOpts = null) {
   const syn = getHeroSynergyBreakdown(hero, msn);
   const originMsnBonus = (S && S.originId === "outrider") ? 5 : 0;
 
-  const raw = msn.baseRate + (hero.lv * 3) + Math.min(30, matches * 15) - (clashed ? 25 : 0) + bsBonus + diff.msnMod + briefBonus + mapBonus + relicOdds + sanctumOdds + syn.bonus + originMsnBonus;
+  const raw = msn.baseRate + (hero.lv * 3) + Math.min(30, matches * 15) - (clashed ? 25 : 0) + bsBonus + diff.msnMod + briefBonus + relicOdds + sanctumOdds + syn.bonus + originMsnBonus;
   // Real Life has NO 10% mercy floor — pure math down to 0%!
   const chance = Math.max(diff.realLifeRules ? 0 : 10, Math.min(diff.msnCap, Math.round(raw)));
   const baseCas = clashed ? (msn.casClash || 0) : (msn.casBase || 0);
-  const draughtMult = prepDraught ? dCfg.riskMult : 1.0;
   const stLvM = S ? (S.stablesLv || (S.stablesBuilt ? 1 : 0)) : 0;
   const stablesCasMult = [1.0, 0.85, 0.75, 0.65][stLvM] || 1.0;
-  const casMult = draughtMult * relicCasMult * sanctumCasMult * stablesCasMult;
+  const casMult = relicCasMult * sanctumCasMult * stablesCasMult;
   const casRate = Math.min(100, Math.round(baseCas * diff.casMult * casMult));
   return { chance, matches, clashed, casRate, bondNotes: syn.notes };
 }
 
-function dispatchMission(msnId, heroId, fromSociety = false, prepOpts = null) {
+function dispatchMission(msnId, heroId, fromSociety = false) {
   if (!S) return;
   let msnIdx = S.dailyBoard.findIndex(m => m.id === msnId);
   let boardArr = S.dailyBoard;
@@ -2873,31 +2806,10 @@ function dispatchMission(msnId, heroId, fromSociety = false, prepOpts = null) {
   if (!msn.societyOnly && fromSociety && msn.kind !== "recon_30" && msn.kind !== "recon_40") {
     addLog("Active Society operatives run Society Weeklies, Recon, and Finale ops.", "#ff9494"); return;
   }
-  const dCfg = getDraughtConfig();
-  const useMap = !!(prepOpts && prepOpts.map && msn.baseRate < 100);
-  const useDraught = dCfg.enabled && !!(prepOpts && prepOpts.draught && (msn.casBase > 0 || msn.casClash > 0));
-  const mapIntelCost = hasSanctumRenovation("sanctum_cipher_press") ? 0 : 1;
-  const totalIntel = (msn.intelCost || 0) + (useMap ? mapIntelCost : 0);
-  const draughtIng = dCfg.ingId;
-  if (S.intel < totalIntel) { addLog(`Need ${totalIntel} 🕵️ Whispered Intel to launch ${msn.title}${useMap ? " with Scout Map" : ""}.`, "#ff9494"); return; }
-  const freeDraught = hasRelic("eternal_alembic");
-  if (useDraught && !freeDraught) {
-    const ingObj = INGREDIENTS.find(g => g.id === draughtIng);
-    if ((S.pantry[draughtIng] || 0) < dCfg.ingCount) {
-      addLog(`Need ${dCfg.ingCount} ${ingObj ? ingObj.name : draughtIng} in Pantry to pack a Healing Draught.`, "#ff9494");
-      return;
-    }
-    if (dCfg.goldCost > 0 && S.gold < dCfg.goldCost) {
-      addLog(`Need ${dCfg.goldCost}g to pack a Healing Draught on Hard.`, "#ff9494");
-      return;
-    }
-  }
+  const totalIntel = msn.intelCost || 0;
+  if (S.intel < totalIntel) { addLog(`Need ${totalIntel} 🕵️ Whispered Intel to launch ${msn.title}.`, "#ff9494"); return; }
 
   S.intel -= totalIntel;
-  if (useDraught && !freeDraught) {
-    S.pantry[draughtIng] = Math.max(0, (S.pantry[draughtIng] || 0) - dCfg.ingCount);
-    if (dCfg.goldCost > 0) S.gold = Math.max(0, S.gold - dCfg.goldCost);
-  }
   if (msn.kind === "recon_30") S.endgame.recon30Done = true;
   if (msn.kind === "recon_40") S.endgame.recon40Done = true;
 
@@ -2914,24 +2826,18 @@ function dispatchMission(msnId, heroId, fromSociety = false, prepOpts = null) {
     heroAssetKey: hero.assetKey,
     fromSociety,
     totalDays: effDays,
-    daysLeft: effDays,
-    prepMap: useMap,
-    prepDraught: useDraught
+    daysLeft: effDays
   });
   hero.missionId = activeEntry.id;
   S.activeMissions.push(activeEntry);
-  const gearTag = (useMap || useDraught) ? ` [${[useMap ? "🗺️ Map" : "", useDraught ? "🧪 Draught" : ""].filter(Boolean).join(" + ")}]` : "";
-  addLog(`Dispatched ${hero.name} to ${msn.region || "the field"} on "${msn.title}" (${msn.days}d)${gearTag}.`, "#52c0ec");
+  addLog(`Dispatched ${hero.name} to ${msn.region || "the field"} on "${msn.title}" (${effDays}d${effDays < msn.days ? " ⚡Relay" : ""}).`, "#52c0ec");
   saveActiveRun();
 }
 
 function handleOperativeCasualty(hero, fromSociety, msn, odds, summaryLines) {
   if (odds.casRate <= 0 || Math.random() * 100 >= odds.casRate) return "none";
   const diff = getDiff();
-  const dCfg = getDraughtConfig();
-  const draughtSaves = !!(dCfg.enabled && dCfg.injuryMercy && msn.prepDraught);
-  // Easy & Normal Draughts retain injury mercy; Hard Draughts (-20% risk only) & Real Life (no Draughts) have NO Draught injury mercy!
-  if (!diff.realLifeRules && (diff.id === "easy" || draughtSaves) && (msn.kind === "recon_30" || msn.kind === "recon_40" || Math.random() < (draughtSaves ? 0.65 : 0.50))) {
+  if (!diff.realLifeRules && diff.id === "easy" && (msn.kind === "recon_30" || msn.kind === "recon_40" || Math.random() < 0.50)) {
     hero.injuredDays = 3;
     const msg = `🩹 ${hero.name} was injured on ${msn.title} (Recovering for 3 days).`;
     summaryLines.push(msg); addLog(msg, "#f3c852");
@@ -3016,9 +2922,7 @@ function pushMissionReport(hero, msn, outcome, odds, rewardTxt) {
     region: msn.region || "Outskirts Hollow",
     outcome,
     rewardTxt: (rewardTxt || "").trim(),
-    summary,
-    isChain: !!msn.isChain,
-    hotLeadBadge: msn.hotLead ? msn.hotLead.badge : ""
+    summary
   });
   if (S.missionReports.length > 20) S.missionReports.length = 20;
   return summary;
@@ -3102,8 +3006,6 @@ function resolveCompletedMissions(summaryLines) {
       if (S.stats) S.stats.missionsWon += 1;
       if (typeof recordMetaStat === "function") {
         recordMetaStat("totalMissionsWon", 1);
-        if (m.hotLead) recordMetaStat("totalHotLeadsWon", 1);
-        if (m.isChain) recordMetaStat("totalChainOpsWon", 1);
       }
       let rewardTxt = "";
       if (m.kind === "forage") {
@@ -3133,10 +3035,10 @@ function resolveCompletedMissions(summaryLines) {
           adjustSuspicion(clr, `${hero.name} completed Counter-Op`);
           rewardTxt += `${clr} Suspicion `;
         }
-        if (m.kind === "std_weekly" || m.kind === "chain_weekly") {
+        if (m.kind === "std_weekly") {
           const unlocked = INGREDIENTS.filter(x => x.reqTapLv <= S.taproomLv);
           const topIng = unlocked[unlocked.length - 1];
-          const rQty = (m.kind === "chain_weekly" ? 3 : 2) + (Math.random() < 0.5 ? 1 : 0);
+          const rQty = 2 + (Math.random() < 0.5 ? 1 : 0);
           S.pantry[topIng.id] = (S.pantry[topIng.id] || 0) + rQty;
           rewardTxt += `+${rQty} ${topIng.name} `;
         }
@@ -3146,37 +3048,14 @@ function resolveCompletedMissions(summaryLines) {
         if (m.kind === "recon_30") { S.endgame.recon30Revealed = true; rewardTxt += `REVEALED STRENGTH: ${S.endgame.strengthTrait}! `; }
         if (m.kind === "recon_40") { S.endgame.recon40Revealed = true; rewardTxt += `REVEALED HAZARD: ${S.endgame.hazardWeakness}! `; }
       }
-      // Hot Lead Rare Pantry Cache Bonus + Bonus Legendary Quest Discovery Roll!
-      if (m.hotLead && m.hotLead.bonusIng > 0) {
-        const unlocked = INGREDIENTS.filter(x => x.reqTapLv <= S.taproomLv);
-        const topIng = unlocked[unlocked.length - 1] || INGREDIENTS[0];
-        S.pantry[topIng.id] = (S.pantry[topIng.id] || 0) + m.hotLead.bonusIng;
-        rewardTxt += `+${m.hotLead.bonusIng} ${topIng.name} (Hot Lead) `;
-      }
-      if (m.hotLead) S.hotLeadWonThisWeek = true;
-      // Two-Stage Chain Operation Unlock (~40% on completed Weekly / Society Heists!)
-      let chainNote = "";
-      if ((m.kind === "std_weekly" || m.kind === "society_weekly") && m.chainTitle && Math.random() < 0.42) {
-        if (!Array.isArray(S.pendingChainOps)) S.pendingChainOps = [];
-        if (S.pendingChainOps.length < 2) {
-          S.pendingChainOps.push({
-            title: m.chainTitle,
-            brief: m.chainBrief,
-            region: m.region,
-            landmark: m.landmark,
-            societyOnly: !!m.societyOnly
-          });
-          chainNote = ` • 🔗 Unlocked Chain Op next week!`;
-        }
-      }
       const lvUp = grantHeroXP(hero, m.xp);
-      const debrief = pushMissionReport(hero, m, "win", odds, `${rewardTxt.trim()}${lvUp ? ` • Lv.${hero.lv}!` : ""}${chainNote}`);
+      const debrief = pushMissionReport(hero, m, "win", odds, `${rewardTxt.trim()}${lvUp ? ` • Lv.${hero.lv}!` : ""}`);
       const line = `✅ ${debrief}`;
       summaryLines.push(line); addLog(line, "#72e698");
     } else {
       if (typeof recordMetaStat === "function") recordMetaStat("totalMissionsFailed", 1);
       if (m.kind === "risky_daily") adjustSuspicion(1, `Botched ${m.title}`);
-      if (diff.realLifeRules && (m.kind === "std_weekly" || m.kind === "chain_weekly" || m.kind === "recon_30" || m.kind === "recon_40")) {
+      if (diff.realLifeRules && (m.kind === "std_weekly" || m.kind === "recon_30" || m.kind === "recon_40")) {
         adjustSuspicion(1, `Compromised weekly operation`);
       }
       const casRes = handleOperativeCasualty(hero, m.fromSociety, m, odds, summaryLines);
@@ -3802,7 +3681,6 @@ function advanceToNextMorning() {
         addLog("🖨️ Sanctum Cipher Press forged +1 Whispered Intel!", "#92d8ff");
       }
       if (S.guildUnlocked) checkLegendaryQuestTrigger();
-      S.hotLeadWonThisWeek = false;
       // Real Life: Unpredictable Regime Crackdown / Garrison Inspection RNG (Wk 4+)
       if (getDiff().realLifeRules && !S.endlessMode && S.week >= 4 && Math.random() < 0.16) {
         const spike = Math.random() < 0.22 ? 2 : 1;
@@ -3942,7 +3820,6 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
 
   for (let wk = 1; wk <= 11; wk++) {
     let brawlCooledThisWk = false;
-    const hotLeadWk = wk >= 2 && Math.random() < 0.60 * skillRate;
     const cap = TAPROOM_TIERS[tapLv].guildCap;
     const hiresWanted = Math.min(2, cap - guild.length);
     for (let hh = 0; hh < hiresWanted; hh++) {
@@ -3996,7 +3873,7 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       const hasCls = allH.some(h => !h.isVespera && h.lv >= 6);
       const hasVesp = wk >= 9 && susp <= 2 && allH.some(h => h.isVespera && h.lv >= 8);
       if (hasCls || hasVesp) {
-        const wkRoll = hotLeadWk ? 0.042 : 0.034;
+        const wkRoll = 0.038;
         if (Math.random() < wkRoll) {
           relicSpawned = true;
           const isV = hasVesp && (!hasCls || Math.random() < 0.40);

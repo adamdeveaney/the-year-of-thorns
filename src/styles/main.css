@@ -625,6 +625,132 @@ canvas#game-canvas {
 }
 .onboarding-banner.hidden { display: none; }
 
+/* Live Left-Side Morning Prep Checklist (visible only during 12:00 PM Setup) */
+.prep-checklist {
+  position: absolute;
+  left: 10px;
+  top: 44px;
+  width: 222px;
+  max-height: calc(100% - 54px);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(30, 17, 9, 0.90) 0%, rgba(16, 9, 5, 0.93) 100%);
+  border: 1.5px solid rgba(212, 166, 68, 0.72);
+  border-radius: 7px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.80), inset 0 1px 0 rgba(255, 232, 165, 0.16);
+  z-index: 9;
+  overflow: hidden;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.prep-checklist.under-onboarding { top: 62px; max-height: calc(100% - 72px); }
+.prep-checklist.hidden { display: none !important; }
+.prep-checklist.collapsed { width: auto; }
+.prep-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  background: rgba(54, 31, 14, 0.78);
+  border: none;
+  border-bottom: 1px solid rgba(212, 166, 68, 0.34);
+  padding: 5px 8px;
+  color: #ffe6a0;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 2px #000;
+  cursor: pointer;
+}
+.prep-checklist.collapsed .prep-hd { border-bottom: none; }
+.prep-hd:hover { background: rgba(76, 44, 18, 0.88); }
+.prep-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 9px;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(240, 185, 59, 0.24);
+  border: 1px solid #f0b93b;
+  color: #ffe89e;
+}
+.prep-badge.all-done {
+  background: rgba(48, 140, 82, 0.32);
+  border-color: #55d482;
+  color: #a6f7c1;
+}
+.prep-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 6px 6px;
+  overflow-y: auto;
+}
+.prep-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  background: rgba(24, 14, 8, 0.72);
+  border: 1px solid rgba(154, 110, 56, 0.38);
+  border-radius: 5px;
+  padding: 5px 7px;
+  color: #f6e7c8;
+  font-family: 'Bitter', Georgia, serif;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, transform 0.06s ease;
+}
+.prep-item:hover {
+  background: rgba(62, 36, 17, 0.90);
+  border-color: #e6b84c;
+  transform: translateX(1px);
+}
+.prep-item.urgent {
+  background: rgba(74, 20, 14, 0.84);
+  border-color: #e6644c;
+}
+.prep-item.urgent:hover {
+  background: rgba(98, 28, 18, 0.94);
+  border-color: #ff927a;
+}
+.prep-item.done {
+  background: rgba(16, 36, 22, 0.56);
+  border-color: rgba(82, 184, 116, 0.32);
+  opacity: 0.78;
+}
+.prep-item.done:hover { opacity: 1; border-color: #63d488; }
+.prep-chk {
+  flex-shrink: 0;
+  font-size: 11px;
+  line-height: 1.25;
+  margin-top: 1px;
+}
+.prep-txt { flex: 1; min-width: 0; }
+.prep-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #fff3d4;
+}
+.prep-item.done .prep-lbl { color: #a7e8bc; }
+.prep-item.urgent .prep-lbl { color: #ffcf9e; }
+.prep-sub {
+  font-size: 9.8px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #cbb592;
+  margin-top: 1px;
+}
+.prep-item.done .prep-sub { color: #8fc7a2; }
+.prep-item.urgent .prep-sub { color: #ffad96; }
+
 /* Click-to-Inspect Character Popover */
 .inspect-card {
   position: absolute;
@@ -2015,25 +2141,105 @@ table.sim-table th {
   gap: 6px;
   position: relative;
 }
-.msn-card.hot-lead {
-  border-color: #f0b93b !important;
-  box-shadow: inset 0 1px 0 rgba(255, 232, 140, 0.22), 0 0 12px rgba(240, 185, 59, 0.22) !important;
+.msn-card.msn-compact {
+  padding: 9px 10px;
+  gap: 6px;
 }
-.msn-card.chain-op {
-  border-color: #b46cff !important;
-  box-shadow: inset 0 1px 0 rgba(220, 180, 255, 0.20), 0 0 12px rgba(176, 108, 255, 0.20) !important;
-}
-.msn-banner-pill {
-  display: inline-block;
-  font-size: 10px;
+.msn-section-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 12.5px;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  padding: 2px 7px;
-  border-radius: 4px;
-  margin-bottom: 2px;
+  color: #ffe49c;
+  letter-spacing: 0.03em;
+  padding: 2px 4px 5px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(212, 166, 68, 0.30);
 }
-.msn-banner-pill.hot { background: rgba(240, 185, 59, 0.22); border: 1px solid #f0b93b; color: #ffe58f; }
-.msn-banner-pill.chain { background: rgba(164, 96, 240, 0.24); border: 1px solid #b46cff; color: #e4c7ff; }
+.msn-section-hd span {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #bfa684;
+}
+.msn-line1 {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.msn-title-wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.msn-day-tag {
+  flex-shrink: 0;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(16, 44, 58, 0.8);
+  border: 1px solid #3c8dad;
+  color: #9ee4ff;
+}
+.msn-day-tag.relay {
+  background: rgba(18, 56, 32, 0.85);
+  border-color: #4dc474;
+  color: #9cf2b8;
+}
+.msn-line2 { gap: 4px; }
+.msn-line3 {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.msn-hero-compact {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(10, 6, 3, 0.65);
+  border: 1px solid rgba(154, 110, 56, 0.42);
+  border-radius: 6px;
+  padding: 5px 6px;
+}
+.msn-hero-compact.empty {
+  justify-content: space-between;
+  color: #c9a68a;
+  font-size: 11px;
+  padding: 6px 8px;
+}
+.msn-hero-portrait.sm {
+  width: 34px;
+  height: 34px;
+}
+.msn-hero-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff4d6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.msn-hero-cls {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #bfa686;
+}
+.msn-hero-odds {
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 1px;
+}
+.msn-go-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 .msn-head {
   display: flex;
   justify-content: space-between;

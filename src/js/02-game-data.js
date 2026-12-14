@@ -364,8 +364,8 @@ const SANCTUM_RENOVATIONS = [
   {
     id: "sanctum_cipher_press", name: "Forged Cipher & Passport Press", cat: "Intelligence", icon: "🖨️",
     cost: 240, reqPieces: 0, coupBonus: 0,
-    perkTag: "+1 Intel Sun & Thu · Free Maps",
-    desc: "Installs a green banker's lamp, forged-seal press & pinned map — yields +1 free Intel every Sunday & Thursday and makes Scout Maps FREE!",
+    perkTag: "+1 Intel Sun & Thu · +5% Weekly Ops",
+    desc: "Installs a green banker's lamp, forged-seal press & pinned map — yields +1 free Intel every Sunday & Thursday and adds +5% win odds on all Weekly Expeditions.",
     thumb: { x: 0.07, y: 0.40, w: 0.16, h: 0.32 },
     regions: [
       { kind: "rect", x: 84, y: 186, w: 122, h: 142, f: 10 }
@@ -1185,13 +1185,6 @@ const MISSION_CLIENTS = [
   "a silenced tax clerk", "a defiant blacksmith's guild"
 ];
 
-const MISSION_HOT_LEADS = [
-  { id: "double_gold", badge: "🔥 HOT LEAD: +50% Gold",     desc: "Bonus bounty paid in unmarked silver.", goldMult: 1.5, zeroSusp: false, bonusIng: 0, xpMult: 1.0 },
-  { id: "zero_susp",   badge: "🔥 HOT LEAD: 0 Launch Susp", desc: "Clean cover story — zero patrol heat on dispatch!", goldMult: 1.0, zeroSusp: true, bonusIng: 0, xpMult: 1.0 },
-  { id: "rare_cache",  badge: "🔥 HOT LEAD: +2 Pantry",     desc: "Includes a stashed contraband ingredient crate.", goldMult: 1.0, zeroSusp: false, bonusIng: 2, xpMult: 1.0 },
-  { id: "xp_surge",    badge: "🔥 HOT LEAD: 2× Hero XP",    desc: "High-value field experience for rapid leveling.", goldMult: 1.0, zeroSusp: false, bonusIng: 0, xpMult: 2.0 }
-];
-
 const MISSION_TEMPLATES = {
   forage: [
     { verb: "Harvest Fresh {ING}", brief: "Track fresh {ING} growing near {LANDMARK} before Varek's requisition carts strip the {REGION} bare." },
@@ -1276,9 +1269,7 @@ function buildProceduralMissionCopy(kind, tapLv, ingObj = null) {
     brief: rawBrief ? (rawBrief.charAt(0).toUpperCase() + rawBrief.slice(1)) : "",
     region: reg.name,
     landmark: reg.landmark,
-    client,
-    chainTitle: tpl.chainTitle ? rep(tpl.chainTitle) : null,
-    chainBrief: tpl.chainBrief ? rep(tpl.chainBrief) : null
+    client
   };
 }
 
@@ -1291,22 +1282,19 @@ function buildMissionDebrief(hero, msn, outcome, odds, rewardTxt) {
   const leadTrait = matched.length ? matched[0] : ((hero && hero.traits && hero.traits[0]) || "Stealth");
   const maneuverList = TRAIT_ACTION_PHRASES[leadTrait] || TRAIT_ACTION_PHRASES.Stealth;
   const maneuver = maneuverList[Math.floor(Math.random() * maneuverList.length)];
-  const gearNote = msn.prepMap
-    ? " Your Scout Map pinpointed an unguarded back lane."
-    : (msn.prepDraught ? " The Healing Draught kept them steady through a narrow scrape." : "");
 
   if (outcome === "win") {
     const cleanReward = (rewardTxt || "").trim() || "Objective secured";
-    return `${hName} (${hCls}) slipped into ${loc} near ${lm}, ${maneuver}, and completed "${msn.title}" before the watch bells rang.${gearNote} Secured: ${cleanReward}.`;
+    return `${hName} (${hCls}) slipped into ${loc} near ${lm}, ${maneuver}, and completed "${msn.title}" before the watch bells rang. Secured: ${cleanReward}.`;
   }
   const hazTxt = (msn.hazard && HAZARD_FAIL_PHRASES[msn.hazard]) || "an unexpected Red Banner patrol swept the perimeter";
   if (outcome === "injured") {
-    return `In ${loc} near ${lm}, ${hazTxt}. ${hName} fought clear of "${msn.title}" with a nasty wound and limped back to the cellar for 3 days of recovery.${gearNote}`;
+    return `In ${loc} near ${lm}, ${hazTxt}. ${hName} fought clear of "${msn.title}" with a nasty wound and limped back to the cellar for 3 days of recovery.`;
   }
   if (outcome === "fallen") {
     return `Tragedy in ${loc}: ${hazTxt} during "${msn.title}". ${hName} (Lv.${hero ? hero.lv : 1} ${hCls}) held the choke point so the cover of The Cobalt Chicken stayed unbroken, and never returned.`;
   }
-  return `Near ${lm} in ${loc}, ${hazTxt}. ${hName} had to abort "${msn.title}" (${odds ? odds.chance : 50}% roll) and double back through the woods empty-handed.${gearNote}`;
+  return `Near ${lm} in ${loc}, ${hazTxt}. ${hName} had to abort "${msn.title}" (${odds ? odds.chance : 50}% roll) and double back through the woods empty-handed.`;
 }
 
 /* ============================================================================
@@ -1369,8 +1357,8 @@ const LEGENDARY_QUESTS = [
     id: "leg_alchemist", clsId: "Alchemist",
     title: "Formula of the Cobalt Dew",
     artifactId: "eternal_alembic", artifactName: "Alembic of Eternal Foam", artifactIcon: "⚗️", relicIdx: 3, artifactColor: "#5ce1e6",
-    passiveTag: "Free Draughts (E–H) · +15% Surv/Edu",
-    passiveDesc: "+10% Starting Coup (+5% Real Life cap), free Healing Draughts on Easy–Hard & +15% Survival/Education Finale odds.",
+    passiveTag: "-25% Mission Risk · +15% Surv/Edu",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap), cuts all Mission Casualty Risk by 25% & adds +15% Survival/Education Finale odds.",
     traits: ["Survival", "Education"], hazard: "Strength",
     campusReq: { kind: "tapTier", min: 2, label: "Brass or Alchemist Draft Tap Installed" },
     part4Cost: { intel: 3, gold: 110, label: "Acquire Rare Reagents (-3 Intel, -110g -> +15% Odds & Half Risk)" },
