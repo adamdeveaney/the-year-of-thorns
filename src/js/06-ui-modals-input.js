@@ -1455,7 +1455,8 @@ function renderHUD(force = false) {
   }
   const tapBadge = document.getElementById("tap-tier-badge");
   if (tapBadge) {
-    tapBadge.textContent = (S.tapTier === 3 && !rl) ? "⚗️ Alchemist (Auto-Perf)" : (S.tapTier >= 2 ? "⚙️ Brass (Auto-Good)" : "🪵 Oak Spigot");
+    const staffTag = S.barStaffHired ? " · 🍻 Staff Auto" : "";
+    tapBadge.textContent = ((S.tapTier === 3 && !rl) ? "⚗️ Alchemist (Auto-Perf)" : (S.tapTier >= 2 ? "⚙️ Brass (Auto-Good)" : "🪵 Oak Spigot")) + staffTag;
   }
   const serveDock = document.getElementById("serve-dock");
   if (serveDock) serveDock.style.display = finMode ? "none" : "flex";
@@ -1804,10 +1805,24 @@ function renderUpgradeModal() {
           <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:380% 315%;background-position:50.5% 9%;" aria-label="Pressurized Brass Tap"></div>
           <div style="flex:1;min-width:0;">
             <div style="display:flex;justify-content:space-between;"><b>⚙️ Pressurized Brass Tap</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">${rl ? "Widens Good (+4%) &amp; Perfect (+2%) pour zones — sloppy pours still spill on Real Life." : "Guarantees at least a <b>GOOD (+20% tip)</b> pour/plate on every release."}</div>
+            <div class="p-muted" style="margin:3px 0 5px;">${rl ? "Widens Good (+4%) &amp; Perfect (+2%) pour zones — unlocks Full Bar Staff." : "Guarantees at least a <b>GOOD (+20% tip)</b> pour/plate on every release &amp; unlocks Full Bar Staff."}</div>
           </div>
         </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="tap_brass" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Install Brass Tap (${cost}g)</button>`, prereq);
+  }
+
+  if (!S.barStaffHired) {
+    const cost = getUpgradePrice(260);
+    const prereq = S.tapTier < 2 ? "Full Bar Staff requires Pressurized Brass Tap" : "";
+    pushCard(`
+        <div class="upg-thumb-row">
+          <div class="upg-thumb" style="background-image:url('Barmaid_1.png');background-size:500% 500%;background-position:0% 100%;background-repeat:no-repeat;" aria-label="Full Bar Staff"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;"><b>🍻 Full Bar Staff (2 Barmaids &amp; 1 Barback)</b><b class="p-gold">${cost}g</b></div>
+            <div class="p-muted" style="margin:3px 0 5px;"><b>100% Automated Serving!</b> Tessa, Elena &amp; Bram weave trays to every seat &amp; standing spot — drawing <b>~3× guests</b> smoothly even at <b>3× speed</b>.</div>
+          </div>
+        </div>
+        <button class="btn primary" data-action="buy-upgrade" data-upg="bar_staff" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Hire Bar Staff (${cost}g)</button>`, prereq);
   }
 
   if (S.tapTier < 3 && !rl) {
@@ -2976,6 +2991,7 @@ function bindAllEvents() {
           barkeepAnim.x = MAP_COORDS.barkeepHome.x;
           barkeepAnim.targetX = MAP_COORDS.barkeepHome.x;
           barkeepAnim.y = MAP_COORDS.barkeepHome.y;
+          if (typeof ensureBarStaffEntities === "function") ensureBarStaffEntities();
         } catch (err) { return; }
         document.getElementById("title-screen").classList.add("hidden");
         if (S.phase === "eod") openModal("modal-eod");
@@ -3405,7 +3421,7 @@ function bindAllEvents() {
         else if (cmd === "spawn-patron") spawnPatron("civilian");
         else if (cmd === "spawn-soldier") spawnPatron("soldier");
         else if (cmd === "lv7-all") { if (!S.guildUnlocked) unlockVesperaAndGuild(false); S.guild.forEach(h => { h.lv = Math.max(8, h.lv); h.xp = XP_THRESHOLDS[h.lv]; }); }
-        else if (cmd === "unlock-all") { if (!S.guildUnlocked) unlockVesperaAndGuild(false); S.taproomLv = 5; S.stageBuilt = true; S.stablesBuilt = true; S.blacksmithLv = 3; refreshBandOffers(); refreshHorseMarket(); generateDailyBoard(); generateWeeklyBoard(); }
+        else if (cmd === "unlock-all") { if (!S.guildUnlocked) unlockVesperaAndGuild(false); S.taproomLv = 5; S.tapTier = 3; S.barStaffHired = true; resetBarStaffPositions(); S.stageBuilt = true; S.stablesBuilt = true; S.blacksmithLv = 3; refreshBandOffers(); refreshHorseMarket(); generateDailyBoard(); generateWeeklyBoard(); }
         else if (cmd === "unlock-rl") { META.realLifeUnlocked = true; saveMetaProfile(); }
         saveActiveRun(); renderAllUI();
         break;

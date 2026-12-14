@@ -442,11 +442,16 @@ function preloadCampaignAssets(st) {
     else ensureAssetLoaded("Stage_Band");
   }
   if (st.stablesBuilt) ensureAssetLoaded("Horses");
+  if (st.barStaffHired) {
+    ensureAssetLoaded("Barmaid_1");
+    ensureAssetLoaded("Barmaid_2");
+    ensureAssetLoaded("Barback_Male");
+  }
   if (st.guildUnlocked || st.blacksmithLv > 0 || st.stablesBuilt) {
     const sKey = st.stablesBuilt ? (lv >= 5 ? "S2-5" : "S1") : (lv >= 5 ? "S0-5" : "S0");
     ensureAssetLoaded(`Courtyard_BS${st.blacksmithLv || 0}-${sKey}`);
   }
-  if (lv >= 3 || st.week >= 51) {
+  if (lv >= 3 || st.week >= FINALE_WEEK) {
     ensureAssetLoaded("Secret_Society_Room");
     ensureAssetLoaded("Sanctum_Table");
   }

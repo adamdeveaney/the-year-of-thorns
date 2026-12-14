@@ -23,6 +23,130 @@ const holdState = {
   tickAccum: 0
 };
 const barkeepAnim = { x: 536, y: 252, targetX: 536, clock: 6, pose: "idle", timer: 0 };
+const barStaffEntities = [];
+
+function resetBarStaffPositions() {
+  const defs = [
+    { id: "staff_1", name: "Tessa", role: "Barmaid", assetKey: "Barmaid_1",    homeX: 468, homeY: 306, pickupX: 488, pickupY: 305 },
+    { id: "staff_2", name: "Elena", role: "Barmaid", assetKey: "Barmaid_2",    homeX: 582, homeY: 316, pickupX: 562, pickupY: 314 },
+    { id: "staff_3", name: "Bram",  role: "Barback", assetKey: "Barback_Male", homeX: 648, homeY: 326, pickupX: 626, pickupY: 322 }
+  ];
+  barStaffEntities.length = 0;
+  defs.forEach(d => {
+    barStaffEntities.push({
+      ...d,
+      x: d.homeX, y: d.homeY, clock: 6,
+      state: "idle", targetPatronId: null, timer: 0
+    });
+  });
+}
+
+function ensureBarStaffEntities() {
+  if (!S || !S.barStaffHired) { barStaffEntities.length = 0; return; }
+  if (barStaffEntities.length !== 3) resetBarStaffPositions();
+}
+
+function updateBarStaff(dt) {
+  if (!S || !S.barStaffHired) return;
+  ensureBarStaffEntities();
+  if (S.phase !== "service") {
+    barStaffEntities.forEach(st => {
+      st.state = "idle"; st.targetPatronId = null; st.timer = 0;
+      st.x = st.homeX; st.y = st.homeY; st.clock = 6;
+    });
+    return;
+  }
+
+  const moveToward = (st, tx, ty, speed) => {
+    const dx = tx - st.x, dy = ty - st.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 2) st.clock = getClockAngle(st.x, st.y, tx, ty);
+    const step = speed * dt;
+    if (dist <= step) { st.x = tx; st.y = ty; return true; }
+    st.x += (dx / dist) * step;
+    st.y += (dy / dist) * step;
+    return false;
+  };
+
+  const claimedIds = new Set();
+  barStaffEntities.forEach(st => { if (st.targetPatronId) claimedIds.add(st.targetPatronId); });
+  const diff = getDiff();
+
+  barStaffEntities.forEach(st => {
+    if (st.state === "serving") {
+      st.timer -= dt;
+      if (st.timer <= 0) {
+        st.state = "idle";
+        st.targetPatronId = null;
+      }
+      return;
+    }
+
+    // Validate current target if claiming one
+    let target = st.targetPatronId ? S.patrons.find(p => p.id === st.targetPatronId && p.state === "waiting") : null;
+    if (!target) {
+      if (st.targetPatronId) claimedIds.delete(st.targetPatronId);
+      st.targetPatronId = null;
+      if (st.state === "fetching" || st.state === "delivering") st.state = "idle";
+    }
+
+    // Pick next highest-priority unclaimed waiting patron
+    if (!target) {
+      const cands = S.patrons.filter(p =>
+        p.state === "waiting" &&
+        !claimedIds.has(p.id) &&
+        !(holdState.active && holdState.targetPatronId === p.id)
+      );
+      if (cands.length) {
+        cands.sort((a, b) => {
+          const pa = (a.patience / Math.max(1, a.maxPatience)) - (a.isSoldier ? 1.5 : 0) - (a.vipId ? 0.45 : 0);
+          const pb = (b.patience / Math.max(1, b.maxPatience)) - (b.isSoldier ? 1.5 : 0) - (b.vipId ? 0.45 : 0);
+          return pa - pb;
+        });
+        target = cands[0];
+        st.targetPatronId = target.id;
+        claimedIds.add(target.id);
+        // If already near the bar pickup rail, skip straight to grabbing mug!
+        const dPick = Math.hypot(st.pickupX - st.x, st.pickupY - st.y);
+        st.state = dPick < 38 ? "delivering" : "fetching";
+        st.timer = 0.14;
+      }
+    }
+
+    if (!target) {
+      // Drift calmly back toward home bar-front post
+      if (Math.hypot(st.homeX - st.x, st.homeY - st.y) > 4) {
+        st.state = "returning";
+        moveToward(st, st.homeX, st.homeY, 165);
+      } else {
+        st.state = "idle";
+        st.clock = 6;
+      }
+      return;
+    }
+
+    if (st.state === "fetching") {
+      if (moveToward(st, st.pickupX, st.pickupY, 265)) {
+        st.clock = 12;
+        st.timer -= dt;
+        if (st.timer <= 0) st.state = "delivering";
+      }
+    } else if (st.state === "delivering") {
+      const destX = target.x + (target.x > st.x ? -18 : 18);
+      const destY = Math.max(274, Math.min(426, target.y + 14));
+      if (moveToward(st, destX, destY, 285)) {
+        st.clock = getClockAngle(st.x, st.y, target.x, target.y);
+        const isAlch = S.tapTier === 3 && !diff.realLifeRules;
+        const quality = isAlch ? "perfect" : (Math.random() < (diff.realLifeRules ? 0.25 : 0.40) ? "perfect" : "good");
+        completeServePatron(target, quality, { x: st.x, y: st.y - 26 });
+        claimedIds.delete(target.id);
+        st.targetPatronId = null;
+        st.state = "serving";
+        st.timer = 0.24;
+      }
+    }
+  });
+}
 
 const INTEL_RUMORS = [
   "\"Garrison shifts swap at midnight...\"",
@@ -59,7 +183,10 @@ function addLog(msg, color = null) {
   if (typeof renderLogBox === "function") renderLogBox();
 }
 function addFloatText(x, y, text, color = "#f3c852") {
-  floatTexts.push({ x, y, text, color, life: 1.45, maxLife: 1.45 });
+  const spd = (S && S.shiftSpeed) ? S.shiftSpeed : 1;
+  const life = spd >= 3 ? 0.95 : (spd >= 2 ? 1.15 : 1.45);
+  floatTexts.push({ x, y, text, color, life, maxLife: life });
+  while (floatTexts.length > 10) floatTexts.shift();
 }
 const coinArcs = [];
 const deliveryArcs = [];
@@ -76,6 +203,7 @@ function spawnDeliveryArc(x0, y0, x1, y1, iconIdx, emoji) {
     t: 0,
     dur: 0.42
   });
+  while (deliveryArcs.length > 12) deliveryArcs.shift();
 }
 
 function spawnTavernQuip(x, y, text, color = "#241308") {
@@ -255,6 +383,7 @@ function buildDefaultCampaignState(diffId) {
     suspicion: 0,
     taproomLv: 1,
     tapTier: 1,
+    barStaffHired: false,
     stageBuilt: false,
     blacksmithLv: 0,
     bsUnlock1Done: false,
@@ -366,6 +495,7 @@ function createNewCampaignState(diffId) {
   barkeepAnim.x = MAP_COORDS.barkeepHome.x;
   barkeepAnim.targetX = MAP_COORDS.barkeepHome.x;
   barkeepAnim.y = MAP_COORDS.barkeepHome.y;
+  barStaffEntities.length = 0;
   refreshBandOffers();
   if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(state);
   addLog(`Sunday morning at The Cobalt Chicken. Check your Chalkboard prices, stock Hops, and open the doors for your first shift!`, "#f3c852");
@@ -1189,6 +1319,9 @@ function choosePatronOrder(patron) {
 
 function getSeatFootPoint(seat) {
   if (!seat) return null;
+  if (seat.type === "standing") {
+    return { x: seat.seatX, y: seat.seatY };
+  }
   // Barstools S1-S4: stop cleanly below the wooden stool legs (never walk through stools or up into the bar!)
   if (seat.type === "stool") {
     if (seat.id === "S6" || seat.id === "S17") {
@@ -1370,7 +1503,8 @@ function startServiceShift() {
   if (isFinaleMode()) {
     S.phase = "ops";
     S.shiftElapsed = 0;
-    manualPaused = false;
+    if (S.barStaffHired) resetBarStaffPositions();
+  manualPaused = false;
     addLog(`Week ${S.week} ${DAYS_OF_WEEK[S.dayIdx]} Operations launched! Executing Coup missions...`, "#b98df0");
     SoundEngine.playSFX("society");
     saveActiveRun();
@@ -1399,6 +1533,7 @@ function startServiceShift() {
   S.incidentDoneToday = false;
   S.stipendClaimedToday = false;
   if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
+  if (S.barStaffHired) resetBarStaffPositions();
   manualPaused = false;
   holdState.active = false;
   holdState.latched = false;
@@ -1494,6 +1629,7 @@ function releaseHoldServe() {
   holdState.active = false;
   holdState.startedFromCanvas = false;
   barkeepAnim.pose = "idle";
+  if (S.barStaffHired) resetBarStaffPositions();
   barkeepAnim.targetX = MAP_COORDS.barkeepHome.x || 536;
   barkeepAnim.clock = MAP_COORDS.barkeepHome.clock || 6;
 
@@ -1532,6 +1668,7 @@ function sendPatronOut(patron, bubble = "") {
     holdState.active = false;
     holdState.targetPatronId = null;
     barkeepAnim.pose = "idle";
+  if (S.barStaffHired) resetBarStaffPositions();
   }
   // Immediately step cleanly off the stool/chair onto its foot point BEFORE routing to the door!
   const seat = (MAP_COORDS.seats || []).find(s => s.id === patron.seatId);
@@ -1552,7 +1689,7 @@ function sendPatronOut(patron, bubble = "") {
   patron.path = exitPath.concat(findWaypointPath(fromX, fromY, MAP_COORDS.door.x, MAP_COORDS.door.y));
 }
 
-function completeServePatron(patron, quality) {
+function completeServePatron(patron, quality, sourcePos = null) {
   const diff = getDiff();
   if (patron.isSwill || patron.orderId === "swill") {
     S.gold += 1;
@@ -1759,8 +1896,8 @@ function completeServePatron(patron, quality) {
   patron.bubbleText = `${reactEmoji} +${totalGold}g`;
   patron.bubbleTimer = 2.0;
   spawnServeParticles(patron.x, patron.y - 26, quality);
-  const tapX = barkeepAnim ? barkeepAnim.x : 550;
-  const tapY = (barkeepAnim ? barkeepAnim.y : 250) - 24;
+  const tapX = sourcePos ? sourcePos.x : (barkeepAnim ? barkeepAnim.x : 550);
+  const tapY = sourcePos ? sourcePos.y : ((barkeepAnim ? barkeepAnim.y : 250) - 24);
   spawnDeliveryArc(tapX, tapY, patron.x, patron.y - 28, item ? item.iconIdx : UI_ICON_IDX.swill, item ? item.emoji : "🍺");
   if (typeof spawnCoinArcs === "function") spawnCoinArcs(patron.x, patron.y - 34, Math.min(6, Math.max(2, Math.ceil(totalGold / 8))));
   if (typeof triggerHaptic === "function") triggerHaptic(quality === "perfect" ? 24 : (quality === "good" ? 10 : 0));
@@ -1906,11 +2043,19 @@ function updateServiceShift(rawDt) {
     S.spawnTimer -= dt;
     if (S.spawnTimer <= 0) {
       spawnPatron();
-      const baseByLv = [0, 2.75, 2.25, 1.85, 1.50, 1.22][S.taproomLv] || 2.5;
+      // Triple-guest rush once Full Bar Staff is hired: pairs of guests walk in together to pack all 30 drinking spots!
+      if (S.barStaffHired && Math.random() < 0.65) {
+        spawnPatron();
+      }
+      const baseByLv = [0, 2.55, 2.10, 1.75, 1.45, 1.18][S.taproomLv] || 2.3;
+      const staffMult = S.barStaffHired ? 0.50 : 1.0;
       const jitter = 0.82 + Math.random() * 0.36;
-      S.spawnTimer = baseByLv * SPAWN_RATE_SCALE * (S.eventRushMult || 1.0) * jitter;
+      S.spawnTimer = baseByLv * SPAWN_RATE_SCALE * staffMult * (S.eventRushMult || 1.0) * jitter;
     }
   }
+
+  // Update hired Full Bar Staff (2 Barmaids + 1 Barback auto-serving across the Taproom!)
+  if (S.barStaffHired) updateBarStaff(dt);
 
   // Keep pour meter needle at natural human speed (rawDt) even when shift speed is 1.5x or 2x!
   if (holdState.active) {
@@ -2777,7 +2922,14 @@ function buyUpgrade(upgKey) {
     if (S.gold < cost) return;
     S.gold -= cost; S.tapTier = 2;
     SoundEngine.playSFX("coin");
-    addLog(diff.realLifeRules ? `Installed Pressurized Brass Tap (Widened Pour Zones)!` : `Installed Pressurized Brass Tap (Auto-Good Pour Floor)!`, "#72e698");
+    addLog(diff.realLifeRules ? `Installed Pressurized Brass Tap (Widened Pour Zones)!` : `Installed Pressurized Brass Tap (Auto-Good Pour Floor)! Full Bar Staff is now unlocked!`, "#72e698");
+  } else if (upgKey === "bar_staff" && !S.barStaffHired && S.tapTier >= 2) {
+    const cost = getUpgradePrice(260);
+    if (S.gold < cost) return;
+    S.gold -= cost; S.barStaffHired = true;
+    resetBarStaffPositions();
+    SoundEngine.playSFX("victory");
+    addLog(`🍻 Hired Full Bar Staff (Tessa, Elena & Bram)! Your tavern now auto-serves triple guest volume — even at 3× speed!`, "#ffe58f");
   } else if (upgKey === "tap_alch" && S.tapTier === 2 && S.taproomLv >= 3 && !diff.realLifeRules) {
     const cost = getUpgradePrice(800);
     if (S.gold < cost) return;
@@ -3139,6 +3291,7 @@ function endShiftAt8PM() {
   holdState.active = false;
   holdState.latched = false;
   barkeepAnim.pose = "idle";
+  if (S.barStaffHired) resetBarStaffPositions();
   const diff = getDiff();
   const lines = [];
 

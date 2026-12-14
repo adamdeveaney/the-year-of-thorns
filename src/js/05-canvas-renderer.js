@@ -670,10 +670,12 @@ function drawTaproomScene(ctx, dt) {
   const nextAutoTarget = (typeof getNextWaitingPatron === "function") ? getNextWaitingPatron() : null;
   const activeTargetId = holdState.active ? holdState.targetPatronId : (nextAutoTarget ? nextAutoTarget.id : null);
 
-  // Walking & Seated Patrons (seamless swap into seated/drinking sprites on stools & chairs!)
+  // Walking, Seated & Standing Patrons (seamless swap into seated/drinking sprites on stools & chairs, upright on standing spots!)
   S.patrons.forEach((p, idx) => {
-    const isSeated = p.state === "waiting" || p.state === "drinking";
-    const seatObj = isSeated ? (MAP_COORDS.seats || []).find(s => s.id === p.seatId) : null;
+    const isAtSpot = p.state === "waiting" || p.state === "drinking";
+    const seatObj = isAtSpot ? (MAP_COORDS.seats || []).find(s => s.id === p.seatId) : null;
+    const isStandingSpot = !!(seatObj && seatObj.type === "standing");
+    const isSeated = isAtSpot && !isStandingSpot;
     const seatHip = seatObj && seatObj.type === "chair"
       ? (SPRITE_RENDER_CFG.chairHipOffset ?? 6)
       : (SPRITE_RENDER_CFG.stoolHipOffset ?? SPRITE_RENDER_CFG.hipOffset);
@@ -719,7 +721,8 @@ function drawTaproomScene(ctx, dt) {
           ctx.restore();
         }
         const drinkBob = (p.state === "drinking") ? Math.sin(now * 6 + idx) * -1.2 : 0;
-        drawCharacterSprite(ctx, p.assetKey, p.x, drawY + drinkBob, p.clock, p.state, idx + 40, 0.96, !hasReticle && isSel);
+        const sprPose = (isStandingSpot && isAtSpot) ? "idle" : p.state;
+        drawCharacterSprite(ctx, p.assetKey, p.x, drawY + drinkBob, p.clock, sprPose, idx + 40, 0.96, !hasReticle && isSel);
         // Subtle rising golden starlight sparkles around VIP Regulars!
         if (p.vipId && !SPRITE_RENDER_CFG.reducedEffects) {
           ctx.save();
@@ -960,6 +963,19 @@ function drawTaproomScene(ctx, dt) {
       }
     });
   });
+
+  // Hired Full Bar Staff (2 Barmaids + 1 Barback weaving trays through the Taproom!)
+  if (S.barStaffHired && typeof barStaffEntities !== "undefined" && barStaffEntities.length) {
+    barStaffEntities.forEach((st, sIdx) => {
+      renderQueue.push({
+        footY: st.y,
+        draw: () => {
+          const pose = st.state === "serving" ? "action" : ((st.state === "fetching" || st.state === "delivering" || st.state === "returning") ? "entering" : "idle");
+          drawCharacterSprite(ctx, st.assetKey, st.x, st.y, st.clock || 6, pose, 90 + sIdx * 7, 1.0, false);
+        }
+      });
+    });
+  }
 
   renderQueue.sort((a, b) => a.footY - b.footY);
   renderQueue.forEach(item => item.draw());

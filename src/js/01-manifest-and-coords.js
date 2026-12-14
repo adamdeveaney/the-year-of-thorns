@@ -62,6 +62,9 @@ const ASSET_MANIFEST = {
   Barkeep_Female_Lv1:   { file: "Barkeep_Female_Lv1.png",   fallbacks: ["Barkeep_Male_Lv1.png"],      keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
   Barkeep_Female_Lv3:   { file: "Barkeep_Female_Lv3.png",   fallbacks: ["Barkeep_Female_Lv1.png"],    keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
   Barkeep_Female_Lv5:   { file: "Barkeep_Female_Lv5.png",   fallbacks: ["Barkeep_Female_Lv3.png"],    keyMode: "flood",  category: "char",  layout: "barkeep_5x5" },
+  Barmaid_1:            { file: "Barmaid_1.png",            fallbacks: [],                            keyMode: "skip",   category: "char",  layout: "barkeep_5x5" },
+  Barmaid_2:            { file: "Barmaid_2.png",            fallbacks: [],                            keyMode: "skip",   category: "char",  layout: "barkeep_5x5" },
+  Barback_Male:         { file: "Barback_Male.png",         fallbacks: [],                            keyMode: "skip",   category: "char",  layout: "barkeep_5x5" },
   Vespera_Botanist:     { file: "Vespera_Botanist.png",     fallbacks: ["Vespera_Botanist.jfif"],     keyMode: "flood",  category: "char",  layout: "vespera_5x5" },
   Horses:               { file: "Horses.png",               fallbacks: ["Horses.jfif"],               keyMode: "flood",  category: "mount", layout: "horse_4x4" },
   Stage_Band:           { file: "Stage_Band.png",           fallbacks: ["Stage_Band.jfif"],           keyMode: "flood",  category: "char",  layout: "band_3x4" },
@@ -313,9 +316,9 @@ const SPRITE_RENDER_CFG = {
   sheetOverrides: {}
 };
 
-// Integrated hand-mapped coordinates (v12: Nudged S1-S4 barstools +2-3px right onto exact cushion centers)
+// Integrated hand-mapped coordinates (v13: 30 Drinking Locations — 17 Seated + 13 Standing for Triple Guest Crowd!)
 const DEFAULT_MAP_COORDS = {
-  coordsVersion: 12,
+  coordsVersion: 13,
   door: { x: 375, y: 441 },
   barkeepHome: { x: 536, y: 268, clock: 6 },
   barTap: { x: 565, y: 237 },
@@ -355,25 +358,40 @@ const DEFAULT_MAP_COORDS = {
     ["N1", "N2"], ["N1", "N4"], ["N2", "N4"], ["N4", "N5"],
     ["N2", "N6"], ["N6", "N7"], ["N2", "N_MID"]
   ],
-  // 6 Barstools + 11 Table Chairs (Mapped to actual furniture; progressive unlock Lv1=4 -> Lv2=6 -> Lv3=8 -> Lv4=10 -> Lv5=12+)
+  // 30 Drinking Locations (6 Barstools + 11 Table Chairs + 13 Open-Floor Standing Spots for bustling Triple Guest crowds!)
   seats: [
+    // Seated Barstools & Tables (faster progressive unlock for 12-week pacing)
     { id: "S1",    type: "stool", reqLv: 1, seatX: 447, seatY: 258, approachX: 447, approachY: 304, clock: 12 },
     { id: "S2",    type: "stool", reqLv: 1, seatX: 509, seatY: 262, approachX: 509, approachY: 309, clock: 12 },
     { id: "S3",    type: "stool", reqLv: 1, seatX: 567, seatY: 270, approachX: 574, approachY: 317, clock: 12 },
     { id: "S4",    type: "stool", reqLv: 1, seatX: 628, seatY: 274, approachX: 632, approachY: 323, clock: 12 },
-    { id: "T1_TL", type: "chair", reqLv: 2, seatX: 184, seatY: 351, approachX: 204, approachY: 318, clock: 4  },
-    { id: "T1_TR", type: "chair", reqLv: 2, seatX: 255, seatY: 345, approachX: 298, approachY: 334, clock: 8  },
-    { id: "T2_TL", type: "chair", reqLv: 3, seatX: 283, seatY: 288, approachX: 298, approachY: 334, clock: 4  },
-    { id: "T2_TR", type: "chair", reqLv: 3, seatX: 344, seatY: 286, approachX: 394, approachY: 320, clock: 8  },
-    { id: "T3_TL", type: "chair", reqLv: 4, seatX: 427, seatY: 332, approachX: 394, approachY: 320, clock: 4  },
-    { id: "T3_TR", type: "chair", reqLv: 4, seatX: 491, seatY: 331, approachX: 564, approachY: 336, clock: 8  },
-    { id: "S17",   type: "stool", reqLv: 5, seatX: 707, seatY: 262, approachX: 742, approachY: 314, clock: 9  },
-    { id: "S6",    type: "stool", reqLv: 5, seatX: 720, seatY: 247, approachX: 742, approachY: 314, clock: 9  },
-    { id: "T1_BR", type: "chair", reqLv: 5, seatX: 263, seatY: 366, approachX: 354, approachY: 392, clock: 10 },
-    { id: "T2_BR", type: "chair", reqLv: 5, seatX: 362, seatY: 307, approachX: 394, approachY: 320, clock: 10 },
-    { id: "T3_BL", type: "chair", reqLv: 5, seatX: 425, seatY: 362, approachX: 446, approachY: 422, clock: 2  },
-    { id: "T3_BR", type: "chair", reqLv: 5, seatX: 518, seatY: 360, approachX: 560, approachY: 416, clock: 10 },
-    { id: "C17",   type: "chair", reqLv: 5, seatX: 174, seatY: 371, approachX: 168, approachY: 412, clock: 12 }
+    { id: "T1_TL", type: "chair", reqLv: 1, seatX: 184, seatY: 351, approachX: 204, approachY: 318, clock: 4  },
+    { id: "T1_TR", type: "chair", reqLv: 1, seatX: 255, seatY: 345, approachX: 298, approachY: 334, clock: 8  },
+    { id: "T2_TL", type: "chair", reqLv: 1, seatX: 283, seatY: 288, approachX: 298, approachY: 334, clock: 4  },
+    { id: "T2_TR", type: "chair", reqLv: 1, seatX: 344, seatY: 286, approachX: 394, approachY: 320, clock: 8  },
+    { id: "T3_TL", type: "chair", reqLv: 2, seatX: 427, seatY: 332, approachX: 394, approachY: 320, clock: 4  },
+    { id: "T3_TR", type: "chair", reqLv: 2, seatX: 491, seatY: 331, approachX: 564, approachY: 336, clock: 8  },
+    { id: "S17",   type: "stool", reqLv: 2, seatX: 707, seatY: 262, approachX: 742, approachY: 314, clock: 9  },
+    { id: "S6",    type: "stool", reqLv: 2, seatX: 720, seatY: 247, approachX: 742, approachY: 314, clock: 9  },
+    { id: "T1_BR", type: "chair", reqLv: 2, seatX: 263, seatY: 366, approachX: 354, approachY: 392, clock: 10 },
+    { id: "T2_BR", type: "chair", reqLv: 2, seatX: 362, seatY: 307, approachX: 394, approachY: 320, clock: 10 },
+    { id: "T3_BL", type: "chair", reqLv: 3, seatX: 425, seatY: 362, approachX: 446, approachY: 422, clock: 2  },
+    { id: "T3_BR", type: "chair", reqLv: 3, seatX: 518, seatY: 360, approachX: 560, approachY: 416, clock: 10 },
+    { id: "C17",   type: "chair", reqLv: 3, seatX: 174, seatY: 371, approachX: 168, approachY: 412, clock: 12 },
+    // 13 Standing Drinking Locations (Bar Corners, Hearthside, Center Mingling & Stage-Front Crowd!)
+    { id: "ST_BAR_L",  type: "standing", reqLv: 1, seatX: 404, seatY: 280, approachX: 445, approachY: 304, clock: 2  },
+    { id: "ST_BAR_E1", type: "standing", reqLv: 1, seatX: 668, seatY: 294, approachX: 632, approachY: 323, clock: 11 },
+    { id: "ST_BAR_E2", type: "standing", reqLv: 2, seatX: 746, seatY: 292, approachX: 742, approachY: 314, clock: 9  },
+    { id: "ST_HRTH_1", type: "standing", reqLv: 1, seatX: 138, seatY: 328, approachX: 204, approachY: 318, clock: 4  },
+    { id: "ST_HRTH_2", type: "standing", reqLv: 2, seatX: 204, seatY: 310, approachX: 204, approachY: 318, clock: 5  },
+    { id: "ST_HRTH_3", type: "standing", reqLv: 2, seatX: 126, seatY: 392, approachX: 168, approachY: 412, clock: 2  },
+    { id: "ST_FLR_1",  type: "standing", reqLv: 2, seatX: 316, seatY: 364, approachX: 354, approachY: 392, clock: 4  },
+    { id: "ST_FLR_2",  type: "standing", reqLv: 2, seatX: 584, seatY: 342, approachX: 564, approachY: 336, clock: 10 },
+    { id: "ST_FLR_3",  type: "standing", reqLv: 2, seatX: 636, seatY: 364, approachX: 616, approachY: 380, clock: 9  },
+    { id: "ST_FLR_4",  type: "standing", reqLv: 2, seatX: 598, seatY: 408, approachX: 560, approachY: 416, clock: 11 },
+    { id: "ST_STG_1",  type: "standing", reqLv: 2, seatX: 690, seatY: 382, approachX: 616, approachY: 380, clock: 3  },
+    { id: "ST_STG_2",  type: "standing", reqLv: 2, seatX: 738, seatY: 410, approachX: 616, approachY: 380, clock: 2  },
+    { id: "ST_STG_3",  type: "standing", reqLv: 2, seatX: 662, seatY: 422, approachX: 560, approachY: 416, clock: 2  }
   ],
   // 20 Guild Floor Slots — G_01 seats Vespera on the Back Booth Bench; G_02 & G_03 seat heroes on the Left & Right Side Booth Benches!
   guildSlots: [
