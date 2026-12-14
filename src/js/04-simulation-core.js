@@ -387,6 +387,7 @@ function buildDefaultCampaignState(diffId) {
     renovations: [],
     sanctumRenovations: [],
     sanctumHatchUsed: false,
+    courtyardRenovations: [],
     stageBuilt: false,
     blacksmithLv: 0,
     bsUnlock1Done: false,
@@ -676,6 +677,7 @@ function migrateAndNormalizeState(raw) {
   }
   if (!Array.isArray(m.sanctumRenovations)) m.sanctumRenovations = [];
   m.sanctumHatchUsed = !!raw.sanctumHatchUsed;
+  if (!Array.isArray(m.courtyardRenovations)) m.courtyardRenovations = [];
   if (!m.shiftSpeed) m.shiftSpeed = 1;
   if (!m.eventRushMult) m.eventRushMult = 1.0;
   if (!m.eventTipBonus) m.eventTipBonus = 0.0;
@@ -1382,6 +1384,36 @@ function hasRenovation(renId) {
 function hasSanctumRenovation(renId) {
   return !!(S && Array.isArray(S.sanctumRenovations) && S.sanctumRenovations.includes(renId));
 }
+function hasCourtyardRenovation(renId) {
+  return !!(S && Array.isArray(S.courtyardRenovations) && S.courtyardRenovations.includes(renId));
+}
+function getCourtyardTipBonus() {
+  if (!S || !Array.isArray(S.courtyardRenovations) || typeof COURTYARD_RENOVATIONS === "undefined") return 0;
+  let sum = 0;
+  S.courtyardRenovations.forEach(id => {
+    const r = COURTYARD_RENOVATIONS.find(x => x.id === id);
+    if (r) sum += (r.tipPct || 0);
+  });
+  return Math.round(sum * 1000) / 1000;
+}
+function buyCourtyardRenovation(renId) {
+  if (!S || S.phase !== "setup" || typeof COURTYARD_RENOVATIONS === "undefined") return false;
+  const r = COURTYARD_RENOVATIONS.find(x => x.id === renId);
+  if (!r) return false;
+  if (!Array.isArray(S.courtyardRenovations)) S.courtyardRenovations = [];
+  if (S.courtyardRenovations.includes(r.id)) return false;
+  if (S.courtyardRenovations.length < (r.reqPieces || 0)) return false;
+  const cost = getUpgradePrice(r.cost);
+  if (S.gold < cost) return false;
+  S.gold -= cost;
+  S.courtyardRenovations.push(r.id);
+  window._courtyardCompKey = "";
+  SoundEngine.playSFX(S.courtyardRenovations.length === COURTYARD_RENOVATIONS.length ? "victory" : "coin");
+  addLog(`🏡 Exterior Built: ${r.name} (${r.perkTag} · ${S.courtyardRenovations.length}/${COURTYARD_RENOVATIONS.length})!`, "#72e698");
+  if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
+  saveActiveRun();
+  return true;
+}
 function getSanctumCoupBonus(st = S) {
   const s = st || S;
   if (!s || !Array.isArray(s.sanctumRenovations) || typeof SANCTUM_RENOVATIONS === "undefined") return 0;
@@ -1411,12 +1443,15 @@ function buySanctumRenovation(renId) {
   return true;
 }
 function getRenovationTipBonus() {
-  if (!S || !Array.isArray(S.renovations) || typeof TAPROOM_RENOVATIONS === "undefined") return 0;
+  if (!S) return 0;
   let sum = 0;
-  S.renovations.forEach(id => {
-    const r = TAPROOM_RENOVATIONS.find(x => x.id === id);
-    if (r) sum += (r.tipPct || 0);
-  });
+  if (Array.isArray(S.renovations) && typeof TAPROOM_RENOVATIONS !== "undefined") {
+    S.renovations.forEach(id => {
+      const r = TAPROOM_RENOVATIONS.find(x => x.id === id);
+      if (r) sum += (r.tipPct || 0);
+    });
+  }
+  sum += getCourtyardTipBonus();
   return Math.round(sum * 1000) / 1000;
 }
 function computeRenownLevelFromRenovations(rens) {
@@ -1498,6 +1533,7 @@ function getStagePatienceDrainMult() {
   if (!S) return 1.0;
   let mult = 1.0;
   if (hasRenovation("iron_lanterns")) mult *= 0.92;
+  if (hasCourtyardRenovation("ext_window_boxes")) mult *= 0.90;
   if (S.stageBuilt) {
     const stageHero = S.guild.find(h => !h.missionId && h.injuredDays === 0 && h.station === "stage");
     if (stageHero) {
@@ -1638,7 +1674,7 @@ function spawnPatron(forceType = null) {
     const eligVips = (!hasVipNow && typeof VIP_REGULARS !== "undefined")
       ? VIP_REGULARS.filter(v => v.reqTapLv <= S.taproomLv)
       : [];
-    const vipRoll = Math.min(0.55, 0.16 * (sMod.vipChanceMult || 1.0) * (shMod ? (shMod.vipMult || 1.0) : 1.0) * (hasMutator("vip_rush") ? 2.0 : 1.0));
+    const vipRoll = Math.min(0.58, 0.16 * (sMod.vipChanceMult || 1.0) * (shMod ? (shMod.vipMult || 1.0) : 1.0) * (hasMutator("vip_rush") ? 2.0 : 1.0) * (hasCourtyardRenovation("ext_flower_planter") ? 1.15 : 1.0));
     if (unseenHooded.length && Math.random() < 0.08) {
       hoodedDef = unseenHooded[Math.floor(Math.random() * unseenHooded.length)];
       tier = Math.min(S.taproomLv, 4);
@@ -1674,7 +1710,7 @@ function spawnPatron(forceType = null) {
     }
   }
 
-  const maxPatience = +(basePatience * getDiff().patienceMult * (shMod ? (shMod.patienceMult || 1.0) : 1.0)).toFixed(1);
+  const maxPatience = +(basePatience * getDiff().patienceMult * (shMod ? (shMod.patienceMult || 1.0) : 1.0) * (hasCourtyardRenovation("ext_street_lamps") ? 1.15 : 1.0)).toFixed(1);
   const walkSpeed = 148 * baseSpeed * (isWeekendBandActive() && S.bookedBand === "highwater" ? 1.40 : 1.0);
   const footPt = getSeatFootPoint(seat) || { x: seat.seatX, y: seat.seatY };
   const path = findWaypointPath(MAP_COORDS.door.x, MAP_COORDS.door.y, seat.approachX, seat.approachY);
@@ -2038,7 +2074,8 @@ function completeServePatron(patron, quality, sourcePos = null) {
         const sModC = getCurrentSeasonMod();
         const shModC = getActiveShiftMod();
         const seasonTipMult = (sModC.allTipMult || 1.0) * (item.cat === "food" ? (sModC.foodTipMult || 1.0) : (sModC.drinkTipMult || 1.0));
-        const shiftTipAdd = (shModC ? (shModC.tipBonus || 0) : 0) + (hasMutator("high_stakes") ? 0.20 : 0);
+        const stormRoofBonus = (shModC && shModC.id === "storm_night" && hasCourtyardRenovation("ext_copper_roof")) ? 0.15 : 0;
+        const shiftTipAdd = (shModC ? (shModC.tipBonus || 0) : 0) + (hasMutator("high_stakes") ? 0.20 : 0) + stormRoofBonus;
         const cappedPct = Math.min(1.25, sweetBonus + pourBonus + streakBonus + lastCallBonus + vipBonus + (S.eventTipBonus || 0) + shiftTipAdd);
         const rawTip = price * cappedPct * stageSizeMult * bandItemMult * renTipMult * seasonTipMult * diff.payoutMult;
         if (rawTip >= 0.5) tipGold = Math.max(1, Math.round(rawTip));
@@ -2296,7 +2333,7 @@ function updateServiceShift(rawDt) {
       const baseByLv = [0, 2.55, 2.10, 1.75, 1.45, 1.18][S.taproomLv] || 2.3;
       const staffMult = S.barStaffHired ? 0.50 : 1.0;
       const shModSp = getActiveShiftMod();
-      const shiftSpMult = (shModSp ? (1 / Math.max(0.5, shModSp.spawnMult || 1.0)) : 1.0) * (hasMutator("vip_rush") ? 0.87 : 1.0);
+      const shiftSpMult = (shModSp ? (1 / Math.max(0.5, shModSp.spawnMult || 1.0)) : 1.0) * (hasMutator("vip_rush") ? 0.87 : 1.0) * (hasCourtyardRenovation("ext_cobble_road") ? 0.89 : 1.0);
       const jitter = 0.82 + Math.random() * 0.36;
       S.spawnTimer = baseByLv * SPAWN_RATE_SCALE * staffMult * shiftSpMult * (S.eventRushMult || 1.0) * jitter;
     }
@@ -3748,7 +3785,8 @@ function getKingdomInfluenceSummary(st, forcePreFinale = false) {
       relicStart += Math.min(10, s.intel * 2);
     }
     const secretBonus = Math.min(8, s.secrets ? (s.secrets.strangerCoupBonus || 0) : 0) + (s.secrets && s.secrets.candleVowUsed ? 4 : 0);
-    const sanctumBonus = getSanctumCoupBonus(s) + (hasMutator("shadow_ops", s) ? 4 : 0);
+    const extCoupBonus = (s && Array.isArray(s.courtyardRenovations) && s.courtyardRenovations.includes("ext_cobalt_garden")) ? 3 : 0;
+    const sanctumBonus = getSanctumCoupBonus(s) + (hasMutator("shadow_ops", s) ? 4 : 0) + extCoupBonus;
     coupOdds = Math.min(85, Math.max(0, Math.round(p + relicStart + secretBonus + sanctumBonus)));
   }
   return { total: districts.length, readyCnt, stirCnt, fearCnt, freeCnt, mapBonus, coupOdds };
@@ -3913,6 +3951,10 @@ function advanceToNextMorning() {
   if (!isFinaleMode()) {
     if (S.guildUnlocked) generateDailyBoard();
     rollDailyShiftMod();
+    if (!newWeek && S.dayIdx === 3 && hasCourtyardRenovation("ext_manicured_lawn")) {
+      S.pantry.herbs = (S.pantry.herbs || 0) + 1;
+      addLog("🌿 Manicured Courtyard Flower Beds yielded +1 Free Forest Herbs!", "#72e698");
+    }
     if (!newWeek && S.dayIdx === 4 && hasSanctumRenovation("sanctum_cipher_press")) {
       S.intel = (S.intel || 0) + 1;
       addLog("🖨️ Sanctum Cipher Press intercepted Thursday dispatches (+1 Whispered Intel)!", "#92d8ff");

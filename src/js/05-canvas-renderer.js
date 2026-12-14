@@ -1400,17 +1400,118 @@ function drawTaproomScene(ctx, dt) {
   }
 }
 
-function drawCourtyardScene(ctx, dt = 0.016) {
-  const bs = S.blacksmithLv;
-  const isUpgradedExterior = S.taproomLv >= 5;
-  const key = isUpgradedExterior
-    ? `Courtyard_BS${bs}-${S.stablesBuilt ? "S2-5" : "S0-5"}`
-    : `Courtyard_BS${bs}-${S.stablesBuilt ? (S.taproomLv >= 4 ? "S2-5" : "S1") : "S0"}`;
+let _courtyardCompCanvas = null;
+let _courtyardMaskCanvas = null;
+let _courtyardPatchCanvas = null;
+window._courtyardCompKey = "";
+
+function getModularCourtyardCanvas(bs, stablesBuilt, ownedList) {
+  const bLv = bs || 0;
+  const baseKey = `Courtyard_BS${bLv}-${stablesBuilt ? "S1" : "S0"}`;
+  const v5Key   = `Courtyard_BS${bLv}-${stablesBuilt ? "S2-5" : "S0-5"}`;
   if (typeof ensureAssetLoaded === "function") {
-    ensureAssetLoaded(key);
-    if (S.stablesBuilt) ensureAssetLoaded("Horses");
+    ensureAssetLoaded(baseKey);
+    if (ownedList && ownedList.length) {
+      ensureAssetLoaded(v5Key);
+      ensureAssetLoaded("Courtyard_Estate_Master");
+    }
   }
-  const bg = LOADED_ASSETS[key] || LOADED_ASSETS[`Courtyard_BS${bs}-S0`] || LOADED_ASSETS["Courtyard_BS0-S0"];
+  const baseImg = LOADED_ASSETS[baseKey] || LOADED_ASSETS[`Courtyard_BS${bLv}-S0`] || LOADED_ASSETS["Courtyard_BS0-S0"];
+  if (!baseImg) return { img: null, cacheKey: baseKey };
+  const owned = Array.isArray(ownedList) ? ownedList : [];
+  if (!owned.length || typeof COURTYARD_RENOVATIONS === "undefined") {
+    return { img: baseImg, cacheKey: baseKey };
+  }
+  const v5Img = LOADED_ASSETS[v5Key] || baseImg;
+  const estImg = LOADED_ASSETS.Courtyard_Estate_Master || v5Img;
+  const compKey = `${baseKey}|${owned.slice().sort().join(",")}|${v5Img === baseImg ? 0 : 1}|${estImg === v5Img ? 0 : 1}`;
+  if (_courtyardCompCanvas && window._courtyardCompKey === compKey) {
+    return { img: _courtyardCompCanvas, cacheKey: compKey };
+  }
+
+  const CW = 1376, CH = 768;
+  if (!_courtyardCompCanvas) {
+    _courtyardCompCanvas = document.createElement("canvas");
+    _courtyardCompCanvas.width = CW; _courtyardCompCanvas.height = CH;
+    _courtyardMaskCanvas = document.createElement("canvas");
+    _courtyardMaskCanvas.width = CW; _courtyardMaskCanvas.height = CH;
+    _courtyardPatchCanvas = document.createElement("canvas");
+    _courtyardPatchCanvas.width = CW; _courtyardPatchCanvas.height = CH;
+  }
+  const cctx = _courtyardCompCanvas.getContext("2d");
+  const mctx = _courtyardMaskCanvas.getContext("2d");
+  const pctx = _courtyardPatchCanvas.getContext("2d");
+
+  cctx.imageSmoothingEnabled = true; cctx.imageSmoothingQuality = "high";
+  cctx.clearRect(0, 0, CW, CH);
+  cctx.drawImage(baseImg, 0, 0, CW, CH);
+
+  const sx = CW / 960, sy = CH / 450;
+  // Draw order ensures road & lawn sit underneath planter, hedges, and street lamps!
+  const order = [
+    "ext_cobble_road", "ext_manicured_lawn", "ext_copper_roof",
+    "ext_window_boxes", "ext_grand_entry", "ext_flower_planter",
+    "ext_cobalt_garden", "ext_street_lamps"
+  ];
+  order.forEach(id => {
+    if (!owned.includes(id)) return;
+    const ren = COURTYARD_RENOVATIONS.find(x => x.id === id);
+    if (!ren) return;
+    (ren.regions || []).forEach((reg, rIdx) => {
+      if (reg.reqForge && bLv <= 0) return;
+      if (reg.reqStables && !stablesBuilt) return;
+      if (reg.noStables && stablesBuilt) return;
+      const useEstateForLeftLamp = (id === "ext_street_lamps" && rIdx === 0 && owned.includes("ext_manicured_lawn"));
+      const srcImg = (ren.src === "estate" || useEstateForLeftLamp) ? estImg : v5Img;
+      if (!srcImg) return;
+      mctx.save();
+      mctx.clearRect(0, 0, CW, CH);
+      mctx.fillStyle = "#ffffff";
+      mctx.filter = `blur(${Math.max(3, Math.round((reg.f || 8) * 0.85))}px)`;
+      if (reg.kind === "poly" && Array.isArray(reg.pts)) {
+        mctx.beginPath();
+        reg.pts.forEach((pt, idx) => {
+          if (idx === 0) mctx.moveTo(pt[0] * sx, pt[1] * sy);
+          else mctx.lineTo(pt[0] * sx, pt[1] * sy);
+        });
+        mctx.closePath();
+        mctx.fill();
+      } else {
+        const pad = Math.max(2, Math.round((reg.f || 8) * 0.45));
+        const rx = (reg.x + pad) * sx, ry = (reg.y + pad) * sy;
+        const rw = Math.max(4, (reg.w - pad * 2) * sx), rh = Math.max(4, (reg.h - pad * 2) * sy);
+        const rad = Math.max(5, (reg.f || 8) * 1.2);
+        mctx.beginPath();
+        if (mctx.roundRect) mctx.roundRect(rx, ry, rw, rh, rad);
+        else mctx.rect(rx, ry, rw, rh);
+        mctx.fill();
+      }
+      mctx.restore();
+
+      pctx.save();
+      pctx.globalCompositeOperation = "source-over";
+      pctx.clearRect(0, 0, CW, CH);
+      pctx.drawImage(_courtyardMaskCanvas, 0, 0);
+      pctx.globalCompositeOperation = "source-in";
+      pctx.imageSmoothingEnabled = true; pctx.imageSmoothingQuality = "high";
+      pctx.drawImage(srcImg, 0, 0, CW, CH);
+      pctx.restore();
+
+      cctx.drawImage(_courtyardPatchCanvas, 0, 0);
+    });
+  });
+
+  window._courtyardCompKey = compKey;
+  return { img: _courtyardCompCanvas, cacheKey: compKey };
+}
+
+function drawCourtyardScene(ctx, dt = 0.016) {
+  const bs = S.blacksmithLv || 0;
+  const cRens = Array.isArray(S.courtyardRenovations) ? S.courtyardRenovations : [];
+  if (typeof ensureAssetLoaded === "function" && S.stablesBuilt) ensureAssetLoaded("Horses");
+  const modRes = getModularCourtyardCanvas(bs, !!S.stablesBuilt, cRens);
+  const bg = modRes.img;
+  const key = modRes.cacheKey;
   const now = performance.now() * 0.001;
   const cy = MAP_COORDS.courtyard || DEFAULT_MAP_COORDS.courtyard;
   const seasonId = typeof getGameSeasonId === "function" ? getGameSeasonId(S.week) : "summer";
@@ -1942,10 +2043,17 @@ function renderTitleCanvas(dt = 0.016) {
     badge.textContent = `${sObj.icon} ${sObj.name}${wkTag} · ${tObj.icon} ${tObj.name}`;
   }
 
-  const savedBgKey = (typeof window._titleSavedCourtyardKey === "string" && window._titleSavedCourtyardKey) ? window._titleSavedCourtyardKey : "intro_backdrop";
-  if (savedBgKey !== "intro_backdrop" && typeof ensureAssetLoaded === "function") ensureAssetLoaded(savedBgKey);
-  const titleBgImg = LOADED_ASSETS[savedBgKey] || LOADED_ASSETS.intro_backdrop;
-  const titleBgKey = LOADED_ASSETS[savedBgKey] ? savedBgKey : "intro_backdrop";
+  let titleBgImg = LOADED_ASSETS.intro_backdrop;
+  let titleBgKey = "intro_backdrop";
+  if (window._titleSavedCourtyardMeta) {
+    const m = window._titleSavedCourtyardMeta;
+    const mod = getModularCourtyardCanvas(m.bs, m.stables, m.rens);
+    if (mod && mod.img) { titleBgImg = mod.img; titleBgKey = mod.cacheKey; }
+  } else {
+    const savedBgKey = (typeof window._titleSavedCourtyardKey === "string" && window._titleSavedCourtyardKey) ? window._titleSavedCourtyardKey : "intro_backdrop";
+    if (savedBgKey !== "intro_backdrop" && typeof ensureAssetLoaded === "function") ensureAssetLoaded(savedBgKey);
+    if (LOADED_ASSETS[savedBgKey]) { titleBgImg = LOADED_ASSETS[savedBgKey]; titleBgKey = savedBgKey; }
+  }
 
   if (titleBgImg) {
     if (typeof drawExteriorEnvironment === "function") {

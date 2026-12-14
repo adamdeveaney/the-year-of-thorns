@@ -433,7 +433,107 @@ const SANCTUM_RENOVATIONS = [
     desc: "Unrolls Ironspire battle charts, brass dividers & tactical pins around the Cobalt Rose — massive endgame Coup command boost!",
     thumb: { x: 0.36, y: 0.56, w: 0.28, h: 0.26 },
     regions: [
-      { kind: "poly", pts: [[342,276],[410,256],[550,256],[618,276],[618,326],[550,350],[410,350],[342,326]], f: 8 }
+      { kind: "poly", x: 0, y: 0, pts: [[342,276],[410,256],[550,256],[618,276],[618,326],[550,350],[410,350],[342,326]], f: 8 }
+    ]
+  }
+];
+
+/* ============================================================================
+   8 PIECE-BY-PIECE MODULAR EXTERIOR / COURTYARD RENOVATIONS
+   Composites seamlessly over ANY Blacksmith (BS0..BS3) & Stables (S0/S1) shell
+   using the pixel-locked -5 variants & Courtyard_Estate_Master.jpg!
+   ============================================================================ */
+const COURTYARD_RENOVATIONS = [
+  {
+    id: "ext_cobble_road", name: "Cobblestone Trade Road & Entry", cat: "Grounds", icon: "🪨",
+    cost: 140, tipPct: 0.02, reqPieces: 0, src: "v5",
+    perkTag: "+12% Guest Traffic · +2% Tips",
+    desc: "Paves the muddy forest track & front walkway in dressed cobblestones (branches cleanly to Forge & Stables!).",
+    thumb: { img: "Courtyard_BS0-S0-5.png", x: 0.16, y: 0.72, w: 0.36, h: 0.26 },
+    regions: [
+      { kind: "poly", pts: [[0,308],[242,328],[334,334],[364,308],[444,308],[436,338],[680,352],[780,360],[960,378],[960,450],[0,450]], f: 10 },
+      { kind: "poly", reqForge: true,   pts: [[84,274],[248,290],[210,338],[48,322]], f: 8 },
+      { kind: "poly", reqStables: true, pts: [[660,300],[766,304],[820,372],[690,370]], f: 8 }
+    ]
+  },
+  {
+    id: "ext_street_lamps", name: "Wrought-Iron Street Lamps", cat: "Lighting", icon: "🏮",
+    cost: 160, tipPct: 0.02, reqPieces: 0, src: "v5",
+    perkTag: "+15% Guest Patience · +2% Tips",
+    desc: "Installs twin glowing iron street lamps flanking the trade road — welcomes evening travelers & calms patience!",
+    thumb: { img: "Courtyard_BS0-S0-5.png", x: 0.78, y: 0.44, w: 0.16, h: 0.38 },
+    regions: [
+      { kind: "rect", x: 226, y: 186, w: 62, h: 152, f: 7 },
+      { kind: "rect", x: 786, y: 196, w: 72, h: 184, f: 7 }
+    ]
+  },
+  {
+    id: "ext_flower_planter", name: "Round Stone Flower Bed", cat: "Gardens", icon: "🌸",
+    cost: 175, tipPct: 0.02, reqPieces: 1, src: "v5",
+    perkTag: "+15% VIP Chance · +2% Tips",
+    desc: "Builds a circular stone planter brimming with meadow blooms right beside the tavern entry.",
+    thumb: { img: "Courtyard_BS0-S0-5.png", x: 0.53, y: 0.60, w: 0.18, h: 0.24 },
+    regions: [
+      { kind: "rect", x: 522, y: 274, w: 136, h: 80, f: 9 }
+    ]
+  },
+  {
+    id: "ext_manicured_lawn", name: "Manicured Lawn & Wall Flower Beds", cat: "Gardens", icon: "🌿",
+    cost: 210, tipPct: 0.03, reqPieces: 1, src: "estate",
+    perkTag: "+1 Free Herbs Every Wed · +3% Tips",
+    desc: "Clears woodpile clutter for lush trimmed grass & vibrant lavender/marigold flower beds hugging the stone walls!",
+    thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.22, y: 0.58, w: 0.22, h: 0.22 },
+    regions: [
+      { kind: "poly", pts: [[212,262],[384,284],[376,320],[210,306]], f: 8 },
+      { kind: "poly", pts: [[482,278],[554,262],[652,268],[652,302],[482,316]], f: 8 },
+      { kind: "poly", noStables: true, pts: [[644,240],[744,248],[746,278],[644,306]], f: 8 }
+    ]
+  },
+  {
+    id: "ext_window_boxes", name: "Leaded Windows & Flower Boxes", cat: "Architecture", icon: "🪟",
+    cost: 250, tipPct: 0.03, reqPieces: 2, src: "estate",
+    perkTag: "-10% Patience Drain · +3% Tips",
+    desc: "Upgrades rough shutters into warm glowing leaded glass casements crowned with overflowing ivy flower boxes!",
+    thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.56, y: 0.34, w: 0.18, h: 0.24 },
+    regions: [
+      { kind: "rect", x: 368, y: 144, w: 56, h: 52, f: 6 },
+      { kind: "rect", x: 498, y: 140, w: 44, h: 58, f: 6 },
+      { kind: "rect", x: 498, y: 222, w: 46, h: 62, f: 6 },
+      { kind: "rect", x: 576, y: 154, w: 58, h: 58, f: 6 },
+      { kind: "rect", x: 576, y: 224, w: 58, h: 54, f: 6 },
+      { kind: "rect", noStables: true, x: 668, y: 148, w: 46, h: 126, f: 7 }
+    ]
+  },
+  {
+    id: "ext_grand_entry", name: "Carved Oak Portico & Gilded Sign", cat: "Architecture", icon: "🚪",
+    cost: 310, tipPct: 0.04, reqPieces: 2, src: "estate",
+    perkTag: "+15% VIP Gift Gold · +4% Tips",
+    desc: "Frames the front tavern entrance with a dressed-stone timber portico, arched oak door, lantern & gilded crest!",
+    thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.36, y: 0.42, w: 0.16, h: 0.28 },
+    regions: [
+      { kind: "rect", x: 356, y: 188, w: 126, h: 122, f: 7 }
+    ]
+  },
+  {
+    id: "ext_copper_roof", name: "Slate Standing-Seam & Copper Roof", cat: "Architecture", icon: "🏠",
+    cost: 340, tipPct: 0.04, reqPieces: 3, src: "estate",
+    perkTag: "Stormproof (+15% Storm Tips) · +4% Tips",
+    desc: "Replaces weathered wood shingles with a sleek dark slate standing-seam metal roof & hammered copper ridge caps!",
+    thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.36, y: 0.14, w: 0.36, h: 0.28 },
+    regions: [
+      { kind: "poly", pts: [[346,60],[504,80],[704,76],[726,144],[566,154],[566,216],[492,226],[354,78]], f: 7 },
+      { kind: "poly", pts: [[222,208],[352,60],[366,74],[234,218]], f: 6 }
+    ]
+  },
+  {
+    id: "ext_cobalt_garden", name: "Royal Cobalt Rose Hedges & Planter", cat: "Estate", icon: "🌹",
+    cost: 420, tipPct: 0.05, reqPieces: 4, src: "estate",
+    perkTag: "+3% Starting Coup · +5% Tips",
+    desc: "Plants lush cobalt-blue roses in the stone planter & trims emerald boxwood hedges along the front entry walk!",
+    thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.30, y: 0.62, w: 0.36, h: 0.22 },
+    regions: [
+      { kind: "poly", pts: [[282,306],[372,288],[482,296],[484,322],[392,348],[282,334]], f: 7 },
+      { kind: "rect", x: 522, y: 274, w: 136, h: 80, f: 9 }
     ]
   }
 ];

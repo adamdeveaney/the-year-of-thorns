@@ -56,6 +56,13 @@ function getExteriorLightAnchors(cacheKey) {
   if (hasForge) {
     pts.push({ x: 200, y: 258, r: 34 }); // Blazing Blacksmith forge fire
   }
+  if (String(cacheKey || "").includes("ext_street_lamps")) {
+    pts.push({ x: 248, y: 222, r: 30 }); // Left wrought-iron street lamp
+    pts.push({ x: 808, y: 244, r: 30 }); // Right wrought-iron street lamp
+  }
+  if (String(cacheKey || "").includes("ext_grand_entry")) {
+    pts.push({ x: 368, y: 244, r: 22 }); // Carved entry portico lantern
+  }
   return pts;
 }
 

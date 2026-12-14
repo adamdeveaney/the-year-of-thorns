@@ -451,9 +451,11 @@ function preloadCampaignAssets(st) {
     ensureAssetLoaded(`Barmaid_2${sf}`);
     ensureAssetLoaded(`Barback_Male${sf}`);
   }
-  if (st.guildUnlocked || st.blacksmithLv > 0 || st.stablesBuilt) {
-    const sKey = st.stablesBuilt ? (lv >= 5 ? "S2-5" : "S1") : (lv >= 5 ? "S0-5" : "S0");
-    ensureAssetLoaded(`Courtyard_BS${st.blacksmithLv || 0}-${sKey}`);
+  if (st.guildUnlocked || st.blacksmithLv > 0 || st.stablesBuilt || (Array.isArray(st.courtyardRenovations) && st.courtyardRenovations.length)) {
+    const bs = st.blacksmithLv || 0;
+    ensureAssetLoaded(`Courtyard_BS${bs}-${st.stablesBuilt ? "S1" : "S0"}`);
+    ensureAssetLoaded(`Courtyard_BS${bs}-${st.stablesBuilt ? "S2-5" : "S0-5"}`);
+    ensureAssetLoaded("Courtyard_Estate_Master");
   }
   if (lv >= 3 || st.week >= FINALE_WEEK) {
     ensureAssetLoaded("Secret_Society_Room");

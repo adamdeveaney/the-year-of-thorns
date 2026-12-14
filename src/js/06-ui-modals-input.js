@@ -1195,13 +1195,19 @@ function renderTitleScreenUI() {
     window._titleSocietyUnlocked = savedSoc || metaSoc;
     if (parsedSave) {
       const bs = parsedSave.blacksmithLv || 0;
-      const lv = parsedSave.taproomLv || 1;
       const st = !!parsedSave.stablesBuilt;
-      window._titleSavedCourtyardKey = lv >= 5
-        ? `Courtyard_BS${bs}-${st ? "S2-5" : "S0-5"}`
-        : `Courtyard_BS${bs}-${st ? (lv >= 4 ? "S2-5" : "S1") : "S0"}`;
-      if (typeof ensureAssetLoaded === "function") ensureAssetLoaded(window._titleSavedCourtyardKey);
+      const cRens = Array.isArray(parsedSave.courtyardRenovations) ? parsedSave.courtyardRenovations : [];
+      window._titleSavedCourtyardMeta = { bs, stables: st, rens: cRens };
+      window._titleSavedCourtyardKey = `Courtyard_BS${bs}-${st ? "S1" : "S0"}`;
+      if (typeof ensureAssetLoaded === "function") {
+        ensureAssetLoaded(window._titleSavedCourtyardKey);
+        if (cRens.length) {
+          ensureAssetLoaded(`Courtyard_BS${bs}-${st ? "S2-5" : "S0-5"}`);
+          ensureAssetLoaded("Courtyard_Estate_Master");
+        }
+      }
     } else {
+      window._titleSavedCourtyardMeta = null;
       window._titleSavedCourtyardKey = "intro_backdrop";
     }
   } catch (e) { window._titleSavedWeek = null; window._titleSocietyUnlocked = false; window._titleSavedCourtyardKey = "intro_backdrop"; }
@@ -1859,13 +1865,15 @@ function renderUpgradeModal() {
 
   const sOwnedIds = Array.isArray(S.sanctumRenovations) ? S.sanctumRenovations : [];
   const sAllPieces = (typeof SANCTUM_RENOVATIONS !== "undefined") ? SANCTUM_RENOVATIONS : [];
-  const sCoupBonus = (typeof getSanctumCoupBonus === "function") ? getSanctumCoupBonus(S) : 0;
+  const cOwnedIds = Array.isArray(S.courtyardRenovations) ? S.courtyardRenovations : [];
+  const cAllPieces = (typeof COURTYARD_RENOVATIONS !== "undefined") ? COURTYARD_RENOVATIONS : [];
   const tabsEl = document.getElementById("upgrade-tabs-bar");
   if (tabsEl) {
     tabsEl.innerHTML = `
-      <button class="btn ${activeUpgradeTab === "pieces" ? "gold active" : ""}" data-action="upg-tab" data-tab="pieces">🔨 Taproom Pieces (${ownedCnt}/${totalPieces})</button>
-      <button class="btn ${activeUpgradeTab === "sanctum" ? "gold active" : ""}" data-action="upg-tab" data-tab="sanctum">🌹 Sanctum Pieces (${sOwnedIds.length}/${sAllPieces.length})</button>
-      <button class="btn ${activeUpgradeTab === "wings" ? "gold active" : ""}" data-action="upg-tab" data-tab="wings">🏰 Wings, Taps &amp; Bar Staff</button>`;
+      <button class="btn ${activeUpgradeTab === "pieces" ? "gold active" : ""}" data-action="upg-tab" data-tab="pieces">🔨 Taproom (${ownedCnt}/${totalPieces})</button>
+      <button class="btn ${activeUpgradeTab === "exterior" ? "gold active" : ""}" data-action="upg-tab" data-tab="exterior">🏡 Exterior (${cOwnedIds.length}/${cAllPieces.length})</button>
+      <button class="btn ${activeUpgradeTab === "sanctum" ? "gold active" : ""}" data-action="upg-tab" data-tab="sanctum">🌹 Sanctum (${sOwnedIds.length}/${sAllPieces.length})</button>
+      <button class="btn ${activeUpgradeTab === "wings" ? "gold active" : ""}" data-action="upg-tab" data-tab="wings">🏰 Wings &amp; Staff</button>`;
   }
 
   const unlockedCards = [];
@@ -1927,6 +1935,43 @@ function renderUpgradeModal() {
               </div>
             </div>
             <button class="btn primary" data-action="buy-renovation" data-ren="${r.id}" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Piece (${cost}g)</button>`, prereq);
+      }
+    });
+  } else if (activeUpgradeTab === "exterior") {
+    cAllPieces.forEach(r => {
+      const isBuilt = cOwnedIds.includes(r.id);
+      const cost = getUpgradePrice(r.cost);
+      const perkPill = `<span class="ren-tip-tag" style="background:rgba(34,126,68,0.22);border-color:#44b86a;color:#12592c;">${r.perkTag}</span>`;
+      const th = r.thumb || { img: "Courtyard_Estate_Master.jpg", x: 0.3, y: 0.3, w: 0.3, h: 0.3 };
+      const bgSizeX = Math.round(100 / Math.max(0.1, th.w));
+      const bgSizeY = Math.round(100 / Math.max(0.1, th.h));
+      const posX = Math.round((th.x / Math.max(0.01, 1 - th.w)) * 100);
+      const posY = Math.round((th.y / Math.max(0.01, 1 - th.h)) * 100);
+      const thumbHtml = `<div class="upg-thumb" style="background-image:url('${th.img}');background-size:${bgSizeX}% ${bgSizeY}%;background-position:${Math.min(100, Math.max(0, posX))}% ${Math.min(100, Math.max(0, posY))}%;background-repeat:no-repeat;" aria-label="${r.name}"></div>`;
+      if (isBuilt) {
+        builtCards.push(`
+          <div class="menu-card upg-card-built">
+            <div class="upg-thumb-row">
+              ${thumbHtml}
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;"><b>${r.icon} ${r.name}</b><span style="color:#1b6b36;font-weight:800;font-size:11.5px;">✓ BUILT</span></div>
+                <div class="p-muted" style="margin:2px 0;">${r.desc} ${perkPill}</div>
+              </div>
+            </div>
+          </div>`);
+      } else {
+        const need = r.reqPieces || 0;
+        const prereq = cOwnedIds.length < need ? `${r.name} requires ${need} Exterior Pieces (${cOwnedIds.length}/${need} built)` : "";
+        pushCard(`
+            <div class="upg-thumb-row">
+              ${thumbHtml}
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px;"><b>${r.icon} ${r.name}</b><b class="p-gold">${cost}g</b></div>
+                <div style="margin:2px 0 3px;"><span class="badge" style="font-size:10px;">${r.cat}</span> ${perkPill}</div>
+                <div class="p-muted" style="margin:2px 0 4px;">${r.desc}</div>
+              </div>
+            </div>
+            <button class="btn primary" data-action="buy-courtyard-renovation" data-ren="${r.id}" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Exterior (${cost}g)</button>`, prereq);
       }
     });
   } else if (activeUpgradeTab === "sanctum") {
@@ -3288,6 +3333,11 @@ function bindAllEvents() {
         break;
       case "buy-sanctum-renovation":
         buySanctumRenovation(btn.getAttribute("data-ren"));
+        if (document.getElementById("modal-upgrade").classList.contains("open")) renderUpgradeModal();
+        renderAllUI();
+        break;
+      case "buy-courtyard-renovation":
+        buyCourtyardRenovation(btn.getAttribute("data-ren"));
         if (document.getElementById("modal-upgrade").classList.contains("open")) renderUpgradeModal();
         renderAllUI();
         break;

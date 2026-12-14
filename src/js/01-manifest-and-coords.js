@@ -200,6 +200,7 @@ const ASSET_MANIFEST = {
   Sanctum_Table_Upgraded:       { file: "Sanctum_Table_Upgraded.png",       fallbacks: ["Sanctum_Table.png"],         keyMode: "skip", category: "layer" },
   Sanctum_ChairBacks:           { file: "Sanctum_ChairBacks.png",           fallbacks: [],                            keyMode: "skip", category: "layer" },
   Courtyard_RoadFoliage:{ file: "Courtyard_RoadFoliage.png",fallbacks: [],                            keyMode: "skip",   category: "layer" },
+  Courtyard_Estate_Master:{ file: "Courtyard_Estate_Master.jpg", fallbacks: ["Courtyard_BS0-S0-5.png"], keyMode: "skip", category: "bg" },
   Road_Carriage:        { file: "Road_Carriage.png",        fallbacks: [],                            keyMode: "skip",   category: "prop" },
   Road_Carriage_Wheel:  { file: "Road_Carriage_Wheel.png",  fallbacks: [],                            keyMode: "skip",   category: "prop" },
   Road_CargoWagon:      { file: "Road_CargoWagon.png",      fallbacks: [],                            keyMode: "skip",   category: "prop" },

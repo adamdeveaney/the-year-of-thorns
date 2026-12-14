@@ -2624,7 +2624,7 @@ table.sim-table th {
 
       <div class="title-footer-row">
         <span id="meta-status-line">🏆 0 Clears · 🍺 0 Served · ⚔️ 0 Ops</span>
-        <span class="title-ver-tag">v3.1</span>
+        <span class="title-ver-tag">v3.2</span>
       </div>
     </div>
   </div>
@@ -3307,6 +3307,7 @@ const ASSET_MANIFEST = {
   Sanctum_Table_Upgraded:       { file: "Sanctum_Table_Upgraded.png",       fallbacks: ["Sanctum_Table.png"],         keyMode: "skip", category: "layer" },
   Sanctum_ChairBacks:           { file: "Sanctum_ChairBacks.png",           fallbacks: [],                            keyMode: "skip", category: "layer" },
   Courtyard_RoadFoliage:{ file: "Courtyard_RoadFoliage.png",fallbacks: [],                            keyMode: "skip",   category: "layer" },
+  Courtyard_Estate_Master:{ file: "Courtyard_Estate_Master.jpg", fallbacks: ["Courtyard_BS0-S0-5.png"], keyMode: "skip", category: "bg" },
   Road_Carriage:        { file: "Road_Carriage.png",        fallbacks: [],                            keyMode: "skip",   category: "prop" },
   Road_Carriage_Wheel:  { file: "Road_Carriage_Wheel.png",  fallbacks: [],                            keyMode: "skip",   category: "prop" },
   Road_CargoWagon:      { file: "Road_CargoWagon.png",      fallbacks: [],                            keyMode: "skip",   category: "prop" },
@@ -4021,7 +4022,107 @@ const SANCTUM_RENOVATIONS = [
     desc: "Unrolls Ironspire battle charts, brass dividers & tactical pins around the Cobalt Rose — massive endgame Coup command boost!",
     thumb: { x: 0.36, y: 0.56, w: 0.28, h: 0.26 },
     regions: [
-      { kind: "poly", pts: [[342,276],[410,256],[550,256],[618,276],[618,326],[550,350],[410,350],[342,326]], f: 8 }
+      { kind: "poly", x: 0, y: 0, pts: [[342,276],[410,256],[550,256],[618,276],[618,326],[550,350],[410,350],[342,326]], f: 8 }
+    ]
+  }
+];
+
+/* ============================================================================
+   8 PIECE-BY-PIECE MODULAR EXTERIOR / COURTYARD RENOVATIONS
+   Composites seamlessly over ANY Blacksmith (BS0..BS3) & Stables (S0/S1) shell
+   using the pixel-locked -5 variants & Courtyard_Estate_Master.jpg!
+   ============================================================================ */
+const COURTYARD_RENOVATIONS = [
+  {
+    id: "ext_cobble_road", name: "Cobblestone Trade Road & Entry", cat: "Grounds", icon: "🪨",
+    cost: 140, tipPct: 0.02, reqPieces: 0, src: "v5",
+    perkTag: "+12% Guest Traffic · +2% Tips",
+    desc: "Paves the muddy forest track & front walkway in dressed cobblestones (branches cleanly to Forge & Stables!).",
+    thumb: { img: "Courtyard_BS0-S0-5.png", x: 0.16, y: 0.72, w: 0.36, h: 0.26 },
+    regions: [
+      { kind: "poly", pts: [[0,308],[242,328],[334,334],[364,308],[444,308],[436,338],[680,352],[780,360],[960,378],[960,450],[0,450]], f: 10 },
+      { kind: "poly", reqForge: true,   pts: [[84,274],[248,290],[210,338],[48,322]], f: 8 },
+      { kind: "poly", reqStables: true, pts: [[660,300],[766,304],[820,372],[690,370]], f: 8 }
+    ]
+  },
+  {
+    id: "ext_street_lamps", name: "Wrought-Iron Street Lamps", cat: "Lighting", icon: "🏮",
+    cost: 160, tipPct: 0.02, reqPieces: 0, src: "v5",
+    perkTag: "+15% Guest Patience · +2% Tips",
+    desc: "Installs twin glowing iron street lamps flanking the trade road — welcomes evening travelers & calms patience!",
+    thumb: { img: "Courtyard_BS0-S0-5.png", x: 0.78, y: 0.44, w: 0.16, h: 0.38 },
+    regions: [
+      { kind: "rect", x: 226, y: 186, w: 62, h: 152, f: 7 },
+      { kind: "rect", x: 786, y: 196, w: 72, h: 184, f: 7 }
+    ]
+  },
+  {
+    id: "ext_flower_planter", name: "Round Stone Flower Bed", cat: "Gardens", icon: "🌸",
+    cost: 175, tipPct: 0.02, reqPieces: 1, src: "v5",
+    perkTag: "+15% VIP Chance · +2% Tips",
+    desc: "Builds a circular stone planter brimming with meadow blooms right beside the tavern entry.",
+    thumb: { img: "Courtyard_BS0-S0-5.png", x: 0.53, y: 0.60, w: 0.18, h: 0.24 },
+    regions: [
+      { kind: "rect", x: 522, y: 274, w: 136, h: 80, f: 9 }
+    ]
+  },
+  {
+    id: "ext_manicured_lawn", name: "Manicured Lawn & Wall Flower Beds", cat: "Gardens", icon: "🌿",
+    cost: 210, tipPct: 0.03, reqPieces: 1, src: "estate",
+    perkTag: "+1 Free Herbs Every Wed · +3% Tips",
+    desc: "Clears woodpile clutter for lush trimmed grass & vibrant lavender/marigold flower beds hugging the stone walls!",
+    thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.22, y: 0.58, w: 0.22, h: 0.22 },
+    regions: [
+      { kind: "poly", pts: [[212,262],[384,284],[376,320],[210,306]], f: 8 },
+      { kind: "poly", pts: [[482,278],[554,262],[652,268],[652,302],[482,316]], f: 8 },
+      { kind: "poly", noStables: true, pts: [[644,240],[744,248],[746,278],[644,306]], f: 8 }
+    ]
+  },
+  {
+    id: "ext_window_boxes", name: "Leaded Windows & Flower Boxes", cat: "Architecture", icon: "🪟",
+    cost: 250, tipPct: 0.03, reqPieces: 2, src: "estate",
+    perkTag: "-10% Patience Drain · +3% Tips",
+    desc: "Upgrades rough shutters into warm glowing leaded glass casements crowned with overflowing ivy flower boxes!",
+    thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.56, y: 0.34, w: 0.18, h: 0.24 },
+    regions: [
+      { kind: "rect", x: 368, y: 144, w: 56, h: 52, f: 6 },
+      { kind: "rect", x: 498, y: 140, w: 44, h: 58, f: 6 },
+      { kind: "rect", x: 498, y: 222, w: 46, h: 62, f: 6 },
+      { kind: "rect", x: 576, y: 154, w: 58, h: 58, f: 6 },
+      { kind: "rect", x: 576, y: 224, w: 58, h: 54, f: 6 },
+      { kind: "rect", noStables: true, x: 668, y: 148, w: 46, h: 126, f: 7 }
+    ]
+  },
+  {
+    id: "ext_grand_entry", name: "Carved Oak Portico & Gilded Sign", cat: "Architecture", icon: "🚪",
+    cost: 310, tipPct: 0.04, reqPieces: 2, src: "estate",
+    perkTag: "+15% VIP Gift Gold · +4% Tips",
+    desc: "Frames the front tavern entrance with a dressed-stone timber portico, arched oak door, lantern & gilded crest!",
+    thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.36, y: 0.42, w: 0.16, h: 0.28 },
+    regions: [
+      { kind: "rect", x: 356, y: 188, w: 126, h: 122, f: 7 }
+    ]
+  },
+  {
+    id: "ext_copper_roof", name: "Slate Standing-Seam & Copper Roof", cat: "Architecture", icon: "🏠",
+    cost: 340, tipPct: 0.04, reqPieces: 3, src: "estate",
+    perkTag: "Stormproof (+15% Storm Tips) · +4% Tips",
+    desc: "Replaces weathered wood shingles with a sleek dark slate standing-seam metal roof & hammered copper ridge caps!",
+    thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.36, y: 0.14, w: 0.36, h: 0.28 },
+    regions: [
+      { kind: "poly", pts: [[346,60],[504,80],[704,76],[726,144],[566,154],[566,216],[492,226],[354,78]], f: 7 },
+      { kind: "poly", pts: [[222,208],[352,60],[366,74],[234,218]], f: 6 }
+    ]
+  },
+  {
+    id: "ext_cobalt_garden", name: "Royal Cobalt Rose Hedges & Planter", cat: "Estate", icon: "🌹",
+    cost: 420, tipPct: 0.05, reqPieces: 4, src: "estate",
+    perkTag: "+3% Starting Coup · +5% Tips",
+    desc: "Plants lush cobalt-blue roses in the stone planter & trims emerald boxwood hedges along the front entry walk!",
+    thumb: { img: "Courtyard_Estate_Master.jpg", x: 0.30, y: 0.62, w: 0.36, h: 0.22 },
+    regions: [
+      { kind: "poly", pts: [[282,306],[372,288],[482,296],[484,322],[392,348],[282,334]], f: 7 },
+      { kind: "rect", x: 522, y: 274, w: 136, h: 80, f: 9 }
     ]
   }
 ];
@@ -5607,9 +5708,11 @@ function preloadCampaignAssets(st) {
     ensureAssetLoaded(`Barmaid_2${sf}`);
     ensureAssetLoaded(`Barback_Male${sf}`);
   }
-  if (st.guildUnlocked || st.blacksmithLv > 0 || st.stablesBuilt) {
-    const sKey = st.stablesBuilt ? (lv >= 5 ? "S2-5" : "S1") : (lv >= 5 ? "S0-5" : "S0");
-    ensureAssetLoaded(`Courtyard_BS${st.blacksmithLv || 0}-${sKey}`);
+  if (st.guildUnlocked || st.blacksmithLv > 0 || st.stablesBuilt || (Array.isArray(st.courtyardRenovations) && st.courtyardRenovations.length)) {
+    const bs = st.blacksmithLv || 0;
+    ensureAssetLoaded(`Courtyard_BS${bs}-${st.stablesBuilt ? "S1" : "S0"}`);
+    ensureAssetLoaded(`Courtyard_BS${bs}-${st.stablesBuilt ? "S2-5" : "S0-5"}`);
+    ensureAssetLoaded("Courtyard_Estate_Master");
   }
   if (lv >= 3 || st.week >= FINALE_WEEK) {
     ensureAssetLoaded("Secret_Society_Room");
@@ -6450,6 +6553,13 @@ function getExteriorLightAnchors(cacheKey) {
   }
   if (hasForge) {
     pts.push({ x: 200, y: 258, r: 34 }); // Blazing Blacksmith forge fire
+  }
+  if (String(cacheKey || "").includes("ext_street_lamps")) {
+    pts.push({ x: 248, y: 222, r: 30 }); // Left wrought-iron street lamp
+    pts.push({ x: 808, y: 244, r: 30 }); // Right wrought-iron street lamp
+  }
+  if (String(cacheKey || "").includes("ext_grand_entry")) {
+    pts.push({ x: 368, y: 244, r: 22 }); // Carved entry portico lantern
   }
   return pts;
 }
@@ -7707,6 +7817,7 @@ function buildDefaultCampaignState(diffId) {
     renovations: [],
     sanctumRenovations: [],
     sanctumHatchUsed: false,
+    courtyardRenovations: [],
     stageBuilt: false,
     blacksmithLv: 0,
     bsUnlock1Done: false,
@@ -7996,6 +8107,7 @@ function migrateAndNormalizeState(raw) {
   }
   if (!Array.isArray(m.sanctumRenovations)) m.sanctumRenovations = [];
   m.sanctumHatchUsed = !!raw.sanctumHatchUsed;
+  if (!Array.isArray(m.courtyardRenovations)) m.courtyardRenovations = [];
   if (!m.shiftSpeed) m.shiftSpeed = 1;
   if (!m.eventRushMult) m.eventRushMult = 1.0;
   if (!m.eventTipBonus) m.eventTipBonus = 0.0;
@@ -8702,6 +8814,36 @@ function hasRenovation(renId) {
 function hasSanctumRenovation(renId) {
   return !!(S && Array.isArray(S.sanctumRenovations) && S.sanctumRenovations.includes(renId));
 }
+function hasCourtyardRenovation(renId) {
+  return !!(S && Array.isArray(S.courtyardRenovations) && S.courtyardRenovations.includes(renId));
+}
+function getCourtyardTipBonus() {
+  if (!S || !Array.isArray(S.courtyardRenovations) || typeof COURTYARD_RENOVATIONS === "undefined") return 0;
+  let sum = 0;
+  S.courtyardRenovations.forEach(id => {
+    const r = COURTYARD_RENOVATIONS.find(x => x.id === id);
+    if (r) sum += (r.tipPct || 0);
+  });
+  return Math.round(sum * 1000) / 1000;
+}
+function buyCourtyardRenovation(renId) {
+  if (!S || S.phase !== "setup" || typeof COURTYARD_RENOVATIONS === "undefined") return false;
+  const r = COURTYARD_RENOVATIONS.find(x => x.id === renId);
+  if (!r) return false;
+  if (!Array.isArray(S.courtyardRenovations)) S.courtyardRenovations = [];
+  if (S.courtyardRenovations.includes(r.id)) return false;
+  if (S.courtyardRenovations.length < (r.reqPieces || 0)) return false;
+  const cost = getUpgradePrice(r.cost);
+  if (S.gold < cost) return false;
+  S.gold -= cost;
+  S.courtyardRenovations.push(r.id);
+  window._courtyardCompKey = "";
+  SoundEngine.playSFX(S.courtyardRenovations.length === COURTYARD_RENOVATIONS.length ? "victory" : "coin");
+  addLog(`🏡 Exterior Built: ${r.name} (${r.perkTag} · ${S.courtyardRenovations.length}/${COURTYARD_RENOVATIONS.length})!`, "#72e698");
+  if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
+  saveActiveRun();
+  return true;
+}
 function getSanctumCoupBonus(st = S) {
   const s = st || S;
   if (!s || !Array.isArray(s.sanctumRenovations) || typeof SANCTUM_RENOVATIONS === "undefined") return 0;
@@ -8731,12 +8873,15 @@ function buySanctumRenovation(renId) {
   return true;
 }
 function getRenovationTipBonus() {
-  if (!S || !Array.isArray(S.renovations) || typeof TAPROOM_RENOVATIONS === "undefined") return 0;
+  if (!S) return 0;
   let sum = 0;
-  S.renovations.forEach(id => {
-    const r = TAPROOM_RENOVATIONS.find(x => x.id === id);
-    if (r) sum += (r.tipPct || 0);
-  });
+  if (Array.isArray(S.renovations) && typeof TAPROOM_RENOVATIONS !== "undefined") {
+    S.renovations.forEach(id => {
+      const r = TAPROOM_RENOVATIONS.find(x => x.id === id);
+      if (r) sum += (r.tipPct || 0);
+    });
+  }
+  sum += getCourtyardTipBonus();
   return Math.round(sum * 1000) / 1000;
 }
 function computeRenownLevelFromRenovations(rens) {
@@ -8818,6 +8963,7 @@ function getStagePatienceDrainMult() {
   if (!S) return 1.0;
   let mult = 1.0;
   if (hasRenovation("iron_lanterns")) mult *= 0.92;
+  if (hasCourtyardRenovation("ext_window_boxes")) mult *= 0.90;
   if (S.stageBuilt) {
     const stageHero = S.guild.find(h => !h.missionId && h.injuredDays === 0 && h.station === "stage");
     if (stageHero) {
@@ -8958,7 +9104,7 @@ function spawnPatron(forceType = null) {
     const eligVips = (!hasVipNow && typeof VIP_REGULARS !== "undefined")
       ? VIP_REGULARS.filter(v => v.reqTapLv <= S.taproomLv)
       : [];
-    const vipRoll = Math.min(0.55, 0.16 * (sMod.vipChanceMult || 1.0) * (shMod ? (shMod.vipMult || 1.0) : 1.0) * (hasMutator("vip_rush") ? 2.0 : 1.0));
+    const vipRoll = Math.min(0.58, 0.16 * (sMod.vipChanceMult || 1.0) * (shMod ? (shMod.vipMult || 1.0) : 1.0) * (hasMutator("vip_rush") ? 2.0 : 1.0) * (hasCourtyardRenovation("ext_flower_planter") ? 1.15 : 1.0));
     if (unseenHooded.length && Math.random() < 0.08) {
       hoodedDef = unseenHooded[Math.floor(Math.random() * unseenHooded.length)];
       tier = Math.min(S.taproomLv, 4);
@@ -8994,7 +9140,7 @@ function spawnPatron(forceType = null) {
     }
   }
 
-  const maxPatience = +(basePatience * getDiff().patienceMult * (shMod ? (shMod.patienceMult || 1.0) : 1.0)).toFixed(1);
+  const maxPatience = +(basePatience * getDiff().patienceMult * (shMod ? (shMod.patienceMult || 1.0) : 1.0) * (hasCourtyardRenovation("ext_street_lamps") ? 1.15 : 1.0)).toFixed(1);
   const walkSpeed = 148 * baseSpeed * (isWeekendBandActive() && S.bookedBand === "highwater" ? 1.40 : 1.0);
   const footPt = getSeatFootPoint(seat) || { x: seat.seatX, y: seat.seatY };
   const path = findWaypointPath(MAP_COORDS.door.x, MAP_COORDS.door.y, seat.approachX, seat.approachY);
@@ -9358,7 +9504,8 @@ function completeServePatron(patron, quality, sourcePos = null) {
         const sModC = getCurrentSeasonMod();
         const shModC = getActiveShiftMod();
         const seasonTipMult = (sModC.allTipMult || 1.0) * (item.cat === "food" ? (sModC.foodTipMult || 1.0) : (sModC.drinkTipMult || 1.0));
-        const shiftTipAdd = (shModC ? (shModC.tipBonus || 0) : 0) + (hasMutator("high_stakes") ? 0.20 : 0);
+        const stormRoofBonus = (shModC && shModC.id === "storm_night" && hasCourtyardRenovation("ext_copper_roof")) ? 0.15 : 0;
+        const shiftTipAdd = (shModC ? (shModC.tipBonus || 0) : 0) + (hasMutator("high_stakes") ? 0.20 : 0) + stormRoofBonus;
         const cappedPct = Math.min(1.25, sweetBonus + pourBonus + streakBonus + lastCallBonus + vipBonus + (S.eventTipBonus || 0) + shiftTipAdd);
         const rawTip = price * cappedPct * stageSizeMult * bandItemMult * renTipMult * seasonTipMult * diff.payoutMult;
         if (rawTip >= 0.5) tipGold = Math.max(1, Math.round(rawTip));
@@ -9616,7 +9763,7 @@ function updateServiceShift(rawDt) {
       const baseByLv = [0, 2.55, 2.10, 1.75, 1.45, 1.18][S.taproomLv] || 2.3;
       const staffMult = S.barStaffHired ? 0.50 : 1.0;
       const shModSp = getActiveShiftMod();
-      const shiftSpMult = (shModSp ? (1 / Math.max(0.5, shModSp.spawnMult || 1.0)) : 1.0) * (hasMutator("vip_rush") ? 0.87 : 1.0);
+      const shiftSpMult = (shModSp ? (1 / Math.max(0.5, shModSp.spawnMult || 1.0)) : 1.0) * (hasMutator("vip_rush") ? 0.87 : 1.0) * (hasCourtyardRenovation("ext_cobble_road") ? 0.89 : 1.0);
       const jitter = 0.82 + Math.random() * 0.36;
       S.spawnTimer = baseByLv * SPAWN_RATE_SCALE * staffMult * shiftSpMult * (S.eventRushMult || 1.0) * jitter;
     }
@@ -11068,7 +11215,8 @@ function getKingdomInfluenceSummary(st, forcePreFinale = false) {
       relicStart += Math.min(10, s.intel * 2);
     }
     const secretBonus = Math.min(8, s.secrets ? (s.secrets.strangerCoupBonus || 0) : 0) + (s.secrets && s.secrets.candleVowUsed ? 4 : 0);
-    const sanctumBonus = getSanctumCoupBonus(s) + (hasMutator("shadow_ops", s) ? 4 : 0);
+    const extCoupBonus = (s && Array.isArray(s.courtyardRenovations) && s.courtyardRenovations.includes("ext_cobalt_garden")) ? 3 : 0;
+    const sanctumBonus = getSanctumCoupBonus(s) + (hasMutator("shadow_ops", s) ? 4 : 0) + extCoupBonus;
     coupOdds = Math.min(85, Math.max(0, Math.round(p + relicStart + secretBonus + sanctumBonus)));
   }
   return { total: districts.length, readyCnt, stirCnt, fearCnt, freeCnt, mapBonus, coupOdds };
@@ -11233,6 +11381,10 @@ function advanceToNextMorning() {
   if (!isFinaleMode()) {
     if (S.guildUnlocked) generateDailyBoard();
     rollDailyShiftMod();
+    if (!newWeek && S.dayIdx === 3 && hasCourtyardRenovation("ext_manicured_lawn")) {
+      S.pantry.herbs = (S.pantry.herbs || 0) + 1;
+      addLog("🌿 Manicured Courtyard Flower Beds yielded +1 Free Forest Herbs!", "#72e698");
+    }
     if (!newWeek && S.dayIdx === 4 && hasSanctumRenovation("sanctum_cipher_press")) {
       S.intel = (S.intel || 0) + 1;
       addLog("🖨️ Sanctum Cipher Press intercepted Thursday dispatches (+1 Whispered Intel)!", "#92d8ff");
@@ -13006,17 +13158,118 @@ function drawTaproomScene(ctx, dt) {
   }
 }
 
-function drawCourtyardScene(ctx, dt = 0.016) {
-  const bs = S.blacksmithLv;
-  const isUpgradedExterior = S.taproomLv >= 5;
-  const key = isUpgradedExterior
-    ? `Courtyard_BS${bs}-${S.stablesBuilt ? "S2-5" : "S0-5"}`
-    : `Courtyard_BS${bs}-${S.stablesBuilt ? (S.taproomLv >= 4 ? "S2-5" : "S1") : "S0"}`;
+let _courtyardCompCanvas = null;
+let _courtyardMaskCanvas = null;
+let _courtyardPatchCanvas = null;
+window._courtyardCompKey = "";
+
+function getModularCourtyardCanvas(bs, stablesBuilt, ownedList) {
+  const bLv = bs || 0;
+  const baseKey = `Courtyard_BS${bLv}-${stablesBuilt ? "S1" : "S0"}`;
+  const v5Key   = `Courtyard_BS${bLv}-${stablesBuilt ? "S2-5" : "S0-5"}`;
   if (typeof ensureAssetLoaded === "function") {
-    ensureAssetLoaded(key);
-    if (S.stablesBuilt) ensureAssetLoaded("Horses");
+    ensureAssetLoaded(baseKey);
+    if (ownedList && ownedList.length) {
+      ensureAssetLoaded(v5Key);
+      ensureAssetLoaded("Courtyard_Estate_Master");
+    }
   }
-  const bg = LOADED_ASSETS[key] || LOADED_ASSETS[`Courtyard_BS${bs}-S0`] || LOADED_ASSETS["Courtyard_BS0-S0"];
+  const baseImg = LOADED_ASSETS[baseKey] || LOADED_ASSETS[`Courtyard_BS${bLv}-S0`] || LOADED_ASSETS["Courtyard_BS0-S0"];
+  if (!baseImg) return { img: null, cacheKey: baseKey };
+  const owned = Array.isArray(ownedList) ? ownedList : [];
+  if (!owned.length || typeof COURTYARD_RENOVATIONS === "undefined") {
+    return { img: baseImg, cacheKey: baseKey };
+  }
+  const v5Img = LOADED_ASSETS[v5Key] || baseImg;
+  const estImg = LOADED_ASSETS.Courtyard_Estate_Master || v5Img;
+  const compKey = `${baseKey}|${owned.slice().sort().join(",")}|${v5Img === baseImg ? 0 : 1}|${estImg === v5Img ? 0 : 1}`;
+  if (_courtyardCompCanvas && window._courtyardCompKey === compKey) {
+    return { img: _courtyardCompCanvas, cacheKey: compKey };
+  }
+
+  const CW = 1376, CH = 768;
+  if (!_courtyardCompCanvas) {
+    _courtyardCompCanvas = document.createElement("canvas");
+    _courtyardCompCanvas.width = CW; _courtyardCompCanvas.height = CH;
+    _courtyardMaskCanvas = document.createElement("canvas");
+    _courtyardMaskCanvas.width = CW; _courtyardMaskCanvas.height = CH;
+    _courtyardPatchCanvas = document.createElement("canvas");
+    _courtyardPatchCanvas.width = CW; _courtyardPatchCanvas.height = CH;
+  }
+  const cctx = _courtyardCompCanvas.getContext("2d");
+  const mctx = _courtyardMaskCanvas.getContext("2d");
+  const pctx = _courtyardPatchCanvas.getContext("2d");
+
+  cctx.imageSmoothingEnabled = true; cctx.imageSmoothingQuality = "high";
+  cctx.clearRect(0, 0, CW, CH);
+  cctx.drawImage(baseImg, 0, 0, CW, CH);
+
+  const sx = CW / 960, sy = CH / 450;
+  // Draw order ensures road & lawn sit underneath planter, hedges, and street lamps!
+  const order = [
+    "ext_cobble_road", "ext_manicured_lawn", "ext_copper_roof",
+    "ext_window_boxes", "ext_grand_entry", "ext_flower_planter",
+    "ext_cobalt_garden", "ext_street_lamps"
+  ];
+  order.forEach(id => {
+    if (!owned.includes(id)) return;
+    const ren = COURTYARD_RENOVATIONS.find(x => x.id === id);
+    if (!ren) return;
+    (ren.regions || []).forEach((reg, rIdx) => {
+      if (reg.reqForge && bLv <= 0) return;
+      if (reg.reqStables && !stablesBuilt) return;
+      if (reg.noStables && stablesBuilt) return;
+      const useEstateForLeftLamp = (id === "ext_street_lamps" && rIdx === 0 && owned.includes("ext_manicured_lawn"));
+      const srcImg = (ren.src === "estate" || useEstateForLeftLamp) ? estImg : v5Img;
+      if (!srcImg) return;
+      mctx.save();
+      mctx.clearRect(0, 0, CW, CH);
+      mctx.fillStyle = "#ffffff";
+      mctx.filter = `blur(${Math.max(3, Math.round((reg.f || 8) * 0.85))}px)`;
+      if (reg.kind === "poly" && Array.isArray(reg.pts)) {
+        mctx.beginPath();
+        reg.pts.forEach((pt, idx) => {
+          if (idx === 0) mctx.moveTo(pt[0] * sx, pt[1] * sy);
+          else mctx.lineTo(pt[0] * sx, pt[1] * sy);
+        });
+        mctx.closePath();
+        mctx.fill();
+      } else {
+        const pad = Math.max(2, Math.round((reg.f || 8) * 0.45));
+        const rx = (reg.x + pad) * sx, ry = (reg.y + pad) * sy;
+        const rw = Math.max(4, (reg.w - pad * 2) * sx), rh = Math.max(4, (reg.h - pad * 2) * sy);
+        const rad = Math.max(5, (reg.f || 8) * 1.2);
+        mctx.beginPath();
+        if (mctx.roundRect) mctx.roundRect(rx, ry, rw, rh, rad);
+        else mctx.rect(rx, ry, rw, rh);
+        mctx.fill();
+      }
+      mctx.restore();
+
+      pctx.save();
+      pctx.globalCompositeOperation = "source-over";
+      pctx.clearRect(0, 0, CW, CH);
+      pctx.drawImage(_courtyardMaskCanvas, 0, 0);
+      pctx.globalCompositeOperation = "source-in";
+      pctx.imageSmoothingEnabled = true; pctx.imageSmoothingQuality = "high";
+      pctx.drawImage(srcImg, 0, 0, CW, CH);
+      pctx.restore();
+
+      cctx.drawImage(_courtyardPatchCanvas, 0, 0);
+    });
+  });
+
+  window._courtyardCompKey = compKey;
+  return { img: _courtyardCompCanvas, cacheKey: compKey };
+}
+
+function drawCourtyardScene(ctx, dt = 0.016) {
+  const bs = S.blacksmithLv || 0;
+  const cRens = Array.isArray(S.courtyardRenovations) ? S.courtyardRenovations : [];
+  if (typeof ensureAssetLoaded === "function" && S.stablesBuilt) ensureAssetLoaded("Horses");
+  const modRes = getModularCourtyardCanvas(bs, !!S.stablesBuilt, cRens);
+  const bg = modRes.img;
+  const key = modRes.cacheKey;
   const now = performance.now() * 0.001;
   const cy = MAP_COORDS.courtyard || DEFAULT_MAP_COORDS.courtyard;
   const seasonId = typeof getGameSeasonId === "function" ? getGameSeasonId(S.week) : "summer";
@@ -13548,10 +13801,17 @@ function renderTitleCanvas(dt = 0.016) {
     badge.textContent = `${sObj.icon} ${sObj.name}${wkTag} · ${tObj.icon} ${tObj.name}`;
   }
 
-  const savedBgKey = (typeof window._titleSavedCourtyardKey === "string" && window._titleSavedCourtyardKey) ? window._titleSavedCourtyardKey : "intro_backdrop";
-  if (savedBgKey !== "intro_backdrop" && typeof ensureAssetLoaded === "function") ensureAssetLoaded(savedBgKey);
-  const titleBgImg = LOADED_ASSETS[savedBgKey] || LOADED_ASSETS.intro_backdrop;
-  const titleBgKey = LOADED_ASSETS[savedBgKey] ? savedBgKey : "intro_backdrop";
+  let titleBgImg = LOADED_ASSETS.intro_backdrop;
+  let titleBgKey = "intro_backdrop";
+  if (window._titleSavedCourtyardMeta) {
+    const m = window._titleSavedCourtyardMeta;
+    const mod = getModularCourtyardCanvas(m.bs, m.stables, m.rens);
+    if (mod && mod.img) { titleBgImg = mod.img; titleBgKey = mod.cacheKey; }
+  } else {
+    const savedBgKey = (typeof window._titleSavedCourtyardKey === "string" && window._titleSavedCourtyardKey) ? window._titleSavedCourtyardKey : "intro_backdrop";
+    if (savedBgKey !== "intro_backdrop" && typeof ensureAssetLoaded === "function") ensureAssetLoaded(savedBgKey);
+    if (LOADED_ASSETS[savedBgKey]) { titleBgImg = LOADED_ASSETS[savedBgKey]; titleBgKey = savedBgKey; }
+  }
 
   if (titleBgImg) {
     if (typeof drawExteriorEnvironment === "function") {
@@ -16078,13 +16338,19 @@ function renderTitleScreenUI() {
     window._titleSocietyUnlocked = savedSoc || metaSoc;
     if (parsedSave) {
       const bs = parsedSave.blacksmithLv || 0;
-      const lv = parsedSave.taproomLv || 1;
       const st = !!parsedSave.stablesBuilt;
-      window._titleSavedCourtyardKey = lv >= 5
-        ? `Courtyard_BS${bs}-${st ? "S2-5" : "S0-5"}`
-        : `Courtyard_BS${bs}-${st ? (lv >= 4 ? "S2-5" : "S1") : "S0"}`;
-      if (typeof ensureAssetLoaded === "function") ensureAssetLoaded(window._titleSavedCourtyardKey);
+      const cRens = Array.isArray(parsedSave.courtyardRenovations) ? parsedSave.courtyardRenovations : [];
+      window._titleSavedCourtyardMeta = { bs, stables: st, rens: cRens };
+      window._titleSavedCourtyardKey = `Courtyard_BS${bs}-${st ? "S1" : "S0"}`;
+      if (typeof ensureAssetLoaded === "function") {
+        ensureAssetLoaded(window._titleSavedCourtyardKey);
+        if (cRens.length) {
+          ensureAssetLoaded(`Courtyard_BS${bs}-${st ? "S2-5" : "S0-5"}`);
+          ensureAssetLoaded("Courtyard_Estate_Master");
+        }
+      }
     } else {
+      window._titleSavedCourtyardMeta = null;
       window._titleSavedCourtyardKey = "intro_backdrop";
     }
   } catch (e) { window._titleSavedWeek = null; window._titleSocietyUnlocked = false; window._titleSavedCourtyardKey = "intro_backdrop"; }
@@ -16742,13 +17008,15 @@ function renderUpgradeModal() {
 
   const sOwnedIds = Array.isArray(S.sanctumRenovations) ? S.sanctumRenovations : [];
   const sAllPieces = (typeof SANCTUM_RENOVATIONS !== "undefined") ? SANCTUM_RENOVATIONS : [];
-  const sCoupBonus = (typeof getSanctumCoupBonus === "function") ? getSanctumCoupBonus(S) : 0;
+  const cOwnedIds = Array.isArray(S.courtyardRenovations) ? S.courtyardRenovations : [];
+  const cAllPieces = (typeof COURTYARD_RENOVATIONS !== "undefined") ? COURTYARD_RENOVATIONS : [];
   const tabsEl = document.getElementById("upgrade-tabs-bar");
   if (tabsEl) {
     tabsEl.innerHTML = `
-      <button class="btn ${activeUpgradeTab === "pieces" ? "gold active" : ""}" data-action="upg-tab" data-tab="pieces">🔨 Taproom Pieces (${ownedCnt}/${totalPieces})</button>
-      <button class="btn ${activeUpgradeTab === "sanctum" ? "gold active" : ""}" data-action="upg-tab" data-tab="sanctum">🌹 Sanctum Pieces (${sOwnedIds.length}/${sAllPieces.length})</button>
-      <button class="btn ${activeUpgradeTab === "wings" ? "gold active" : ""}" data-action="upg-tab" data-tab="wings">🏰 Wings, Taps &amp; Bar Staff</button>`;
+      <button class="btn ${activeUpgradeTab === "pieces" ? "gold active" : ""}" data-action="upg-tab" data-tab="pieces">🔨 Taproom (${ownedCnt}/${totalPieces})</button>
+      <button class="btn ${activeUpgradeTab === "exterior" ? "gold active" : ""}" data-action="upg-tab" data-tab="exterior">🏡 Exterior (${cOwnedIds.length}/${cAllPieces.length})</button>
+      <button class="btn ${activeUpgradeTab === "sanctum" ? "gold active" : ""}" data-action="upg-tab" data-tab="sanctum">🌹 Sanctum (${sOwnedIds.length}/${sAllPieces.length})</button>
+      <button class="btn ${activeUpgradeTab === "wings" ? "gold active" : ""}" data-action="upg-tab" data-tab="wings">🏰 Wings &amp; Staff</button>`;
   }
 
   const unlockedCards = [];
@@ -16810,6 +17078,43 @@ function renderUpgradeModal() {
               </div>
             </div>
             <button class="btn primary" data-action="buy-renovation" data-ren="${r.id}" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Piece (${cost}g)</button>`, prereq);
+      }
+    });
+  } else if (activeUpgradeTab === "exterior") {
+    cAllPieces.forEach(r => {
+      const isBuilt = cOwnedIds.includes(r.id);
+      const cost = getUpgradePrice(r.cost);
+      const perkPill = `<span class="ren-tip-tag" style="background:rgba(34,126,68,0.22);border-color:#44b86a;color:#12592c;">${r.perkTag}</span>`;
+      const th = r.thumb || { img: "Courtyard_Estate_Master.jpg", x: 0.3, y: 0.3, w: 0.3, h: 0.3 };
+      const bgSizeX = Math.round(100 / Math.max(0.1, th.w));
+      const bgSizeY = Math.round(100 / Math.max(0.1, th.h));
+      const posX = Math.round((th.x / Math.max(0.01, 1 - th.w)) * 100);
+      const posY = Math.round((th.y / Math.max(0.01, 1 - th.h)) * 100);
+      const thumbHtml = `<div class="upg-thumb" style="background-image:url('${th.img}');background-size:${bgSizeX}% ${bgSizeY}%;background-position:${Math.min(100, Math.max(0, posX))}% ${Math.min(100, Math.max(0, posY))}%;background-repeat:no-repeat;" aria-label="${r.name}"></div>`;
+      if (isBuilt) {
+        builtCards.push(`
+          <div class="menu-card upg-card-built">
+            <div class="upg-thumb-row">
+              ${thumbHtml}
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;"><b>${r.icon} ${r.name}</b><span style="color:#1b6b36;font-weight:800;font-size:11.5px;">✓ BUILT</span></div>
+                <div class="p-muted" style="margin:2px 0;">${r.desc} ${perkPill}</div>
+              </div>
+            </div>
+          </div>`);
+      } else {
+        const need = r.reqPieces || 0;
+        const prereq = cOwnedIds.length < need ? `${r.name} requires ${need} Exterior Pieces (${cOwnedIds.length}/${need} built)` : "";
+        pushCard(`
+            <div class="upg-thumb-row">
+              ${thumbHtml}
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px;"><b>${r.icon} ${r.name}</b><b class="p-gold">${cost}g</b></div>
+                <div style="margin:2px 0 3px;"><span class="badge" style="font-size:10px;">${r.cat}</span> ${perkPill}</div>
+                <div class="p-muted" style="margin:2px 0 4px;">${r.desc}</div>
+              </div>
+            </div>
+            <button class="btn primary" data-action="buy-courtyard-renovation" data-ren="${r.id}" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Exterior (${cost}g)</button>`, prereq);
       }
     });
   } else if (activeUpgradeTab === "sanctum") {
@@ -18171,6 +18476,11 @@ function bindAllEvents() {
         break;
       case "buy-sanctum-renovation":
         buySanctumRenovation(btn.getAttribute("data-ren"));
+        if (document.getElementById("modal-upgrade").classList.contains("open")) renderUpgradeModal();
+        renderAllUI();
+        break;
+      case "buy-courtyard-renovation":
+        buyCourtyardRenovation(btn.getAttribute("data-ren"));
         if (document.getElementById("modal-upgrade").classList.contains("open")) renderUpgradeModal();
         renderAllUI();
         break;
