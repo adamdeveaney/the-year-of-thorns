@@ -220,6 +220,75 @@ canvas#title-canvas {
   min-height: 58px;
 }
 
+.title-left-panel.new-run-open .title-footer-row { display: none; }
+
+/* Side Briefing Pop-up beside New Campaign Drawer (clear Difficulty, Origin & Mutator breakdowns) */
+.new-run-side-card {
+  position: absolute;
+  left: 342px;
+  right: 22px;
+  bottom: 18px;
+  max-height: 65%;
+  overflow-y: auto;
+  background: linear-gradient(180deg, rgba(22, 13, 8, 0.94) 0%, rgba(12, 7, 4, 0.96) 100%);
+  border: 1.8px solid rgba(212, 166, 68, 0.78);
+  border-radius: 10px;
+  padding: 9px 12px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(255, 232, 160, 0.14);
+  backdrop-filter: blur(5px);
+  color: #f3e4c4;
+  z-index: 6;
+  animation: titleShiftIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.new-run-side-card.hidden { display: none; }
+.nr-sec {
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(212, 166, 68, 0.28);
+}
+.nr-sec:last-child { border-bottom: none; padding-bottom: 0; }
+.nr-sec:first-child { padding-top: 0; }
+.nr-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.nr-head b { font-size: 11.5px; color: #ffe58f; letter-spacing: 0.03em; }
+.nr-sub { font-size: 10.5px; line-height: 1.35; color: #e6d5b2; }
+.nr-perk { color: #8ae6a5; font-weight: 700; }
+.nr-risk { color: #ffab8c; font-weight: 700; }
+.nr-mut-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  margin-top: 3px;
+}
+.nr-mut-row {
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: rgba(34, 20, 12, 0.78);
+  border: 1px solid rgba(164, 124, 68, 0.32);
+  font-size: 10px;
+  line-height: 1.3;
+}
+.nr-mut-row.active {
+  background: rgba(66, 22, 54, 0.86);
+  border-color: #d98eff;
+}
+.nr-pill {
+  display: inline-block;
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 8px;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+.nr-pill.on  { background: #8e36b8; color: #fff6ff; }
+.nr-pill.off { background: rgba(90, 68, 48, 0.55); color: #cbb696; }
+
 .crest-box {
   text-align: center;
   padding: 0 2px 4px 2px;
@@ -2683,9 +2752,23 @@ canvas#title-canvas {
   padding: 1px 3px;
   font-size: 9.4px;
 }
+.title-left-panel.new-run-open .title-arch-crest { display: none !important; }
+.title-left-panel.new-run-open { overflow-y: hidden !important; }
 .title-footer-row { font-size: 8.8px !important; padding: 4px 8px !important; margin: 2px 0 0 0 !important; }
 .title-ver-tag { font-size: 8.2px !important; }
 .diff-detail-box { min-height: 34px !important; font-size: 9px !important; padding: 4px 6px !important; }
+.new-run-side-card {
+  position: fixed !important;
+  left: calc(max(8px, calc((100vw - min(100vw, 100dvh * 2.133333)) / 2 + 10px)) + min(252px, 38vw) + 10px) !important;
+  right: max(10px, env(safe-area-inset-right)) !important;
+  bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  max-height: calc(100dvh - 118px) !important;
+  padding: 7px 9px !important;
+  z-index: 16 !important;
+}
+.new-run-side-card .nr-head b { font-size: 10.5px !important; }
+.new-run-side-card .nr-sub { font-size: 9.6px !important; line-height: 1.28 !important; }
+.new-run-side-card .nr-mut-row { padding: 3px 6px !important; font-size: 9.3px !important; line-height: 1.25 !important; }
 
 /* ==================== FULL-BLEED GAME STAGE (ZERO SCROLL!) ==================== */
 .app-shell {
@@ -3175,27 +3258,24 @@ canvas#game-canvas {
       </div>
 
       <div class="title-view hidden" id="new-run-drawer">
-        <div style="text-align:center;margin-bottom:3px;">
-          <div style="font-family:'Cinzel',Georgia,serif;font-size:12.5px;font-weight:700;color:var(--gold);letter-spacing:0.08em;">NEW CAMPAIGN</div>
+        <div style="text-align:center;margin-bottom:5px;">
+          <div style="font-family:'Cinzel',Georgia,serif;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:0.08em;">NEW CAMPAIGN</div>
         </div>
-        <div style="display:flex;gap:4px;margin-bottom:4px;" id="barkeep-gender-row">
-          <button type="button" class="btn sm active" id="btn-bk-male" data-action="select-barkeep" data-gender="male" style="flex:1;padding:3px 6px;font-size:10.5px;">👨 Male</button>
-          <button type="button" class="btn sm" id="btn-bk-female" data-action="select-barkeep" data-gender="female" style="flex:1;padding:3px 6px;font-size:10.5px;">👩 Female</button>
+        <div style="display:flex;gap:5px;margin-bottom:6px;" id="barkeep-gender-row">
+          <button type="button" class="btn sm active" id="btn-bk-male" data-action="select-barkeep" data-gender="male" style="flex:1;padding:4px 6px;font-size:10.5px;">👨 Male</button>
+          <button type="button" class="btn sm" id="btn-bk-female" data-action="select-barkeep" data-gender="female" style="flex:1;padding:4px 6px;font-size:10.5px;">👩 Female</button>
         </div>
+        <div style="font-size:9px;font-weight:800;color:#d6b992;letter-spacing:0.05em;margin-bottom:3px;">DIFFICULTY</div>
         <div id="diff-list" class="diff-grid-2x2"></div>
-        <div id="diff-detail-box" class="diff-detail-box" style="padding:4px 7px;font-size:9.5px;line-height:1.25;margin-top:4px;"></div>
-        <div style="margin-top:4px;">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px;">
-            <span style="font-size:9px;font-weight:800;color:#ffe58f;letter-spacing:0.04em;">ORIGIN</span>
-            <span id="origin-perk-note" style="font-size:9px;color:#b8e6c6;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:74%;"></span>
-          </div>
-          <div id="origin-list" style="display:grid;grid-template-columns:1fr 1fr;gap:3px;"></div>
+        <div style="margin-top:6px;">
+          <div style="font-size:9px;font-weight:800;color:#ffe58f;letter-spacing:0.05em;margin-bottom:3px;">BARKEEP ORIGIN</div>
+          <div id="origin-list" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;"></div>
         </div>
-        <div style="margin-top:4px;">
-          <div style="font-size:9px;font-weight:800;color:#d6b992;letter-spacing:0.04em;margin-bottom:2px;">MUTATORS (OPTIONAL)</div>
-          <div id="mutator-list" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;"></div>
+        <div style="margin-top:6px;">
+          <div style="font-size:9px;font-weight:800;color:#e6b8ff;letter-spacing:0.05em;margin-bottom:3px;">OPTIONAL MUTATORS</div>
+          <div id="mutator-list" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;"></div>
         </div>
-        <div style="display:flex;gap:6px;margin-top:6px;">
+        <div style="display:flex;gap:6px;margin-top:8px;">
           <button class="btn sm" data-action="toggle-new-run" style="flex:1;padding:5px 8px;">← Back</button>
           <button class="btn primary sm" data-action="start-campaign" style="flex:2;padding:5px 8px;">Begin Week 1</button>
         </div>
@@ -3206,6 +3286,7 @@ canvas#game-canvas {
         <span class="title-ver-tag">v3.2</span>
       </div>
     </div>
+    <div class="new-run-side-card hidden" id="new-run-side-card"></div>
   </div>
 </div>
 
@@ -5820,16 +5901,51 @@ const HERO_EPITHETS = {
    BARKEEP ORIGINS & OPTIONAL REPLAYABILITY MUTATORS (NEW CAMPAIGN SETUP)
    ============================================================================ */
 const BARKEEP_ORIGINS = [
-  { id: "innkeep",       icon: "🍺", name: "Honest Innkeep",       short: "+25g · +3 Hops",            desc: "Classic start: +25g bonus coin & +3 extra Hops stocked in the cellar." },
-  { id: "quartermaster", icon: "📦", name: "Quartermaster",        short: "-15% Pantry · +4 Hops",     desc: "Supply-line savvy: -15% ingredient prices all run & +4 starting Hops (-15g start)." },
-  { id: "alchemist",     icon: "⚗️", name: "Exiled Alchemist",     short: "+3 Intel · +10% Intel Rate",desc: "Sharp ear for secrets: +3 starting Intel & +10% Intel chance on pours (-10g start)." },
-  { id: "outrider",      icon: "⚔️", name: "Retired Outrider",     short: "+5% Ops Odds · +10% XP",    desc: "Field veteran: +5% mission success & +10% Hero XP all campaign (-15g start)." }
+  {
+    id: "innkeep", icon: "🍺", name: "Honest Innkeep", short: "+25g · +3 Hops",
+    perks: "+25g extra starting gold · +3 extra Hops stocked in your cellar on Day 1.",
+    tradeoff: "None — balanced, forgiving classic start.",
+    desc: "Classic start: +25g bonus coin & +3 extra Hops stocked in the cellar."
+  },
+  {
+    id: "quartermaster", icon: "📦", name: "Former Quartermaster", short: "-15% Pantry · +4 Hops",
+    perks: "-15% Pantry ingredient costs all campaign (stacks with Autumn's -20%!) · +4 starting Hops.",
+    tradeoff: "-15g starting gold on Day 1.",
+    desc: "Supply-line savvy: -15% ingredient prices all run & +4 starting Hops (-15g start)."
+  },
+  {
+    id: "alchemist", icon: "⚗️", name: "Exiled Alchemist", short: "+3 Intel · +10% Intel Rate",
+    perks: "+3 starting Whispered Intel · +10% Intel chance on every Good & Perfect pour.",
+    tradeoff: "-10g starting gold on Day 1.",
+    desc: "Sharp ear for secrets: +3 starting Intel & +10% Intel chance on pours (-10g start)."
+  },
+  {
+    id: "outrider", icon: "⚔️", name: "Retired Outrider", short: "+5% Ops Odds · +10% XP",
+    perks: "+5% Mission Success Odds on ALL ops (Daily, Weekly, Recon & Coup) · +10% Hero XP.",
+    tradeoff: "-15g starting gold on Day 1.",
+    desc: "Field veteran: +5% mission success & +10% Hero XP all campaign (-15g start)."
+  }
 ];
 
 const CAMPAIGN_MUTATORS = [
-  { id: "vip_rush",      icon: "⭐", name: "VIP Rush",       desc: "2× VIP Regulars & +15% faster guest waves." },
-  { id: "shadow_ops",    icon: "🕵️", name: "Shadow Ops",     desc: "+25% Mission Gold & +4% Coup, but +1 Susp at Renown II." },
-  { id: "high_stakes",   icon: "🔥", name: "High Stakes",    desc: "+20% Tips, but patron patience drains 15% faster." }
+  {
+    id: "vip_rush", icon: "⭐", name: "VIP Rush",
+    reward: "2× VIP Regular arrival rate & +15% faster guest waves (more tips & VIP gifts).",
+    risk: "Busier shifts before Full Bar Staff is hired.",
+    desc: "2× VIP Regulars & +15% faster guest waves."
+  },
+  {
+    id: "shadow_ops", icon: "🕵️", name: "Shadow Ops",
+    reward: "+25% Mission Gold rewards & +4% Starting Week 12 Coup Probability.",
+    risk: "Immediately gain +1 Suspicion upon reaching Tavern Renown II.",
+    desc: "+25% Mission Gold & +4% Coup, but +1 Susp at Renown II."
+  },
+  {
+    id: "high_stakes", icon: "🔥", name: "High Stakes",
+    reward: "+20% Bonus Tips on every served order.",
+    risk: "Patron patience drains 15% faster during shifts.",
+    desc: "+20% Tips, but patron patience drains 15% faster."
+  }
 ];
 
 
@@ -16997,21 +17113,13 @@ function renderTitleScreenUI() {
         </div>`;
     }).join("");
   }
-  const detailBox = document.getElementById("diff-detail-box");
-  if (detailBox) {
-    const d = DIFFICULTIES[selectedDiffId] || DIFFICULTIES.normal;
-    detailBox.innerHTML = `<div style="font-weight:700;color:var(--gold);margin-bottom:2px;">${d.name} — ${d.subtitle}</div><div>${d.desc}</div>`;
-  }
   const origList = document.getElementById("origin-list");
   if (origList && typeof BARKEEP_ORIGINS !== "undefined") {
     if (!window._selectedOriginId) window._selectedOriginId = "innkeep";
     const shortLabels = { innkeep: "Innkeep", quartermaster: "Quartermaster", alchemist: "Alchemist", outrider: "Outrider" };
-    const curOrig = BARKEEP_ORIGINS.find(o => o.id === window._selectedOriginId) || BARKEEP_ORIGINS[0];
-    const noteEl = document.getElementById("origin-perk-note");
-    if (noteEl && curOrig) noteEl.textContent = curOrig.short;
     origList.innerHTML = BARKEEP_ORIGINS.map(o => {
       const sel = window._selectedOriginId === o.id;
-      return `<button type="button" class="btn sm ${sel ? "gold active" : ""}" data-action="select-origin" data-origin="${o.id}" title="${o.desc}" style="padding:3px 5px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${o.icon} ${shortLabels[o.id] || o.name}</button>`;
+      return `<button type="button" class="btn sm ${sel ? "gold active" : ""}" data-action="select-origin" data-origin="${o.id}" style="padding:4px 5px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${o.icon} ${shortLabels[o.id] || o.name}</button>`;
     }).join("");
   }
   const mutList = document.getElementById("mutator-list");
@@ -17020,8 +17128,37 @@ function renderTitleScreenUI() {
     const shortMuts = { vip_rush: "VIPs", shadow_ops: "Shadow", high_stakes: "Stakes" };
     mutList.innerHTML = CAMPAIGN_MUTATORS.map(mt => {
       const on = window._selectedMutators.includes(mt.id);
-      return `<button type="button" class="btn sm ${on ? "society active" : ""}" data-action="toggle-mutator" data-mut="${mt.id}" title="${mt.desc}" style="padding:3px 4px;font-size:9.5px;white-space:nowrap;">${on ? "✓" : mt.icon} ${shortMuts[mt.id] || mt.name}</button>`;
+      return `<button type="button" class="btn sm ${on ? "society active" : ""}" data-action="toggle-mutator" data-mut="${mt.id}" style="padding:4px 4px;font-size:9.5px;white-space:nowrap;">${on ? "✓ " : mt.icon + " "}${shortMuts[mt.id] || mt.name}</button>`;
     }).join("");
+  }
+  const sideCard = document.getElementById("new-run-side-card");
+  if (sideCard) {
+    const d = DIFFICULTIES[selectedDiffId] || DIFFICULTIES.normal;
+    const curOrig = (typeof BARKEEP_ORIGINS !== "undefined" && BARKEEP_ORIGINS.find(o => o.id === (window._selectedOriginId || "innkeep"))) || { icon: "🍺", name: "Honest Innkeep", perks: "", tradeoff: "" };
+    const selMuts = Array.isArray(window._selectedMutators) ? window._selectedMutators : [];
+    const mutRows = (typeof CAMPAIGN_MUTATORS !== "undefined" ? CAMPAIGN_MUTATORS : []).map(mt => {
+      const on = selMuts.includes(mt.id);
+      const cleanRew = String(mt.reward || "").replace(/\.$/, "");
+      return `
+        <div class="nr-mut-row ${on ? "active" : ""}">
+          <div><b>${mt.icon} ${mt.name}</b><span class="nr-pill ${on ? "on" : "off"}">${on ? "ACTIVE" : "OFF"}</span></div>
+          <div><span class="nr-perk">✓ ${cleanRew}</span> <span class="nr-risk">· ⚠ ${mt.risk}</span></div>
+        </div>`;
+    }).join("");
+    sideCard.innerHTML = `
+      <div class="nr-sec">
+        <div class="nr-head"><b>⚔️ ${d.name} — ${d.subtitle}</b><span style="font-size:10px;color:#ffe58f;font-weight:800;">Start: ${d.startGold}g</span></div>
+        <div class="nr-sub">${d.desc}</div>
+      </div>
+      <div class="nr-sec">
+        <div class="nr-head"><b>${curOrig.icon} Origin: ${curOrig.name}</b></div>
+        <div class="nr-sub"><span class="nr-perk">✓ Perks:</span> ${curOrig.perks}</div>
+        <div class="nr-sub"><span class="nr-risk">⚖️ Trade-off:</span> ${curOrig.tradeoff}</div>
+      </div>
+      <div class="nr-sec">
+        <div class="nr-head"><b>🎲 Optional Mutators (${selMuts.length}/3 Active)</b><span style="font-size:9.5px;color:#cbb696;">Stack any combination</span></div>
+        <div class="nr-mut-grid">${mutRows}</div>
+      </div>`;
   }
 }
 
@@ -17044,11 +17181,15 @@ function buildShareableRunCard() {
 }
 
 function setTitlePanelView(viewName) {
+  const leftPanel = document.getElementById("title-left-panel");
   const mainView = document.getElementById("title-view-main");
   const newView = document.getElementById("new-run-drawer");
+  const sideCard = document.getElementById("new-run-side-card");
   const showNew = viewName === "new-run";
+  if (leftPanel) leftPanel.classList.toggle("new-run-open", showNew);
   if (mainView) mainView.classList.toggle("hidden", showNew);
   if (newView) newView.classList.toggle("hidden", !showNew);
+  if (sideCard) sideCard.classList.toggle("hidden", !showNew);
 }
 
 function renderHUD(force = false) {

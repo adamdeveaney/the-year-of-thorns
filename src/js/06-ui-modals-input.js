@@ -1270,21 +1270,13 @@ function renderTitleScreenUI() {
         </div>`;
     }).join("");
   }
-  const detailBox = document.getElementById("diff-detail-box");
-  if (detailBox) {
-    const d = DIFFICULTIES[selectedDiffId] || DIFFICULTIES.normal;
-    detailBox.innerHTML = `<div style="font-weight:700;color:var(--gold);margin-bottom:2px;">${d.name} — ${d.subtitle}</div><div>${d.desc}</div>`;
-  }
   const origList = document.getElementById("origin-list");
   if (origList && typeof BARKEEP_ORIGINS !== "undefined") {
     if (!window._selectedOriginId) window._selectedOriginId = "innkeep";
     const shortLabels = { innkeep: "Innkeep", quartermaster: "Quartermaster", alchemist: "Alchemist", outrider: "Outrider" };
-    const curOrig = BARKEEP_ORIGINS.find(o => o.id === window._selectedOriginId) || BARKEEP_ORIGINS[0];
-    const noteEl = document.getElementById("origin-perk-note");
-    if (noteEl && curOrig) noteEl.textContent = curOrig.short;
     origList.innerHTML = BARKEEP_ORIGINS.map(o => {
       const sel = window._selectedOriginId === o.id;
-      return `<button type="button" class="btn sm ${sel ? "gold active" : ""}" data-action="select-origin" data-origin="${o.id}" title="${o.desc}" style="padding:3px 5px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${o.icon} ${shortLabels[o.id] || o.name}</button>`;
+      return `<button type="button" class="btn sm ${sel ? "gold active" : ""}" data-action="select-origin" data-origin="${o.id}" style="padding:4px 5px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${o.icon} ${shortLabels[o.id] || o.name}</button>`;
     }).join("");
   }
   const mutList = document.getElementById("mutator-list");
@@ -1293,8 +1285,37 @@ function renderTitleScreenUI() {
     const shortMuts = { vip_rush: "VIPs", shadow_ops: "Shadow", high_stakes: "Stakes" };
     mutList.innerHTML = CAMPAIGN_MUTATORS.map(mt => {
       const on = window._selectedMutators.includes(mt.id);
-      return `<button type="button" class="btn sm ${on ? "society active" : ""}" data-action="toggle-mutator" data-mut="${mt.id}" title="${mt.desc}" style="padding:3px 4px;font-size:9.5px;white-space:nowrap;">${on ? "✓" : mt.icon} ${shortMuts[mt.id] || mt.name}</button>`;
+      return `<button type="button" class="btn sm ${on ? "society active" : ""}" data-action="toggle-mutator" data-mut="${mt.id}" style="padding:4px 4px;font-size:9.5px;white-space:nowrap;">${on ? "✓ " : mt.icon + " "}${shortMuts[mt.id] || mt.name}</button>`;
     }).join("");
+  }
+  const sideCard = document.getElementById("new-run-side-card");
+  if (sideCard) {
+    const d = DIFFICULTIES[selectedDiffId] || DIFFICULTIES.normal;
+    const curOrig = (typeof BARKEEP_ORIGINS !== "undefined" && BARKEEP_ORIGINS.find(o => o.id === (window._selectedOriginId || "innkeep"))) || { icon: "🍺", name: "Honest Innkeep", perks: "", tradeoff: "" };
+    const selMuts = Array.isArray(window._selectedMutators) ? window._selectedMutators : [];
+    const mutRows = (typeof CAMPAIGN_MUTATORS !== "undefined" ? CAMPAIGN_MUTATORS : []).map(mt => {
+      const on = selMuts.includes(mt.id);
+      const cleanRew = String(mt.reward || "").replace(/\.$/, "");
+      return `
+        <div class="nr-mut-row ${on ? "active" : ""}">
+          <div><b>${mt.icon} ${mt.name}</b><span class="nr-pill ${on ? "on" : "off"}">${on ? "ACTIVE" : "OFF"}</span></div>
+          <div><span class="nr-perk">✓ ${cleanRew}</span> <span class="nr-risk">· ⚠ ${mt.risk}</span></div>
+        </div>`;
+    }).join("");
+    sideCard.innerHTML = `
+      <div class="nr-sec">
+        <div class="nr-head"><b>⚔️ ${d.name} — ${d.subtitle}</b><span style="font-size:10px;color:#ffe58f;font-weight:800;">Start: ${d.startGold}g</span></div>
+        <div class="nr-sub">${d.desc}</div>
+      </div>
+      <div class="nr-sec">
+        <div class="nr-head"><b>${curOrig.icon} Origin: ${curOrig.name}</b></div>
+        <div class="nr-sub"><span class="nr-perk">✓ Perks:</span> ${curOrig.perks}</div>
+        <div class="nr-sub"><span class="nr-risk">⚖️ Trade-off:</span> ${curOrig.tradeoff}</div>
+      </div>
+      <div class="nr-sec">
+        <div class="nr-head"><b>🎲 Optional Mutators (${selMuts.length}/3 Active)</b><span style="font-size:9.5px;color:#cbb696;">Stack any combination</span></div>
+        <div class="nr-mut-grid">${mutRows}</div>
+      </div>`;
   }
 }
 
@@ -1317,11 +1338,15 @@ function buildShareableRunCard() {
 }
 
 function setTitlePanelView(viewName) {
+  const leftPanel = document.getElementById("title-left-panel");
   const mainView = document.getElementById("title-view-main");
   const newView = document.getElementById("new-run-drawer");
+  const sideCard = document.getElementById("new-run-side-card");
   const showNew = viewName === "new-run";
+  if (leftPanel) leftPanel.classList.toggle("new-run-open", showNew);
   if (mainView) mainView.classList.toggle("hidden", showNew);
   if (newView) newView.classList.toggle("hidden", !showNew);
+  if (sideCard) sideCard.classList.toggle("hidden", !showNew);
 }
 
 function renderHUD(force = false) {

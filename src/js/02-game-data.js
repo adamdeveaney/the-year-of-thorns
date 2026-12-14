@@ -1652,14 +1652,49 @@ const HERO_EPITHETS = {
    BARKEEP ORIGINS & OPTIONAL REPLAYABILITY MUTATORS (NEW CAMPAIGN SETUP)
    ============================================================================ */
 const BARKEEP_ORIGINS = [
-  { id: "innkeep",       icon: "🍺", name: "Honest Innkeep",       short: "+25g · +3 Hops",            desc: "Classic start: +25g bonus coin & +3 extra Hops stocked in the cellar." },
-  { id: "quartermaster", icon: "📦", name: "Quartermaster",        short: "-15% Pantry · +4 Hops",     desc: "Supply-line savvy: -15% ingredient prices all run & +4 starting Hops (-15g start)." },
-  { id: "alchemist",     icon: "⚗️", name: "Exiled Alchemist",     short: "+3 Intel · +10% Intel Rate",desc: "Sharp ear for secrets: +3 starting Intel & +10% Intel chance on pours (-10g start)." },
-  { id: "outrider",      icon: "⚔️", name: "Retired Outrider",     short: "+5% Ops Odds · +10% XP",    desc: "Field veteran: +5% mission success & +10% Hero XP all campaign (-15g start)." }
+  {
+    id: "innkeep", icon: "🍺", name: "Honest Innkeep", short: "+25g · +3 Hops",
+    perks: "+25g extra starting gold · +3 extra Hops stocked in your cellar on Day 1.",
+    tradeoff: "None — balanced, forgiving classic start.",
+    desc: "Classic start: +25g bonus coin & +3 extra Hops stocked in the cellar."
+  },
+  {
+    id: "quartermaster", icon: "📦", name: "Former Quartermaster", short: "-15% Pantry · +4 Hops",
+    perks: "-15% Pantry ingredient costs all campaign (stacks with Autumn's -20%!) · +4 starting Hops.",
+    tradeoff: "-15g starting gold on Day 1.",
+    desc: "Supply-line savvy: -15% ingredient prices all run & +4 starting Hops (-15g start)."
+  },
+  {
+    id: "alchemist", icon: "⚗️", name: "Exiled Alchemist", short: "+3 Intel · +10% Intel Rate",
+    perks: "+3 starting Whispered Intel · +10% Intel chance on every Good & Perfect pour.",
+    tradeoff: "-10g starting gold on Day 1.",
+    desc: "Sharp ear for secrets: +3 starting Intel & +10% Intel chance on pours (-10g start)."
+  },
+  {
+    id: "outrider", icon: "⚔️", name: "Retired Outrider", short: "+5% Ops Odds · +10% XP",
+    perks: "+5% Mission Success Odds on ALL ops (Daily, Weekly, Recon & Coup) · +10% Hero XP.",
+    tradeoff: "-15g starting gold on Day 1.",
+    desc: "Field veteran: +5% mission success & +10% Hero XP all campaign (-15g start)."
+  }
 ];
 
 const CAMPAIGN_MUTATORS = [
-  { id: "vip_rush",      icon: "⭐", name: "VIP Rush",       desc: "2× VIP Regulars & +15% faster guest waves." },
-  { id: "shadow_ops",    icon: "🕵️", name: "Shadow Ops",     desc: "+25% Mission Gold & +4% Coup, but +1 Susp at Renown II." },
-  { id: "high_stakes",   icon: "🔥", name: "High Stakes",    desc: "+20% Tips, but patron patience drains 15% faster." }
+  {
+    id: "vip_rush", icon: "⭐", name: "VIP Rush",
+    reward: "2× VIP Regular arrival rate & +15% faster guest waves (more tips & VIP gifts).",
+    risk: "Busier shifts before Full Bar Staff is hired.",
+    desc: "2× VIP Regulars & +15% faster guest waves."
+  },
+  {
+    id: "shadow_ops", icon: "🕵️", name: "Shadow Ops",
+    reward: "+25% Mission Gold rewards & +4% Starting Week 12 Coup Probability.",
+    risk: "Immediately gain +1 Suspicion upon reaching Tavern Renown II.",
+    desc: "+25% Mission Gold & +4% Coup, but +1 Susp at Renown II."
+  },
+  {
+    id: "high_stakes", icon: "🔥", name: "High Stakes",
+    reward: "+20% Bonus Tips on every served order.",
+    risk: "Patron patience drains 15% faster during shifts.",
+    desc: "+20% Tips, but patron patience drains 15% faster."
+  }
 ];

@@ -121,9 +121,23 @@ canvas#title-canvas {
   padding: 1px 3px;
   font-size: 9.4px;
 }
+.title-left-panel.new-run-open .title-arch-crest { display: none !important; }
+.title-left-panel.new-run-open { overflow-y: hidden !important; }
 .title-footer-row { font-size: 8.8px !important; padding: 4px 8px !important; margin: 2px 0 0 0 !important; }
 .title-ver-tag { font-size: 8.2px !important; }
 .diff-detail-box { min-height: 34px !important; font-size: 9px !important; padding: 4px 6px !important; }
+.new-run-side-card {
+  position: fixed !important;
+  left: calc(max(8px, calc((100vw - min(100vw, 100dvh * 2.133333)) / 2 + 10px)) + min(252px, 38vw) + 10px) !important;
+  right: max(10px, env(safe-area-inset-right)) !important;
+  bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  max-height: calc(100dvh - 118px) !important;
+  padding: 7px 9px !important;
+  z-index: 16 !important;
+}
+.new-run-side-card .nr-head b { font-size: 10.5px !important; }
+.new-run-side-card .nr-sub { font-size: 9.6px !important; line-height: 1.28 !important; }
+.new-run-side-card .nr-mut-row { padding: 3px 6px !important; font-size: 9.3px !important; line-height: 1.25 !important; }
 
 /* ==================== FULL-BLEED GAME STAGE (ZERO SCROLL!) ==================== */
 .app-shell {
