@@ -305,17 +305,6 @@ function pickUniqueHeroName(gender) {
   return src[Math.floor(Math.random() * src.length)];
 }
 
-function pickUniqueHorseName(extraUsed = null) {
-  const used = new Set(extraUsed || []);
-  if (S) {
-    (S.horses || []).forEach(h => { if (h && h.name) used.add(h.name); });
-    (S.horseMarket || []).forEach(h => { if (h && h.name) used.add(h.name); });
-  }
-  const avail = HORSE_NAMES.filter(n => !used.has(n));
-  const src = avail.length ? avail : HORSE_NAMES;
-  return src[Math.floor(Math.random() * src.length)];
-}
-
 function rollHero(clsId, level = 1, forceVespera = false) {
   const cls = CLASSES.find(c => c.id === clsId) || CLASSES[0];
   const remTraits = TRAITS.filter(t => !cls.traits.includes(t));
@@ -395,6 +384,7 @@ function buildDefaultCampaignState(diffId) {
     bsUnlock1Done: false,
     bsUnlock2A: false,
     bsUnlock2B: false,
+    stablesLv: 0,
     stablesBuilt: false,
     autoStock: true,
     pantry,
@@ -423,9 +413,6 @@ function buildDefaultCampaignState(diffId) {
     bandOffers: [],
     bookedBand: null,
     pendingFallenNotices: [],
-    horses: [],
-    horseMarket: [],
-    breedingPairs: [],
     vesperaDead: false,
     society: {
       active: [],
@@ -640,9 +627,8 @@ function migrateAndNormalizeState(raw) {
   m.missionReports = Array.isArray(raw.missionReports) ? raw.missionReports : [];
   m.pendingChainOps = Array.isArray(raw.pendingChainOps) ? raw.pendingChainOps : [];
   m.bandOffers = Array.isArray(raw.bandOffers) ? raw.bandOffers : [];
-  m.horses = Array.isArray(raw.horses) ? raw.horses : [];
-  m.horseMarket = Array.isArray(raw.horseMarket) ? raw.horseMarket : [];
-  m.breedingPairs = Array.isArray(raw.breedingPairs) ? raw.breedingPairs : [];
+  m.stablesLv = (typeof raw.stablesLv === "number") ? Math.max(0, Math.min(3, raw.stablesLv)) : (raw.stablesBuilt ? 1 : 0);
+  m.stablesBuilt = m.stablesLv >= 1;
   m.patrons = Array.isArray(raw.patrons) ? raw.patrons : [];
   m.logs = Array.isArray(raw.logs) ? raw.logs : [];
   m.eodSummary = Array.isArray(raw.eodSummary) ? raw.eodSummary : [];
@@ -1080,11 +1066,12 @@ function getHeroSynergyBreakdown(hero, msn) {
   const wins = hero.missionsCompleted || 0;
   if (wins >= 6 || hero.lv >= 8) { bonus += 6; notes.push("★ Legend +6%"); }
   else if (wins >= 3 || hero.epithet) { bonus += 3; notes.push("🏅 Veteran +3%"); }
-  // Mounted Bond: Knights & Cavaliers ride stabled warhorses!
-  if ((hero.clsId === "Knight" || hero.clsId === "Cavalier") && S.stablesBuilt && Array.isArray(S.horses) && S.horses.length) {
-    const bestStars = Math.max(...S.horses.map(h => h.stars || 0));
-    if (bestStars >= 4.0) { bonus += 8; notes.push("🐎 4★+ Charger +8%"); }
-    else if (bestStars >= 3.0) { bonus += 5; notes.push("🐎 3★+ Mount +5%"); }
+  // Mounted Bond: Knights & Cavaliers automatically ride swift Courtyard Stables mounts (+5% / +7% / +10% by Stables Stage)!
+  const stLv = S ? (S.stablesLv || (S.stablesBuilt ? 1 : 0)) : 0;
+  if ((hero.clsId === "Knight" || hero.clsId === "Cavalier") && stLv >= 1) {
+    const mBonus = [0, 5, 7, 10][stLv] || 5;
+    bonus += mBonus;
+    notes.push(`🐎 Mounted Bond (Stables Lv.${stLv}) +${mBonus}%`);
   }
   // Squad Camaraderie: shares a Trait with another idle/active comrade at the same station!
   const allCrew = [...(S.guild || []), ...(S.society && S.society.active ? S.society.active : [])];
@@ -1169,11 +1156,10 @@ function checkLegendaryCampusBonus(qDef) {
   if (!S || !qDef || !qDef.campusReq) return false;
   const req = qDef.campusReq;
   if (req.kind === "taproom") return S.taproomLv >= req.min;
-  if (req.kind === "stables") return !!S.stablesBuilt;
+  if (req.kind === "stables") return (S.stablesLv || (S.stablesBuilt ? 1 : 0)) >= (req.min || 1);
   if (req.kind === "blacksmith") return (S.blacksmithLv || 0) >= req.min;
   if (req.kind === "tapTier") return (S.tapTier || 1) >= req.min;
   if (req.kind === "stage") return !!S.stageBuilt;
-  if (req.kind === "horseStars") return (S.horses || []).some(h => h.stars >= req.min);
   if (req.kind === "intel") return (S.intel || 0) >= req.min;
   return false;
 }
@@ -1191,7 +1177,9 @@ function calcLegendaryStageOdds(hero, qDef, stageIdx, usePart4Boost = false) {
   const raw = stg.baseChance + (hero.lv * 2.5) + Math.min(20, matches * 10) - (clashed ? 25 : 0) + (campusMet ? 12 : 0) + bsBonus + boostBonus + diff.msnMod - (stageIdx * 3);
   const chance = Math.max(diff.realLifeRules ? 0 : 15, Math.min(diff.msnCap, Math.round(raw)));
   const riskBase = { low: 5, medium: 12, high: 22, extreme: 32 }[stg.risk] || 15;
-  let casRate = Math.round((clashed ? riskBase * 1.9 : riskBase) * diff.casMult);
+  const stLvL = S ? (S.stablesLv || (S.stablesBuilt ? 1 : 0)) : 0;
+  const stCasMultL = [1.0, 0.85, 0.75, 0.65][stLvL] || 1.0;
+  let casRate = Math.round((clashed ? riskBase * 1.9 : riskBase) * diff.casMult * stCasMultL);
   if (stageIdx === 3 && usePart4Boost) casRate = Math.round(casRate * (diff.realLifeRules ? 0.75 : 0.5));
   if (hasRelic("umbral_signet") && (qDef.traits || []).includes("Stealth")) casRate = Math.round(casRate * 0.5);
   return { chance, matches, clashed, casRate: Math.min(diff.realLifeRules ? 100 : 95, casRate), campusMet };
@@ -1302,6 +1290,7 @@ function dispatchLegendaryStage(heroId, usePart4Boost = false) {
   act.inProgress = true;
   act.heroId = hero.id;
   hero.missionId = msnId;
+  const effDays = getEffectiveMissionDays(stg.days);
   S.activeMissions.push({
     id: msnId,
     kind: "legendary_stage",
@@ -1312,9 +1301,9 @@ function dispatchLegendaryStage(heroId, usePart4Boost = false) {
     region: "Hidden Sector",
     reqTraits: qDef.traits.slice(),
     hazard: qDef.hazard,
-    days: stg.days,
-    totalDays: stg.days,
-    daysLeft: stg.days,
+    days: effDays,
+    totalDays: effDays,
+    daysLeft: effDays,
     heroId: hero.id,
     heroName: hero.name,
     heroCls: hero.clsId,
@@ -1323,7 +1312,7 @@ function dispatchLegendaryStage(heroId, usePart4Boost = false) {
     prepDraught: getDraughtConfig().enabled && hasRelic("eternal_alembic")
   });
   SoundEngine.playSFX("wax_seal");
-  addLog(`✨ Dispatched ${hero.name} on ${qDef.title} (${stg.title}, ${stg.days}d)${doBoost ? " [Tactical Edge Active!]" : ""}.`, "#ffe58f");
+  addLog(`✨ Dispatched ${hero.name} on ${qDef.title} (${stg.title}, ${effDays}d${effDays < stg.days ? " ⚡Relay!" : ""})${doBoost ? " [Tactical Edge Active!]" : ""}.`, "#ffe58f");
   saveActiveRun();
 }
 
@@ -1699,7 +1688,7 @@ function spawnPatron(forceType = null) {
       for (let t = 1; t <= S.taproomLv; t++) {
         let w = 10;
         if (t === 4 && (S.blacksmithLv >= 1 || S.stablesBuilt)) w += 6;
-        if (t === 5 && (S.stageBuilt || S.horses.some(h => h.stars >= 3.0))) w += 8;
+        if (t === 5 && (S.stageBuilt || (S.stablesLv || 0) >= 2)) w += 8;
         if (isWeekendBandActive() && (S.bookedBand === "glassharbor" || S.bookedBand === "silverline") && t >= 4) w += 8;
         for (let i = 0; i < w; i++) weights.push(t);
       }
@@ -1767,7 +1756,7 @@ function checkAllAchievements() {
   if (S.stats && S.stats.totalGoldEarned >= 1000) unlockAchievement("gold_1000");
   if (S.guild && S.guild.length >= 5) unlockAchievement("full_guild");
   if (isWeekendBandActive()) unlockAchievement("band_night");
-  if (S.horses && S.horses.some(h => (h.gen || 1) >= 2 || (Array.isArray(h.gen1) && h.gen1.length > 0))) unlockAchievement("horse_gen2");
+  if ((S.stablesLv || 0) >= 3) unlockAchievement("horse_gen2");
   if (S.taproomLv >= 3) unlockAchievement("sanctum_open");
   if (S.taproomLv >= 5) unlockAchievement("royal_tavern");
   if (S.week >= 6 && (S.peakSuspicion || 0) <= 3) unlockAchievement("ghost_cover");
@@ -2804,6 +2793,12 @@ function getDraughtConfig() {
   return { enabled: true, riskMult: 0.50, riskPct: 50, injuryMercy: true, ingId, ingCount: 1, goldCost: 0 };
 }
 
+function getEffectiveMissionDays(baseDays) {
+  const d = Math.max(1, baseDays || 1);
+  const stLv = S ? (S.stablesLv || (S.stablesBuilt ? 1 : 0)) : 0;
+  return (stLv >= 2 && d > 1) ? Math.max(1, d - 1) : d;
+}
+
 function calcMissionOdds(hero, msn, useBriefing = false, prepOpts = null) {
   if (!hero || !msn) return { chance: 10, matches: 0, clashed: false, casRate: 0 };
   const dCfg = getDraughtConfig();
@@ -2856,7 +2851,9 @@ function calcMissionOdds(hero, msn, useBriefing = false, prepOpts = null) {
   const chance = Math.max(diff.realLifeRules ? 0 : 10, Math.min(diff.msnCap, Math.round(raw)));
   const baseCas = clashed ? (msn.casClash || 0) : (msn.casBase || 0);
   const draughtMult = prepDraught ? dCfg.riskMult : 1.0;
-  const casMult = draughtMult * relicCasMult * sanctumCasMult;
+  const stLvM = S ? (S.stablesLv || (S.stablesBuilt ? 1 : 0)) : 0;
+  const stablesCasMult = [1.0, 0.85, 0.75, 0.65][stLvM] || 1.0;
+  const casMult = draughtMult * relicCasMult * sanctumCasMult * stablesCasMult;
   const casRate = Math.min(100, Math.round(baseCas * diff.casMult * casMult));
   return { chance, matches, clashed, casRate, bondNotes: syn.notes };
 }
@@ -2908,6 +2905,7 @@ function dispatchMission(msnId, heroId, fromSociety = false, prepOpts = null) {
   if (launchSusp > 0) adjustSuspicion(launchSusp, `Launched ${msn.title}`);
   if (S.phase === "gameover") return;
 
+  const effDays = getEffectiveMissionDays(msn.days);
   boardArr.splice(msnIdx, 1);
   const activeEntry = Object.assign({}, msn, {
     heroId: hero.id,
@@ -2915,8 +2913,8 @@ function dispatchMission(msnId, heroId, fromSociety = false, prepOpts = null) {
     heroCls: hero.clsId,
     heroAssetKey: hero.assetKey,
     fromSociety,
-    totalDays: msn.days,
-    daysLeft: msn.days,
+    totalDays: effDays,
+    daysLeft: effDays,
     prepMap: useMap,
     prepDraught: useDraught
   });
@@ -3241,14 +3239,26 @@ function buyUpgrade(upgKey) {
     SoundEngine.playSFX("coin");
     addLog(`Built Live Music Stage! Bards & Weekend Bands unlocked!`, "#ffe58f");
     if (typeof showTutorialPopup === "function") showTutorialPopup("stage_bands");
-  } else if (upgKey === "stables" && !S.stablesBuilt && S.taproomLv >= 2) {
+  } else if (upgKey === "stables_1" && (S.stablesLv || 0) === 0 && S.taproomLv >= 2) {
     const cost = getUpgradePrice(400);
     if (S.gold < cost) return;
-    S.gold -= cost; S.stablesBuilt = true;
-    refreshHorseMarket();
+    S.gold -= cost; S.stablesLv = 1; S.stablesBuilt = true;
     SoundEngine.playSFX("horse");
-    addLog(`Built 6-Stall Courtyard Warhorse Stables! Knights, Cavaliers & Breeding unlocked!`, "#72e698");
+    addLog(`Built Courtyard Stables Stage 1 (-15% Mission Casualty Risk, +5% Mounted Bond & Knights/Cavaliers unlocked)!`, "#72e698");
     if (typeof showTutorialPopup === "function") showTutorialPopup("stables_breeding");
+  } else if (upgKey === "stables_2" && (S.stablesLv || 0) === 1 && S.taproomLv >= 3) {
+    const cost = getUpgradePrice(950);
+    if (S.gold < cost) return;
+    S.gold -= cost; S.stablesLv = 2; S.stablesBuilt = true;
+    SoundEngine.playSFX("horse");
+    addLog(`Built Relay Post Stables Stage 2 (-1 Day on multi-day Missions, -25% Casualty Risk & +7% Mounted Bond)!`, "#ffe58f");
+  } else if (upgKey === "stables_3" && (S.stablesLv || 0) === 2 && S.taproomLv >= 5) {
+    const cost = getUpgradePrice(diff.realLifeRules ? 2400 : 1800);
+    if (S.gold < cost) return;
+    S.gold -= cost; S.stablesLv = 3; S.stablesBuilt = true;
+    SoundEngine.playSFX("horse");
+    addLog(`Built Royal Post-House Stage 3 (-35% Casualty Risk, -1 Day Travel, 2× Injury Recovery & +10% Mounted Bond)!`, "#ffe58f");
+    if (typeof checkAllAchievements === "function") checkAllAchievements();
   } else if (upgKey === "bs_1" && S.blacksmithLv === 0) {
     const cost = getUpgradePrice(320);
     if (S.gold < cost) return;
@@ -3314,142 +3324,6 @@ function bookWeekendBand(bandId) {
   SoundEngine.playSFX("coin");
   addLog(`Booked ${band.name} (${fee}g) for Thursday, Friday & Saturday!`, "#ffe58f");
   saveActiveRun();
-}
-
-function getHorseVal(stars) {
-  const clamped = Math.max(0, Math.min(5, Math.round(stars * 2) / 2));
-  return HORSE_TIERS.find(t => t.stars === clamped) || HORSE_TIERS[0];
-}
-function makeMarketHorse(maxStars, gender, extraUsed = null) {
-  const steps = Math.round(maxStars * 2);
-  const stars = Math.floor(Math.random() * (steps + 1)) * 0.5;
-  const val = getHorseVal(stars);
-  const name = pickUniqueHorseName(extraUsed);
-  if (extraUsed) extraUsed.add(name);
-  return {
-    id: nextUid("hrs"),
-    name,
-    gender, stars, gen: 1, buyPrice: val.buy, sellPrice: val.sell,
-    breeding: false, gen1: [], gen2: [], gen3: []
-  };
-}
-function refreshHorseMarket() {
-  if (!S || !S.stablesBuilt) return;
-  const capStars = S.taproomLv >= 3 ? 3.0 : 2.0;
-  const batchUsed = new Set();
-  S.horseMarket = [
-    makeMarketHorse(capStars, "M", batchUsed), makeMarketHorse(capStars, "M", batchUsed),
-    makeMarketHorse(capStars, "F", batchUsed), makeMarketHorse(capStars, "F", batchUsed)
-  ];
-}
-function buyMarketHorse(hId) {
-  if (!S || !S.stablesBuilt) return;
-  if (S.horses.length + S.breedingPairs.length >= 6) { addLog("All 6 Stable stalls are occupied or reserved!", "#ff9494"); return; }
-  const idx = S.horseMarket.findIndex(h => h.id === hId);
-  if (idx < 0) return;
-  const h = S.horseMarket[idx];
-  if (S.gold < h.buyPrice) { addLog(`Need ${h.buyPrice}g to buy ${h.name}.`, "#ff9494"); return; }
-  S.gold -= h.buyPrice;
-  S.horseMarket.splice(idx, 1);
-  S.horses.push(h);
-  SoundEngine.playSFX("horse");
-  addLog(`Purchased ${h.stars.toFixed(1)}★ ${h.gender === "M" ? "Stallion" : "Mare"} ${h.name} (${h.buyPrice}g).`, "#72e698");
-  saveActiveRun();
-}
-function sellHorse(hId) {
-  if (!S) return;
-  const idx = S.horses.findIndex(h => h.id === hId);
-  if (idx < 0) return;
-  const h = S.horses[idx];
-  if (h.breeding) { addLog(`${h.name} is locked during breeding.`, "#ff9494"); return; }
-  S.horses.splice(idx, 1);
-  S.gold += h.sellPrice;
-  SoundEngine.playSFX("coin");
-  addLog(`Sold ${h.stars.toFixed(1)}★ ${h.name} for ${h.sellPrice}g.`, "#ffe58f");
-  saveActiveRun();
-}
-function getAllAncestors3Gen(h) {
-  return new Set([...(h.gen1 || []), ...(h.gen2 || []), ...(h.gen3 || [])]);
-}
-function canBreedHorses(h1, h2) {
-  if (!h1 || !h2 || h1.id === h2.id) return { ok: false, reason: "Select two horses." };
-  if (h1.gender === h2.gender) return { ok: false, reason: "Requires 1 Stallion (♂) and 1 Mare (♀)." };
-  if (h1.breeding || h2.breeding) return { ok: false, reason: "Already breeding." };
-  if (S.breedingPairs.length >= 2) return { ok: false, reason: "Max 2 simultaneous breeding pairs." };
-  if (S.horses.length + S.breedingPairs.length >= 6) return { ok: false, reason: "Requires 1 open stall reserved for the foal." };
-  const a1 = getAllAncestors3Gen(h1), a2 = getAllAncestors3Gen(h2);
-  if (a1.has(h2.id) || a2.has(h1.id)) return { ok: false, reason: "Blocked: Direct 3-generation ancestor!" };
-  for (const anc of a1) if (a2.has(anc)) return { ok: false, reason: "Blocked: Shared ancestor within 3 generations!" };
-  return { ok: true, reason: "Unrelated bloodlines ready." };
-}
-function startHorseBreeding(idA, idB) {
-  if (!S || !S.stablesBuilt) return;
-  const hA = S.horses.find(h => h.id === idA), hB = S.horses.find(h => h.id === idB);
-  const chk = canBreedHorses(hA, hB);
-  if (!chk.ok) { addLog(chk.reason, "#ff9494"); return; }
-  const sire = hA.gender === "M" ? hA : hB, dam = hA.gender === "F" ? hA : hB;
-  sire.breeding = true; dam.breeding = true;
-  S.breedingPairs.push({ id: nextUid("pair"), sireId: sire.id, damId: dam.id, daysLeft: 3 });
-  SoundEngine.playSFX("horse");
-  addLog(`Started 3-day breeding: ${sire.name} (${sire.stars.toFixed(1)}★) × ${dam.name} (${dam.stars.toFixed(1)}★).`, "#72e698");
-  saveActiveRun();
-}
-function resolveHorseBreeding(summaryLines) {
-  if (!S || !S.stablesBuilt) return;
-  const stablehands = S.guild.filter(h => !h.missionId && h.injuredDays === 0 && h.station === "stables");
-  let pairHandIdx = 0;
-
-  for (let i = S.breedingPairs.length - 1; i >= 0; i--) {
-    const bp = S.breedingPairs[i];
-    bp.daysLeft -= 1;
-    if (bp.daysLeft > 0) continue;
-
-    S.breedingPairs.splice(i, 1);
-    const sire = S.horses.find(h => h.id === bp.sireId), dam = S.horses.find(h => h.id === bp.damId);
-    if (sire) sire.breeding = false;
-    if (dam) dam.breeding = false;
-    if (!sire || !dam) continue;
-
-    const hand = stablehands[pairHandIdx++] || null;
-    const survAligned = hand && hand.traits.includes("Survival");
-    let weights = [15, 25, 30, 20, 10];
-    if (survAligned) weights = [5, 15, 35, 28, 17];
-    else if (hand)   weights = [10, 20, 32, 25, 13];
-
-    const avg = Math.round(((sire.stars + dam.stars) / 2) * 2) / 2;
-    if (!getDiff().realLifeRules && hand && avg <= 1.5) {
-      weights = [Math.max(2, weights[0] - 5), Math.max(5, weights[1] - 5), weights[2], weights[3] + 6, weights[4] + 4];
-    }
-
-    const r = Math.random() * 100;
-    const mods = [-1.0, -0.5, 0.0, 0.5, 1.0];
-    let acc = 0, delta = 0;
-    for (let k = 0; k < 5; k++) { acc += weights[k]; if (r < acc) { delta = mods[k]; break; } }
-
-    const foalStars = Math.max(0.0, Math.min(5.0, avg + delta));
-    const foalGen = Math.max(sire.gen || 1, dam.gen || 1) + 1;
-    const val = getHorseVal(foalStars);
-    const foal = {
-      id: nextUid("foal"),
-      name: pickUniqueHorseName(),
-      gender: Math.random() < 0.5 ? "M" : "F",
-      stars: foalStars, gen: foalGen, buyPrice: val.buy, sellPrice: val.sell, breeding: false,
-      gen1: [sire.id, dam.id],
-      gen2: [...(sire.gen1 || []), ...(dam.gen1 || [])],
-      gen3: [...(sire.gen2 || []), ...(dam.gen2 || [])]
-    };
-
-    if (S.horses.length < 6) {
-      S.horses.push(foal);
-      const msg = `🐎 Foal Born! ${foal.name} (Gen ${foal.gen} · ${foal.stars.toFixed(1)}★ ${foal.gender === "M" ? "♂" : "♀"}, Resale: ${foal.sellPrice}g).`;
-      summaryLines.push(msg); addLog(msg, "#ffe58f");
-    } else {
-      S.gold += foal.sellPrice;
-      const msg = `🐎 Foal Born (Gen ${foal.gen} · ${foal.stars.toFixed(1)}★) — Stables full, sold for +${foal.sellPrice}g!`;
-      summaryLines.push(msg); addLog(msg, "#ffe58f");
-    }
-    if (typeof checkAllAchievements === "function") checkAllAchievements();
-  }
 }
 
 /* ============================================================================
@@ -3602,9 +3476,10 @@ function endShiftAt8PM() {
     let coverAlignedCount = 0;
     const unlockedIngs = INGREDIENTS.filter(g => g.reqTapLv <= S.taproomLv);
 
+    const healRate = (S.stablesLv || 0) >= 3 ? 2 : 1;
     S.guild.forEach(h => {
       if (h.missionId) return;
-      if (h.injuredDays > 0) { h.injuredDays -= 1; return; }
+      if (h.injuredDays > 0) { h.injuredDays = Math.max(0, h.injuredDays - healRate); return; }
       const choirMult = (isWeekendBandActive() && S.bookedBand === "cobalt_choir") ? 1.25 : 1.0;
       grantHeroXP(h, Math.round(18 * choirMult));
       const st = h.station || "floor";
@@ -3637,18 +3512,13 @@ function endShiftAt8PM() {
       }
     });
 
-    S.society.active.forEach(h => { if (!h.missionId && h.injuredDays > 0) h.injuredDays -= 1; });
+    S.society.active.forEach(h => { if (!h.missionId && h.injuredDays > 0) h.injuredDays = Math.max(0, h.injuredDays - healRate); });
 
     const nonActGold = S.society.nonActive.length * diff.nonActiveGold;
-    let boardingGold = 0;
-    if (S.stablesBuilt && diff.boardingPerStar > 0) {
-      const spurBonus = hasRelic("astral_spurs") ? 1.0 : 0;
-      S.horses.forEach(hr => { boardingGold += Math.max(2, Math.round((hr.stars + spurBonus) * diff.boardingPerStar)); });
-    }
-    const totalPassive = campusGold + nonActGold + boardingGold;
+    const totalPassive = campusGold + nonActGold;
     if (totalPassive > 0) {
       S.gold += totalPassive;
-      lines.push(`🏰 Campus & Passive Income: +${campusGold}g stations${nonActGold ? `, +${nonActGold}g Non-Active Society` : ""}${boardingGold ? `, +${boardingGold}g Stables boarding` : ""}.`);
+      lines.push(`🏰 Campus & Passive Income: +${campusGold}g stations${nonActGold ? `, +${nonActGold}g Non-Active Society` : ""}.`);
     }
 
     // Idle Campus Cover: Easy (1+ hero, 100%), Normal (2+ heroes 100%, or 1 at 40%), Hard (2+ heroes at 50%), Real Life (disabled — must run active Cover/Counter-Ops!)
@@ -3669,7 +3539,6 @@ function endShiftAt8PM() {
 
     resolveCompletedMissions(lines);
     if (S.phase === "gameover") return;
-    resolveHorseBreeding(lines);
 
     if (S.dayIdx === 6 && S.week >= 10 && S.week <= 11 && !diff.realLifeRules) {
       const weeksLeft = 11 - S.week;
@@ -3868,9 +3737,8 @@ function enterEndlessMode() {
   generateDailyBoard();
   generateWeeklyBoard();
   if (S.stageBuilt) refreshBandOffers();
-  if (S.stablesBuilt) refreshHorseMarket();
   hasLiveCampaign = true;
-  addLog(`👑 LIBERATED ENDLESS MODE BEGINS (Week ${S.week})! The Regime is gone (0 Suspicion forever). Keep pouring ales, hosting bands, breeding 5★ horses, and hunting remaining Legendary Relics!`, "#ffe58f");
+  addLog(`👑 LIBERATED ENDLESS MODE BEGINS (Week ${S.week})! The Regime is gone (0 Suspicion forever). Keep pouring ales, hosting bands, upgrading your estate, and hunting remaining Legendary Relics!`, "#ffe58f");
   SoundEngine.playSFX("victory");
   saveActiveRun();
   saveMorningCheckpoint();
@@ -3921,7 +3789,6 @@ function advanceToNextMorning() {
       refreshSundayRecruits();
       generateWeeklyBoard();
       if (S.stageBuilt) refreshBandOffers();
-      if (S.stablesBuilt) refreshHorseMarket();
       if (hasRenovation("hang_herb_bundles")) {
         S.pantry.hops = (S.pantry.hops || 0) + 1;
         addLog("🌿 Hanging Hop Bundles dried +1 Free Hops for the pantry!", "#72e698");
@@ -4064,7 +3931,7 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
   let recon30 = false, recon40 = false;
   const guild = [rollHero("Assassin", 1, true)];
   const socActive = [];
-  let horses = [];
+  let stablesLv = 0;
   let relicSpawned = false, relicWon = false, vesperaRelic = false, strangerBonus = 0;
   let hasWardens = false, hasAegis = false, hasBow = false, hasCodex = false, aegisUsed = false;
 
@@ -4106,10 +3973,12 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
     if (tapTier === 1 && tapLv >= 2) tryBuy(220, () => { tapTier = 2; });
     if (!stage && wk >= 2) tryBuy(240, () => { stage = true; });
     if (bsLv === 0 && wk >= 2) tryBuy(320, () => { bsLv = 1; });
-    if (!stables && tapLv >= 2) tryBuy(400, () => { stables = true; horses = [1.0, 1.0]; });
+    if (stablesLv === 0 && tapLv >= 2) tryBuy(400, () => { stablesLv = 1; stables = true; });
     if (tapTier === 2 && tapLv >= 3) tryBuy(750, () => { tapTier = 3; });
     if (bsLv === 1 && tapLv >= 3) tryBuy(950, () => { bsLv = 2; });
+    if (stablesLv === 1 && tapLv >= 3) tryBuy(950, () => { stablesLv = 2; });
     if (bsLv === 2 && tapLv >= 5) tryBuy(rl ? 2400 : 1800, () => { bsLv = 3; });
+    if (stablesLv === 2 && tapLv >= 5) tryBuy(rl ? 2400 : 1800, () => { stablesLv = 3; });
     if (!barStaff && tapTier >= 3 && tapLv >= 4) tryBuy(3000, () => { barStaff = true; });
     // Also invest in Courtyard Exterior & Upstairs Sanctum renovations like a real player!
     if (tapLv >= 2 && typeof COURTYARD_RENOVATIONS !== "undefined") {
@@ -4119,16 +3988,6 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
     if (tapLv >= 3 && typeof SANCTUM_RENOVATIONS !== "undefined") {
       const nextSan = SANCTUM_RENOVATIONS.find(r => !simSanctum.includes(r.id) && simSanctum.length >= (r.reqPieces || 0));
       if (nextSan) tryBuy(nextSan.cost, () => simSanctum.push(nextSan.id));
-    }
-
-    if (stables && horses.length >= 2) {
-      for (let br = 0; br < 2; br++) {
-        const avg = (horses[0] + horses[1]) / 2;
-        const foal = Math.min(5.0, avg + (Math.random() < (Math.random() < skillRate ? 0.42 : 0.25) ? 0.5 : 0));
-        horses.push(foal);
-        horses.sort((a, b) => b - a);
-        if (horses.length > 6) { const sold = horses.pop(); gold += getHorseVal(sold).sell; }
-      }
     }
 
     // Strict max 1 relic per 12-week campaign & <=20% cumulative discovery chance (Wk 5-10)
@@ -4201,7 +4060,6 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       if (wk === 10 && d === 3) wk10NightGold = dayNet;
       gold += dayNet;
       gold += Math.round(guild.length * 12 * diff.payoutMult) + ((!rl && tapLv >= 2) ? diff.stipendGold : 0);
-      if (stables && !rl) gold += horses.reduce((s, h) => s + Math.max(2, Math.round(h * diff.boardingPerStar)), 0);
       if (stage && d >= 4) gold -= Math.round(30 * diff.costMult / 3);
 
       if (wk >= 2 && Math.random() < 0.28 * skillRate) {
@@ -4292,7 +4150,8 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       if (ok) prob = Math.min(maxCap, prob + winGain);
       else {
         prob = Math.max(0, prob - lossPen);
-        const cas = Math.min(100, (clashed ? finCfg.casClash : finCfg.casBase) * diff.casMult);
+        const stCasM = [1.0, 0.85, 0.75, 0.65][stablesLv] || 1.0;
+        const cas = Math.min(100, (clashed ? finCfg.casClash : finCfg.casBase) * diff.casMult * stCasM);
         if (Math.random() * 100 < cas && (diffId !== "easy" || Math.random() >= 0.5)) {
           if (hasAegis && !aegisUsed) aegisUsed = true;
           else {

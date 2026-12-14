@@ -142,7 +142,6 @@
     <button class="btn gold sm" data-action="open-modal" data-modal="modal-upgrade"><span class="px-ico" data-px="hammer"></span>Upgrades</button>
     <button class="btn sm" data-action="open-modal" data-modal="modal-map" id="mob-more-map"><span class="px-ico" data-px="map"></span>Kingdom Map</button>
     <button class="btn society sm" data-action="open-society" id="mob-more-soc"><span class="px-ico" data-px="rose"></span>Society</button>
-    <button class="btn sm" data-action="open-modal" data-modal="modal-stables" id="mob-more-stables"><span class="px-ico" data-px="horse"></span>Stables</button>
     <button class="btn sm" data-action="toggle-mobile-deck"><span class="px-ico" data-px="ledger"></span>Ledger Deck</button>
     <button class="btn sm" data-action="toggle-pause">⏸ Pause / Play</button>
     <button class="btn sm" data-action="toggle-audio">🔊 Audio</button>
@@ -158,7 +157,6 @@
         <button class="btn active" id="tab-room-taproom" data-action="switch-room" data-room="taproom"><span class="px-ico" data-px="mug"></span>Taproom (I)</button>
         <button class="btn" id="tab-room-courtyard" data-action="switch-room" data-room="courtyard"><span class="px-ico" data-px="pine"></span>Courtyard</button>
         <button class="btn society" id="tab-room-sanctum" data-action="switch-room" data-room="sanctum" style="display:none;"><span class="px-ico" data-px="rose"></span>Upstairs Sanctum</button>
-        <button class="btn" id="btn-stables-quick" data-action="open-modal" data-modal="modal-stables" style="display:none;"><span class="px-ico" data-px="horse"></span>Stables (<span id="hud-horse-cnt">0/6</span>)</button>
         <span id="stage-band-badge" style="font-size:11px;color:var(--gold);margin-left:4px;"></span>
       </div>
     </div>
@@ -273,17 +271,6 @@
     </h2>
     <div id="band-booking-status" style="font-size:12.5px;margin-bottom:10px;text-align:center;"></div>
     <div id="band-offers-grid" class="menu-grid"></div>
-  </div>
-</div>
-
-<!-- 3. 6-SLOT WARHORSE STABLES & 3-GEN BREEDING -->
-<div class="modal-backdrop" id="modal-stables">
-  <div class="modal skin-oak">
-    <h2>
-      <span>🐎 Courtyard Warhorse Stables (6 Stalls • 3-Gen Lineage)</span>
-      <button class="btn" data-action="close-modals">✕ Close</button>
-    </h2>
-    <div id="stables-modal-body"></div>
   </div>
 </div>
 

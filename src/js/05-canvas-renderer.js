@@ -1554,68 +1554,6 @@ function drawCourtyardScene(ctx, dt = 0.016) {
     });
   }
 
-  // Owned Warhorses in sunlit courtyard grass paddock (Max 2 displayed outside: active breeding pair, else top 2 highest-star!)
-  const hSheet = LOADED_ASSETS.Horses;
-  const hSlots = cy.horseSlots || DEFAULT_MAP_COORDS.courtyard.horseSlots;
-  let displayHorses = [];
-  const activePair = (S.breedingPairs && S.breedingPairs.length > 0) ? S.breedingPairs[0] : null;
-  if (activePair) {
-    const sire = S.horses.find(h => h.id === activePair.sireId);
-    const dam  = S.horses.find(h => h.id === activePair.damId);
-    if (sire) displayHorses.push(sire);
-    if (dam)  displayHorses.push(dam);
-  }
-  if (!displayHorses.length) {
-    displayHorses = [...S.horses]
-      .sort((a, b) => (b.stars - a.stars) || ((b.gen || 1) - (a.gen || 1)))
-      .slice(0, 2);
-  } else if (displayHorses.length < 2) {
-    const extra = [...S.horses]
-      .filter(h => !displayHorses.some(d => d.id === h.id))
-      .sort((a, b) => b.stars - a.stars)[0];
-    if (extra) displayHorses.push(extra);
-  }
-  displayHorses.slice(0, 2).forEach((h, i) => {
-    const sl = hSlots[i] || { x: 658 + i * 128, y: 342 - i * 10, clock: i === 0 ? 4 : 8 };
-    const isBreed = !!(activePair && (h.id === activePair.sireId || h.id === activePair.damId));
-    queue.push({
-      footY: sl.y,
-      draw: () => {
-        if (hSheet) {
-          const sw = (hSheet.width || hSheet.naturalWidth) / 4;
-          const sh = (hSheet.height || hSheet.naturalHeight) / 4;
-          const row = h.stars >= 4.0 ? 2 : 0; // Golden-barded white warhorse for 4.0★+!
-          const col = Math.floor((now * 2.2 + i) % 2);
-          ctx.save();
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
-          ctx.translate(Math.round(sl.x), Math.round(sl.y));
-          if (sl.clock >= 7 && sl.clock <= 11) ctx.scale(-1, 1);
-          ctx.fillStyle = "rgba(0,0,0,0.42)";
-          ctx.beginPath(); ctx.ellipse(0, -3, 33, 9, 0, 0, Math.PI * 2); ctx.fill();
-          // 1.53x upscaled majestic warhorse (104x104) grounded squarely on courtyard grass!
-          ctx.drawImage(hSheet, col * sw + 2, row * sh + 2, sw - 4, sh - 4, -52, -98, 104, 104);
-          ctx.restore();
-        }
-        const tag = `${isBreed ? "💕 " : ""}${h.name} ${h.stars.toFixed(1)}★`;
-        ctx.save();
-        ctx.font = "bold 10.5px Bitter, Georgia, serif";
-        const tw = Math.ceil(ctx.measureText(tag).width) + 12;
-        ctx.fillStyle = "rgba(18, 10, 5, 0.80)";
-        ctx.strokeStyle = h.stars >= 4.0 ? "#f3c852" : "rgba(212, 166, 68, 0.55)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(Math.round(sl.x - tw / 2), Math.round(sl.y + 3), tw, 15, 4);
-        else ctx.rect(Math.round(sl.x - tw / 2), Math.round(sl.y + 3), tw, 15);
-        ctx.fill(); ctx.stroke();
-        ctx.textAlign = "center";
-        ctx.fillStyle = h.stars >= 4.0 ? "#ffe58f" : "#f4eadc";
-        ctx.fillText(tag, sl.x, sl.y + 13.5);
-        ctx.restore();
-      }
-    });
-  });
-
   // Outdoor Campus Operatives: Herb Garden (HERB_1..3), Blacksmith Forge (FORGE_1), Stables (STABLE_1..2)
   let gardenIdx = 0, stableIdx = 0;
   S.guild.forEach((h, idx) => {
@@ -1694,7 +1632,8 @@ function drawCourtyardScene(ctx, dt = 0.016) {
   // Ornate carved-oak & gilded-brass Courtyard status plaque (shifted cleanly below HUD on Mobile!)
   const sObj = (typeof SEASONS !== "undefined" ? SEASONS.find(x => x.id === seasonId) : null) || { icon: "☀️", name: "Summer" };
   const tObj = (typeof TIMES_OF_DAY !== "undefined" ? TIMES_OF_DAY.find(x => x.id === todId) : null) || { icon: "🌤️", name: "Morning" };
-  const plaqueTxt = `${sObj.name} · ${tObj.name}   ✦   Forge: ${S.blacksmithLv > 0 ? `Lv.${S.blacksmithLv}` : "Unbuilt"}   ✦   Stables: ${S.stablesBuilt ? `${S.horses.length}/6` : "Unbuilt"}`;
+  const stLv = S.stablesLv || (S.stablesBuilt ? 1 : 0);
+  const plaqueTxt = `${sObj.name} · ${tObj.name}   ✦   Forge: ${S.blacksmithLv > 0 ? `Lv.${S.blacksmithLv}` : "Unbuilt"}   ✦   Stables: ${stLv > 0 ? `Lv.${stLv}` : "Unbuilt"}`;
   const isMobLayout = !!(typeof document !== "undefined" && ((document.documentElement && document.documentElement.classList.contains("mobile-edition")) || (document.body && document.body.classList.contains("mobile-edition"))));
   const px = isMobLayout ? 18 : 10;
   const py = isMobLayout ? 56 : 10;
@@ -2467,7 +2406,7 @@ function ensureTutorialDemoAssets(tutId) {
     suspicion_patrols:["Taproom_Level_2", "Level_1-2_Bar", "Level_1-2_Chairs", "Props_Taps_Memorials", "Regime_Soldier_Male", bk, "Items_UI"],
     stage_bands:      ["Taproom_Level_3", "Level_1-3_Stage", "Band_caitlin", "Stage_Band"],
     forge_blacksmith: ["Courtyard_BS1-S0", "Courtyard_BS2-S0", "Courtyard_BS3-S0", "Smith_Male", "Fighter_Female"],
-    stables_breeding: ["Courtyard_BS1-S1", "Horses", "Cavalier_Female", "Knight_Male"],
+    stables_breeding: ["Courtyard_BS1-S1", "Cavalier_Female", "Knight_Male"],
     secret_society:   ["Secret_Society_Room", "Secret_Society_Room_Upgraded", "Sanctum_Table", "Sanctum_Table_Upgraded", "Sanctum_ChairBacks", "Kingdom_Map", "Vespera_Botanist", "Knight_Male", "Assassin_Female", "Professor_Male", "Bard_Female"],
     recon_finale:     ["Kingdom_Map", "Secret_Society_Room", "Items_UI"],
     legendary_quests: ["Secret_Society_Room", "Relics_And_Secrets", "Knight_Male", "Alchemist_Female", "Assassin_Male", "Items_UI"]
@@ -3171,23 +3110,18 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   }
 
   if (tutId === "stables_breeding") {
-    // 11. Courtyard Warhorse Stables + 2 Upscaled Horses on Sunlit Grass + Gen 1->3 Breeding
+    // 11. Tiered Courtyard Stables (Stage 1 -> Stage 2 -> Stage 3) Passive Bonuses!
+    const sTier = Math.floor(cyc / 2.0) % 3;
     drawDemoCrop(ctx, "Courtyard_BS1-S1", 430, 140, 480, 270);
-    const hImg = LOADED_ASSETS.Horses;
-    if (hImg) {
-      const hw = (hImg.width || hImg.naturalWidth) / 4;
-      const hh = (hImg.height || hImg.naturalHeight) / 4;
-      const hf = Math.floor(safeT * 5) % 4;
-      const trotX = 115 + ((cyc / 6.0) * 195);
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(hImg, hf * hw + 1, 2 * hh + 1, hw - 2, hh - 2, Math.round(trotX - 48), 144, 96, 96);
-      ctx.drawImage(hImg, ((hf + 2) % 4) * hw + 1, 1 * hh + 1, hw - 2, hh - 2, 326, 134, 92, 92);
-    }
-    drawCharacterSprite(ctx, "Cavalier_Female", 92, 184, 3, "idle", 1, 1.04, false);
-    drawDemoUiButton(ctx, "oak", 12, 12, 126, 28, "🐴 Stables (2/6)", true, 10);
-    drawDemoPill(ctx, 308, 26, "BREED GEN 1 → GEN 2 → GEN 3 WARHORSES", "rgba(34,20,10,0.95)", "#f3c852", "#ffe8a3", 9.6);
-    drawDemoPill(ctx, 240, 246, "Top 2 / Breeding Pair Graze Outside · Unlocks Knights & Cavaliers!", "rgba(16,48,62,0.95)", "#6bd4ff", "#dff6ff", 9.4);
+    drawCharacterSprite(ctx, "Cavalier_Female", 156, 204, 3, "idle", 1, 1.04, true);
+    drawCharacterSprite(ctx, "Knight_Male", 312, 206, 9, "idle", 2, 1.04, false);
+    const sLabels = [
+      "🐎 Stage 1 Stables: -15% Casualty Risk & +5% Mounted Bond",
+      "⚡ Stage 2 Relay Post: -1 Day Mission Travel & -25% Risk!",
+      "👑 Stage 3 Royal Post-House: -35% Risk & 2× Injury Recovery!"
+    ];
+    drawDemoPill(ctx, 240, 26, sLabels[sTier], "rgba(34,20,10,0.96)", "#f3c852", "#ffe8a3", 9.4);
+    drawDemoPill(ctx, 240, 246, "Global Passive Wing · Unlocks Knights, Cavaliers & Stables Station!", "rgba(16,48,62,0.95)", "#6bd4ff", "#dff6ff", 9.2);
     ctx.restore();
     return;
   }

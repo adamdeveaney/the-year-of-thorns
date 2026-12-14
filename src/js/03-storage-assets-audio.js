@@ -444,7 +444,6 @@ function preloadCampaignAssets(st) {
     if (st.bookedBand) ensureAssetLoaded(`Band_${st.bookedBand}`);
     else ensureAssetLoaded("Stage_Band");
   }
-  if (st.stablesBuilt) ensureAssetLoaded("Horses");
   if (st.barStaffHired) {
     const sf = lv >= 5 ? "_Lv5" : (lv <= 2 ? "_Lv1" : "");
     ensureAssetLoaded(`Barmaid_1${sf}`);

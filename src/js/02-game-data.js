@@ -7,28 +7,28 @@ const DIFFICULTIES = {
     id: "easy", name: "Easy", subtitle: "Quiet Trade Road", startGold: 180, payoutMult: 1.35, costMult: 0.75,
     ingCosts: [5, 8, 11, 14, 18], fairTolUp: 0.16, patienceMult: 1.25,
     msnMod: 14, msnCap: 99, casMult: 0.30, hirePerLv: 24, pourNarrow: 1.0,
-    stipendGold: 20, nonActiveGold: 10, boardingPerStar: 3, realLifeRules: false,
+    stipendGold: 20, nonActiveGold: 10, realLifeRules: false,
     desc: "180g start, +35% payouts, -25% build costs, +14% mission odds, 0.3x casualty risk (relaxed 12-week campaign)."
   },
   normal: {
     id: "normal", name: "Normal", subtitle: "Under the Red Banner", startGold: 100, payoutMult: 1.10, costMult: 0.90,
     ingCosts: [7, 11, 15, 20, 25], fairTolUp: 0.10, patienceMult: 1.08,
     msnMod: 5, msnCap: 97, casMult: 0.65, hirePerLv: 30, pourNarrow: 1.0,
-    stipendGold: 18, nonActiveGold: 10, boardingPerStar: 2.5, realLifeRules: false,
+    stipendGold: 18, nonActiveGold: 10, realLifeRules: false,
     desc: "100g start, +10% payouts, -10% build costs, +5% mission odds, lightened casualties (crisp ~1-hour campaign)."
   },
   hard: {
     id: "hard", name: "Hard", subtitle: "The Iron Tithe", startGold: 55, payoutMult: 0.90, costMult: 1.15,
     ingCosts: [9, 14, 20, 26, 32], fairTolUp: 0.00, patienceMult: 0.88,
     msnMod: -4, msnCap: 94, casMult: 1.10, hirePerLv: 40, pourNarrow: 0.88,
-    stipendGold: 15, nonActiveGold: 8, boardingPerStar: 2, realLifeRules: false,
+    stipendGold: 15, nonActiveGold: 8, realLifeRules: false,
     desc: "55g start, -10% payouts, +15% build costs, -4% mission odds, 1.1x fatal casualties. Clearing Hard unlocks Real Life."
   },
   reallife: {
     id: "reallife", name: "Real Life", subtitle: "Varek's Reign", startGold: 25, payoutMult: 0.75, costMult: 1.35,
     ingCosts: [11, 16, 23, 30, 38], fairTolUp: 0.00, patienceMult: 0.78,
     msnMod: -10, msnCap: 95, casMult: 1.40, hirePerLv: 48, pourNarrow: 0.68,
-    stipendGold: 0, nonActiveGold: 6, boardingPerStar: 0, realLifeRules: true,
+    stipendGold: 0, nonActiveGold: 6, realLifeRules: true,
     desc: "Brutal Pure RNG (No Caveats): 25g start, -25% payouts, +35% costs, 0% mission floor, 100% fatal casualties, random Regime crackdowns, no safety floors or stipends."
   }
 };
@@ -611,20 +611,6 @@ const BANDS = [
   { id: "cobalt_choir", name: "The Cobalt Choir",            fee: 50, tag: "Secret Anthem", secret: true, desc: "SECRET ENCORE: +25% Guild XP daily Thu–Sat, +15% Intel drops & clears -1 Suspicion Saturday night!" }
 ];
 
-const HORSE_TIERS = [
-  { stars: 0.0, title: "Swaybacked Nag",          buy: 25,   sell: 20 },
-  { stars: 0.5, title: "Scrawny Packhorse",       buy: 40,   sell: 32 },
-  { stars: 1.0, title: "Common Draft Horse",      buy: 60,   sell: 48 },
-  { stars: 1.5, title: "Hardy Road Palfrey",      buy: 90,   sell: 72 },
-  { stars: 2.0, title: "Swift Courier Steed",     buy: 125,  sell: 100 },
-  { stars: 2.5, title: "Trained Outrider Mount",  buy: 175,  sell: 140 },
-  { stars: 3.0, title: "Purebred Courser",        buy: 250,  sell: 200 },
-  { stars: 3.5, title: "Noble Destrier",          buy: 350,  sell: 280 },
-  { stars: 4.0, title: "Armored Warhorse",        buy: 500,  sell: 400 },
-  { stars: 4.5, title: "Royal Charger",           buy: 700,  sell: 560 },
-  { stars: 5.0, title: "Grand Champion Warhorse", buy: 1000, sell: 800 }
-];
-
 const HERO_NAMES_M = [
   "Garrick","Thorne","Kaelen","Bram","Corvus","Alden","Vane","Dorian","Malrik","Soren","Lucian","Baird","Caspian","Oswin","Roderick","Alaric",
   "Bastian","Cedric","Declan","Eamon","Fletcher","Gideon","Hadrian","Ivor","Jasper","Kendrick","Leander","Magnus","Nolan","Orin","Percival","Quentin",
@@ -659,19 +645,6 @@ const HERO_NAMES_F = [
   "Nerissa","Octavia","Portia","Quintina","Rowena","Sophronia","Titania","Valeria","Xanthe","Ygraine","Zephyra","Anneliese","Brigitta","Carina","Dagmar","Elfriede",
   "Frida","Gisela","Helga","Inge","Johanna","Katrin","Liesel","Marlene","Nanna","Oda","Paloma","Renate","Sigrid","Trude","Ulrike","Waverly"
 ];
-const HORSE_NAMES = [
-  "Cobalt Star","Bramble","Cinder","Nightwind","Ironhoof","Sunspire","Whisper","Oakheart","Silvermane","Stormcrest",
-  "Thornfoot","Amberjack","Duskrunner","Valiant","Ashfall","Blackthorn","Breeze","Copperhead","Dawnbreaker","Ember",
-  "Frostbite","Gale","Hawkeye","Ivory","Jetstream","Kestrel","Larkspur","Midnight","Northstar","Onyx",
-  "Pebble","Quicksilver","Redwood","Moonshadow","Tempest","Umber","Valkyrie","Wildfire","Zephyr","Acorn",
-  "Barley","Chestnut","Dapple","Ebony","Flint","Granite","Heather","Indigo","Juniper","Kodiak",
-  "Lantern","Maple","Nutmeg","Oatmeal","Patchwork","Quartz","Russet","Sorrel","Thistle","Velvet",
-  "Walnut","Yarrow","Arrow","Banner","Cavalier","Defender","Eclipse","Falcon","Gallant","Herald",
-  "Javelin","Knightfall","Lancer","Monarch","Noble","Outrider","Paladin","Quest","Ranger","Sentinel",
-  "Triumph","Vanguard","Warden","Brigand","Comet","Drifter","Fable","Gossamer","Harbor","Ironside",
-  "Jubilee","Kingfisher","Lodestar","Marigold","Obsidian","Peregrine","Riptide","Sable","Timber","Windward"
-];
-
 // FTL-Style Weekly Random Tavern Events (12 Branching Narrative Encounters)
 const TAVERN_EVENTS = [
   {
@@ -1189,7 +1162,7 @@ const ACHIEVEMENTS = [
   { id: "last_call",     ico: "🔔", name: "Last Call Legend",     desc: "Serve 3+ guests during a Last Call bonus surge." },
   { id: "full_guild",    ico: "🛡️", name: "Founders of the Guild",desc: "Have 5 or more hired operatives on your Guild roster." },
   { id: "band_night",    ico: "🎸", name: "Raise the Roof",       desc: "Host a live Weekend Band on your taproom stage." },
-  { id: "horse_gen2",    ico: "🐎", name: "Pedigree Breeder",     desc: "Breed a Generation 2 or higher warhorse at the Stables." },
+  { id: "horse_gen2",    ico: "🐎", name: "Royal Post-House",     desc: "Upgrade Courtyard Stables to Stage 3 (Royal Post-House)." },
   { id: "sanctum_open",  ico: "🌹", name: "Lavender Council",     desc: "Unbolt the upstairs Secret Society Sanctum (Tavern Renown III)." },
   { id: "royal_tavern",  ico: "👑", name: "Crown of the Outskirts",desc: "Reach Tavern Renown V (17+ Taproom Renovations)." },
   { id: "ghost_cover",   ico: "🕵️", name: "Ghost of the Outskirts",desc: "Reach Week 6 without ever exceeding 3 Suspicion." },
@@ -1447,10 +1420,10 @@ const LEGENDARY_QUESTS = [
     id: "leg_cavalier", clsId: "Cavalier",
     title: "The Phantom Courier",
     artifactId: "astral_spurs", artifactName: "Spurs of the Astral Charger", artifactIcon: "🐎", relicIdx: 6, artifactColor: "#f3c852",
-    passiveTag: "+12% Finale Odds · +1★ Mount Power",
-    passiveDesc: "+10% Starting Coup (+5% Real Life cap), +12% Finale mission odds & adds +1★ equivalent mount power to all rides.",
+    passiveTag: "+12% Finale Odds · +5% Mounted",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap), +12% Finale mission odds & +5% bonus odds on all mounted ops.",
     traits: ["Survival", "Charisma"], hazard: "Education",
-    campusReq: { kind: "horseStars", min: 3.0, label: "Own a 3.0★+ Warhorse" },
+    campusReq: { kind: "stables", min: 2, label: "Relay Post Stables (Stage 2+)" },
     part4Cost: { intel: 3, gold: 120, label: "Stage Fresh Relay Mounts (-3 Intel, -120g -> +15% Odds & Half Risk)" },
     stages: [
       { title: "I. Hoofprints in Moonlight",      brief: "Outriders whisper of a ghost dispatch horse seen galloping the old King's Post Road every new moon.", days: 1, baseChance: 84, risk: "low" },
@@ -1555,24 +1528,16 @@ const HOODED_STRANGERS = [
     id: "disguised_breeder",
     name: "Cloaked Horseman",
     revealName: "Master Farrier Orin",
-    hintQuote: "Best ale on the King's Road deserves a mount to match.",
-    revealMsg: "He tips his hat and ties a gleaming 4.5★ Royal Charger to your courtyard rail! (Free 4.5★ Warhorse + 80g if stables full!)",
+    hintQuote: "Best ale on the King's Road deserves swift relay mounts.",
+    revealMsg: "He tips his hat and upgrades your Courtyard Stables free of charge (or leaves +260g & +3 Intel if already Stage 3)!",
     apply: (st) => {
-      if (st.stablesBuilt && (st.horses.length + (st.breedingPairs ? st.breedingPairs.length : 0)) < 6) {
-        const val = (typeof getHorseVal === "function") ? getHorseVal(4.5) : { buy: 700, sell: 560 };
-        st.horses.push({
-          id: "h_sec_" + Date.now(),
-          name: "Cobalt Eclipse",
-          gender: Math.random() < 0.5 ? "Stallion" : "Mare",
-          stars: 4.5,
-          gen: 3,
-          buyPrice: val.buy,
-          sellPrice: val.sell,
-          breeding: false,
-          gen1: [], gen2: [], gen3: []
-        });
+      const curLv = st.stablesLv || (st.stablesBuilt ? 1 : 0);
+      if (curLv < 3) {
+        st.stablesLv = curLv + 1;
+        st.stablesBuilt = true;
       } else {
-        st.gold += 180;
+        st.gold += 260;
+        st.intel += 3;
       }
     }
   }

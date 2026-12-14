@@ -142,8 +142,8 @@ const TUTORIAL_POPUPS = {
     body: "Everything at <b>The Cobalt Chicken</b> lives around the edges of the scene so the room stays wide open. Each day starts in calm <b>12:00 PM Setup</b> until you open the doors for a crisp <b>30-second shift</b> (running until <b>Midnight</b>).",
     steps: [
       "<b>Top-Left 🍺 Chalkboard [M]:</b> Set prices, buy ingredients, and brew drinks &amp; food (works before AND mid-shift!).",
-      "<b>Bottom-Left Room Stack:</b> Switch cleanly between <b>Tavern [1]</b>, <b>Yard [2]</b> (Courtyard), and later <b>Sanctum [3]</b> (plus <b>Stables</b> once built).",
-      "<b>Top-Right Open Bar &amp; ☰ Menu:</b> Tap the green <b>Open Bar</b> / red <b>End Shift</b> button up top (safe from accidental room taps!) and open <b>☰ Menu</b> for <b>Guild</b>, <b>Missions</b>, <b>Upgrades</b>, <b>Map</b>, <b>Stables</b>, and <b>Settings</b>."
+      "<b>Bottom-Left Room Stack:</b> Switch cleanly between <b>Tavern [1]</b>, <b>Yard [2]</b> (Courtyard), and later <b>Sanctum [3]</b>.",
+      "<b>Top-Right Open Bar &amp; ☰ Menu:</b> Tap the green <b>Open Bar</b> / red <b>End Shift</b> button up top (safe from accidental room taps!) and open <b>☰ Menu</b> for <b>Guild</b>, <b>Missions</b>, <b>Upgrades</b>, <b>Map</b>, and <b>Settings</b>."
     ],
     tip: "<b>Pro Tip:</b> Click any hero, guest, Bar Staff member, or memorial candle right on the canvas to inspect their stats and status live."
   },
@@ -256,16 +256,16 @@ const TUTORIAL_POPUPS = {
     tip: "<b>Pro Tip:</b> Reaching Forge Lv.3 (+15% to all ops) is one of the strongest late-game multipliers for the Week 12 Coup Finale."
   },
   stables_breeding: {
-    kicker: "WARHORSE STABLES BUILT",
-    title: "Using the Stables & Breeding",
-    caption: "Live Demo: Buy Gen 1 mounts, breed Gen 2 & Gen 3 warhorses, and watch your top pair graze in the Courtyard!",
-    body: "Your <b>6-Stall Courtyard Stables</b> are open! Warhorses let operatives ride faster, boost mission odds, and survive deadly late-game strikes.",
+    kicker: "COURTYARD STABLES BUILT",
+    title: "Courtyard Stables & Faster, Safer Ops",
+    caption: "Live Demo: Upgrade Courtyard Stables (Stage 1 → Stage 3) to slash Casualty Risk, speed up Missions & heal Heroes faster!",
+    body: "Your <b>Courtyard Stables</b> are a permanent global passive wing — like the Forge, but built for speed, survival, and mounted operatives (no horse micromanagement!).",
     steps: [
-      "Open <b>Stables</b> (bottom-left button on Mobile or <b>Stables [H]</b> on PC) to buy <b>Gen 1</b> mares and stallions.",
-      "Pair a mare and stallion to <b>breed Gen 2 &amp; Gen 3</b> pedigrees with higher star ratings and stronger mission bonuses (Knights &amp; Cavaliers form automatic <b>Mounted Bonds</b>!).",
-      "Switch to <b>Yard [2]</b> to see up to <b>2 top / breeding horses</b> grazing outside, and station a hero at the Stables for extra training."
+      "<b>Stage 1 — Courtyard Stables (Renown II):</b> Permanently cuts global Mission Casualty Risk by <b>-15%</b>, grants Knights &amp; Cavaliers an automatic <b>+5% Mounted Bond</b>, and unlocks the <b>Stables Station</b>.",
+      "<b>Stage 2 — Relay Post (Renown III):</b> Cuts all multi-day Weekly, Chain, Recon &amp; Legendary Mission travel times by <b>-1 Day</b> (min 1d) and deepens Casualty protection to <b>-25%</b> (<b>+7% Mounted Bond</b>).",
+      "<b>Stage 3 — Royal Post-House (Renown V):</b> Cuts Casualty Risk by <b>-35%</b>, heals injured heroes <b>2× faster</b> (2 days recovered per night!), and raises Mounted Bond to <b>+10%</b>!"
     ],
-    tip: "<b>Pro Tip:</b> Stables also unlock elite mounted classes — <b>Knights &amp; Cavaliers</b> — on your Sunday Recruit board!"
+    tip: "<b>Pro Tip:</b> Building Stables also unlocks elite mounted classes — <b>Knights &amp; Cavaliers</b> — on your Sunday Recruit board!"
   },
   secret_society: {
     kicker: "TAVERN RENOWN III · UPSTAIRS SANCTUM",
@@ -730,7 +730,6 @@ function openModal(modalId) {
   if (modalId === "modal-menu") renderMenuModal();
   else if (modalId === "modal-upgrade") renderUpgradeModal();
   else if (modalId === "modal-bands") renderBandModal();
-  else if (modalId === "modal-stables") renderStablesModal();
   else if (modalId === "modal-guild") {
     renderGuildModal();
     if (activeGuildTab === "missions" && S && S.legendary && S.legendary.active) {
@@ -1188,24 +1187,6 @@ function initPixelHudIcons() {
     if (PX_SVG_ICONS[k]) el.innerHTML = PX_SVG_ICONS[k];
   });
 }
-function getHorseThumbDataUrl(isGolden) {
-  const img = LOADED_ASSETS.Horses;
-  if (!img) return "";
-  const key = isGolden ? "__horse_thumb_gold" : "__horse_thumb_bay";
-  if (window[key]) return window[key];
-  try {
-    const sw = (img.width || img.naturalWidth) / 4;
-    const sh = (img.height || img.naturalHeight) / 4;
-    const c = document.createElement("canvas");
-    c.width = 56; c.height = 56;
-    const cx = c.getContext("2d");
-    cx.imageSmoothingEnabled = true;
-    cx.imageSmoothingQuality = "high";
-    cx.drawImage(img, 2, (isGolden ? 2 : 0) * sh + 2, sw - 4, sh - 4, 2, 2, 52, 52);
-    window[key] = c.toDataURL("image/png");
-    return window[key];
-  } catch (e) { return ""; }
-}
 
 function renderTitleScreenUI() {
   const contBtn = document.getElementById("btn-continue-run");
@@ -1378,7 +1359,7 @@ function renderHUD(force = false) {
   const hash = [
     S.week, S.dayIdx, clkStr, S.gold, S.intel, S.suspicion, S.taproomLv, S.tapTier,
     S.stageBuilt, S.stablesBuilt, S.bookedBand, S.room, S.phase, manualPaused,
-    S.guildUnlocked, S.guild.length, S.activeMissions.length, S.society.active.length, S.horses.length,
+    S.guildUnlocked, S.guild.length, S.activeMissions.length, S.society.active.length, S.stablesLv || 0,
     S.endgame.overthrowProb, !!S.endlessMode, nextP ? `${nextP.id}:${Math.ceil(nextP.patience)}:${nextP.isSwill ? 1 : 0}` : "",
     holdState.latched, holdState.priorityPatronId || "", swillSt.headline, modalPaused ? 1 : 0
   ].join("|");
@@ -1462,22 +1443,14 @@ function renderHUD(force = false) {
   if (tabSanctum) tabSanctum.style.display = socUnlocked ? "inline-block" : "none";
   if (deckSoc) deckSoc.style.display = socUnlocked ? "inline-block" : "none";
 
-  const btnStables = document.getElementById("btn-stables-quick");
-  if (btnStables) {
-    btnStables.style.display = S.stablesBuilt ? "inline-block" : "none";
-    const hc = document.getElementById("hud-horse-cnt");
-    if (hc) hc.textContent = `${S.horses.length}/6`;
-  }
   const mmGuild = document.getElementById("mob-more-guild");
   const mmMsn = document.getElementById("mob-more-msn");
   const mmMap = document.getElementById("mob-more-map");
   const mmSoc = document.getElementById("mob-more-soc");
-  const mmStb = document.getElementById("mob-more-stables");
   if (mmGuild) { mmGuild.style.display = S.guildUnlocked ? "" : "none"; mmGuild.innerHTML = `${pxIco("shield")}Guild (${S.guild.length}/${gCap})`; }
   if (mmMsn) { mmMsn.style.display = S.guildUnlocked ? "" : "none"; mmMsn.innerHTML = `${pxIco("scroll")}Missions (${S.activeMissions.length})`; }
   if (mmMap) mmMap.style.display = S.guildUnlocked ? "" : "none";
   if (mmSoc) { mmSoc.style.display = socUnlocked ? "" : "none"; mmSoc.innerHTML = `${pxIco("rose")}Society (${S.society.active.length}/5)`; }
-  if (mmStb) mmStb.style.display = S.stablesBuilt ? "" : "none";
 
   const isMob = document.documentElement.classList.contains("mobile-edition") || /mobile\.html$/i.test(location.pathname);
   const romans = ["", "I", "II", "III", "IV", "V"];
@@ -2130,18 +2103,43 @@ function renderUpgradeModal() {
           <button class="btn primary" data-action="buy-upgrade" data-upg="stage" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Stage (${cost}g)</button>`, prereq);
     }
 
-    if (!S.stablesBuilt) {
+    const stLv = S.stablesLv || (S.stablesBuilt ? 1 : 0);
+    if (stLv === 0) {
       const cost = getUpgradePrice(400);
-      const prereq = S.taproomLv < 2 ? "Warhorse Stables requires Tavern Renown II (4 Pieces)" : "";
+      const prereq = S.taproomLv < 2 ? "Courtyard Stables requires Tavern Renown II (4 Pieces)" : "";
       pushCard(`
           <div class="upg-thumb-row">
-            <img class="upg-thumb" src="Courtyard_BS0-S1.png" alt="Warhorse Stables" style="object-fit:cover;">
+            <img class="upg-thumb" src="Courtyard_BS0-S1.png" alt="Courtyard Stables" style="object-fit:cover;">
             <div style="flex:1;min-width:0;">
-              <div style="display:flex;justify-content:space-between;"><b>🐎 Courtyard Warhorse Stables</b><b class="p-gold">${cost}g</b></div>
-              <div class="p-muted" style="margin:3px 0 5px;">6-stall courtyard paddock, 3-day breeding up to 5.0★ (800g foals), unlocks <b>Knights &amp; Cavaliers</b>.</div>
+              <div style="display:flex;justify-content:space-between;"><b>🐎 Courtyard Stables (Stage 1)</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;"><b>-15% Mission Casualty Risk</b>, <b>+5% Mounted Bond</b> for Knights/Cavaliers, Stables idle station &amp; unlocks <b>Knights &amp; Cavaliers</b>.</div>
             </div>
           </div>
-          <button class="btn primary" data-action="buy-upgrade" data-upg="stables" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Stables (${cost}g)</button>`, prereq);
+          <button class="btn primary" data-action="buy-upgrade" data-upg="stables_1" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Stables (${cost}g)</button>`, prereq);
+    } else if (stLv === 1) {
+      const cost = getUpgradePrice(950);
+      const prereq = S.taproomLv < 3 ? "Relay Post (Stage 2) requires Tavern Renown III (9 Pieces)" : "";
+      pushCard(`
+          <div class="upg-thumb-row">
+            <img class="upg-thumb" src="Courtyard_BS0-S1.png" alt="Relay Post Stables" style="object-fit:cover;">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>⚡ Relay Post Stables (Stage 2)</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;"><b>-1 Day Travel Time</b> on all multi-day Missions (min 1d), <b>-25% Casualty Risk</b> &amp; <b>+7% Mounted Bond</b>!</div>
+            </div>
+          </div>
+          <button class="btn primary" data-action="buy-upgrade" data-upg="stables_2" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Upgrade Stables (${cost}g)</button>`, prereq);
+    } else if (stLv === 2) {
+      const cost = getUpgradePrice(rl ? 2400 : 1800);
+      const prereq = S.taproomLv < 5 ? "Royal Post-House (Stage 3) requires Tavern Renown V (17 Pieces)" : "";
+      pushCard(`
+          <div class="upg-thumb-row">
+            <img class="upg-thumb" src="Courtyard_BS0-S2-5.png" alt="Royal Post-House" style="object-fit:cover;">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>👑 Royal Post-House (Stage 3)</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;"><b>-35% Casualty Risk</b>, <b>-1 Day Travel</b>, <b>2× Injury Recovery</b> (-2d/night) &amp; <b>+10% Mounted Bond</b>!</div>
+            </div>
+          </div>
+          <button class="btn primary" data-action="buy-upgrade" data-upg="stables_3" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Post-House (${cost}g)</button>`, prereq);
     }
 
     if (S.blacksmithLv === 0) {
@@ -2266,65 +2264,6 @@ function renderBandModal() {
   }).join("");
 }
 
-function renderStablesModal() {
-  const body = document.getElementById("stables-modal-body");
-  if (!body || !S) return;
-  const stallUsed = S.horses.length + S.breedingPairs.length;
-  const stallions = S.horses.filter(h => h.gender === "M" && !h.breeding);
-  const mares = S.horses.filter(h => h.gender === "F" && !h.breeding);
-
-  body.innerHTML = `
-    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:12px;">
-      <span><b>Stalls:</b> ${stallUsed}/6 (${S.breedingPairs.length}/2 Breeding Pairs)</span>
-      <span style="color:var(--muted);">Sunday Market Cap: ${S.taproomLv >= 3 ? "3.0★" : "2.0★"} • 3.5★–5.0★ Breeding Only</span>
-    </div>
-    <div class="menu-grid" style="margin-bottom:10px;">
-      ${S.horses.map(h => {
-        const thumb = getHorseThumbDataUrl(h.stars >= 4.0);
-        const pct = Math.min(100, Math.round((h.stars / 5.0) * 100));
-        return `
-        <div class="menu-card">
-          <div class="upg-thumb-row" style="margin-bottom:5px;">
-            ${thumb ? `<img class="upg-thumb" src="${thumb}" alt="${h.name}" style="width:44px;height:44px;">` : ""}
-            <div style="flex:1;min-width:0;">
-              <div style="display:flex;justify-content:space-between;">
-                <b>${h.name} (${h.gender === "M" ? "♂ Stallion" : "♀ Mare"})</b>
-                <b style="color:var(--gold);">${h.stars.toFixed(1)}★</b>
-              </div>
-              <div style="color:var(--muted);font-size:10.5px;margin-top:2px;">${getHorseVal(h.stars).title} · Gen ${h.gen || 1} · Ancestors: ${getAllAncestors3Gen(h).size}</div>
-              <div class="stat-mini-bar"><div class="stat-mini-fill" style="width:${pct}%;"></div></div>
-            </div>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:10px;color:${h.breeding ? "var(--cyan)" : "var(--green)"};">${h.breeding ? "🔒 Breeding (3d lock)" : "✓ Ready"}</span>
-            <button class="btn warn sm" data-action="sell-horse" data-id="${h.id}" ${h.breeding ? "disabled" : ""}>Sell (+${h.sellPrice}g)</button>
-          </div>
-        </div>`;
-      }).join("") || `<div class="menu-card">No horses stabled yet — purchase a Stallion and Mare below!</div>`}
-    </div>
-    <div class="menu-card" style="margin-bottom:10px;">
-      <b>🧬 3-Day Selective Breeding (3-Gen Anti-Inbreeding Checked):</b>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;">
-        <select id="breed-sire-select"><option value="">-- Stallion (♂) --</option>${stallions.map(s => `<option value="${s.id}">${s.name} (${s.stars.toFixed(1)}★)</option>`).join("")}</select>
-        <select id="breed-dam-select"><option value="">-- Mare (♀) --</option>${mares.map(m => `<option value="${m.id}">${m.name} (${m.stars.toFixed(1)}★)</option>`).join("")}</select>
-        <button class="btn primary" data-action="breed-horses" ${(stallions.length && mares.length && stallUsed < 6 && S.breedingPairs.length < 2) ? "" : "disabled"}>Breed Pair (3d)</button>
-      </div>
-      ${S.breedingPairs.length ? `<div style="margin-top:6px;color:var(--cyan);">${S.breedingPairs.map(bp => {
-        const sr = S.horses.find(x => x.id === bp.sireId), dm = S.horses.find(x => x.id === bp.damId);
-        return `⏳ ${sr ? sr.name : "Sire"} × ${dm ? dm.name : "Dam"} (${bp.daysLeft}d left)`;
-      }).join(" • ")}</div>` : ""}
-    </div>
-    <h3 style="margin:6px 0;font-size:13px;color:var(--gold);">🛒 Sunday Horse Market</h3>
-    <div class="menu-grid">
-      ${S.horseMarket.map(h => `
-        <div class="menu-card">
-          <div style="display:flex;justify-content:space-between;"><b>${h.gender === "M" ? "♂" : "♀"} ${h.name} (${h.stars.toFixed(1)}★)</b><b style="color:var(--gold);">${h.buyPrice}g</b></div>
-          <div style="color:var(--muted);margin:3px 0;">${getHorseVal(h.stars).title} (Resale: ${h.sellPrice}g)</div>
-          <button class="btn primary" data-action="buy-horse" data-id="${h.id}" ${(S.gold < h.buyPrice || stallUsed >= 6) ? "disabled" : ""}>Buy (${h.buyPrice}g)</button>
-        </div>`).join("") || `<div class="menu-card">All weekly market horses purchased!</div>`}
-    </div>`;
-}
-
 function getRevealedStationsList() {
   const list = [
     { id: "floor",   name: "Taproom Floor & Bouncer", desc: "9g/day (15g Str/Cha) + clears -1 Suspicion/day if Cha/Stealth/Edu. Cap: Unlimited (∞)." },
@@ -2332,7 +2271,7 @@ function getRevealedStationsList() {
   ];
   if (S.stageBuilt) list.push({ id: "stage", name: "Live Music Stage", desc: `11g/day, slows patron patience drain (-15% / -25% Stealth/Cha) + cover. Cap: ${getStationCap("stage")}.` });
   if (S.blacksmithLv >= 1) list.push({ id: "forge", name: "Courtyard Blacksmith Forge", desc: `12g/day (18g Str/Edu). Cap: ${getStationCap("forge")}.` });
-  if (S.stablesBuilt) list.push({ id: "stables", name: "Courtyard Warhorse Stables", desc: `11g/day (17g Surv) + boosts upward foal mutation (38% / 45%). Cap: ${getStationCap("stables")}.` });
+  if (S.stablesBuilt) list.push({ id: "stables", name: "Courtyard Stables", desc: `11g/day (17g Surv) + mounts ready for faster, safer ops. Cap: ${getStationCap("stables")}.` });
   return list;
 }
 
@@ -2521,7 +2460,7 @@ function renderGuildModal() {
           <div class="msn-head">
             <div>
               <div class="msn-title">${m.societyOnly ? "🌹 " : ""}${m.title}</div>
-              <div class="msn-loc">📍 ${m.region || "Outskirts Hollow"} · ${m.days} ${m.days === 1 ? "Day" : "Days"}</div>
+              <div class="msn-loc">📍 ${m.region || "Outskirts Hollow"} · ${(() => { const ed = (typeof getEffectiveMissionDays === "function") ? getEffectiveMissionDays(m.days) : m.days; return ed < m.days ? `<b style="color:#72e698;">${ed} ${ed === 1 ? "Day" : "Days"} ⚡Relay</b> <span style="text-decoration:line-through;opacity:0.65;">${m.days}d</span>` : `${m.days} ${m.days === 1 ? "Day" : "Days"}`; })()}</div>
             </div>
             <span class="badge ${m.societyOnly ? "soc" : ""}">${m.days === 1 ? "Daily" : (m.societyOnly ? "Society" : "Weekly")}</span>
           </div>
@@ -3047,14 +2986,14 @@ function renderCompendiumModal() {
         ${isMobileEdition() ? `
         <b class="p-gold">📱 Touch Controls &amp; Navigation</b>
         <div class="p-muted" style="margin-top:4px;line-height:1.45;">
-          • <b>Bottom-Left Stack:</b> Switch rooms (<b>Tavern</b> / <b>Yard</b> / <b>Sanctum</b>) &amp; open <b>Stables</b> once built.<br>
+          • <b>Bottom-Left Stack:</b> Switch rooms (<b>Tavern</b> / <b>Yard</b> / <b>Sanctum</b>).<br>
           • <b>Top Bar:</b> <b>Chalkboard</b> (left) · <b>🚪 Open Bar</b> &amp; <b>☰ Menu</b> (right) for Guild, Missions, Upgrades, Map &amp; Settings.<br>
           • <b>Pouring &amp; Inspecting:</b> Press &amp; hold the <b>Pour</b> button or any seated guest to serve · Tap a guest to target them first · Tap characters or brawls directly on screen!
         </div>` : `
         <b class="p-gold">⌨️ Keyboard Shortcuts &amp; Controls</b>
         <div class="p-muted" style="margin-top:4px;line-height:1.45;">
           • <b>1 / 2 / 3</b>: Switch Rooms (Taproom / Courtyard / Sanctum)<br>
-          • <b>M</b> Chalkboard · <b>G</b> Guild · <b>U</b> Upgrades · <b>S</b> Society · <b>H</b> Stables · <b>K</b> Map<br>
+          • <b>M</b> Chalkboard · <b>G</b> Guild · <b>U</b> Upgrades · <b>S</b> Society · <b>K</b> Map<br>
           • <b>SPACE</b> Hold-to-Serve · <b>P</b> Pause · <b>Esc</b> Close Modal · <b>Click Characters</b> to Inspect
         </div>`}
       </div>
@@ -3576,30 +3515,6 @@ function bindAllEvents() {
         assignFinaleOperative(parseInt(btn.getAttribute("data-slot"), 10), null, true);
         renderSocietyModal(); renderHUD(true);
         break;
-      case "buy-horse": buyMarketHorse(btn.getAttribute("data-id")); renderStablesModal(); renderAllUI(); break;
-      case "sell-horse": {
-        const horseId = btn.getAttribute("data-id");
-        const hr = S && S.horses ? S.horses.find(x => x.id === horseId) : null;
-        if (!hr || hr.breeding) break;
-        openConfirmModal({
-          title: "🐎 Sell Horse?",
-          body: `Are you sure you want to sell <b>${hr.gender === "M" ? "♂" : "♀"} ${hr.name}</b> (<b>${hr.stars.toFixed(1)}★</b> ${getHorseVal(hr.stars).title}) for <b style="color:var(--gold);">${hr.sellPrice}g</b>?<br><br><span style="color:#ff9e9e;">This horse will permanently leave your Warhorse Stables.</span>`,
-          confirmLabel: `Sell for ${hr.sellPrice}g`,
-          onConfirm: () => {
-            sellHorse(horseId);
-            renderStablesModal();
-            renderAllUI();
-          }
-        });
-        break;
-      }
-      case "breed-horses": {
-        const sId = document.getElementById("breed-sire-select").value;
-        const dId = document.getElementById("breed-dam-select").value;
-        startHorseBreeding(sId, dId);
-        renderStablesModal(); renderAllUI();
-        break;
-      }
       case "claim-stipend":
         claimNightlyStipend(btn.getAttribute("data-choice"));
         renderEODModal(); renderAllUI();
@@ -3764,7 +3679,7 @@ function bindAllEvents() {
         else if (cmd === "spawn-patron") spawnPatron("civilian");
         else if (cmd === "spawn-soldier") spawnPatron("soldier");
         else if (cmd === "lv7-all") { if (!S.guildUnlocked) unlockVesperaAndGuild(false); S.guild.forEach(h => { h.lv = Math.max(8, h.lv); h.xp = XP_THRESHOLDS[h.lv]; }); }
-        else if (cmd === "unlock-all") { if (!S.guildUnlocked) unlockVesperaAndGuild(false); S.renovations = (typeof TAPROOM_RENOVATIONS !== "undefined") ? TAPROOM_RENOVATIONS.map(r => r.id) : []; window._taproomCompKey = ""; S.taproomLv = 5; S.tapTier = 3; S.barStaffHired = true; resetBarStaffPositions(); S.stageBuilt = true; S.stablesBuilt = true; S.blacksmithLv = 3; refreshBandOffers(); refreshHorseMarket(); generateDailyBoard(); generateWeeklyBoard(); }
+        else if (cmd === "unlock-all") { if (!S.guildUnlocked) unlockVesperaAndGuild(false); S.renovations = (typeof TAPROOM_RENOVATIONS !== "undefined") ? TAPROOM_RENOVATIONS.map(r => r.id) : []; window._taproomCompKey = ""; S.taproomLv = 5; S.tapTier = 3; S.barStaffHired = true; resetBarStaffPositions(); S.stageBuilt = true; S.stablesLv = 3; S.stablesBuilt = true; S.blacksmithLv = 3; refreshBandOffers(); generateDailyBoard(); generateWeeklyBoard(); }
         else if (cmd === "unlock-rl") { META.realLifeUnlocked = true; saveMetaProfile(); }
         saveActiveRun(); renderAllUI();
         break;
@@ -3951,7 +3866,6 @@ function bindAllEvents() {
     else if (k === "g" && S.guildUnlocked) { activeGuildTab = "roster"; openModal("modal-guild"); }
     else if (k === "u" && (S.week >= 2 || S.taproomLv >= 2 || S.gold >= 180 || S.blacksmithLv > 0 || S.stageBuilt || S.stablesBuilt)) openModal("modal-upgrade");
     else if (k === "s" && (S.taproomLv >= 3 || S.week >= FINALE_WEEK)) openModal("modal-society");
-    else if (k === "h" && S.stablesBuilt) openModal("modal-stables");
     else if (k === "p") { manualPaused = !manualPaused; renderHUD(true); }
   });
   window.addEventListener("keyup", e => {
