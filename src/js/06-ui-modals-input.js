@@ -138,14 +138,14 @@ const TUTORIAL_POPUPS = {
   controls_tour: {
     kicker: "DAY 1 · TAVERN & COURTYARD CONTROLS",
     title: "Your Bar & Courtyard Buttons",
-    caption: "Live Demo: Switch between Taproom & Courtyard, open Chalkboard or Menu, toggle 1×/2× speed, and Open Bar!",
-    body: "Everything at <b>The Cobalt Chicken</b> lives around the edges of the scene so the room stays wide open. Each day starts in calm <b>12:00 PM Setup</b> until you open the doors (service runs until <b>Midnight</b>).",
+    caption: "Live Demo: Switch between Taproom & Courtyard, open Chalkboard or Menu, toggle 1×/2×/3× speed, and Open Bar!",
+    body: "Everything at <b>The Cobalt Chicken</b> lives around the edges of the scene so the room stays wide open. Each day starts in calm <b>12:00 PM Setup</b> until you open the doors for a crisp <b>30-second shift</b> (running until <b>Midnight</b>).",
     steps: [
       "<b>Top-Left 🍺 Chalkboard [M]:</b> Set prices, buy ingredients, and brew drinks &amp; food (works before AND mid-shift!).",
-      "<b>Bottom-Left Room Stack:</b> Switch cleanly between <b>Tavern [1]</b>, <b>Yard [2]</b> (Courtyard), and later <b>Sanctum [3]</b>; toggle <b>1× / 2×</b> shift speed.",
+      "<b>Bottom-Left Room Stack:</b> Switch cleanly between <b>Tavern [1]</b>, <b>Yard [2]</b> (Courtyard), and later <b>Sanctum [3]</b>; toggle <b>1× / 2× / 3×</b> shift speed.",
       "<b>Top-Right Open Bar &amp; ☰ Menu:</b> Tap the green <b>Open Bar</b> / red <b>End Shift</b> button up top (safe from accidental room taps!) and open <b>☰ Menu</b> for <b>Guild</b>, <b>Missions</b>, <b>Upgrades</b>, <b>Map</b>, <b>Stables</b>, and <b>Settings</b>."
     ],
-    tip: "<b>Pro Tip:</b> Tap any hero, guest, or memorial candle right on the canvas to inspect their stats and status live."
+    tip: "<b>Pro Tip:</b> Click any hero, guest, Bar Staff member, or memorial candle right on the canvas to inspect their stats and status live."
   },
   setting_prices: {
     kicker: "DAY 1 · PRICE DISCOVERY",
@@ -163,7 +163,7 @@ const TUTORIAL_POPUPS = {
     kicker: "DAY 1 · PANTRY & BREWING",
     title: "Making & Buying Food & Drink",
     caption: "Live Demo: Buy raw ingredients, brew +8 ready batches, toggle Auto-Brew, and never run dry into Swill!",
-    body: "Each recipe uses raw Pantry ingredients (<b>Hops</b>, <b>Herbs</b>, <b>Berries</b>, <b>Spice</b>, or <b>Honey</b>) to brew or prep ready-to-serve mugs and plates.",
+    body: "Each recipe uses raw Pantry ingredients (<b>Hops</b>, <b>Herbs</b>, <b>Berries</b>, <b>Spice</b>, or <b>Honey</b>) to brew or prep ready-to-serve mugs and plates. Watch the seasons too — <b>Autumn cuts ingredient costs by 20%</b>!",
     steps: [
       "Inside <b>🍺 Chalkboard [M]</b>, each item shows your raw ingredient count, ready servings, and yield (e.g., <b>+8 per Hops</b>).",
       "Use inline <b>Buy +1 / +5</b> buttons to stock ingredients, then tap <b>Brew +8</b> / <b>Prep +8</b> (once priced!) to fill your kegs and kitchen.",
@@ -175,11 +175,11 @@ const TUTORIAL_POPUPS = {
     kicker: "LIVE SERVICE · POURING & STREAKS",
     title: "Hold to Pour, Targeting & Fever",
     caption: "Live Demo: Hold SPACE or the Pour button, release in Green/Gold, click any guest to serve them first, and build Fever!",
-    body: "When guests sit down, their circular order medallion pops up with a draining patience ring. Serve them cleanly before patience runs out!",
+    body: "When guests arrive at a barstool, table, or standing spot, their circular order medallion pops up with a draining patience ring. Serve them cleanly before patience runs out!",
     steps: [
-      "<b>Hold to Pour:</b> Press &amp; hold <b>SPACE</b>, the bottom-right <b>Pour</b> button, or directly on a seated patron — release in <b>Green (GOOD +20%)</b> or <b>Gold (PERFECT +50% + Intel!)</b>.",
-      "<b>Pick Who Goes First:</b> Click or tap any seated guest to lock onto them and serve them ahead of the queue (essential for patrols &amp; impatient guests).",
-      "<b>🔥 Fever Streaks:</b> Chain <b>3+ Good/Perfect</b> pours in a row to ignite rising tip multipliers! Served guests linger until seats fill, keeping your tavern lively."
+      "<b>Hold to Pour:</b> Press &amp; hold <b>SPACE</b>, the bottom-right <b>Pour</b> button, or directly on a waiting patron — release in <b>Green (GOOD +20%)</b> or <b>Gold (PERFECT +50% + Intel!)</b>.",
+      "<b>Pick Who Goes First:</b> Click or tap any waiting guest (seated or standing) to lock onto them and serve them ahead of the queue — essential for patrols &amp; impatient guests.",
+      "<b>🔥 Fever Streaks &amp; Automation:</b> Chain <b>3+ Good/Perfect</b> pours for rising tip multipliers! Once you install the <b>Brass Tap</b> and hire <b>Full Bar Staff</b>, your crew auto-serves the room for you."
     ],
     tip: "<b>Pro Tip:</b> Releasing too early gives an OK pour; holding past 92% overflows the mug and resets your Fever streak."
   },
@@ -191,33 +191,33 @@ const TUTORIAL_POPUPS = {
     steps: [
       "<b>★ VIP Regulars:</b> Look for the golden glow and <b>★ VIP</b> badge above their head. Serving them at a Fair or Cheap price builds loyalty and triggers top-banner <b>VIP Gifts</b> (gold, herbs, or Intel).",
       "<b>🥊 Barroom Brawls:</b> When two patrons start throwing punches on the floor, <b>click or tap the fight</b> right away to break it up!",
-      "<b>Keep the Peace:</b> Stopping a brawl earns bonus gold and cools rumors; ignoring it drives nearby patrons out the door."
+      "<b>Keep the Peace:</b> Stopping a brawl earns bonus gold and cools <b>-1 Suspicion</b> (once per week on Easy–Hard); ignoring it drives nearby patrons out the door."
     ],
-    tip: "<b>Pro Tip:</b> Tap a ★ VIP guest to prioritize serving them before their patience ring runs low!"
+    tip: "<b>Pro Tip:</b> Click a ★ VIP guest to prioritize serving them before their patience ring runs low!"
   },
   guild_missions: {
     kicker: "DAY 2 · THE ADVENTURERS GUILD",
     title: "Recruiting & Sending Missions",
-    caption: "Live Demo: Hire recruits from Sunday Recruits, match Hero Traits on Daily/Weekly contracts, and staff Courtyard stations!",
+    caption: "Live Demo: Hire recruits, match Hero Traits & Synergies on contracts, and staff Courtyard stations!",
     body: "<b>The Adventurers Guild</b> operates from your back booth — hiring heroes to forage free Pantry stock, earn gold &amp; Intel, and train for the rebellion.",
     steps: [
-      "Open <b>☰ Menu → Guild [G] → Recruits</b> to interview and hire adventurers across 10 classes (1 hire per day).",
-      "Open <b>Missions</b>, tap hero portraits to pick the best match (<b>✓ Trait Match +15%</b>, avoid <b>🚨 Hazard Clash -25%</b>), and optionally toggle a <b>🗺️ Scout Map</b> or <b>🧪 Draught</b> before clicking <b>Dispatch</b>.",
+      "Open <b>☰ Menu → Guild [G] → Recruits</b> to interview and hire adventurers across 10 classes (1 hire per day; fresh board every Sunday).",
+      "Open <b>Missions</b>, tap hero portraits to pick the best match (<b>✓ Trait Match +15%</b>, avoid <b>🚨 Hazard Clash -25%</b>), and optionally toggle prep boosts (<b>🗺️ Scout Map</b> or <b>🧪 Draught</b> where enabled) before dispatching.",
       "Assign idle heroes to <b>Taproom Floor</b>, <b>Herb Garden</b>, <b>Forge</b>, or <b>Stables</b> stations for nightly XP, gold, and free ingredients!"
     ],
-    tip: "<b>Pro Tip:</b> Watch for <b>Hot Lead</b> contracts and <b>2-Part Chain Ops</b> on the Weekly Board — they pay out major Intel, gold, and rare supplies."
+    tip: "<b>Pro Tip:</b> Heroes gain permanent <b>Veteran Epithets</b> (+3% at 3 wins, <b>★ Legend +6%</b> at 6+ wins/Lv.8+) and <b>+5% Squad Camaraderie</b> on 2-hero ops!"
   },
   campus_upgrades: {
-    kicker: "TAVERN RENOVATIONS & WINGS",
+    kicker: "MODULAR RENOVATIONS & CAMPUS WINGS",
     title: "Renovating Piece-by-Piece & Campus Wings",
-    caption: "Live Demo: Patch walls, hang lanterns, upholster booths, install Taps & hire Full Bar Staff!",
-    body: "Reinvest tavern profits during <b>12:00 PM Setup</b> to renovate The Cobalt Chicken piece by piece — every upgrade visibly transforms the hall and adds permanent <b>Tip %</b>!",
+    caption: "Live Demo: Upgrade Taproom pieces, hire Full Bar Staff at Renown II, renovate the Exterior Courtyard & expand wings!",
+    body: "Reinvest tavern profits during <b>12:00 PM Setup</b> to transform every corner of The Cobalt Chicken piece by piece — every renovation visibly upgrades the art and adds permanent bonuses!",
     steps: [
-      "Open <b>☰ Menu → Upgrades [U] → Taproom Pieces</b> to buy individual upgrades (patch wall holes, hang lanterns, stock bottles, cobalt stair carpet, velvet booth, marble bar &amp; chandeliers). Each adds <b>+2% to +6% Tips</b> and builds <b>Tavern Renown (I → V)</b>.",
-      "<b>Draft Taps &amp; Full Bar Staff:</b> At Renown II (4 pieces), install the <b>Brass Tap</b> — then hire <b>Full Bar Staff (2 Barmaids &amp; 1 Barback)</b> to <b>100% automate service</b> for triple guest volume even at <b>3× speed</b>!",
-      "<b>Campus Wings:</b> Build the <b>Music Stage</b> (Week 2+), <b>Blacksmith Forge</b>, and <b>Warhorse Stables</b> (Renown II+) to supercharge income and missions."
+      "<b>🍺 Taproom (18 Pieces) &amp; 🏡 Exterior (8 Pieces):</b> Open <b>☰ Menu → Upgrades [U]</b> to patch walls, hang lanterns, lay cobalt carpet, pave the cobblestone road, raise street lamps &amp; install a slate-copper roof — each adds permanent <b>Tip %</b> and builds <b>Tavern Renown (I → V)</b>.",
+      "<b>Taps &amp; Full Bar Staff:</b> At <b>Renown II (4 Taproom pieces)</b>, install the <b>Brass Tap</b> — then immediately hire <b>Full Bar Staff (2 Barmaids &amp; 1 Barback)</b> to <b>100% automate service</b> for triple crowds even at <b>3× speed</b>! Unlock the <b>Alchemist Tap</b> at Renown III.",
+      "<b>Wings &amp; 🌹 Sanctum:</b> Build the <b>Music Stage</b> (Week 2+), <b>Blacksmith Forge</b>, and <b>Warhorse Stables</b> (Renown II+). At Renown III (or unbolting the <b>Secret Upstairs Panel</b> at 7+ pieces), unlock <b>8 Sanctum Renovations</b> for massive endgame Coup &amp; Cover perks!"
     ],
-    tip: "<b>Key Milestone:</b> Reaching <b>Renown III (9 Pieces)</b> or unbolting the <b>Secret Upstairs Panel</b> unlocks the upstairs war room and the Secret Society!"
+    tip: "<b>Visual Polish:</b> Both your Barkeep and Full Bar Staff upgrade into finer tavern attire automatically as your Tavern Renown climbs (I–II → III–IV → V)!"
   },
   suspicion_patrols: {
     kicker: "TAVERN RENOWN II (4 PIECES) · COVERT HEAT",
@@ -227,7 +227,7 @@ const TUTORIAL_POPUPS = {
     steps: [
       "<b>What Raises Suspicion:</b> Gouging guests with <b>😡 Outrageous prices</b>, launching high-heat covert missions, or letting uniformed patrols walk out unserved.",
       "<b>Red Banner Soldiers (Tavern Renown III+):</b> Uniformed soldiers appear with a pulsing <b>Red Shield Crest</b>. Click them to serve them first (or let your Bar Staff prioritize them) — letting a soldier walk out adds <b>+1 Suspicion</b>!",
-      "<b>Cooling Heat:</b> Run <b>Counter-Intel</b> missions, keep prices Fair, stop brawls, and choose cover-preserving options in weekly tavern events."
+      "<b>Cooling Heat:</b> Run <b>Counter-Intel</b> missions, keep prices Fair, stop brawls, build the upstairs <b>Smokeless Signal Hearth</b> (-1/week), and pick cover-preserving options in weekly events."
     ],
     tip: "<b>Warning:</b> Hitting <b>10/10 Suspicion</b> triggers a devastating Regime Raid that ends your campaign — never leave overpriced items up mid-shift!"
   },
@@ -262,7 +262,7 @@ const TUTORIAL_POPUPS = {
     body: "Your <b>6-Stall Courtyard Stables</b> are open! Warhorses let operatives ride faster, boost mission odds, and survive deadly late-game strikes.",
     steps: [
       "Open <b>Stables</b> (bottom-left button on Mobile or <b>Stables [H]</b> on PC) to buy <b>Gen 1</b> mares and stallions.",
-      "Pair a mare and stallion to <b>breed Gen 2 &amp; Gen 3</b> pedigrees with higher star ratings and stronger mission bonuses.",
+      "Pair a mare and stallion to <b>breed Gen 2 &amp; Gen 3</b> pedigrees with higher star ratings and stronger mission bonuses (Knights &amp; Cavaliers form automatic <b>Mounted Bonds</b>!).",
       "Switch to <b>Yard [2]</b> to see up to <b>2 top / breeding horses</b> grazing outside, and station a hero at the Stables for extra training."
     ],
     tip: "<b>Pro Tip:</b> Stables also unlock elite mounted classes — <b>Knights &amp; Cavaliers</b> — on your Sunday Recruit board!"
@@ -270,33 +270,33 @@ const TUTORIAL_POPUPS = {
   secret_society: {
     kicker: "TAVERN RENOWN III · UPSTAIRS SANCTUM",
     title: "Petal & Thorn — The Thornbound",
-    caption: "Live Demo: Swear 5 Lv.7+ heroes in as Thornbound & track Kingdom Influence toward the uprising!",
-    body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must swear in 5 elite <b>Thornbound</b> and stir the realm toward revolution.",
-    deadVesperaBody: "Following the hidden key and sealed plans Vespera left behind, you have unbolted the upstairs war room. Swear in 5 elite <b>Thornbound</b> and stir the realm to finish what she began.",
+    caption: "Live Demo: Swear 5 Lv.7+ heroes in as Thornbound, renovate the Sanctum war room & rally Kingdom Influence!",
+    body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must swear in 5 elite <b>Thornbound</b>, upgrade the Sanctum, and stir the realm toward revolution.",
+    deadVesperaBody: "Following the hidden key and sealed plans Vespera left behind, you have unbolted the upstairs war room. Swear in 5 elite <b>Thornbound</b>, upgrade the Sanctum, and stir the realm to finish what she began.",
     steps: [
       "Switch to <b>Sanctum [3]</b> or open <b>☰ Menu → Society [S]</b> to swear <b>Lv.7+ operatives</b> in as <b>Thornbound</b> (5 seats, up to 2 initiations per week).",
-      "Open the <b>Kingdom Map [K]</b> to track regional sentiment — shifting districts from <b>🚩 Regime Fear</b> → <b>🔥 Restless Whispers</b> → <b>🌹 Ready to Rise</b> directly raises your Coup Probability!",
-      "Save <b>Whispered Intel</b> for <b>Week 7</b> &amp; <b>Week 9</b> Capital Recon milestones before the Week 12 uprising."
+      "Open <b>Upgrades [U] → 🌹 Sanctum</b> to build <b>8 modular war-room upgrades</b> (Smokeless Hearth, Cipher Ledger, War Map &amp; Obsidian Table) for up to <b>+20% Starting Coup Odds</b>, passive Intel, and weekly heat cooling!",
+      "Open the <b>Kingdom Map [K]</b> to track regional sentiment — shifting districts from <b>🚩 Regime Fear</b> → <b>🔥 Restless Whispers</b> → <b>🌹 Ready to Rise</b> directly raises your Coup Probability!"
     ],
-    tip: "<b>Note:</b> Fallen Thornbound are honored with clickable memorial candles along the Sanctum bench."
+    tip: "<b>Note:</b> Fallen Thornbound are honored with clickable memorial candles along the Sanctum bench — and grant surviving squadmates a <b>🕯️ For the Fallen</b> morale boost."
   },
   recon_finale: {
     kicker: "ENDGAME · RECON & WEEK 12 COUP",
     title: "Capital Recon & Coup Finale",
     caption: "Live Demo: Complete Week 7 & Week 9 Recon (6 Intel each) to expose the Regime, then push Coup Odds to 85%+!",
-    body: "The final stretch of your 12-week campaign is decided by intelligence, preparation, and your 5 sworn <b>Thornbound</b> during the <b>Night of the Cobalt Rose</b>.",
+    body: "The final stretch of your 12-week campaign is decided by intelligence, Sanctum upgrades, Kingdom Influence, and your 5 sworn <b>Thornbound</b> during the <b>Night of the Cobalt Rose</b>.",
     steps: [
       "<b>Week 7 Recon (6 Intel):</b> Reveals the Regime's <b>Key Strength Trait</b> (+15% odds across all Finale Coup Ops).",
       "<b>Week 9 Recon (6 Intel):</b> Exposes the Regime's <b>Finale Hazard Weakness</b> so your operatives never walk blindly into a fatal trap.",
       "<b>Week 12 Finale:</b> The taproom bars its doors for 7 days of <b>14 Coup Ops</b> (2 per day, 1-day rest cooldown per hero). Push <b>Overthrow Probability to 85%+</b> to topple Varek decisively!"
     ],
-    tip: "<b>Pro Tip:</b> Keep at least 5 healthy Thornbound rotating so no operative is forced to sit out key strikes."
+    tip: "<b>Pro Tip:</b> Keep at least 5 healthy Thornbound rotating — and stack Sanctum Renovations &amp; Forge Lv.3 for maximum Coup odds."
   },
   legendary_quests: {
     kicker: "RARE DISCOVERY · 5-PART LEGENDARY CHAIN",
     title: "Rare Legendary Class Quests",
     caption: "Live Demo: Complete all 5 escalating stages with your veteran hero to forge a legendary endgame Relic!",
-    body: "A rare <b>5-Part Legendary Quest</b> has appeared on your Mission Board! Only clean-trait veteran heroes (Lv.6+ with 2+ wins) can uncover one — and at most <b>one relic</b> can be earned per campaign.",
+    body: "A rare <b>5-Part Legendary Quest</b> has appeared on your Mission Board! Clean-trait veteran heroes (Lv.6+ with 2+ wins, Renown III+, Weeks 5–10) can uncover one — and at most <b>one relic</b> can be earned per 12-week run.",
     steps: [
       "Look for the gilded <b>Legendary Quest Banner</b> at the top of <b>Missions</b> — only a matching class hero (or Vespera for her hidden chain) can lead each stage.",
       "Complete <b>Parts I through V</b> in order. Later stages unlock campus requirements and an optional <b>Part IV Tactical Boost</b> (gold + Intel) to slash risk.",
@@ -377,7 +377,7 @@ function mobileizeCopy(str) {
   return String(str)
     .replace(/\s*\[(?:SPACE|Space|M|G|U|S|H|K|P|1|2|3|F9)\]/g, "")
     .replace(/Hold\s+<b>SPACE<\/b>,\s+the\s+gold\s+Serve\s+button,\s+or\s+click\s+a\s+seated\s+patron/gi, "Press &amp; hold the gold Pour button or a seated patron")
-    .replace(/Press\s+&amp;\s+hold\s+<b>SPACE<\/b>,\s+the\s+bottom-right\s+<b>Pour<\/b>\s+button,\s+or\s+directly\s+on\s+a\s+seated\s+patron/gi, "Press &amp; hold the bottom-right <b>Pour</b> button or directly on a seated patron")
+    .replace(/Press\s+&amp;\s+hold\s+<b>SPACE<\/b>,\s+the\s+bottom-right\s+<b>Pour<\/b>\s+button,\s+or\s+directly\s+on\s+a\s+(?:seated|waiting)\s+patron/gi, "Press &amp; hold the bottom-right <b>Pour</b> button or directly on a waiting patron")
     .replace(/Hold\s+<b>SPACE<\/b>\s+or\s+press\s+&amp;\s+hold\s+the\s+Pour\s+button/gi, "Press &amp; hold the Pour button")
     .replace(/Hold\s+SPACE\s+or\s+the\s+Pour\s+button/gi, "Press &amp; hold the Pour button")
     .replace(/Hold\s+SPACE\s+or\s+click\s+patrons/gi, "Press &amp; hold the Pour button or tap patrons")

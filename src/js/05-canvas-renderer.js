@@ -2463,12 +2463,12 @@ function ensureTutorialDemoAssets(tutId) {
     pouring_streaks:  ["Taproom_Level_1", "Level_1-2_Bar", "Level_1-2_Chairs", "Props_Taps_Memorials", bk, "Patron_1_Male", "Patron_2_Female", "Items_UI"],
     vips_brawls:      ["Taproom_Level_2", "Level_1-2_Tables", "Level_1-2_Chairs", "Patron_3_Male", "Brawl_Fight_Sheet", "Items_UI"],
     guild_missions:   ["Taproom_Level_1", "Level_1-2_Tables", "Courtyard_BS0-S0", "Vespera_Botanist", "Knight_Male", "Archer_Female", "Alchemist_Male", "Items_UI"],
-    campus_upgrades:  ["Taproom_Level_1", "Taproom_Level_3", "Taproom_Level_5", "Level_1-2_Bar", "Level_3-4_Bar", "Level_5_Bar", "Level_1-2_Tables", "Level_3-4_Tables", "Level_5_Tables", "Level_1-2_Chairs", "Level_3-4_Chairs", "Level_5_Chairs", "Level_1-2_ChairSeats", "Level_3-4_ChairSeats", "Level_5_ChairSeats", "Level_1-2_ChairBacks", "Level_3-4_ChairBacks", "Level_5_ChairBacks", `Barkeep_${g}_Lv1`, `Barkeep_${g}_Lv3`, `Barkeep_${g}_Lv5`, "Props_Taps_Memorials"],
+    campus_upgrades:  ["Taproom_Level_3", "Taproom_Level_5", "Level_3-4_Bar", "Level_5_Bar", "Level_3-4_Tables", "Level_5_Tables", "Level_3-4_Chairs", "Level_5_Chairs", "Level_3-4_ChairSeats", "Level_5_ChairSeats", "Level_3-4_ChairBacks", "Level_5_ChairBacks", `Barkeep_${g}_Lv3`, `Barkeep_${g}_Lv5`, "Barmaid_1", "Barback_Male", "Barmaid_1_Lv5", "Courtyard_Estate_Master", "Props_Taps_Memorials"],
     suspicion_patrols:["Taproom_Level_2", "Level_1-2_Bar", "Level_1-2_Chairs", "Props_Taps_Memorials", "Regime_Soldier_Male", bk, "Items_UI"],
-    stage_bands:      ["Taproom_Level_3", "Level_3-4_Stage", "Band_caitlin", "Stage_Band"],
+    stage_bands:      ["Taproom_Level_3", "Level_1-3_Stage", "Band_caitlin", "Stage_Band"],
     forge_blacksmith: ["Courtyard_BS1-S0", "Courtyard_BS2-S0", "Courtyard_BS3-S0", "Smith_Male", "Fighter_Female"],
     stables_breeding: ["Courtyard_BS1-S1", "Horses", "Cavalier_Female", "Knight_Male"],
-    secret_society:   ["Secret_Society_Room", "Sanctum_Table", "Sanctum_ChairBacks", "Kingdom_Map", "Vespera_Botanist", "Knight_Male", "Assassin_Female", "Professor_Male", "Bard_Female"],
+    secret_society:   ["Secret_Society_Room", "Secret_Society_Room_Upgraded", "Sanctum_Table", "Sanctum_Table_Upgraded", "Sanctum_ChairBacks", "Kingdom_Map", "Vespera_Botanist", "Knight_Male", "Assassin_Female", "Professor_Male", "Bard_Female"],
     recon_finale:     ["Kingdom_Map", "Secret_Society_Room", "Items_UI"],
     legendary_quests: ["Secret_Society_Room", "Relics_And_Secrets", "Knight_Male", "Alchemist_Female", "Assassin_Male", "Items_UI"]
   };
@@ -2585,13 +2585,15 @@ function drawDemoPourGauge(ctx, x, y, w, h, pct, skin = "tap_wood") {
   ctx.fillStyle = "#e0a928"; ctx.fillRect(innerX + innerW * 0.75, innerY, innerW * 0.17, innerH);
   ctx.fillStyle = "#a32626"; ctx.fillRect(innerX + innerW * 0.92, innerY, innerW * 0.08, innerH);
 
-  ctx.font = "800 8.5px 'Segoe UI', system-ui, sans-serif";
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillStyle = "#fff4d6";
-  ctx.fillText("OK", innerX + innerW * 0.25, innerY + innerH / 2 + 0.5);
-  ctx.fillText("GOOD", innerX + innerW * 0.625, innerY + innerH / 2 + 0.5);
-  ctx.fillStyle = "#1b0e04";
-  ctx.fillText("GOLD", innerX + innerW * 0.835, innerY + innerH / 2 + 0.5);
+  if (innerW >= 135) {
+    ctx.font = "800 8.5px 'Segoe UI', system-ui, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fff4d6";
+    ctx.fillText("OK", innerX + innerW * 0.25, innerY + innerH / 2 + 0.5);
+    ctx.fillText("GOOD", innerX + innerW * 0.625, innerY + innerH / 2 + 0.5);
+    ctx.fillStyle = "#1b0e04";
+    ctx.fillText("GOLD", innerX + innerW * 0.835, innerY + innerH / 2 + 0.5);
+  }
 
   // Carved bezel frame from hud_tap_wood / hud_tap_brass
   const frameIm = TUT_UI_IMGS[skin];
@@ -2735,7 +2737,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 
     // Top-left Chalkboard + HUD bar + Top-right Open Bar & Menu
     drawDemoUiButton(ctx, "oak", 8, 8, 88, 24, "🍺 Chalkboard", cyc < 1.5, 9.0);
-    drawDemoPill(ctx, 200, 20, "Wk 1 · Sun | 12:00 PM | 💰 85g", "rgba(20,12,7,0.92)", "#9e7736", "#f7e7c5", 8.2);
+    drawDemoPill(ctx, 200, 20, "Wk 1/12 · Sun | 12:00 PM | 💰 100g", "rgba(20,12,7,0.92)", "#9e7736", "#f7e7c5", 8.0);
     drawDemoUiButton(ctx, "emerald", 316, 8, 84, 24, "🚪 Open Bar", cyc >= 4.5, 9.0);
     drawDemoUiButton(ctx, "oak", 404, 8, 68, 24, "☰ Menu", cyc >= 1.5 && cyc < 3.0, 9.2);
 
@@ -2873,9 +2875,16 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     ctx.fillText("Buy ingredients & brew before running dry!", 336, 230);
     ctx.restore();
 
-    if (step === 0) drawDemoPointer(ctx, 419, 73, true, "BUY INGREDIENTS");
-    else if (step === 1) drawDemoPointer(ctx, 405, 116, true, "BREW +8 BATCH");
-    else drawDemoPointer(ctx, 290, 152, false, "AUTO-BREW ON!");
+    if (step === 0) {
+      drawDemoPointer(ctx, 419, 73, true);
+      drawDemoPill(ctx, 102, 232, "1. BUY INGREDIENTS (+1 / +5)", "rgba(24,58,34,0.96)", "#57d982", "#e8ffef", 9.0);
+    } else if (step === 1) {
+      drawDemoPointer(ctx, 405, 116, true);
+      drawDemoPill(ctx, 102, 232, "2. BREW +8 READY MUGS!", "rgba(74,48,12,0.96)", "#ffe58f", "#fff6d6", 9.0);
+    } else {
+      drawDemoPointer(ctx, 224, 151, false);
+      drawDemoPill(ctx, 102, 232, "3. AUTO-BREW KEEPS KEGS FULL!", "rgba(24,48,68,0.96)", "#6bd4ff", "#e2f7ff", 8.8);
+    }
     ctx.restore();
     return;
   }
@@ -2896,14 +2905,14 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     }
     drawDemoCrop(ctx, "Level_1-2_Chairs", 345, 135, 380, 214);
 
-    // Two seated patrons — click left patron to target first!
-    drawCharacterSprite(ctx, "Patron_2_Female", 342, 180, 12, "waiting", 3, 1.1, false);
-    drawDemoOrderMedallion(ctx, 342, 86, 0, 0.80, false, t);
-    drawCharacterSprite(ctx, "Patron_1_Male", 164, 180, 12, served ? "drinking" : "waiting", 2, 1.15, true);
+    // Two seated patrons cleanly aligned on barstools S1 & S3 — click left patron to target first!
+    drawCharacterSprite(ctx, "Patron_2_Female", 346, 174, 12, "waiting", 3, 1.08, false);
+    drawDemoOrderMedallion(ctx, 346, 82, 0, 0.80, false, t);
+    drawCharacterSprite(ctx, "Patron_1_Male", 174, 170, 12, served ? "drinking" : "waiting", 2, 1.12, true);
     if (!served) {
-      drawDemoOrderMedallion(ctx, 164, 82, 0, Math.max(0.28, 0.90 - (cyc / 6.0) * 0.35), false, t);
+      drawDemoOrderMedallion(ctx, 174, 78, 0, Math.max(0.28, 0.90 - (cyc / 6.0) * 0.35), false, t);
       ctx.strokeStyle = "#ffe58f"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(164, 182, 26, 9, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(174, 172, 24, 8, 0, 0, Math.PI * 2); ctx.stroke();
     }
 
     // Bottom Dock: Pour Gauge + Pour Button + Fever Banner
@@ -2962,8 +2971,9 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     ctx.strokeStyle = "#ff5e5e"; ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.arc(bx, by - 4, pulseR, 0, Math.PI * 2); ctx.stroke();
     drawDemoPill(ctx, 360, 28, "🥊 BARROOM BRAWL!", "rgba(104,18,22,0.96)", "#ff6b6b", "#ffe3e3", 10.2);
-    drawDemoPointer(ctx, bx + 14, by + 10, cyc % 1.4 < 0.7, "TAP TO BREAK UP!");
-    drawDemoPill(ctx, 360, 246, "Stop fast: +Gold & Keep Patrons!", "rgba(18,10,6,0.94)", "#ff8a8a", "#ffd6d6", 9.4);
+    const isMobBrawl = (typeof isMobileEdition === "function") && isMobileEdition();
+    drawDemoPointer(ctx, bx + 14, by + 10, cyc % 1.4 < 0.7, isMobBrawl ? "TAP TO BREAK UP!" : "CLICK TO BREAK UP!");
+    drawDemoPill(ctx, 360, 246, "Stop fast: +Gold & -1 Suspicion!", "rgba(18,10,6,0.94)", "#ff8a8a", "#ffd6d6", 9.2);
     ctx.restore();
     return;
   }
@@ -2989,36 +2999,49 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     drawCharacterSprite(ctx, "Knight_Male", hx, 218, marchDir, "walking", 2, 1.04, false);
 
     drawDemoPill(ctx, 93, 242, vespDead ? "Guild Booth · Recruits" : "Vespera · Guild Master", "rgba(42,18,58,0.95)", "#c995f5", "#eed6ff", 9.8);
-    const bob = Math.sin(t * 4) * 3.5;
-    drawDemoPill(ctx, hx, 126 + bob, cyc < 3.0 ? "🗺️ Map +10% · On Contract..." : "✓ +4 Herbs · +Gold · +XP!", "rgba(20,12,7,0.95)", "#72e698", "#ffe89e", 9.8);
+    drawDemoPill(ctx, 334, 242, cyc < 3.0 ? "🗺️ Scout Map +10% · Veteran Epithets!" : "✓ +4 Herbs · +Gold · +XP & Camaraderie!", "rgba(20,12,7,0.96)", "#72e698", "#ffe89e", 9.2);
     ctx.restore();
     return;
   }
 
   if (tutId === "campus_upgrades") {
-    // 7. Live 3-Tier Renovation + Barkeep Outfits + Gated Draft Taps (Oak / Brass Lv.2 / Alch Lv.3)
-    const tier = Math.floor(cyc / 2.0) % 3;
-    const bgK  = tier === 0 ? "Taproom_Level_1" : (tier === 1 ? "Taproom_Level_3" : "Taproom_Level_5");
-    const pf   = tier === 0 ? "Level_1-2" : (tier === 1 ? "Level_3-4" : "Level_5");
-    const bkT  = getDemoBarkeepKey(tier === 0 ? "Lv1" : (tier === 1 ? "Lv3" : "Lv5"));
-    const lbl  = tier === 0 ? "Renown I–II: Renovate Pieces · Brass Tap" : (tier === 1 ? "Renown III–IV: Full Bar Staff & Sanctum!" : "Renown V: Marble, Chandeliers & Alch Tap!");
+    // 7. Live 3-Slide Showcase: (0) Taproom Pieces + Brass Tap & Full Bar Staff (Renown II),
+    //    (1) Modular Exterior Courtyard Estate (8 Pieces), (2) Renown V Grand Hall + Royal Outfits + Alchemist Tap!
+    const slide = Math.floor(cyc / 2.0) % 3;
+    if (slide === 0) {
+      drawDemoCrop(ctx, "Taproom_Level_3", 120, 150, 560, 315);
+      drawCharacterSprite(ctx, getDemoBarkeepKey("Lv3"), 344, 102, 6, "idle", 1, 0.72, false);
+      drawDemoCrop(ctx, "Level_3-4_Bar", 120, 150, 560, 315);
+      drawDemoCrop(ctx, "Level_3-4_Chairs", 120, 150, 560, 315);
+      drawDemoCrop(ctx, "Level_3-4_Tables", 120, 150, 560, 315);
+      drawDemoCrop(ctx, "Level_3-4_ChairSeats", 120, 150, 560, 315);
+      drawDemoCrop(ctx, "Level_3-4_ChairBacks", 120, 150, 560, 315);
+      drawCharacterSprite(ctx, "Barmaid_1", 198, 212, 3, "walking", 2, 0.88, true);
+      drawCharacterSprite(ctx, "Barback_Male", 312, 194, 9, "walking", 3, 0.86, false);
+      drawDemoPill(ctx, 320, 26, "Renown II: Brass Tap + Full Bar Staff (3× Auto!)", "rgba(24,13,7,0.96)", "#72e698", "#d8ffe6", 9.2);
+    } else if (slide === 1) {
+      drawDemoCrop(ctx, "Courtyard_Estate_Master", 40, 40, 880, 410);
+      drawDemoPill(ctx, 320, 26, "🏡 Exterior Tab: 8 Courtyard Estate Upgrades!", "rgba(22,42,24,0.96)", "#8ae6a5", "#e8ffef", 9.4);
+      drawDemoPill(ctx, 134, 246, "Cobble Road · Street Lamps · Slate Roof · +Tip %!", "rgba(18,10,6,0.95)", "#f3c852", "#ffe8a3", 8.8);
+    } else {
+      drawDemoCrop(ctx, "Taproom_Level_5", 120, 150, 560, 315);
+      drawCharacterSprite(ctx, getDemoBarkeepKey("Lv5"), 344, 102, 6, "idle", 1, 0.72, false);
+      drawDemoCrop(ctx, "Level_5_Bar", 120, 150, 560, 315);
+      drawDemoCrop(ctx, "Level_5_Chairs", 120, 150, 560, 315);
+      drawDemoCrop(ctx, "Level_5_Tables", 120, 150, 560, 315);
+      drawDemoCrop(ctx, "Level_5_ChairSeats", 120, 150, 560, 315);
+      drawDemoCrop(ctx, "Level_5_ChairBacks", 120, 150, 560, 315);
+      drawCharacterSprite(ctx, "Barmaid_1_Lv5", 210, 212, 4, "idle", 2, 0.88, true);
+      drawDemoPill(ctx, 320, 26, "Renown V: Grand Hall · Gala Outfits · Alch Tap!", "rgba(42,16,48,0.96)", "#e6a8ff", "#fff0ff", 9.2);
+    }
 
-    drawDemoCrop(ctx, bgK, 120, 150, 560, 315);
-    drawCharacterSprite(ctx, bkT, 344, 102, 6, "idle", 1, 0.72, false);
-    drawDemoCrop(ctx, `${pf}_Bar`, 120, 150, 560, 315);
-    drawDemoCrop(ctx, `${pf}_Chairs`, 120, 150, 560, 315);
-    drawDemoCrop(ctx, `${pf}_Tables`, 120, 150, 560, 315);
-    drawDemoCrop(ctx, `${pf}_ChairSeats`, 120, 150, 560, 315);
-    drawDemoCrop(ctx, `${pf}_ChairBacks`, 120, 150, 560, 315);
-
-    drawDemoUiButton(ctx, "gold", 12, 12, 152, 28, "☰ Menu → Upgrades", true, 9.8);
-    drawDemoPill(ctx, 322, 26, lbl, "rgba(24,13,7,0.95)", "#f3c852", "#ffe8a3", 9.6);
+    drawDemoUiButton(ctx, "gold", 12, 12, 152, 28, "☰ Menu → Upgrades", true, 9.6);
 
     if (propsImg) {
       const taps = [
-        { rect: UI_SLICE_DEFAULTS.props.tapWood,  name: "Oak (I)",    active: tier === 0 },
-        { rect: UI_SLICE_DEFAULTS.props.tapBrass, name: "Brass (II)", active: tier === 1 },
-        { rect: UI_SLICE_DEFAULTS.props.tapAlch,  name: "Alch (III)", active: tier === 2 }
+        { rect: UI_SLICE_DEFAULTS.props.tapWood,  name: "Oak (I)",    active: slide === 1 },
+        { rect: UI_SLICE_DEFAULTS.props.tapBrass, name: "Brass (II)", active: slide === 0 },
+        { rect: UI_SLICE_DEFAULTS.props.tapAlch,  name: "Alch (III)", active: slide === 2 }
       ];
       taps.forEach((tp, i) => {
         const bx = 256 + i * 72, by = 186;
@@ -3042,7 +3065,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   }
 
   if (tutId === "suspicion_patrols") {
-    // 8. Suspicion (Lv.2+) & Red Banner Soldiers (Lv.3+) + Ruby Eye Gauge!
+    // 8. Suspicion (Renown II+) & Red Banner Soldiers (Renown III+) + Ruby Eye Gauge!
     drawDemoCrop(ctx, "Taproom_Level_2", 340, 145, 420, 236);
     drawCharacterSprite(ctx, bkKey, 238, 134, 6, "idle", 1, 0.96, false);
     drawDemoCrop(ctx, "Level_1-2_Bar", 340, 145, 420, 236);
@@ -3053,10 +3076,10 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     }
     drawDemoCrop(ctx, "Level_1-2_Chairs", 340, 145, 420, 236);
 
-    const sx = 148, sy = 194;
-    drawCharacterSprite(ctx, "Regime_Soldier_Male", sx, sy, 12, "waiting", 2, 1.18, true);
+    const sx = 124, sy = 172;
+    drawCharacterSprite(ctx, "Regime_Soldier_Male", sx, sy, 12, "waiting", 2, 1.12, true);
     const ratio = Math.max(0.15, 1 - ((cyc % 3.2) / 3.2) * 0.82);
-    drawDemoOrderMedallion(ctx, sx, 94, 0, ratio, true, t);
+    drawDemoOrderMedallion(ctx, sx, 78, 0, ratio, true, t);
     drawDemoPill(ctx, 148, 28, "🛡️ SOLDIERS AT RENOWN III — SERVE FIRST!", "rgba(92,16,20,0.95)", "#ff6b6b", "#ffe3e3", 9.0);
 
     ctx.save();
@@ -3079,7 +3102,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     ctx.fillText("• Outrageous price = +1 Ruby", 268, 186);
     ctx.fillText("• Soldier walkout (III+) = +1 Ruby", 268, 203);
     ctx.fillStyle = "#8ae6a5";
-    ctx.fillText("• Counter-Intel / Brawls = -Ruby", 268, 220);
+    ctx.fillText("• Counter-Intel / Hearth / Brawls = -Ruby", 268, 220);
     ctx.fillStyle = "#ff7878"; ctx.font = "800 10.2px 'Segoe UI', sans-serif";
     ctx.fillText("• 10/10 = GARRISON RAID!", 268, 240);
     ctx.restore();
@@ -3088,14 +3111,14 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   }
 
   if (tutId === "stage_bands") {
-    // 9. On-Stage Dedicated "Book Band" Button -> Live Band Performing Thu-Sat!
-    drawDemoCrop(ctx, "Taproom_Level_3", 620, 185, 340, 192);
-    drawDemoCrop(ctx, "Level_3-4_Stage", 620, 185, 340, 192);
+    // 9. On-Stage Dedicated "Book Band" Button -> Live Band Performing Thu-Sat (using real Level_1-3_Stage!)
+    drawDemoCrop(ctx, "Taproom_Level_3", 580, 170, 380, 214);
+    drawDemoCrop(ctx, "Level_1-3_Stage", 580, 170, 380, 214);
     const performing = cyc >= 2.8;
     if (!performing) {
       const isMobTut = (typeof isMobileEdition === "function") && isMobileEdition();
-      drawDemoUiButton(ctx, "gold", 222, 178, 152, 34, "🎸 Book Band", true, 11);
-      drawDemoPointer(ctx, 298, 195, cyc > 1.3 && cyc < 2.4, isMobTut ? "TAP STAGE BUTTON (SUN–THU)" : "CLICK STAGE BUTTON (SUN–THU)");
+      drawDemoUiButton(ctx, "gold", 238, 172, 152, 34, "🎸 Book Band", true, 11);
+      drawDemoPointer(ctx, 314, 189, cyc > 1.3 && cyc < 2.4, isMobTut ? "TAP STAGE BUTTON (SUN–THU)" : "CLICK STAGE BUTTON (SUN–THU)");
       drawDemoPill(ctx, 240, 26, "TAP THE STAGE TO AUDITION & BOOK WEEKLY BANDS!", "rgba(38,18,52,0.95)", "#f3c852", "#ffe8a3", 9.6);
     } else {
       const sheet = LOADED_ASSETS.Band_caitlin || LOADED_ASSETS.Stage_Band;
@@ -3105,19 +3128,19 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
         const cols = sw > sh * 3.2 ? 12 : (sw > sh * 1.65 ? 6 : 4);
         const cw = sw / cols, ch = sh / 3;
         const frame = Math.floor(safeT * 8) % cols;
-        const spots = [{ x: 224, y: 204, r: 0 }, { x: 306, y: 184, r: 1 }, { x: 382, y: 210, r: 2 }];
+        const spots = [{ x: 256, y: 186, r: 0 }, { x: 326, y: 170, r: 1 }, { x: 392, y: 194, r: 2 }];
         spots.forEach(sp => {
-          const dh = 102, dw = dh * (cw / ch);
+          const dh = 96, dw = dh * (cw / ch);
           ctx.fillStyle = "rgba(0,0,0,0.38)";
-          ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 2, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 2, 18, 5, 0, 0, Math.PI * 2); ctx.fill();
           ctx.drawImage(sheet, frame * cw + 1, sp.r * ch + 1, cw - 2, ch - 2, Math.round(sp.x - dw / 2), Math.round(sp.y - dh + 5), Math.round(dw), Math.round(dh));
         });
       }
-      const ny = 100 - ((safeT * 28) % 34);
+      const ny = 92 - ((safeT * 28) % 32);
       ctx.fillStyle = "#ffe58f"; ctx.font = "bold 20px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("♪", 232 + Math.sin(safeT * 4) * 10, ny);
-      ctx.fillText("♫", 316 + Math.cos(safeT * 3.2) * 10, ny + 12);
-      ctx.fillText("♬", 378 + Math.sin(safeT * 3.8) * 10, ny + 6);
+      ctx.fillText("♪", 264 + Math.sin(safeT * 4) * 10, ny);
+      ctx.fillText("♫", 334 + Math.cos(safeT * 3.2) * 10, ny + 12);
+      ctx.fillText("♬", 392 + Math.sin(safeT * 3.8) * 10, ny + 6);
       drawDemoPill(ctx, 240, 26, "LIVE THU · FRI · SAT — UNIQUE MUSIC + SHIFT BUFFS!", "rgba(38,18,52,0.95)", "#72e698", "#e8ffef", 9.8);
     }
     ctx.restore();
@@ -3171,16 +3194,17 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   }
 
   if (tutId === "secret_society") {
-    // 12. Upstairs Sanctum (respecting Vespera dead/alive!) + Kingdom Influence Legend
+    // 12. Upstairs Sanctum (cycles Base -> Upgraded Grand Sanctum & respects Vespera dead/alive!) + Kingdom Influence
     const vespDead = !!(typeof S !== "undefined" && S && S.vesperaDead);
-    drawDemoCrop(ctx, "Secret_Society_Room", 160, 80, 640, 360);
+    const showUpg = cyc >= 3.0 && !!LOADED_ASSETS.Secret_Society_Room_Upgraded;
+    drawDemoCrop(ctx, showUpg ? "Secret_Society_Room_Upgraded" : "Secret_Society_Room", 160, 80, 640, 360);
     const seats = [
       ...(vespDead ? [] : [{ k: "Vespera_Botanist", x: 240, y: 158, clk: 6 }]),
-      { k: "Knight_Male",      x: 145, y: 168, clk: 4 },
-      { k: "Assassin_Female",  x: 335, y: 168, clk: 8 }
+      { k: "Knight_Male",      x: 152, y: 168, clk: 4 },
+      { k: "Assassin_Female",  x: 328, y: 168, clk: 8 }
     ];
     seats.forEach((st, i) => drawCharacterSprite(ctx, st.k, st.x, st.y, st.clk, "seated", i + 1, 1.08, !vespDead && i === 0));
-    drawDemoCrop(ctx, "Sanctum_Table", 160, 80, 640, 360);
+    drawDemoCrop(ctx, showUpg && LOADED_ASSETS.Sanctum_Table_Upgraded ? "Sanctum_Table_Upgraded" : "Sanctum_Table", 160, 80, 640, 360);
     if (vespDead) {
       const glow = ctx.createRadialGradient(240, 152, 2, 240, 152, 26);
       glow.addColorStop(0, "rgba(210,165,255,0.68)");
@@ -3191,14 +3215,14 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
       ctx.fillStyle = "#f4ebd4"; ctx.fillRect(238, 152, 4, 8);
       ctx.fillStyle = "#ffdf6b"; ctx.beginPath(); ctx.arc(240, 150 + Math.sin(t * 9) * 0.7, 2.4, 0, Math.PI * 2); ctx.fill();
     }
-    drawCharacterSprite(ctx, "Professor_Male", 128, 226, 2, "seated", 4, 1.14, false);
-    drawCharacterSprite(ctx, "Bard_Female",    352, 226, 10, "seated", 5, 1.14, false);
+    drawCharacterSprite(ctx, "Professor_Male", 132, 224, 2, "seated", 4, 1.12, false);
+    drawCharacterSprite(ctx, "Bard_Female",    348, 224, 10, "seated", 5, 1.12, false);
     drawDemoCrop(ctx, "Sanctum_ChairBacks", 160, 80, 640, 360);
 
     const isMobTut = (typeof isMobileEdition === "function") && isMobileEdition();
-    drawDemoUiButton(ctx, "crimson", 12, 12, 146, 28, isMobTut ? "🌹 Sanctum" : "🌹 Sanctum [3]", true, 10);
-    drawDemoUiButton(ctx, "oak", 336, 12, 132, 28, "🗺️ Kingdom Map", cyc >= 3.0, 9.8);
-    drawDemoPill(ctx, 240, 248, "🚩 Regime Fear  →  🔥 Restless Whispers  →  🌹 Ready to Rise!", "rgba(28,10,24,0.96)", "#d4a24c", "#ffe58f", 9.6);
+    drawDemoUiButton(ctx, "crimson", 12, 12, 146, 28, isMobTut ? "🌹 Sanctum" : "🌹 Sanctum [3]", !showUpg, 10);
+    drawDemoUiButton(ctx, "oak", 336, 12, 132, 28, showUpg ? "🌹 8 Upgrades!" : "🗺️ Kingdom Map", showUpg, 9.8);
+    drawDemoPill(ctx, 240, 248, showUpg ? "Upgrades → 🌹 Sanctum: +20% Coup Odds, Intel & Heat Cooling!" : "🚩 Regime Fear  →  🔥 Restless Whispers  →  🌹 Ready to Rise!", "rgba(28,10,24,0.96)", "#d4a24c", "#ffe58f", 9.3);
     ctx.restore();
     return;
   }

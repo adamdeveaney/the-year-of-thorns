@@ -3565,9 +3565,9 @@ const DEFAULT_MAP_COORDS = {
     { id: "ST_BAR_L",  type: "standing", reqLv: 1, seatX: 404, seatY: 280, approachX: 445, approachY: 304, clock: 2  },
     { id: "ST_BAR_E1", type: "standing", reqLv: 1, seatX: 668, seatY: 294, approachX: 632, approachY: 323, clock: 11 },
     { id: "ST_BAR_E2", type: "standing", reqLv: 2, seatX: 746, seatY: 292, approachX: 742, approachY: 314, clock: 9  },
-    { id: "ST_HRTH_1", type: "standing", reqLv: 1, seatX: 138, seatY: 328, approachX: 204, approachY: 318, clock: 4  },
-    { id: "ST_HRTH_2", type: "standing", reqLv: 2, seatX: 204, seatY: 310, approachX: 204, approachY: 318, clock: 5  },
-    { id: "ST_HRTH_3", type: "standing", reqLv: 2, seatX: 126, seatY: 392, approachX: 168, approachY: 412, clock: 2  },
+    { id: "ST_HRTH_1", type: "standing", reqLv: 1, seatX: 282, seatY: 416, approachX: 334, approachY: 412, clock: 10 },
+    { id: "ST_HRTH_2", type: "standing", reqLv: 2, seatX: 378, seatY: 352, approachX: 394, approachY: 320, clock: 8  },
+    { id: "ST_HRTH_3", type: "standing", reqLv: 2, seatX: 214, seatY: 422, approachX: 280, approachY: 422, clock: 1  },
     { id: "ST_FLR_1",  type: "standing", reqLv: 2, seatX: 316, seatY: 364, approachX: 354, approachY: 392, clock: 4  },
     { id: "ST_FLR_2",  type: "standing", reqLv: 2, seatX: 584, seatY: 342, approachX: 564, approachY: 336, clock: 10 },
     { id: "ST_FLR_3",  type: "standing", reqLv: 2, seatX: 636, seatY: 364, approachX: 616, approachY: 380, clock: 9  },
@@ -3584,10 +3584,10 @@ const DEFAULT_MAP_COORDS = {
     { id: "G_04", zone: "Stage South",           x: 685, y: 348, clock: 3,  lookMode: "stage_when_active" },
     { id: "G_05", zone: "Hearth Mantle",         x: 289, y: 204, clock: 5,  lookMode: "fixed" },
     { id: "G_06", zone: "Booth Lookout",         x: 842, y: 266, clock: 8,  lookMode: "stage_when_active" },
-    { id: "G_07", zone: "Hearth Rug",            x: 224, y: 312, clock: 8,  lookMode: "center" },
-    { id: "G_08", zone: "Hearth South L",        x: 192, y: 317, clock: 2,  lookMode: "center" },
-    { id: "G_09", zone: "Hearth South R",        x: 133, y: 358, clock: 3,  lookMode: "center" },
-    { id: "G_10", zone: "Hearth Corner",         x: 148, y: 342, clock: 4,  lookMode: "stage_when_active" },
+    { id: "G_07", zone: "Hearth Rug",            x: 242, y: 314, clock: 8,  lookMode: "center" },
+    { id: "G_08", zone: "Hearth South L",        x: 222, y: 414, clock: 2,  lookMode: "center" },
+    { id: "G_09", zone: "Hearth South R",        x: 274, y: 420, clock: 11, lookMode: "center" },
+    { id: "G_10", zone: "Hearth Aisle",          x: 368, y: 334, clock: 4,  lookMode: "stage_when_active" },
     { id: "G_11", zone: "Stage Front L",         x: 628, y: 418, clock: 2,  lookMode: "stage_when_active" },
     { id: "G_12", zone: "Stage Front R",         x: 687, y: 422, clock: 2,  lookMode: "stage_when_active" },
     { id: "G_13", zone: "Hearth Upper",          x: 247, y: 204, clock: 4,  lookMode: "fixed" },
@@ -14324,12 +14324,12 @@ function ensureTutorialDemoAssets(tutId) {
     pouring_streaks:  ["Taproom_Level_1", "Level_1-2_Bar", "Level_1-2_Chairs", "Props_Taps_Memorials", bk, "Patron_1_Male", "Patron_2_Female", "Items_UI"],
     vips_brawls:      ["Taproom_Level_2", "Level_1-2_Tables", "Level_1-2_Chairs", "Patron_3_Male", "Brawl_Fight_Sheet", "Items_UI"],
     guild_missions:   ["Taproom_Level_1", "Level_1-2_Tables", "Courtyard_BS0-S0", "Vespera_Botanist", "Knight_Male", "Archer_Female", "Alchemist_Male", "Items_UI"],
-    campus_upgrades:  ["Taproom_Level_1", "Taproom_Level_3", "Taproom_Level_5", "Level_1-2_Bar", "Level_3-4_Bar", "Level_5_Bar", "Level_1-2_Tables", "Level_3-4_Tables", "Level_5_Tables", "Level_1-2_Chairs", "Level_3-4_Chairs", "Level_5_Chairs", "Level_1-2_ChairSeats", "Level_3-4_ChairSeats", "Level_5_ChairSeats", "Level_1-2_ChairBacks", "Level_3-4_ChairBacks", "Level_5_ChairBacks", `Barkeep_${g}_Lv1`, `Barkeep_${g}_Lv3`, `Barkeep_${g}_Lv5`, "Props_Taps_Memorials"],
+    campus_upgrades:  ["Taproom_Level_3", "Taproom_Level_5", "Level_3-4_Bar", "Level_5_Bar", "Level_3-4_Tables", "Level_5_Tables", "Level_3-4_Chairs", "Level_5_Chairs", "Level_3-4_ChairSeats", "Level_5_ChairSeats", "Level_3-4_ChairBacks", "Level_5_ChairBacks", `Barkeep_${g}_Lv3`, `Barkeep_${g}_Lv5`, "Barmaid_1", "Barback_Male", "Barmaid_1_Lv5", "Courtyard_Estate_Master", "Props_Taps_Memorials"],
     suspicion_patrols:["Taproom_Level_2", "Level_1-2_Bar", "Level_1-2_Chairs", "Props_Taps_Memorials", "Regime_Soldier_Male", bk, "Items_UI"],
-    stage_bands:      ["Taproom_Level_3", "Level_3-4_Stage", "Band_caitlin", "Stage_Band"],
+    stage_bands:      ["Taproom_Level_3", "Level_1-3_Stage", "Band_caitlin", "Stage_Band"],
     forge_blacksmith: ["Courtyard_BS1-S0", "Courtyard_BS2-S0", "Courtyard_BS3-S0", "Smith_Male", "Fighter_Female"],
     stables_breeding: ["Courtyard_BS1-S1", "Horses", "Cavalier_Female", "Knight_Male"],
-    secret_society:   ["Secret_Society_Room", "Sanctum_Table", "Sanctum_ChairBacks", "Kingdom_Map", "Vespera_Botanist", "Knight_Male", "Assassin_Female", "Professor_Male", "Bard_Female"],
+    secret_society:   ["Secret_Society_Room", "Secret_Society_Room_Upgraded", "Sanctum_Table", "Sanctum_Table_Upgraded", "Sanctum_ChairBacks", "Kingdom_Map", "Vespera_Botanist", "Knight_Male", "Assassin_Female", "Professor_Male", "Bard_Female"],
     recon_finale:     ["Kingdom_Map", "Secret_Society_Room", "Items_UI"],
     legendary_quests: ["Secret_Society_Room", "Relics_And_Secrets", "Knight_Male", "Alchemist_Female", "Assassin_Male", "Items_UI"]
   };
@@ -14446,13 +14446,15 @@ function drawDemoPourGauge(ctx, x, y, w, h, pct, skin = "tap_wood") {
   ctx.fillStyle = "#e0a928"; ctx.fillRect(innerX + innerW * 0.75, innerY, innerW * 0.17, innerH);
   ctx.fillStyle = "#a32626"; ctx.fillRect(innerX + innerW * 0.92, innerY, innerW * 0.08, innerH);
 
-  ctx.font = "800 8.5px 'Segoe UI', system-ui, sans-serif";
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillStyle = "#fff4d6";
-  ctx.fillText("OK", innerX + innerW * 0.25, innerY + innerH / 2 + 0.5);
-  ctx.fillText("GOOD", innerX + innerW * 0.625, innerY + innerH / 2 + 0.5);
-  ctx.fillStyle = "#1b0e04";
-  ctx.fillText("GOLD", innerX + innerW * 0.835, innerY + innerH / 2 + 0.5);
+  if (innerW >= 135) {
+    ctx.font = "800 8.5px 'Segoe UI', system-ui, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fff4d6";
+    ctx.fillText("OK", innerX + innerW * 0.25, innerY + innerH / 2 + 0.5);
+    ctx.fillText("GOOD", innerX + innerW * 0.625, innerY + innerH / 2 + 0.5);
+    ctx.fillStyle = "#1b0e04";
+    ctx.fillText("GOLD", innerX + innerW * 0.835, innerY + innerH / 2 + 0.5);
+  }
 
   // Carved bezel frame from hud_tap_wood / hud_tap_brass
   const frameIm = TUT_UI_IMGS[skin];
@@ -14596,7 +14598,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 
     // Top-left Chalkboard + HUD bar + Top-right Open Bar & Menu
     drawDemoUiButton(ctx, "oak", 8, 8, 88, 24, "🍺 Chalkboard", cyc < 1.5, 9.0);
-    drawDemoPill(ctx, 200, 20, "Wk 1 · Sun | 12:00 PM | 💰 85g", "rgba(20,12,7,0.92)", "#9e7736", "#f7e7c5", 8.2);
+    drawDemoPill(ctx, 200, 20, "Wk 1/12 · Sun | 12:00 PM | 💰 100g", "rgba(20,12,7,0.92)", "#9e7736", "#f7e7c5", 8.0);
     drawDemoUiButton(ctx, "emerald", 316, 8, 84, 24, "🚪 Open Bar", cyc >= 4.5, 9.0);
     drawDemoUiButton(ctx, "oak", 404, 8, 68, 24, "☰ Menu", cyc >= 1.5 && cyc < 3.0, 9.2);
 
@@ -14734,9 +14736,16 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     ctx.fillText("Buy ingredients & brew before running dry!", 336, 230);
     ctx.restore();
 
-    if (step === 0) drawDemoPointer(ctx, 419, 73, true, "BUY INGREDIENTS");
-    else if (step === 1) drawDemoPointer(ctx, 405, 116, true, "BREW +8 BATCH");
-    else drawDemoPointer(ctx, 290, 152, false, "AUTO-BREW ON!");
+    if (step === 0) {
+      drawDemoPointer(ctx, 419, 73, true);
+      drawDemoPill(ctx, 102, 232, "1. BUY INGREDIENTS (+1 / +5)", "rgba(24,58,34,0.96)", "#57d982", "#e8ffef", 9.0);
+    } else if (step === 1) {
+      drawDemoPointer(ctx, 405, 116, true);
+      drawDemoPill(ctx, 102, 232, "2. BREW +8 READY MUGS!", "rgba(74,48,12,0.96)", "#ffe58f", "#fff6d6", 9.0);
+    } else {
+      drawDemoPointer(ctx, 224, 151, false);
+      drawDemoPill(ctx, 102, 232, "3. AUTO-BREW KEEPS KEGS FULL!", "rgba(24,48,68,0.96)", "#6bd4ff", "#e2f7ff", 8.8);
+    }
     ctx.restore();
     return;
   }
@@ -14757,14 +14766,14 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     }
     drawDemoCrop(ctx, "Level_1-2_Chairs", 345, 135, 380, 214);
 
-    // Two seated patrons — click left patron to target first!
-    drawCharacterSprite(ctx, "Patron_2_Female", 342, 180, 12, "waiting", 3, 1.1, false);
-    drawDemoOrderMedallion(ctx, 342, 86, 0, 0.80, false, t);
-    drawCharacterSprite(ctx, "Patron_1_Male", 164, 180, 12, served ? "drinking" : "waiting", 2, 1.15, true);
+    // Two seated patrons cleanly aligned on barstools S1 & S3 — click left patron to target first!
+    drawCharacterSprite(ctx, "Patron_2_Female", 346, 174, 12, "waiting", 3, 1.08, false);
+    drawDemoOrderMedallion(ctx, 346, 82, 0, 0.80, false, t);
+    drawCharacterSprite(ctx, "Patron_1_Male", 174, 170, 12, served ? "drinking" : "waiting", 2, 1.12, true);
     if (!served) {
-      drawDemoOrderMedallion(ctx, 164, 82, 0, Math.max(0.28, 0.90 - (cyc / 6.0) * 0.35), false, t);
+      drawDemoOrderMedallion(ctx, 174, 78, 0, Math.max(0.28, 0.90 - (cyc / 6.0) * 0.35), false, t);
       ctx.strokeStyle = "#ffe58f"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(164, 182, 26, 9, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(174, 172, 24, 8, 0, 0, Math.PI * 2); ctx.stroke();
     }
 
     // Bottom Dock: Pour Gauge + Pour Button + Fever Banner
@@ -14823,8 +14832,9 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     ctx.strokeStyle = "#ff5e5e"; ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.arc(bx, by - 4, pulseR, 0, Math.PI * 2); ctx.stroke();
     drawDemoPill(ctx, 360, 28, "🥊 BARROOM BRAWL!", "rgba(104,18,22,0.96)", "#ff6b6b", "#ffe3e3", 10.2);
-    drawDemoPointer(ctx, bx + 14, by + 10, cyc % 1.4 < 0.7, "TAP TO BREAK UP!");
-    drawDemoPill(ctx, 360, 246, "Stop fast: +Gold & Keep Patrons!", "rgba(18,10,6,0.94)", "#ff8a8a", "#ffd6d6", 9.4);
+    const isMobBrawl = (typeof isMobileEdition === "function") && isMobileEdition();
+    drawDemoPointer(ctx, bx + 14, by + 10, cyc % 1.4 < 0.7, isMobBrawl ? "TAP TO BREAK UP!" : "CLICK TO BREAK UP!");
+    drawDemoPill(ctx, 360, 246, "Stop fast: +Gold & -1 Suspicion!", "rgba(18,10,6,0.94)", "#ff8a8a", "#ffd6d6", 9.2);
     ctx.restore();
     return;
   }
@@ -14850,36 +14860,49 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     drawCharacterSprite(ctx, "Knight_Male", hx, 218, marchDir, "walking", 2, 1.04, false);
 
     drawDemoPill(ctx, 93, 242, vespDead ? "Guild Booth · Recruits" : "Vespera · Guild Master", "rgba(42,18,58,0.95)", "#c995f5", "#eed6ff", 9.8);
-    const bob = Math.sin(t * 4) * 3.5;
-    drawDemoPill(ctx, hx, 126 + bob, cyc < 3.0 ? "🗺️ Map +10% · On Contract..." : "✓ +4 Herbs · +Gold · +XP!", "rgba(20,12,7,0.95)", "#72e698", "#ffe89e", 9.8);
+    drawDemoPill(ctx, 334, 242, cyc < 3.0 ? "🗺️ Scout Map +10% · Veteran Epithets!" : "✓ +4 Herbs · +Gold · +XP & Camaraderie!", "rgba(20,12,7,0.96)", "#72e698", "#ffe89e", 9.2);
     ctx.restore();
     return;
   }
 
   if (tutId === "campus_upgrades") {
-    // 7. Live 3-Tier Renovation + Barkeep Outfits + Gated Draft Taps (Oak / Brass Lv.2 / Alch Lv.3)
-    const tier = Math.floor(cyc / 2.0) % 3;
-    const bgK  = tier === 0 ? "Taproom_Level_1" : (tier === 1 ? "Taproom_Level_3" : "Taproom_Level_5");
-    const pf   = tier === 0 ? "Level_1-2" : (tier === 1 ? "Level_3-4" : "Level_5");
-    const bkT  = getDemoBarkeepKey(tier === 0 ? "Lv1" : (tier === 1 ? "Lv3" : "Lv5"));
-    const lbl  = tier === 0 ? "Renown I–II: Renovate Pieces · Brass Tap" : (tier === 1 ? "Renown III–IV: Full Bar Staff & Sanctum!" : "Renown V: Marble, Chandeliers & Alch Tap!");
+    // 7. Live 3-Slide Showcase: (0) Taproom Pieces + Brass Tap & Full Bar Staff (Renown II),
+    //    (1) Modular Exterior Courtyard Estate (8 Pieces), (2) Renown V Grand Hall + Royal Outfits + Alchemist Tap!
+    const slide = Math.floor(cyc / 2.0) % 3;
+    if (slide === 0) {
+      drawDemoCrop(ctx, "Taproom_Level_3", 120, 150, 560, 315);
+      drawCharacterSprite(ctx, getDemoBarkeepKey("Lv3"), 344, 102, 6, "idle", 1, 0.72, false);
+      drawDemoCrop(ctx, "Level_3-4_Bar", 120, 150, 560, 315);
+      drawDemoCrop(ctx, "Level_3-4_Chairs", 120, 150, 560, 315);
+      drawDemoCrop(ctx, "Level_3-4_Tables", 120, 150, 560, 315);
+      drawDemoCrop(ctx, "Level_3-4_ChairSeats", 120, 150, 560, 315);
+      drawDemoCrop(ctx, "Level_3-4_ChairBacks", 120, 150, 560, 315);
+      drawCharacterSprite(ctx, "Barmaid_1", 198, 212, 3, "walking", 2, 0.88, true);
+      drawCharacterSprite(ctx, "Barback_Male", 312, 194, 9, "walking", 3, 0.86, false);
+      drawDemoPill(ctx, 320, 26, "Renown II: Brass Tap + Full Bar Staff (3× Auto!)", "rgba(24,13,7,0.96)", "#72e698", "#d8ffe6", 9.2);
+    } else if (slide === 1) {
+      drawDemoCrop(ctx, "Courtyard_Estate_Master", 40, 40, 880, 410);
+      drawDemoPill(ctx, 320, 26, "🏡 Exterior Tab: 8 Courtyard Estate Upgrades!", "rgba(22,42,24,0.96)", "#8ae6a5", "#e8ffef", 9.4);
+      drawDemoPill(ctx, 134, 246, "Cobble Road · Street Lamps · Slate Roof · +Tip %!", "rgba(18,10,6,0.95)", "#f3c852", "#ffe8a3", 8.8);
+    } else {
+      drawDemoCrop(ctx, "Taproom_Level_5", 120, 150, 560, 315);
+      drawCharacterSprite(ctx, getDemoBarkeepKey("Lv5"), 344, 102, 6, "idle", 1, 0.72, false);
+      drawDemoCrop(ctx, "Level_5_Bar", 120, 150, 560, 315);
+      drawDemoCrop(ctx, "Level_5_Chairs", 120, 150, 560, 315);
+      drawDemoCrop(ctx, "Level_5_Tables", 120, 150, 560, 315);
+      drawDemoCrop(ctx, "Level_5_ChairSeats", 120, 150, 560, 315);
+      drawDemoCrop(ctx, "Level_5_ChairBacks", 120, 150, 560, 315);
+      drawCharacterSprite(ctx, "Barmaid_1_Lv5", 210, 212, 4, "idle", 2, 0.88, true);
+      drawDemoPill(ctx, 320, 26, "Renown V: Grand Hall · Gala Outfits · Alch Tap!", "rgba(42,16,48,0.96)", "#e6a8ff", "#fff0ff", 9.2);
+    }
 
-    drawDemoCrop(ctx, bgK, 120, 150, 560, 315);
-    drawCharacterSprite(ctx, bkT, 344, 102, 6, "idle", 1, 0.72, false);
-    drawDemoCrop(ctx, `${pf}_Bar`, 120, 150, 560, 315);
-    drawDemoCrop(ctx, `${pf}_Chairs`, 120, 150, 560, 315);
-    drawDemoCrop(ctx, `${pf}_Tables`, 120, 150, 560, 315);
-    drawDemoCrop(ctx, `${pf}_ChairSeats`, 120, 150, 560, 315);
-    drawDemoCrop(ctx, `${pf}_ChairBacks`, 120, 150, 560, 315);
-
-    drawDemoUiButton(ctx, "gold", 12, 12, 152, 28, "☰ Menu → Upgrades", true, 9.8);
-    drawDemoPill(ctx, 322, 26, lbl, "rgba(24,13,7,0.95)", "#f3c852", "#ffe8a3", 9.6);
+    drawDemoUiButton(ctx, "gold", 12, 12, 152, 28, "☰ Menu → Upgrades", true, 9.6);
 
     if (propsImg) {
       const taps = [
-        { rect: UI_SLICE_DEFAULTS.props.tapWood,  name: "Oak (I)",    active: tier === 0 },
-        { rect: UI_SLICE_DEFAULTS.props.tapBrass, name: "Brass (II)", active: tier === 1 },
-        { rect: UI_SLICE_DEFAULTS.props.tapAlch,  name: "Alch (III)", active: tier === 2 }
+        { rect: UI_SLICE_DEFAULTS.props.tapWood,  name: "Oak (I)",    active: slide === 1 },
+        { rect: UI_SLICE_DEFAULTS.props.tapBrass, name: "Brass (II)", active: slide === 0 },
+        { rect: UI_SLICE_DEFAULTS.props.tapAlch,  name: "Alch (III)", active: slide === 2 }
       ];
       taps.forEach((tp, i) => {
         const bx = 256 + i * 72, by = 186;
@@ -14903,7 +14926,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   }
 
   if (tutId === "suspicion_patrols") {
-    // 8. Suspicion (Lv.2+) & Red Banner Soldiers (Lv.3+) + Ruby Eye Gauge!
+    // 8. Suspicion (Renown II+) & Red Banner Soldiers (Renown III+) + Ruby Eye Gauge!
     drawDemoCrop(ctx, "Taproom_Level_2", 340, 145, 420, 236);
     drawCharacterSprite(ctx, bkKey, 238, 134, 6, "idle", 1, 0.96, false);
     drawDemoCrop(ctx, "Level_1-2_Bar", 340, 145, 420, 236);
@@ -14914,10 +14937,10 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     }
     drawDemoCrop(ctx, "Level_1-2_Chairs", 340, 145, 420, 236);
 
-    const sx = 148, sy = 194;
-    drawCharacterSprite(ctx, "Regime_Soldier_Male", sx, sy, 12, "waiting", 2, 1.18, true);
+    const sx = 124, sy = 172;
+    drawCharacterSprite(ctx, "Regime_Soldier_Male", sx, sy, 12, "waiting", 2, 1.12, true);
     const ratio = Math.max(0.15, 1 - ((cyc % 3.2) / 3.2) * 0.82);
-    drawDemoOrderMedallion(ctx, sx, 94, 0, ratio, true, t);
+    drawDemoOrderMedallion(ctx, sx, 78, 0, ratio, true, t);
     drawDemoPill(ctx, 148, 28, "🛡️ SOLDIERS AT RENOWN III — SERVE FIRST!", "rgba(92,16,20,0.95)", "#ff6b6b", "#ffe3e3", 9.0);
 
     ctx.save();
@@ -14940,7 +14963,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     ctx.fillText("• Outrageous price = +1 Ruby", 268, 186);
     ctx.fillText("• Soldier walkout (III+) = +1 Ruby", 268, 203);
     ctx.fillStyle = "#8ae6a5";
-    ctx.fillText("• Counter-Intel / Brawls = -Ruby", 268, 220);
+    ctx.fillText("• Counter-Intel / Hearth / Brawls = -Ruby", 268, 220);
     ctx.fillStyle = "#ff7878"; ctx.font = "800 10.2px 'Segoe UI', sans-serif";
     ctx.fillText("• 10/10 = GARRISON RAID!", 268, 240);
     ctx.restore();
@@ -14949,14 +14972,14 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   }
 
   if (tutId === "stage_bands") {
-    // 9. On-Stage Dedicated "Book Band" Button -> Live Band Performing Thu-Sat!
-    drawDemoCrop(ctx, "Taproom_Level_3", 620, 185, 340, 192);
-    drawDemoCrop(ctx, "Level_3-4_Stage", 620, 185, 340, 192);
+    // 9. On-Stage Dedicated "Book Band" Button -> Live Band Performing Thu-Sat (using real Level_1-3_Stage!)
+    drawDemoCrop(ctx, "Taproom_Level_3", 580, 170, 380, 214);
+    drawDemoCrop(ctx, "Level_1-3_Stage", 580, 170, 380, 214);
     const performing = cyc >= 2.8;
     if (!performing) {
       const isMobTut = (typeof isMobileEdition === "function") && isMobileEdition();
-      drawDemoUiButton(ctx, "gold", 222, 178, 152, 34, "🎸 Book Band", true, 11);
-      drawDemoPointer(ctx, 298, 195, cyc > 1.3 && cyc < 2.4, isMobTut ? "TAP STAGE BUTTON (SUN–THU)" : "CLICK STAGE BUTTON (SUN–THU)");
+      drawDemoUiButton(ctx, "gold", 238, 172, 152, 34, "🎸 Book Band", true, 11);
+      drawDemoPointer(ctx, 314, 189, cyc > 1.3 && cyc < 2.4, isMobTut ? "TAP STAGE BUTTON (SUN–THU)" : "CLICK STAGE BUTTON (SUN–THU)");
       drawDemoPill(ctx, 240, 26, "TAP THE STAGE TO AUDITION & BOOK WEEKLY BANDS!", "rgba(38,18,52,0.95)", "#f3c852", "#ffe8a3", 9.6);
     } else {
       const sheet = LOADED_ASSETS.Band_caitlin || LOADED_ASSETS.Stage_Band;
@@ -14966,19 +14989,19 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
         const cols = sw > sh * 3.2 ? 12 : (sw > sh * 1.65 ? 6 : 4);
         const cw = sw / cols, ch = sh / 3;
         const frame = Math.floor(safeT * 8) % cols;
-        const spots = [{ x: 224, y: 204, r: 0 }, { x: 306, y: 184, r: 1 }, { x: 382, y: 210, r: 2 }];
+        const spots = [{ x: 256, y: 186, r: 0 }, { x: 326, y: 170, r: 1 }, { x: 392, y: 194, r: 2 }];
         spots.forEach(sp => {
-          const dh = 102, dw = dh * (cw / ch);
+          const dh = 96, dw = dh * (cw / ch);
           ctx.fillStyle = "rgba(0,0,0,0.38)";
-          ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 2, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 2, 18, 5, 0, 0, Math.PI * 2); ctx.fill();
           ctx.drawImage(sheet, frame * cw + 1, sp.r * ch + 1, cw - 2, ch - 2, Math.round(sp.x - dw / 2), Math.round(sp.y - dh + 5), Math.round(dw), Math.round(dh));
         });
       }
-      const ny = 100 - ((safeT * 28) % 34);
+      const ny = 92 - ((safeT * 28) % 32);
       ctx.fillStyle = "#ffe58f"; ctx.font = "bold 20px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("♪", 232 + Math.sin(safeT * 4) * 10, ny);
-      ctx.fillText("♫", 316 + Math.cos(safeT * 3.2) * 10, ny + 12);
-      ctx.fillText("♬", 378 + Math.sin(safeT * 3.8) * 10, ny + 6);
+      ctx.fillText("♪", 264 + Math.sin(safeT * 4) * 10, ny);
+      ctx.fillText("♫", 334 + Math.cos(safeT * 3.2) * 10, ny + 12);
+      ctx.fillText("♬", 392 + Math.sin(safeT * 3.8) * 10, ny + 6);
       drawDemoPill(ctx, 240, 26, "LIVE THU · FRI · SAT — UNIQUE MUSIC + SHIFT BUFFS!", "rgba(38,18,52,0.95)", "#72e698", "#e8ffef", 9.8);
     }
     ctx.restore();
@@ -15032,16 +15055,17 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   }
 
   if (tutId === "secret_society") {
-    // 12. Upstairs Sanctum (respecting Vespera dead/alive!) + Kingdom Influence Legend
+    // 12. Upstairs Sanctum (cycles Base -> Upgraded Grand Sanctum & respects Vespera dead/alive!) + Kingdom Influence
     const vespDead = !!(typeof S !== "undefined" && S && S.vesperaDead);
-    drawDemoCrop(ctx, "Secret_Society_Room", 160, 80, 640, 360);
+    const showUpg = cyc >= 3.0 && !!LOADED_ASSETS.Secret_Society_Room_Upgraded;
+    drawDemoCrop(ctx, showUpg ? "Secret_Society_Room_Upgraded" : "Secret_Society_Room", 160, 80, 640, 360);
     const seats = [
       ...(vespDead ? [] : [{ k: "Vespera_Botanist", x: 240, y: 158, clk: 6 }]),
-      { k: "Knight_Male",      x: 145, y: 168, clk: 4 },
-      { k: "Assassin_Female",  x: 335, y: 168, clk: 8 }
+      { k: "Knight_Male",      x: 152, y: 168, clk: 4 },
+      { k: "Assassin_Female",  x: 328, y: 168, clk: 8 }
     ];
     seats.forEach((st, i) => drawCharacterSprite(ctx, st.k, st.x, st.y, st.clk, "seated", i + 1, 1.08, !vespDead && i === 0));
-    drawDemoCrop(ctx, "Sanctum_Table", 160, 80, 640, 360);
+    drawDemoCrop(ctx, showUpg && LOADED_ASSETS.Sanctum_Table_Upgraded ? "Sanctum_Table_Upgraded" : "Sanctum_Table", 160, 80, 640, 360);
     if (vespDead) {
       const glow = ctx.createRadialGradient(240, 152, 2, 240, 152, 26);
       glow.addColorStop(0, "rgba(210,165,255,0.68)");
@@ -15052,14 +15076,14 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
       ctx.fillStyle = "#f4ebd4"; ctx.fillRect(238, 152, 4, 8);
       ctx.fillStyle = "#ffdf6b"; ctx.beginPath(); ctx.arc(240, 150 + Math.sin(t * 9) * 0.7, 2.4, 0, Math.PI * 2); ctx.fill();
     }
-    drawCharacterSprite(ctx, "Professor_Male", 128, 226, 2, "seated", 4, 1.14, false);
-    drawCharacterSprite(ctx, "Bard_Female",    352, 226, 10, "seated", 5, 1.14, false);
+    drawCharacterSprite(ctx, "Professor_Male", 132, 224, 2, "seated", 4, 1.12, false);
+    drawCharacterSprite(ctx, "Bard_Female",    348, 224, 10, "seated", 5, 1.12, false);
     drawDemoCrop(ctx, "Sanctum_ChairBacks", 160, 80, 640, 360);
 
     const isMobTut = (typeof isMobileEdition === "function") && isMobileEdition();
-    drawDemoUiButton(ctx, "crimson", 12, 12, 146, 28, isMobTut ? "🌹 Sanctum" : "🌹 Sanctum [3]", true, 10);
-    drawDemoUiButton(ctx, "oak", 336, 12, 132, 28, "🗺️ Kingdom Map", cyc >= 3.0, 9.8);
-    drawDemoPill(ctx, 240, 248, "🚩 Regime Fear  →  🔥 Restless Whispers  →  🌹 Ready to Rise!", "rgba(28,10,24,0.96)", "#d4a24c", "#ffe58f", 9.6);
+    drawDemoUiButton(ctx, "crimson", 12, 12, 146, 28, isMobTut ? "🌹 Sanctum" : "🌹 Sanctum [3]", !showUpg, 10);
+    drawDemoUiButton(ctx, "oak", 336, 12, 132, 28, showUpg ? "🌹 8 Upgrades!" : "🗺️ Kingdom Map", showUpg, 9.8);
+    drawDemoPill(ctx, 240, 248, showUpg ? "Upgrades → 🌹 Sanctum: +20% Coup Odds, Intel & Heat Cooling!" : "🚩 Regime Fear  →  🔥 Restless Whispers  →  🌹 Ready to Rise!", "rgba(28,10,24,0.96)", "#d4a24c", "#ffe58f", 9.3);
     ctx.restore();
     return;
   }
@@ -15388,14 +15412,14 @@ const TUTORIAL_POPUPS = {
   controls_tour: {
     kicker: "DAY 1 · TAVERN & COURTYARD CONTROLS",
     title: "Your Bar & Courtyard Buttons",
-    caption: "Live Demo: Switch between Taproom & Courtyard, open Chalkboard or Menu, toggle 1×/2× speed, and Open Bar!",
-    body: "Everything at <b>The Cobalt Chicken</b> lives around the edges of the scene so the room stays wide open. Each day starts in calm <b>12:00 PM Setup</b> until you open the doors (service runs until <b>Midnight</b>).",
+    caption: "Live Demo: Switch between Taproom & Courtyard, open Chalkboard or Menu, toggle 1×/2×/3× speed, and Open Bar!",
+    body: "Everything at <b>The Cobalt Chicken</b> lives around the edges of the scene so the room stays wide open. Each day starts in calm <b>12:00 PM Setup</b> until you open the doors for a crisp <b>30-second shift</b> (running until <b>Midnight</b>).",
     steps: [
       "<b>Top-Left 🍺 Chalkboard [M]:</b> Set prices, buy ingredients, and brew drinks &amp; food (works before AND mid-shift!).",
-      "<b>Bottom-Left Room Stack:</b> Switch cleanly between <b>Tavern [1]</b>, <b>Yard [2]</b> (Courtyard), and later <b>Sanctum [3]</b>; toggle <b>1× / 2×</b> shift speed.",
+      "<b>Bottom-Left Room Stack:</b> Switch cleanly between <b>Tavern [1]</b>, <b>Yard [2]</b> (Courtyard), and later <b>Sanctum [3]</b>; toggle <b>1× / 2× / 3×</b> shift speed.",
       "<b>Top-Right Open Bar &amp; ☰ Menu:</b> Tap the green <b>Open Bar</b> / red <b>End Shift</b> button up top (safe from accidental room taps!) and open <b>☰ Menu</b> for <b>Guild</b>, <b>Missions</b>, <b>Upgrades</b>, <b>Map</b>, <b>Stables</b>, and <b>Settings</b>."
     ],
-    tip: "<b>Pro Tip:</b> Tap any hero, guest, or memorial candle right on the canvas to inspect their stats and status live."
+    tip: "<b>Pro Tip:</b> Click any hero, guest, Bar Staff member, or memorial candle right on the canvas to inspect their stats and status live."
   },
   setting_prices: {
     kicker: "DAY 1 · PRICE DISCOVERY",
@@ -15413,7 +15437,7 @@ const TUTORIAL_POPUPS = {
     kicker: "DAY 1 · PANTRY & BREWING",
     title: "Making & Buying Food & Drink",
     caption: "Live Demo: Buy raw ingredients, brew +8 ready batches, toggle Auto-Brew, and never run dry into Swill!",
-    body: "Each recipe uses raw Pantry ingredients (<b>Hops</b>, <b>Herbs</b>, <b>Berries</b>, <b>Spice</b>, or <b>Honey</b>) to brew or prep ready-to-serve mugs and plates.",
+    body: "Each recipe uses raw Pantry ingredients (<b>Hops</b>, <b>Herbs</b>, <b>Berries</b>, <b>Spice</b>, or <b>Honey</b>) to brew or prep ready-to-serve mugs and plates. Watch the seasons too — <b>Autumn cuts ingredient costs by 20%</b>!",
     steps: [
       "Inside <b>🍺 Chalkboard [M]</b>, each item shows your raw ingredient count, ready servings, and yield (e.g., <b>+8 per Hops</b>).",
       "Use inline <b>Buy +1 / +5</b> buttons to stock ingredients, then tap <b>Brew +8</b> / <b>Prep +8</b> (once priced!) to fill your kegs and kitchen.",
@@ -15425,11 +15449,11 @@ const TUTORIAL_POPUPS = {
     kicker: "LIVE SERVICE · POURING & STREAKS",
     title: "Hold to Pour, Targeting & Fever",
     caption: "Live Demo: Hold SPACE or the Pour button, release in Green/Gold, click any guest to serve them first, and build Fever!",
-    body: "When guests sit down, their circular order medallion pops up with a draining patience ring. Serve them cleanly before patience runs out!",
+    body: "When guests arrive at a barstool, table, or standing spot, their circular order medallion pops up with a draining patience ring. Serve them cleanly before patience runs out!",
     steps: [
-      "<b>Hold to Pour:</b> Press &amp; hold <b>SPACE</b>, the bottom-right <b>Pour</b> button, or directly on a seated patron — release in <b>Green (GOOD +20%)</b> or <b>Gold (PERFECT +50% + Intel!)</b>.",
-      "<b>Pick Who Goes First:</b> Click or tap any seated guest to lock onto them and serve them ahead of the queue (essential for patrols &amp; impatient guests).",
-      "<b>🔥 Fever Streaks:</b> Chain <b>3+ Good/Perfect</b> pours in a row to ignite rising tip multipliers! Served guests linger until seats fill, keeping your tavern lively."
+      "<b>Hold to Pour:</b> Press &amp; hold <b>SPACE</b>, the bottom-right <b>Pour</b> button, or directly on a waiting patron — release in <b>Green (GOOD +20%)</b> or <b>Gold (PERFECT +50% + Intel!)</b>.",
+      "<b>Pick Who Goes First:</b> Click or tap any waiting guest (seated or standing) to lock onto them and serve them ahead of the queue — essential for patrols &amp; impatient guests.",
+      "<b>🔥 Fever Streaks &amp; Automation:</b> Chain <b>3+ Good/Perfect</b> pours for rising tip multipliers! Once you install the <b>Brass Tap</b> and hire <b>Full Bar Staff</b>, your crew auto-serves the room for you."
     ],
     tip: "<b>Pro Tip:</b> Releasing too early gives an OK pour; holding past 92% overflows the mug and resets your Fever streak."
   },
@@ -15441,33 +15465,33 @@ const TUTORIAL_POPUPS = {
     steps: [
       "<b>★ VIP Regulars:</b> Look for the golden glow and <b>★ VIP</b> badge above their head. Serving them at a Fair or Cheap price builds loyalty and triggers top-banner <b>VIP Gifts</b> (gold, herbs, or Intel).",
       "<b>🥊 Barroom Brawls:</b> When two patrons start throwing punches on the floor, <b>click or tap the fight</b> right away to break it up!",
-      "<b>Keep the Peace:</b> Stopping a brawl earns bonus gold and cools rumors; ignoring it drives nearby patrons out the door."
+      "<b>Keep the Peace:</b> Stopping a brawl earns bonus gold and cools <b>-1 Suspicion</b> (once per week on Easy–Hard); ignoring it drives nearby patrons out the door."
     ],
-    tip: "<b>Pro Tip:</b> Tap a ★ VIP guest to prioritize serving them before their patience ring runs low!"
+    tip: "<b>Pro Tip:</b> Click a ★ VIP guest to prioritize serving them before their patience ring runs low!"
   },
   guild_missions: {
     kicker: "DAY 2 · THE ADVENTURERS GUILD",
     title: "Recruiting & Sending Missions",
-    caption: "Live Demo: Hire recruits from Sunday Recruits, match Hero Traits on Daily/Weekly contracts, and staff Courtyard stations!",
+    caption: "Live Demo: Hire recruits, match Hero Traits & Synergies on contracts, and staff Courtyard stations!",
     body: "<b>The Adventurers Guild</b> operates from your back booth — hiring heroes to forage free Pantry stock, earn gold &amp; Intel, and train for the rebellion.",
     steps: [
-      "Open <b>☰ Menu → Guild [G] → Recruits</b> to interview and hire adventurers across 10 classes (1 hire per day).",
-      "Open <b>Missions</b>, tap hero portraits to pick the best match (<b>✓ Trait Match +15%</b>, avoid <b>🚨 Hazard Clash -25%</b>), and optionally toggle a <b>🗺️ Scout Map</b> or <b>🧪 Draught</b> before clicking <b>Dispatch</b>.",
+      "Open <b>☰ Menu → Guild [G] → Recruits</b> to interview and hire adventurers across 10 classes (1 hire per day; fresh board every Sunday).",
+      "Open <b>Missions</b>, tap hero portraits to pick the best match (<b>✓ Trait Match +15%</b>, avoid <b>🚨 Hazard Clash -25%</b>), and optionally toggle prep boosts (<b>🗺️ Scout Map</b> or <b>🧪 Draught</b> where enabled) before dispatching.",
       "Assign idle heroes to <b>Taproom Floor</b>, <b>Herb Garden</b>, <b>Forge</b>, or <b>Stables</b> stations for nightly XP, gold, and free ingredients!"
     ],
-    tip: "<b>Pro Tip:</b> Watch for <b>Hot Lead</b> contracts and <b>2-Part Chain Ops</b> on the Weekly Board — they pay out major Intel, gold, and rare supplies."
+    tip: "<b>Pro Tip:</b> Heroes gain permanent <b>Veteran Epithets</b> (+3% at 3 wins, <b>★ Legend +6%</b> at 6+ wins/Lv.8+) and <b>+5% Squad Camaraderie</b> on 2-hero ops!"
   },
   campus_upgrades: {
-    kicker: "TAVERN RENOVATIONS & WINGS",
+    kicker: "MODULAR RENOVATIONS & CAMPUS WINGS",
     title: "Renovating Piece-by-Piece & Campus Wings",
-    caption: "Live Demo: Patch walls, hang lanterns, upholster booths, install Taps & hire Full Bar Staff!",
-    body: "Reinvest tavern profits during <b>12:00 PM Setup</b> to renovate The Cobalt Chicken piece by piece — every upgrade visibly transforms the hall and adds permanent <b>Tip %</b>!",
+    caption: "Live Demo: Upgrade Taproom pieces, hire Full Bar Staff at Renown II, renovate the Exterior Courtyard & expand wings!",
+    body: "Reinvest tavern profits during <b>12:00 PM Setup</b> to transform every corner of The Cobalt Chicken piece by piece — every renovation visibly upgrades the art and adds permanent bonuses!",
     steps: [
-      "Open <b>☰ Menu → Upgrades [U] → Taproom Pieces</b> to buy individual upgrades (patch wall holes, hang lanterns, stock bottles, cobalt stair carpet, velvet booth, marble bar &amp; chandeliers). Each adds <b>+2% to +6% Tips</b> and builds <b>Tavern Renown (I → V)</b>.",
-      "<b>Draft Taps &amp; Full Bar Staff:</b> At Renown II (4 pieces), install the <b>Brass Tap</b> — then hire <b>Full Bar Staff (2 Barmaids &amp; 1 Barback)</b> to <b>100% automate service</b> for triple guest volume even at <b>3× speed</b>!",
-      "<b>Campus Wings:</b> Build the <b>Music Stage</b> (Week 2+), <b>Blacksmith Forge</b>, and <b>Warhorse Stables</b> (Renown II+) to supercharge income and missions."
+      "<b>🍺 Taproom (18 Pieces) &amp; 🏡 Exterior (8 Pieces):</b> Open <b>☰ Menu → Upgrades [U]</b> to patch walls, hang lanterns, lay cobalt carpet, pave the cobblestone road, raise street lamps &amp; install a slate-copper roof — each adds permanent <b>Tip %</b> and builds <b>Tavern Renown (I → V)</b>.",
+      "<b>Taps &amp; Full Bar Staff:</b> At <b>Renown II (4 Taproom pieces)</b>, install the <b>Brass Tap</b> — then immediately hire <b>Full Bar Staff (2 Barmaids &amp; 1 Barback)</b> to <b>100% automate service</b> for triple crowds even at <b>3× speed</b>! Unlock the <b>Alchemist Tap</b> at Renown III.",
+      "<b>Wings &amp; 🌹 Sanctum:</b> Build the <b>Music Stage</b> (Week 2+), <b>Blacksmith Forge</b>, and <b>Warhorse Stables</b> (Renown II+). At Renown III (or unbolting the <b>Secret Upstairs Panel</b> at 7+ pieces), unlock <b>8 Sanctum Renovations</b> for massive endgame Coup &amp; Cover perks!"
     ],
-    tip: "<b>Key Milestone:</b> Reaching <b>Renown III (9 Pieces)</b> or unbolting the <b>Secret Upstairs Panel</b> unlocks the upstairs war room and the Secret Society!"
+    tip: "<b>Visual Polish:</b> Both your Barkeep and Full Bar Staff upgrade into finer tavern attire automatically as your Tavern Renown climbs (I–II → III–IV → V)!"
   },
   suspicion_patrols: {
     kicker: "TAVERN RENOWN II (4 PIECES) · COVERT HEAT",
@@ -15477,7 +15501,7 @@ const TUTORIAL_POPUPS = {
     steps: [
       "<b>What Raises Suspicion:</b> Gouging guests with <b>😡 Outrageous prices</b>, launching high-heat covert missions, or letting uniformed patrols walk out unserved.",
       "<b>Red Banner Soldiers (Tavern Renown III+):</b> Uniformed soldiers appear with a pulsing <b>Red Shield Crest</b>. Click them to serve them first (or let your Bar Staff prioritize them) — letting a soldier walk out adds <b>+1 Suspicion</b>!",
-      "<b>Cooling Heat:</b> Run <b>Counter-Intel</b> missions, keep prices Fair, stop brawls, and choose cover-preserving options in weekly tavern events."
+      "<b>Cooling Heat:</b> Run <b>Counter-Intel</b> missions, keep prices Fair, stop brawls, build the upstairs <b>Smokeless Signal Hearth</b> (-1/week), and pick cover-preserving options in weekly events."
     ],
     tip: "<b>Warning:</b> Hitting <b>10/10 Suspicion</b> triggers a devastating Regime Raid that ends your campaign — never leave overpriced items up mid-shift!"
   },
@@ -15512,7 +15536,7 @@ const TUTORIAL_POPUPS = {
     body: "Your <b>6-Stall Courtyard Stables</b> are open! Warhorses let operatives ride faster, boost mission odds, and survive deadly late-game strikes.",
     steps: [
       "Open <b>Stables</b> (bottom-left button on Mobile or <b>Stables [H]</b> on PC) to buy <b>Gen 1</b> mares and stallions.",
-      "Pair a mare and stallion to <b>breed Gen 2 &amp; Gen 3</b> pedigrees with higher star ratings and stronger mission bonuses.",
+      "Pair a mare and stallion to <b>breed Gen 2 &amp; Gen 3</b> pedigrees with higher star ratings and stronger mission bonuses (Knights &amp; Cavaliers form automatic <b>Mounted Bonds</b>!).",
       "Switch to <b>Yard [2]</b> to see up to <b>2 top / breeding horses</b> grazing outside, and station a hero at the Stables for extra training."
     ],
     tip: "<b>Pro Tip:</b> Stables also unlock elite mounted classes — <b>Knights &amp; Cavaliers</b> — on your Sunday Recruit board!"
@@ -15520,33 +15544,33 @@ const TUTORIAL_POPUPS = {
   secret_society: {
     kicker: "TAVERN RENOWN III · UPSTAIRS SANCTUM",
     title: "Petal & Thorn — The Thornbound",
-    caption: "Live Demo: Swear 5 Lv.7+ heroes in as Thornbound & track Kingdom Influence toward the uprising!",
-    body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must swear in 5 elite <b>Thornbound</b> and stir the realm toward revolution.",
-    deadVesperaBody: "Following the hidden key and sealed plans Vespera left behind, you have unbolted the upstairs war room. Swear in 5 elite <b>Thornbound</b> and stir the realm to finish what she began.",
+    caption: "Live Demo: Swear 5 Lv.7+ heroes in as Thornbound, renovate the Sanctum war room & rally Kingdom Influence!",
+    body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must swear in 5 elite <b>Thornbound</b>, upgrade the Sanctum, and stir the realm toward revolution.",
+    deadVesperaBody: "Following the hidden key and sealed plans Vespera left behind, you have unbolted the upstairs war room. Swear in 5 elite <b>Thornbound</b>, upgrade the Sanctum, and stir the realm to finish what she began.",
     steps: [
       "Switch to <b>Sanctum [3]</b> or open <b>☰ Menu → Society [S]</b> to swear <b>Lv.7+ operatives</b> in as <b>Thornbound</b> (5 seats, up to 2 initiations per week).",
-      "Open the <b>Kingdom Map [K]</b> to track regional sentiment — shifting districts from <b>🚩 Regime Fear</b> → <b>🔥 Restless Whispers</b> → <b>🌹 Ready to Rise</b> directly raises your Coup Probability!",
-      "Save <b>Whispered Intel</b> for <b>Week 7</b> &amp; <b>Week 9</b> Capital Recon milestones before the Week 12 uprising."
+      "Open <b>Upgrades [U] → 🌹 Sanctum</b> to build <b>8 modular war-room upgrades</b> (Smokeless Hearth, Cipher Ledger, War Map &amp; Obsidian Table) for up to <b>+20% Starting Coup Odds</b>, passive Intel, and weekly heat cooling!",
+      "Open the <b>Kingdom Map [K]</b> to track regional sentiment — shifting districts from <b>🚩 Regime Fear</b> → <b>🔥 Restless Whispers</b> → <b>🌹 Ready to Rise</b> directly raises your Coup Probability!"
     ],
-    tip: "<b>Note:</b> Fallen Thornbound are honored with clickable memorial candles along the Sanctum bench."
+    tip: "<b>Note:</b> Fallen Thornbound are honored with clickable memorial candles along the Sanctum bench — and grant surviving squadmates a <b>🕯️ For the Fallen</b> morale boost."
   },
   recon_finale: {
     kicker: "ENDGAME · RECON & WEEK 12 COUP",
     title: "Capital Recon & Coup Finale",
     caption: "Live Demo: Complete Week 7 & Week 9 Recon (6 Intel each) to expose the Regime, then push Coup Odds to 85%+!",
-    body: "The final stretch of your 12-week campaign is decided by intelligence, preparation, and your 5 sworn <b>Thornbound</b> during the <b>Night of the Cobalt Rose</b>.",
+    body: "The final stretch of your 12-week campaign is decided by intelligence, Sanctum upgrades, Kingdom Influence, and your 5 sworn <b>Thornbound</b> during the <b>Night of the Cobalt Rose</b>.",
     steps: [
       "<b>Week 7 Recon (6 Intel):</b> Reveals the Regime's <b>Key Strength Trait</b> (+15% odds across all Finale Coup Ops).",
       "<b>Week 9 Recon (6 Intel):</b> Exposes the Regime's <b>Finale Hazard Weakness</b> so your operatives never walk blindly into a fatal trap.",
       "<b>Week 12 Finale:</b> The taproom bars its doors for 7 days of <b>14 Coup Ops</b> (2 per day, 1-day rest cooldown per hero). Push <b>Overthrow Probability to 85%+</b> to topple Varek decisively!"
     ],
-    tip: "<b>Pro Tip:</b> Keep at least 5 healthy Thornbound rotating so no operative is forced to sit out key strikes."
+    tip: "<b>Pro Tip:</b> Keep at least 5 healthy Thornbound rotating — and stack Sanctum Renovations &amp; Forge Lv.3 for maximum Coup odds."
   },
   legendary_quests: {
     kicker: "RARE DISCOVERY · 5-PART LEGENDARY CHAIN",
     title: "Rare Legendary Class Quests",
     caption: "Live Demo: Complete all 5 escalating stages with your veteran hero to forge a legendary endgame Relic!",
-    body: "A rare <b>5-Part Legendary Quest</b> has appeared on your Mission Board! Only clean-trait veteran heroes (Lv.6+ with 2+ wins) can uncover one — and at most <b>one relic</b> can be earned per campaign.",
+    body: "A rare <b>5-Part Legendary Quest</b> has appeared on your Mission Board! Clean-trait veteran heroes (Lv.6+ with 2+ wins, Renown III+, Weeks 5–10) can uncover one — and at most <b>one relic</b> can be earned per 12-week run.",
     steps: [
       "Look for the gilded <b>Legendary Quest Banner</b> at the top of <b>Missions</b> — only a matching class hero (or Vespera for her hidden chain) can lead each stage.",
       "Complete <b>Parts I through V</b> in order. Later stages unlock campus requirements and an optional <b>Part IV Tactical Boost</b> (gold + Intel) to slash risk.",
@@ -15627,7 +15651,7 @@ function mobileizeCopy(str) {
   return String(str)
     .replace(/\s*\[(?:SPACE|Space|M|G|U|S|H|K|P|1|2|3|F9)\]/g, "")
     .replace(/Hold\s+<b>SPACE<\/b>,\s+the\s+gold\s+Serve\s+button,\s+or\s+click\s+a\s+seated\s+patron/gi, "Press &amp; hold the gold Pour button or a seated patron")
-    .replace(/Press\s+&amp;\s+hold\s+<b>SPACE<\/b>,\s+the\s+bottom-right\s+<b>Pour<\/b>\s+button,\s+or\s+directly\s+on\s+a\s+seated\s+patron/gi, "Press &amp; hold the bottom-right <b>Pour</b> button or directly on a seated patron")
+    .replace(/Press\s+&amp;\s+hold\s+<b>SPACE<\/b>,\s+the\s+bottom-right\s+<b>Pour<\/b>\s+button,\s+or\s+directly\s+on\s+a\s+(?:seated|waiting)\s+patron/gi, "Press &amp; hold the bottom-right <b>Pour</b> button or directly on a waiting patron")
     .replace(/Hold\s+<b>SPACE<\/b>\s+or\s+press\s+&amp;\s+hold\s+the\s+Pour\s+button/gi, "Press &amp; hold the Pour button")
     .replace(/Hold\s+SPACE\s+or\s+the\s+Pour\s+button/gi, "Press &amp; hold the Pour button")
     .replace(/Hold\s+SPACE\s+or\s+click\s+patrons/gi, "Press &amp; hold the Pour button or tap patrons")
