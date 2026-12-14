@@ -208,16 +208,16 @@ const TUTORIAL_POPUPS = {
     tip: "<b>Pro Tip:</b> Watch for <b>Hot Lead</b> contracts and <b>2-Part Chain Ops</b> on the Weekly Board — they pay out major Intel, gold, and rare supplies."
   },
   campus_upgrades: {
-    kicker: "CAMPUS EXPANSION",
-    title: "How to Upgrade the Tavern",
-    caption: "Live Demo: Renovate Taproom Lv.1→5, unlock gated Draft Taps, Music Stage, Blacksmith Forge & Warhorse Stables!",
-    body: "Reinvest tavern profits during <b>12:00 PM Setup</b> to renovate The Cobalt Chicken from a modest roadhouse into a grand rebel stronghold.",
+    kicker: "TAVERN RENOVATIONS & WINGS",
+    title: "Renovating Piece-by-Piece & Campus Wings",
+    caption: "Live Demo: Patch walls, hang lanterns, upholster booths, install Taps & hire Full Bar Staff!",
+    body: "Reinvest tavern profits during <b>12:00 PM Setup</b> to renovate The Cobalt Chicken piece by piece — every upgrade visibly transforms the hall and adds permanent <b>Tip %</b>!",
     steps: [
-      "Open <b>☰ Menu → Upgrades [U]</b> (Setup phase only) to advance <b>Taproom Level (1 → 5)</b> — unlocking richer patrons, more Guild slots, new recipes, and upgraded Barkeep outfits.",
-      "<b>Gated Draft Taps:</b> Install the <b>Brass Tap</b> at <b>Taproom Lv.2</b> and the <b>Alchemist Auto-Perfect Tap</b> at <b>Taproom Lv.3</b> (standard modes).",
-      "<b>Campus Wings:</b> Build the <b>Music Stage</b> (Week 2+), <b>Blacksmith Forge</b>, and <b>Warhorse Stables</b> (Taproom Lv.2+) to supercharge income and missions."
+      "Open <b>☰ Menu → Upgrades [U] → Taproom Pieces</b> to buy individual upgrades (patch wall holes, hang lanterns, stock bottles, cobalt stair carpet, velvet booth, marble bar &amp; chandeliers). Each adds <b>+2% to +6% Tips</b> and builds <b>Tavern Renown (I → V)</b>.",
+      "<b>Draft Taps &amp; Full Bar Staff:</b> At Renown II (4 pieces), install the <b>Brass Tap</b> — then hire <b>Full Bar Staff (2 Barmaids &amp; 1 Barback)</b> to <b>100% automate service</b> for triple guest volume even at <b>3× speed</b>!",
+      "<b>Campus Wings:</b> Build the <b>Music Stage</b> (Week 2+), <b>Blacksmith Forge</b>, and <b>Warhorse Stables</b> (Renown II+) to supercharge income and missions."
     ],
-    tip: "<b>Key Milestone:</b> Reaching <b>Taproom Level 3</b> unbolts the secret upstairs war room and unlocks the Secret Society!"
+    tip: "<b>Key Milestone:</b> Reaching <b>Renown III (9 Pieces)</b> or unbolting the <b>Secret Upstairs Panel</b> unlocks the upstairs war room and the Secret Society!"
   },
   suspicion_patrols: {
     kicker: "TAPROOM LEVEL 2 · COVERT HEAT",
@@ -1757,12 +1757,49 @@ function renderMenuModal() {
   }).join("");
 }
 
+let activeUpgradeTab = "pieces";
+
 function renderUpgradeModal() {
   if (!S) return;
   const locked = S.phase !== "setup";
+  const rl = getDiff().realLifeRules;
+  const ownedIds = Array.isArray(S.renovations) ? S.renovations : [];
+  const allPieces = (typeof TAPROOM_RENOVATIONS !== "undefined") ? TAPROOM_RENOVATIONS : [];
+  const totalPieces = allPieces.length;
+  const ownedCnt = ownedIds.length;
+  const tipBonusPct = Math.round((typeof getRenovationTipBonus === "function" ? getRenovationTipBonus() : 0) * 100);
+  const curTierDef = TAPROOM_TIERS[S.taproomLv] || TAPROOM_TIERS[1];
+  const nextInfo = (typeof getNextRenownTierInfo === "function") ? getNextRenownTierInfo() : null;
+  const romans = ["", "I", "II", "III", "IV", "V"];
+
+  const bannerEl = document.getElementById("upgrade-renown-banner");
+  if (bannerEl) {
+    const pct = totalPieces ? Math.min(100, Math.round((ownedCnt / totalPieces) * 100)) : 0;
+    const nextUnlockItems = nextInfo ? MENU_ITEMS.filter(m => !m.secret && m.reqTapLv === nextInfo.nextLv).map(m => m.name).join(" & ") : "";
+    const nextTxt = nextInfo
+      ? `Next Milestone — <b>Renown ${romans[nextInfo.nextLv]} (${nextInfo.title})</b> in <b>${nextInfo.remaining} more piece${nextInfo.remaining === 1 ? "" : "s"}</b>: expands Guild to ${TAPROOM_TIERS[nextInfo.nextLv].guildCap}${nextUnlockItems ? `, unlocks ${nextUnlockItems}` : ""}${nextInfo.nextLv === 3 ? " & Secret Society" : ""}.`
+      : `👑 <b>Grand Cobalt Hall Complete!</b> Maximum Tavern Renown reached — all recipes, patrons &amp; wings unlocked!`;
+    bannerEl.innerHTML = `
+      <div class="renown-banner">
+        <div class="renown-top-row">
+          <span>🏰 Tavern Renown ${romans[S.taproomLv] || S.taproomLv} — ${curTierDef.title || "Taproom"} (${ownedCnt}/${totalPieces} Pieces)</span>
+          <span class="renown-tip-pill">💰 +${tipBonusPct}% Renovation Tips</span>
+        </div>
+        <div class="stat-mini-bar" style="height:7px;margin:5px 0 4px 0;"><div class="stat-mini-fill" style="width:${pct}%;background:linear-gradient(90deg,#c9861f,#f5d05c);"></div></div>
+        <div class="renown-sub">${nextTxt}${locked ? ` <span style="color:#a82424;">(Build during 12:00 PM Setup)</span>` : ""}</div>
+      </div>`;
+  }
+
+  const tabsEl = document.getElementById("upgrade-tabs-bar");
+  if (tabsEl) {
+    tabsEl.innerHTML = `
+      <button class="btn ${activeUpgradeTab === "pieces" ? "gold active" : ""}" data-action="upg-tab" data-tab="pieces">🔨 Taproom Pieces (${ownedCnt}/${totalPieces})</button>
+      <button class="btn ${activeUpgradeTab === "wings" ? "gold active" : ""}" data-action="upg-tab" data-tab="wings">🏰 Wings, Taps &amp; Bar Staff</button>`;
+  }
+
   const unlockedCards = [];
   const lockedCards = [];
-  const rl = getDiff().realLifeRules;
+  const builtCards = [];
 
   const pushCard = (innerHtml, reqText = "") => {
     if (reqText) {
@@ -1781,141 +1818,164 @@ function renderUpgradeModal() {
     }
   };
 
-  if (S.taproomLv < 5) {
-    const nextLv = S.taproomLv + 1;
-    const tDef = TAPROOM_TIERS[nextLv];
-    const cost = getUpgradePrice(tDef.cost);
-    const newItems = MENU_ITEMS.filter(m => !m.secret && m.reqTapLv === nextLv).map(m => m.name).join(" & ");
-    pushCard(`
-        <div class="upg-thumb-row">
-          <img class="upg-thumb" src="Taproom_Level_${nextLv}.jfif" alt="Taproom Level ${nextLv}" style="object-fit:cover;">
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;"><b>🏰 Upgrade to Taproom Level ${nextLv}</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">Expands Guild to ${tDef.guildCap} slots, unlocks ${newItems}${nextLv === 3 ? ", and unbolts the locked upstairs room..." : "."}</div>
+  if (activeUpgradeTab === "pieces") {
+    allPieces.forEach(r => {
+      const isBuilt = ownedIds.includes(r.id);
+      const cost = getUpgradePrice(r.cost);
+      const tipTag = `<span class="ren-tip-tag">+${Math.round((r.tipPct || 0) * 100)}% Tips</span>`;
+      const th = r.thumb || { lv: r.srcLv || 2, x: 0.25, y: 0.25, w: 0.25, h: 0.25 };
+      const bgSizeX = Math.round(100 / Math.max(0.1, th.w));
+      const bgSizeY = Math.round(100 / Math.max(0.1, th.h));
+      const posX = Math.round((th.x / Math.max(0.01, 1 - th.w)) * 100);
+      const posY = Math.round((th.y / Math.max(0.01, 1 - th.h)) * 100);
+      const thumbHtml = `<div class="upg-thumb" style="background-image:url('Taproom_Level_${th.lv}.jfif');background-size:${bgSizeX}% ${bgSizeY}%;background-position:${Math.min(100, Math.max(0, posX))}% ${Math.min(100, Math.max(0, posY))}%;background-repeat:no-repeat;" aria-label="${r.name}"></div>`;
+      if (isBuilt) {
+        builtCards.push(`
+          <div class="menu-card upg-card-built">
+            <div class="upg-thumb-row">
+              ${thumbHtml}
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;"><b>${r.icon} ${r.name}</b><span style="color:#1b6b36;font-weight:800;font-size:11.5px;">✓ BUILT</span></div>
+                <div class="p-muted" style="margin:2px 0;">${r.desc} ${tipTag}</div>
+              </div>
+            </div>
+          </div>`);
+      } else {
+        const need = r.reqPieces || 0;
+        const prereq = ownedCnt < need ? `${r.name} requires ${need} Taproom Pieces (${ownedCnt}/${need} built)` : "";
+        pushCard(`
+            <div class="upg-thumb-row">
+              ${thumbHtml}
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px;"><b>${r.icon} ${r.name}</b><b class="p-gold">${cost}g</b></div>
+                <div style="margin:2px 0 3px;"><span class="badge" style="font-size:10px;">${r.cat}</span>${tipTag}</div>
+                <div class="p-muted" style="margin:2px 0 4px;">${r.desc}</div>
+              </div>
+            </div>
+            <button class="btn primary" data-action="buy-renovation" data-ren="${r.id}" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Piece (${cost}g)</button>`, prereq);
+      }
+    });
+  } else {
+    if (S.tapTier === 1) {
+      const cost = getUpgradePrice(120);
+      const prereq = S.taproomLv < 2 ? "Pressurized Brass Tap requires Tavern Renown II (4 Pieces)" : "";
+      pushCard(`
+          <div class="upg-thumb-row">
+            <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:380% 315%;background-position:50.5% 9%;" aria-label="Pressurized Brass Tap"></div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>⚙️ Pressurized Brass Tap</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;">${rl ? "Widens Good (+4%) &amp; Perfect (+2%) pour zones — unlocks Full Bar Staff." : "Guarantees at least a <b>GOOD (+20% tip)</b> pour/plate on every release &amp; unlocks Full Bar Staff."}</div>
+            </div>
           </div>
-        </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="taproom_next" ${(locked || S.gold < cost) ? "disabled" : ""}>Upgrade Taproom (${cost}g)</button>`);
+          <button class="btn primary" data-action="buy-upgrade" data-upg="tap_brass" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Install Brass Tap (${cost}g)</button>`, prereq);
+    }
+
+    if (!S.barStaffHired) {
+      const cost = getUpgradePrice(260);
+      const prereq = S.tapTier < 2 ? "Full Bar Staff requires Pressurized Brass Tap" : "";
+      pushCard(`
+          <div class="upg-thumb-row">
+            <div class="upg-thumb" style="background-image:url('Barmaid_1.png');background-size:500% 500%;background-position:0% 100%;background-repeat:no-repeat;" aria-label="Full Bar Staff"></div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>🍻 Full Bar Staff (2 Barmaids &amp; 1 Barback)</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;"><b>100% Automated Serving!</b> Tessa, Elena &amp; Bram weave trays to every seat &amp; standing spot — drawing <b>~3× guests</b> smoothly even at <b>3× speed</b>.</div>
+            </div>
+          </div>
+          <button class="btn primary" data-action="buy-upgrade" data-upg="bar_staff" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Hire Bar Staff (${cost}g)</button>`, prereq);
+    }
+
+    if (S.tapTier < 3 && !rl) {
+      const cost = getUpgradePrice(800);
+      const missing = [];
+      if (S.tapTier < 2) missing.push("Pressurized Brass Tap");
+      if (S.taproomLv < 3) missing.push("Tavern Renown III (9 Pieces)");
+      const prereq = missing.length ? `Master Alchemist Tap requires ${missing.join(" & ")}` : "";
+      pushCard(`
+          <div class="upg-thumb-row">
+            <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:400% 262%;background-position:94% 4%;" aria-label="Master Alchemist Tap"></div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>⚗️ Master Alchemist Tap</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;">Instant <b>AUTO-PERFECT (+50% tip & 45% Intel)</b> service on touch (and 100% Perfect for Bar Staff!).</div>
+            </div>
+          </div>
+          <button class="btn primary" data-action="buy-upgrade" data-upg="tap_alch" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Install Alchemist Tap (${cost}g)</button>`, prereq);
+    }
+
+    if (!S.stageBuilt) {
+      const cost = getUpgradePrice(200);
+      const prereq = S.week < 2 ? "Live Music Stage requires Week 2" : "";
+      pushCard(`
+          <div class="upg-thumb-row">
+            <img class="upg-thumb" src="Band_Concepts/01_caitlin.jpg" alt="Velvet Live Music Stage" style="object-fit:cover;">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>🎸 Velvet Live Music Stage</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;">Boosts daily tip chance & size, unlocks <b>Bard</b> recruits, Stage Idle station & Thu–Sat Bands.</div>
+            </div>
+          </div>
+          <button class="btn primary" data-action="buy-upgrade" data-upg="stage" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Stage (${cost}g)</button>`, prereq);
+    }
+
+    if (!S.stablesBuilt) {
+      const cost = getUpgradePrice(320);
+      const prereq = S.taproomLv < 2 ? "Warhorse Stables requires Tavern Renown II (4 Pieces)" : "";
+      pushCard(`
+          <div class="upg-thumb-row">
+            <img class="upg-thumb" src="Courtyard_BS0-S1.png" alt="Warhorse Stables" style="object-fit:cover;">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>🐎 Courtyard Warhorse Stables</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;">6-stall courtyard paddock, 3-day breeding up to 5.0★ (800g foals), unlocks <b>Knights &amp; Cavaliers</b>.</div>
+            </div>
+          </div>
+          <button class="btn primary" data-action="buy-upgrade" data-upg="stables" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Stables (${cost}g)</button>`, prereq);
+    }
+
+    if (S.blacksmithLv === 0) {
+      const cost = getUpgradePrice(260);
+      pushCard(`
+          <div class="upg-thumb-row">
+            <img class="upg-thumb" src="Courtyard_BS1-S0.png" alt="Blacksmith Forge" style="object-fit:cover;">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>⚒️ Blacksmith Shop (Stage 1)</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;">+5% Global Mission Success, Forge idle station, unlocks <b>Smiths &amp; Professors</b> at Renown III+.</div>
+            </div>
+          </div>
+          <button class="btn primary" data-action="buy-upgrade" data-upg="bs_1" ${(locked || S.gold < cost) ? "disabled" : ""}>Build Blacksmith (${cost}g)</button>`);
+    } else if (S.blacksmithLv === 1) {
+      const cost = getUpgradePrice(900);
+      const missing = [];
+      if (S.taproomLv < 3) missing.push("Tavern Renown III (9 Pieces)");
+      if (!S.bsUnlock1Done) missing.push("'Forge Blueprint' Weekly Mission");
+      const prereq = missing.length ? `Forge Lv.2 requires ${missing.join(" & ")}` : "";
+      pushCard(`
+          <div class="upg-thumb-row">
+            <img class="upg-thumb" src="Courtyard_BS2-S0.png" alt="Reinforced Forge" style="object-fit:cover;">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>⚒️ Reinforced Forge (Stage 2)</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;">+10% Global Mission Success. ${S.bsUnlock1Done ? "✅ Blueprint Ready!" : "Complete 'Forge Blueprint' Weekly Mission."}</div>
+            </div>
+          </div>
+          <button class="btn primary" data-action="buy-upgrade" data-upg="bs_2" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Upgrade Forge (${cost}g)</button>`, prereq);
+    } else if (S.blacksmithLv === 2) {
+      const cost = getUpgradePrice(rl ? 2200 : 1600);
+      const missing = [];
+      if (S.taproomLv < 5) missing.push("Tavern Renown V (17 Pieces)");
+      if (!S.bsUnlock2B) missing.push(`Foundry Weekly Contracts (${S.bsUnlock2A ? "1/2" : "0/2"} done)`);
+      const prereq = missing.length ? `Forge Lv.3 requires ${missing.join(" & ")}` : "";
+      pushCard(`
+          <div class="upg-thumb-row">
+            <img class="upg-thumb" src="Courtyard_BS3-S0.png" alt="Masterwork Foundry" style="object-fit:cover;">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>⚒️ Masterwork Foundry (Stage 3)</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;">+15% Global Mission Success. ${S.bsUnlock2B && S.taproomLv >= 5 ? "✅ Crucible Ready!" : "Complete Foundry Parts 1 & 2 Weekly Missions."}</div>
+            </div>
+          </div>
+          <button class="btn primary" data-action="buy-upgrade" data-upg="bs_3" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Foundry (${cost}g)</button>`, prereq);
+    }
   }
 
-  if (S.tapTier === 1) {
-    const cost = getUpgradePrice(120);
-    const prereq = S.taproomLv < 2 ? "Pressurized Brass Tap requires Taproom Level 2" : "";
-    pushCard(`
-        <div class="upg-thumb-row">
-          <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:380% 315%;background-position:50.5% 9%;" aria-label="Pressurized Brass Tap"></div>
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;"><b>⚙️ Pressurized Brass Tap</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">${rl ? "Widens Good (+4%) &amp; Perfect (+2%) pour zones — unlocks Full Bar Staff." : "Guarantees at least a <b>GOOD (+20% tip)</b> pour/plate on every release &amp; unlocks Full Bar Staff."}</div>
-          </div>
-        </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="tap_brass" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Install Brass Tap (${cost}g)</button>`, prereq);
-  }
-
-  if (!S.barStaffHired) {
-    const cost = getUpgradePrice(260);
-    const prereq = S.tapTier < 2 ? "Full Bar Staff requires Pressurized Brass Tap" : "";
-    pushCard(`
-        <div class="upg-thumb-row">
-          <div class="upg-thumb" style="background-image:url('Barmaid_1.png');background-size:500% 500%;background-position:0% 100%;background-repeat:no-repeat;" aria-label="Full Bar Staff"></div>
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;"><b>🍻 Full Bar Staff (2 Barmaids &amp; 1 Barback)</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;"><b>100% Automated Serving!</b> Tessa, Elena &amp; Bram weave trays to every seat &amp; standing spot — drawing <b>~3× guests</b> smoothly even at <b>3× speed</b>.</div>
-          </div>
-        </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="bar_staff" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Hire Bar Staff (${cost}g)</button>`, prereq);
-  }
-
-  if (S.tapTier < 3 && !rl) {
-    const cost = getUpgradePrice(800);
-    const missing = [];
-    if (S.tapTier < 2) missing.push("Pressurized Brass Tap");
-    if (S.taproomLv < 3) missing.push("Taproom Level 3");
-    const prereq = missing.length ? `Master Alchemist Tap requires ${missing.join(" & ")}` : "";
-    pushCard(`
-        <div class="upg-thumb-row">
-          <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:400% 262%;background-position:94% 4%;" aria-label="Master Alchemist Tap"></div>
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;"><b>⚗️ Master Alchemist Tap</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">Instant <b>AUTO-PERFECT (+50% tip & 45% Intel)</b> service on touch!</div>
-          </div>
-        </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="tap_alch" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Install Alchemist Tap (${cost}g)</button>`, prereq);
-  }
-
-  if (!S.stageBuilt) {
-    const cost = getUpgradePrice(200);
-    const prereq = S.week < 2 ? "Live Music Stage requires Week 2" : "";
-    pushCard(`
-        <div class="upg-thumb-row">
-          <img class="upg-thumb" src="Band_Concepts/01_caitlin.jpg" alt="Velvet Live Music Stage" style="object-fit:cover;">
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;"><b>🎸 Velvet Live Music Stage (${S.taproomLv}b)</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">Boosts daily tip chance & size, unlocks <b>Bard</b> recruits, Stage Idle station & Thu–Sat Bands.</div>
-          </div>
-        </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="stage" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Stage (${cost}g)</button>`, prereq);
-  }
-
-  if (!S.stablesBuilt) {
-    const cost = getUpgradePrice(320);
-    const prereq = S.taproomLv < 2 ? "Warhorse Stables requires Taproom Level 2" : "";
-    pushCard(`
-        <div class="upg-thumb-row">
-          <img class="upg-thumb" src="Courtyard_BS0-S1.png" alt="Warhorse Stables" style="object-fit:cover;">
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;"><b>🐎 Courtyard Warhorse Stables</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">6-stall courtyard paddock, 3-generation breeding up to 5.0★ (800g foals), unlocks <b>Knights &amp; Cavaliers</b>.</div>
-          </div>
-        </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="stables" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Stables (${cost}g)</button>`, prereq);
-  }
-
-  if (S.blacksmithLv === 0) {
-    const cost = getUpgradePrice(260);
-    pushCard(`
-        <div class="upg-thumb-row">
-          <img class="upg-thumb" src="Courtyard_BS1-S0.png" alt="Blacksmith Forge" style="object-fit:cover;">
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;"><b>⚒️ Blacksmith Shop (Stage 1)</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">+5% Global Mission Success, Forge idle station, unlocks <b>Smiths &amp; Professors</b> at Taproom Lv.3+.</div>
-          </div>
-        </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="bs_1" ${(locked || S.gold < cost) ? "disabled" : ""}>Build Blacksmith (${cost}g)</button>`);
-  } else if (S.blacksmithLv === 1) {
-    const cost = getUpgradePrice(900);
-    const missing = [];
-    if (S.taproomLv < 3) missing.push("Taproom Level 3");
-    if (!S.bsUnlock1Done) missing.push("'Forge Blueprint' Weekly Mission");
-    const prereq = missing.length ? `Forge Lv.2 requires ${missing.join(" & ")}` : "";
-    pushCard(`
-        <div class="upg-thumb-row">
-          <img class="upg-thumb" src="Courtyard_BS2-S0.png" alt="Reinforced Forge" style="object-fit:cover;">
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;"><b>⚒️ Reinforced Forge (Stage 2)</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">+10% Global Mission Success. ${S.bsUnlock1Done ? "✅ Blueprint Ready!" : "Complete 'Forge Blueprint' Weekly Mission."}</div>
-          </div>
-        </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="bs_2" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Upgrade Forge (${cost}g)</button>`, prereq);
-  } else if (S.blacksmithLv === 2) {
-    const cost = getUpgradePrice(rl ? 2200 : 1600);
-    const missing = [];
-    if (S.taproomLv < 5) missing.push("Taproom Level 5");
-    if (!S.bsUnlock2B) missing.push(`Foundry Weekly Contracts (${S.bsUnlock2A ? "1/2" : "0/2"} done)`);
-    const prereq = missing.length ? `Forge Lv.3 requires ${missing.join(" & ")}` : "";
-    pushCard(`
-        <div class="upg-thumb-row">
-          <img class="upg-thumb" src="Courtyard_BS3-S0.png" alt="Masterwork Foundry" style="object-fit:cover;">
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;"><b>⚒️ Masterwork Foundry (Stage 3)</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">+15% Global Mission Success. ${S.bsUnlock2B && S.taproomLv >= 5 ? "✅ Crucible Ready!" : "Complete Foundry Parts 1 & 2 Weekly Missions."}</div>
-          </div>
-        </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="bs_3" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Foundry (${cost}g)</button>`, prereq);
-  }
-
-  const cards = [...unlockedCards, ...lockedCards];
+  const cards = [...unlockedCards, ...lockedCards, ...builtCards];
   const grid = document.getElementById("upgrade-list-grid");
-  if (grid) grid.innerHTML = cards.length ? cards.join("") : `<div class="menu-card">All Campus Upgrades have been constructed!</div>`;
+  if (grid) grid.innerHTML = cards.length ? cards.join("") : `<div class="menu-card">All upgrades in this section have been constructed!</div>`;
 }
 
 function renderBandModal() {
@@ -3074,6 +3134,15 @@ function bindAllEvents() {
         toggleChalkboardItem(btn.getAttribute("data-item"));
         renderMenuModal(); renderDeck(); renderHUD(true);
         break;
+      case "upg-tab":
+        activeUpgradeTab = btn.getAttribute("data-tab") || "pieces";
+        renderUpgradeModal();
+        break;
+      case "buy-renovation":
+        buyRenovation(btn.getAttribute("data-ren"));
+        if (document.getElementById("modal-upgrade").classList.contains("open")) renderUpgradeModal();
+        renderAllUI();
+        break;
       case "buy-upgrade":
         buyUpgrade(btn.getAttribute("data-upg"));
         renderUpgradeModal(); renderAllUI();
@@ -3421,7 +3490,7 @@ function bindAllEvents() {
         else if (cmd === "spawn-patron") spawnPatron("civilian");
         else if (cmd === "spawn-soldier") spawnPatron("soldier");
         else if (cmd === "lv7-all") { if (!S.guildUnlocked) unlockVesperaAndGuild(false); S.guild.forEach(h => { h.lv = Math.max(8, h.lv); h.xp = XP_THRESHOLDS[h.lv]; }); }
-        else if (cmd === "unlock-all") { if (!S.guildUnlocked) unlockVesperaAndGuild(false); S.taproomLv = 5; S.tapTier = 3; S.barStaffHired = true; resetBarStaffPositions(); S.stageBuilt = true; S.stablesBuilt = true; S.blacksmithLv = 3; refreshBandOffers(); refreshHorseMarket(); generateDailyBoard(); generateWeeklyBoard(); }
+        else if (cmd === "unlock-all") { if (!S.guildUnlocked) unlockVesperaAndGuild(false); S.renovations = (typeof TAPROOM_RENOVATIONS !== "undefined") ? TAPROOM_RENOVATIONS.map(r => r.id) : []; window._taproomCompKey = ""; S.taproomLv = 5; S.tapTier = 3; S.barStaffHired = true; resetBarStaffPositions(); S.stageBuilt = true; S.stablesBuilt = true; S.blacksmithLv = 3; refreshBandOffers(); refreshHorseMarket(); generateDailyBoard(); generateWeeklyBoard(); }
         else if (cmd === "unlock-rl") { META.realLifeUnlocked = true; saveMetaProfile(); }
         saveActiveRun(); renderAllUI();
         break;

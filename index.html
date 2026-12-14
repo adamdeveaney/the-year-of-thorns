@@ -1006,6 +1006,65 @@ canvas#game-canvas {
   margin-left: auto;
   font-weight: 800;
 }
+/* Piece-by-Piece Renovations Renown Banner & Tabs */
+.renown-banner {
+  background: linear-gradient(180deg, rgba(64, 38, 16, 0.14) 0%, rgba(42, 24, 10, 0.10) 100%);
+  border: 1.5px solid #967247;
+  border-radius: 7px;
+  padding: 8px 11px;
+  margin-bottom: 8px;
+}
+.renown-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #2b1407;
+}
+.renown-tip-pill {
+  background: #235a2d;
+  color: #fff6d6;
+  border: 1px solid #8bd497;
+  border-radius: 12px;
+  padding: 2px 9px;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.renown-sub {
+  font-size: 11.5px;
+  color: #5b3719;
+  font-weight: 700;
+  margin-top: 3px;
+}
+.upg-tabs-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 9px;
+  flex-wrap: wrap;
+}
+.upg-tabs-bar .btn {
+  flex: 1;
+  justify-content: center;
+  min-width: 140px;
+}
+.upg-card-built {
+  opacity: 0.78;
+  border-color: #2f7a44 !important;
+  background: rgba(24, 68, 36, 0.08) !important;
+}
+.ren-tip-tag {
+  display: inline-block;
+  background: #21572c;
+  color: #fff3c7;
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  margin-left: 4px;
+}
 .menu-card.society-card {
   background: linear-gradient(180deg, rgba(34, 11, 22, 0.94) 0%, rgba(19, 6, 13, 0.96) 100%);
   border-color: #993855;
@@ -2730,13 +2789,15 @@ table.sim-table th {
   </div>
 </div>
 
-<!-- 2. CAMPUS UPGRADES -->
+<!-- 2. CAMPUS UPGRADES & PIECE-BY-PIECE TAPROOM RENOVATIONS -->
 <div class="modal-backdrop" id="modal-upgrade">
   <div class="modal skin-parchment">
     <h2>
-      <span>🔨 Campus Upgrades</span>
+      <span>🔨 Taproom Renovations &amp; Campus Wings</span>
       <button class="btn" data-action="close-modals">✕ Close</button>
     </h2>
+    <div id="upgrade-renown-banner"></div>
+    <div id="upgrade-tabs-bar" class="upg-tabs-bar"></div>
     <div class="menu-grid" id="upgrade-list-grid"></div>
   </div>
 </div>
@@ -3655,11 +3716,203 @@ const STORY_DISPATCHES = {
 
 const TAPROOM_TIERS = [
   null,
-  { lv: 1, cost: 0,     guildCap: 3,  drinkSlots: 1, foodSlots: 0, dailies: 2, weeklies: 1, gardenSlots: 1, stableSlots: 0 },
-  { lv: 2, cost: 320,   guildCap: 5,  drinkSlots: 2, foodSlots: 1, dailies: 3, weeklies: 2, gardenSlots: 1, stableSlots: 1 },
-  { lv: 3, cost: 950,   guildCap: 10, drinkSlots: 2, foodSlots: 2, dailies: 5, weeklies: 3, gardenSlots: 2, stableSlots: 1 },
-  { lv: 4, cost: 2200,  guildCap: 15, drinkSlots: 2, foodSlots: 2, dailies: 6, weeklies: 4, gardenSlots: 2, stableSlots: 2 },
-  { lv: 5, cost: 4400,  guildCap: 20, drinkSlots: 2, foodSlots: 2, dailies: 8, weeklies: 5, gardenSlots: 3, stableSlots: 2 }
+  { lv: 1, cost: 0,     guildCap: 3,  drinkSlots: 1, foodSlots: 0, dailies: 2, weeklies: 1, gardenSlots: 1, stableSlots: 0, reqPieces: 0,  title: "Humble Roadhouse" },
+  { lv: 2, cost: 320,   guildCap: 5,  drinkSlots: 2, foodSlots: 1, dailies: 3, weeklies: 2, gardenSlots: 1, stableSlots: 1, reqPieces: 4,  title: "Trade-Road Tavern" },
+  { lv: 3, cost: 950,   guildCap: 10, drinkSlots: 2, foodSlots: 2, dailies: 5, weeklies: 3, gardenSlots: 2, stableSlots: 1, reqPieces: 9,  title: "Thriving Rebel Hall" },
+  { lv: 4, cost: 2200,  guildCap: 15, drinkSlots: 2, foodSlots: 2, dailies: 6, weeklies: 4, gardenSlots: 2, stableSlots: 2, reqPieces: 13, title: "Capital Haunt" },
+  { lv: 5, cost: 4400,  guildCap: 20, drinkSlots: 2, foodSlots: 2, dailies: 8, weeklies: 5, gardenSlots: 3, stableSlots: 2, reqPieces: 17, title: "Grand Cobalt Hall" }
+];
+
+// 18 Piece-by-Piece Modular Taproom Renovations (composited faithfully from Taproom_Level_1..5 artwork!)
+// Each piece visibly upgrades the room, adds incremental Tip %, and builds Tavern Renown (I -> V).
+const TAPROOM_RENOVATIONS = [
+  {
+    id: "patch_hearth_wall", name: "Patch Fireplace Wall Hole", cat: "Repairs", icon: "🧱",
+    cost: 60, tipPct: 0.02, reqPieces: 0, srcLv: 3,
+    desc: "Repairs the cracked plaster & exposed brick hole beside the hearth.",
+    thumb: { lv: 3, x: 0.00, y: 0.42, w: 0.16, h: 0.34 },
+    regions: [
+      { kind: "rect", lv: 3, x: 0, y: 200, w: 58, h: 130, f: 10 },
+      { kind: "rect", lv: 2, x: 0, y: 45, w: 76, h: 135, f: 12 }
+    ]
+  },
+  {
+    id: "patch_stair_wall", name: "Repair Stair Wall & Frame Art", cat: "Repairs", icon: "🖼️",
+    cost: 75, tipPct: 0.02, reqPieces: 0, srcLv: 2,
+    desc: "Seals the brick hole above the stairs and hangs a framed landscape.",
+    thumb: { lv: 2, x: 0.21, y: 0.14, w: 0.18, h: 0.32 },
+    regions: [
+      { kind: "rect", lv: 2, x: 210, y: 48, w: 148, h: 132, f: 12 }
+    ]
+  },
+  {
+    id: "patch_back_walls", name: "Patch Balcony & Side Plaster", cat: "Repairs", icon: "🪵",
+    cost: 85, tipPct: 0.02, reqPieces: 0, srcLv: 4,
+    desc: "Seals the crumbling plaster holes along the upper balcony and east wall.",
+    thumb: { lv: 2, x: 0.58, y: 0.06, w: 0.18, h: 0.24 },
+    regions: [
+      { kind: "rect", lv: 2, x: 558, y: 22, w: 168, h: 80, f: 12 },
+      { kind: "rect", lv: 4, x: 686, y: 152, w: 64, h: 70, f: 10 },
+      { kind: "rect", lv: 4, x: 906, y: 140, w: 54, h: 185, f: 10 }
+    ]
+  },
+  {
+    id: "hang_herb_bundles", name: "Hang Dried Hops & Herb Bundles", cat: "Atmosphere", icon: "🌿",
+    cost: 95, tipPct: 0.03, reqPieces: 0, srcLv: 4,
+    desc: "Aromatic rafters & bar herb racks (+1 Free Hops every Sunday morning!).",
+    thumb: { lv: 4, x: 0.64, y: 0.06, w: 0.14, h: 0.22 },
+    regions: [
+      { kind: "rect", lv: 4, x: 618, y: 24, w: 124, h: 72, f: 10 },
+      { kind: "rect", lv: 4, x: 678, y: 152, w: 68, h: 66, f: 10 }
+    ]
+  },
+  {
+    id: "iron_lanterns", name: "Hang Glowing Iron Lanterns", cat: "Lighting", icon: "🏮",
+    cost: 130, tipPct: 0.03, reqPieces: 2, srcLv: 3,
+    desc: "Replaces dim wall candles with bright iron sconces (-8% patron patience drain!).",
+    thumb: { lv: 3, x: 0.37, y: 0.05, w: 0.12, h: 0.20 },
+    regions: [
+      { kind: "rect", lv: 3, x: 6, y: 172, w: 46, h: 62, f: 10 },
+      { kind: "rect", lv: 3, x: 166, y: 148, w: 44, h: 58, f: 10 },
+      { kind: "rect", lv: 3, x: 378, y: 24, w: 48, h: 56, f: 10 },
+      { kind: "rect", lv: 3, x: 508, y: 24, w: 48, h: 56, f: 10 },
+      { kind: "rect", lv: 3, x: 876, y: 160, w: 44, h: 60, f: 10 }
+    ]
+  },
+  {
+    id: "booth_lantern", name: "Install Guild Booth Pendant", cat: "Lighting", icon: "💡",
+    cost: 145, tipPct: 0.03, reqPieces: 2, srcLv: 3,
+    desc: "Suspends a warm brass lantern above Vespera's back-right Guild booth.",
+    thumb: { lv: 3, x: 0.79, y: 0.24, w: 0.14, h: 0.24 },
+    regions: [
+      { kind: "rect", lv: 3, x: 758, y: 114, w: 120, h: 82, f: 12 }
+    ]
+  },
+  {
+    id: "sweep_cobwebs", name: "Sweep Rafters & Refinish Beams", cat: "Repairs", icon: "🧹",
+    cost: 160, tipPct: 0.03, reqPieces: 3, srcLv: 4,
+    desc: "Clears cobwebs from the high rafters and oils every overhead timber beam.",
+    thumb: { lv: 4, x: 0.16, y: 0.00, w: 0.26, h: 0.18 },
+    regions: [
+      { kind: "rect", lv: 4, x: 145, y: 0, w: 260, h: 56, f: 14 },
+      { kind: "rect", lv: 4, x: 540, y: 0, w: 420, h: 44, f: 14 }
+    ]
+  },
+  {
+    id: "alcove_shelves", name: "Stock Upper Alcove Shelves", cat: "Decor", icon: "🏺",
+    cost: 185, tipPct: 0.03, reqPieces: 4, srcLv: 4,
+    desc: "Fills the bare timber shelves above the Guild alcove with vintage bottles.",
+    thumb: { lv: 4, x: 0.79, y: 0.08, w: 0.14, h: 0.18 },
+    regions: [
+      { kind: "rect", lv: 4, x: 768, y: 34, w: 102, h: 68, f: 10 }
+    ]
+  },
+  {
+    id: "backbar_bottles", name: "Stock Gleaming Back-Bar Shelves", cat: "Bar & Decor", icon: "🍾",
+    cost: 220, tipPct: 0.04, reqPieces: 4, srcLv: 4,
+    desc: "Stocks the bar shelves with rare tinted spirits, stemmed glassware & oak cask.",
+    thumb: { lv: 4, x: 0.52, y: 0.30, w: 0.20, h: 0.24 },
+    regions: [
+      { kind: "rect", lv: 4, x: 502, y: 136, w: 178, h: 92, f: 8 }
+    ]
+  },
+  {
+    id: "heraldic_shields", name: "Mount Shields & Cobalt Banner", cat: "Decor", icon: "🛡️",
+    cost: 270, tipPct: 0.04, reqPieces: 6, srcLv: 4,
+    desc: "Mounts knightly iron shields, a hearth crest & the stitched Cobalt Chicken tapestry.",
+    thumb: { lv: 4, x: 0.25, y: 0.08, w: 0.15, h: 0.28 },
+    regions: [
+      { kind: "rect", lv: 4, x: 218, y: 44, w: 150, h: 132, f: 10 },
+      { kind: "rect", lv: 4, x: 558, y: 26, w: 62, h: 66, f: 10 },
+      { kind: "rect", lv: 4, x: 102, y: 138, w: 42, h: 48, f: 8 }
+    ]
+  },
+  {
+    id: "timber_walls", name: "Warm Timber Paneling & Brick", cat: "Architecture", icon: "🏛️",
+    cost: 340, tipPct: 0.04, reqPieces: 6, srcLv: 4,
+    desc: "Upgrades rough plaster into rich brick hearth masonry and oiled oak wall paneling.",
+    thumb: { lv: 4, x: 0.02, y: 0.12, w: 0.22, h: 0.34 },
+    regions: [
+      { kind: "rect", lv: 4, x: 0, y: 28, w: 375, h: 295, f: 14 },
+      { kind: "rect", lv: 4, x: 375, y: 18, w: 380, h: 95, f: 14 },
+      { kind: "rect", lv: 4, x: 745, y: 25, w: 215, h: 310, f: 14 }
+    ]
+  },
+  {
+    id: "secret_panel", name: "Unbolt Secret Upstairs Panel", cat: "Architecture", icon: "🌹",
+    cost: 360, tipPct: 0.04, reqPieces: 8, srcLv: 5,
+    desc: "Unbolts the hidden landing war-room — unlocks the Upstairs Sanctum & Petal & Thorn!",
+    thumb: { lv: 5, x: 0.43, y: 0.06, w: 0.12, h: 0.22 },
+    regions: [
+      { kind: "rect", lv: 5, x: 426, y: 26, w: 86, h: 78, f: 10 }
+    ]
+  },
+  {
+    id: "refinish_floor", name: "Refinish Polished Oak Floor", cat: "Architecture", icon: "✨",
+    cost: 420, tipPct: 0.04, reqPieces: 9, srcLv: 5,
+    desc: "Sands and varnishes every floorboard to a warm candlelit amber glow.",
+    thumb: { lv: 5, x: 0.56, y: 0.68, w: 0.24, h: 0.26 },
+    regions: [
+      { kind: "rect", lv: 5, x: 0, y: 295, w: 960, h: 155, f: 18 },
+      { kind: "rect", lv: 5, x: 675, y: 215, w: 285, h: 120, f: 16 }
+    ]
+  },
+  {
+    id: "stair_carpet", name: "Lay Royal Cobalt Stair Runner", cat: "Luxury", icon: "🟦",
+    cost: 460, tipPct: 0.04, reqPieces: 10, srcLv: 5,
+    desc: "Rolls plush royal-cobalt carpet with brass stair rods down the grand staircase.",
+    thumb: { lv: 5, x: 0.29, y: 0.34, w: 0.14, h: 0.28 },
+    regions: [
+      { kind: "poly", lv: 5, pts: [[282,190],[388,112],[418,118],[340,210],[394,256],[376,282],[282,216]], f: 6 }
+    ]
+  },
+  {
+    id: "velvet_booth", name: "Upholster Cobalt Velvet Booth", cat: "Luxury", icon: "🛋️",
+    cost: 520, tipPct: 0.05, reqPieces: 11, srcLv: 5,
+    desc: "Fits the Guild booth with plush tufted cobalt-blue velvet cushions & pillows.",
+    thumb: { lv: 5, x: 0.78, y: 0.36, w: 0.14, h: 0.24 },
+    regions: [
+      { kind: "rect", lv: 5, x: 760, y: 168, w: 120, h: 96, f: 10 }
+    ]
+  },
+  {
+    id: "marble_bar", name: "Marble Bar Top & Cobalt Stools", cat: "Luxury", icon: "🍸",
+    cost: 680, tipPct: 0.05, reqPieces: 12, srcLv: 5,
+    desc: "Crowns the bar with polished white marble and padded cobalt-velvet barstools.",
+    thumb: { lv: 5, x: 0.45, y: 0.48, w: 0.24, h: 0.22 },
+    regions: [
+      { kind: "rect", lv: 5, x: 412, y: 214, w: 318, h: 96, f: 10 }
+    ]
+  },
+  {
+    id: "carved_tables", name: "Carved Chairs & Marble Tables", cat: "Luxury", icon: "🪑",
+    cost: 760, tipPct: 0.05, reqPieces: 13, srcLv: 5,
+    desc: "Replaces rustic tables & chairs with carved oak high-backs and white marble tops.",
+    thumb: { lv: 5, x: 0.16, y: 0.68, w: 0.22, h: 0.26 },
+    regions: [
+      { kind: "rect", lv: 5, x: 142, y: 265, w: 405, h: 148, f: 12 }
+    ]
+  },
+  {
+    id: "twin_chandeliers", name: "Twin Chandeliers, Banners & Gold Trim", cat: "Luxury", icon: "👑",
+    cost: 950, tipPct: 0.06, reqPieces: 14, srcLv: 5,
+    desc: "Suspends twin iron chandeliers, triple Cobalt Chicken hearth banners & gold molding!",
+    thumb: { lv: 5, x: 0.35, y: 0.00, w: 0.16, h: 0.24 },
+    regions: [
+      { kind: "rect", lv: 5, x: 336, y: 0, w: 116, h: 104, f: 12 },
+      { kind: "rect", lv: 5, x: 616, y: 0, w: 130, h: 110, f: 12 },
+      { kind: "rect", lv: 5, x: 4, y: 48, w: 200, h: 156, f: 12 },
+      { kind: "rect", lv: 5, x: 0, y: 0, w: 960, h: 42, f: 10 }
+    ]
+  }
+];
+
+const TAPROOM_RENOVATION_DRAW_ORDER = [
+  "refinish_floor", "timber_walls", "sweep_cobwebs",
+  "patch_hearth_wall", "patch_stair_wall", "patch_back_walls",
+  "marble_bar", "carved_tables", "stair_carpet",
+  "hang_herb_bundles", "backbar_bottles", "alcove_shelves", "heraldic_shields", "secret_panel",
+  "iron_lanterns", "booth_lantern", "velvet_booth", "twin_chandeliers"
 ];
 
 // iconIdx matches exact 4x8 grid in Items_UI.png (row * 8 + col)
@@ -5150,11 +5403,14 @@ function ensureAssetLoaded(key) {
 function preloadCampaignAssets(st) {
   if (!st) return;
   const lv = st.taproomLv || 1;
-  ensureAssetLoaded(`Taproom_Level_${lv}`);
-  if (lv >= 5) {
+  // Preload all 5 Taproom art shells for instant piece-by-piece modular renovation compositing!
+  for (let i = 1; i <= 5; i++) ensureAssetLoaded(`Taproom_Level_${i}`);
+  const rens = Array.isArray(st.renovations) ? st.renovations : [];
+  if (lv >= 5 || rens.includes("marble_bar") || rens.includes("carved_tables")) {
     ensureAssetLoaded("Level_5_Chairs"); ensureAssetLoaded("Level_5_ChairSeats"); ensureAssetLoaded("Level_5_ChairBacks");
     ensureAssetLoaded("Level_5_Bar"); ensureAssetLoaded("Level_5_Tables");
-  } else if (lv >= 3) {
+  }
+  if (lv >= 3 || rens.includes("timber_walls")) {
     ensureAssetLoaded("Level_3-4_Chairs"); ensureAssetLoaded("Level_3-4_ChairSeats"); ensureAssetLoaded("Level_3-4_ChairBacks");
     ensureAssetLoaded("Level_3-4_Bar"); ensureAssetLoaded("Level_3-4_Tables");
   }
@@ -7263,6 +7519,7 @@ function buildDefaultCampaignState(diffId) {
     taproomLv: 1,
     tapTier: 1,
     barStaffHired: false,
+    renovations: [],
     stageBuilt: false,
     blacksmithLv: 0,
     bsUnlock1Done: false,
@@ -7526,6 +7783,12 @@ function migrateAndNormalizeState(raw) {
   m.incidentDoneToday = !!raw.incidentDoneToday;
   m.tavernIncident = (raw.tavernIncident && typeof raw.tavernIncident === "object") ? raw.tavernIncident : null;
   if (m.pourStreak === undefined) m.pourStreak = 0;
+  if (!Array.isArray(m.renovations)) {
+    const cnt = [0, 0, 4, 9, 13, 18][Math.max(1, Math.min(5, m.taproomLv || 1))] || 0;
+    m.renovations = (typeof TAPROOM_RENOVATIONS !== "undefined")
+      ? TAPROOM_RENOVATIONS.slice(0, cnt).map(r => r.id)
+      : [];
+  }
   if (!m.shiftSpeed) m.shiftSpeed = 1;
   if (!m.eventRushMult) m.eventRushMult = 1.0;
   if (!m.eventTipBonus) m.eventTipBonus = 0.0;
@@ -8140,9 +8403,89 @@ function adjustSuspicion(delta, reason = "") {
     triggerCampaignEnd(false, "⚔️ GARRISON RAID (10/10 SUSPICION)", "Regime shock-troops stormed The Cobalt Chicken, seizing the taproom and arresting your resistance cell.");
   }
 }
+function hasRenovation(renId) {
+  return !!(S && Array.isArray(S.renovations) && S.renovations.includes(renId));
+}
+function getRenovationTipBonus() {
+  if (!S || !Array.isArray(S.renovations) || typeof TAPROOM_RENOVATIONS === "undefined") return 0;
+  let sum = 0;
+  S.renovations.forEach(id => {
+    const r = TAPROOM_RENOVATIONS.find(x => x.id === id);
+    if (r) sum += (r.tipPct || 0);
+  });
+  return Math.round(sum * 1000) / 1000;
+}
+function computeRenownLevelFromRenovations(rens) {
+  const list = Array.isArray(rens) ? rens : [];
+  const n = list.length;
+  if (n >= 17) return 5;
+  if (n >= 13) return 4;
+  if (n >= 9 || (n >= 8 && list.includes("secret_panel"))) return 3;
+  if (n >= 4) return 2;
+  return 1;
+}
+function getNextRenownTierInfo() {
+  if (!S) return null;
+  const lv = S.taproomLv || 1;
+  if (lv >= 5) return null;
+  const next = TAPROOM_TIERS[lv + 1];
+  const owned = (S.renovations || []).length;
+  return {
+    nextLv: lv + 1,
+    title: next.title || `Renown Tier ${lv + 1}`,
+    reqPieces: next.reqPieces || 0,
+    remaining: Math.max(0, (next.reqPieces || 0) - owned)
+  };
+}
+function buyRenovation(renId) {
+  if (!S || S.phase !== "setup" || typeof TAPROOM_RENOVATIONS === "undefined") return false;
+  const r = TAPROOM_RENOVATIONS.find(x => x.id === renId);
+  if (!r) return false;
+  if (!Array.isArray(S.renovations)) S.renovations = [];
+  if (S.renovations.includes(r.id)) return false;
+  if (S.renovations.length < (r.reqPieces || 0)) return false;
+  const cost = getUpgradePrice(r.cost);
+  if (S.gold < cost) return false;
+
+  S.gold -= cost;
+  S.renovations.push(r.id);
+  window._taproomCompKey = "";
+  const prevLv = S.taproomLv || 1;
+  const newLv = Math.max(prevLv, computeRenownLevelFromRenovations(S.renovations));
+  S.taproomLv = newLv;
+  SoundEngine.playSFX(newLv > prevLv ? "victory" : "coin");
+  addLog(`🔨 Built ${r.name} (+${Math.round(r.tipPct * 100)}% Tips · ${S.renovations.length}/${TAPROOM_RENOVATIONS.length} Renovations)!`, "#72e698");
+
+  if (newLv > prevLv) {
+    const tDef = TAPROOM_TIERS[newLv];
+    const newItems = MENU_ITEMS.filter(m => !m.secret && m.reqTapLv === newLv).map(m => m.name).join(" & ");
+    addLog(`🏆 TAVERN RENOWN TIER ${newLv} (${tDef.title})! Guild expanded to ${tDef.guildCap} slots${newItems ? `, unlocked ${newItems}` : ""}!`, "#ffe58f");
+    generateDailyBoard();
+    generateWeeklyBoard();
+    if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
+    if (newLv === 2 && typeof showTutorialPopup === "function") {
+      showTutorialPopup("suspicion_patrols");
+    }
+    if (newLv >= 3 && prevLv < 3 && typeof openStoryDispatch === "function") {
+      saveActiveRun();
+      openStoryDispatch("society_founded");
+      return true;
+    }
+  } else if (r.id === "secret_panel" && S.taproomLv >= 3 && S.seenDispatches && !S.seenDispatches.society_founded && typeof openStoryDispatch === "function") {
+    saveActiveRun();
+    openStoryDispatch("society_founded");
+    return true;
+  }
+  if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
+  if (typeof checkAllAchievements === "function") checkAllAchievements();
+  saveActiveRun();
+  return true;
+}
+
 function getStagePatienceDrainMult() {
   if (!S) return 1.0;
   let mult = 1.0;
+  if (hasRenovation("iron_lanterns")) mult *= 0.92;
   if (S.stageBuilt) {
     const stageHero = S.guild.find(h => !h.missionId && h.injuredDays === 0 && h.station === "stage");
     if (stageHero) {
@@ -8674,8 +9017,9 @@ function completeServePatron(patron, quality, sourcePos = null) {
           if (S.bookedBand === "glassharbor" && item.reqTapLv >= 4) bandItemMult += 0.32;
           if (S.bookedBand === "silverline") bandItemMult += 0.35;
         }
+        const renTipMult = 1 + (typeof getRenovationTipBonus === "function" ? getRenovationTipBonus() : 0);
         const cappedPct = Math.min(1.15, sweetBonus + pourBonus + streakBonus + lastCallBonus + vipBonus + (S.eventTipBonus || 0));
-        const rawTip = price * cappedPct * stageSizeMult * bandItemMult * diff.payoutMult;
+        const rawTip = price * cappedPct * stageSizeMult * bandItemMult * renTipMult * diff.payoutMult;
         if (rawTip >= 0.5) tipGold = Math.max(1, Math.round(rawTip));
       }
     }
@@ -10500,6 +10844,10 @@ function advanceToNextMorning() {
       generateWeeklyBoard();
       if (S.stageBuilt) refreshBandOffers();
       if (S.stablesBuilt) refreshHorseMarket();
+      if (hasRenovation("hang_herb_bundles")) {
+        S.pantry.hops = (S.pantry.hops || 0) + 1;
+        addLog("🌿 Hanging Hop Bundles dried +1 Free Hops for the pantry!", "#72e698");
+      }
       if (S.guildUnlocked) checkLegendaryQuestTrigger();
       S.hotLeadWonThisWeek = false;
       // Real Life: Unpredictable Regime Crackdown / Garrison Inspection RNG (Wk 4+)
@@ -10617,8 +10965,9 @@ function cycleShiftSpeed() {
 function simulateSingleCampaign(diffId, skillRate = 0.82) {
   const diff = DIFFICULTIES[diffId];
   const rl = diff.realLifeRules;
-  let gold = diff.startGold, intel = 0, susp = 0, tapLv = 1, tapTier = 1;
+  let gold = diff.startGold, intel = 0, susp = 0, tapLv = 1, tapTier = 1, barStaff = false;
   let stage = false, bsLv = 0, stables = false, lv3Week = 0, lv5Week = 0;
+  const simRens = [];
   const eg = rollEndgameTraits();
   const others = TRAITS.filter(t => t !== eg.strengthTrait && t !== eg.hazardWeakness);
   let recon30 = false, recon40 = false;
@@ -10651,10 +11000,21 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       }
     }
     const tryBuy = (base, fn) => { const c = Math.round(base * diff.costMult); if (gold >= c) { gold -= c; fn(); return true; } return false; };
+    // Buy piece-by-piece taproom renovations (up to 3 per week as budget allows!)
+    for (let rb = 0; rb < 3; rb++) {
+      const nextRen = (typeof TAPROOM_RENOVATIONS !== "undefined")
+        ? TAPROOM_RENOVATIONS.find(r => !simRens.includes(r.id) && simRens.length >= (r.reqPieces || 0))
+        : null;
+      if (nextRen && tryBuy(nextRen.cost, () => {
+        simRens.push(nextRen.id);
+        const nl = computeRenownLevelFromRenovations(simRens);
+        if (nl > tapLv) { tapLv = nl; if (tapLv >= 3 && !lv3Week) lv3Week = wk; if (tapLv >= 5 && !lv5Week) lv5Week = wk; }
+      })) { /* bought piece */ } else break;
+    }
     if (tapTier === 1 && tapLv >= 2) tryBuy(120, () => { tapTier = 2; });
+    if (!barStaff && tapTier >= 2) tryBuy(260, () => { barStaff = true; });
     if (!stage && wk >= 2) tryBuy(200, () => { stage = true; });
     if (bsLv === 0 && wk >= 2) tryBuy(260, () => { bsLv = 1; });
-    if (tapLv < 5) tryBuy(TAPROOM_TIERS[tapLv + 1].cost, () => { tapLv++; if (tapLv === 3) lv3Week = wk; if (tapLv === 5) lv5Week = wk; });
     if (!stables && tapLv >= 2) tryBuy(320, () => { stables = true; horses = [1.0, 1.0]; });
     if (tapTier === 2 && !rl && tapLv >= 3) tryBuy(800, () => { tapTier = 3; });
     if (bsLv === 1 && tapLv >= 3) tryBuy(900, () => { bsLv = 2; });
@@ -10717,8 +11077,13 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
     }
 
     for (let d = 0; d < 7; d++) {
-      const baseByLv = [0, 2.75, 2.25, 1.85, 1.50, 1.22][tapLv];
-      const customers = Math.round(27 / (baseByLv * SPAWN_RATE_SCALE));
+      const baseByLv = [0, 2.55, 2.10, 1.75, 1.45, 1.18][tapLv];
+      const staffMult = barStaff ? 0.50 : 1.0;
+      const customers = Math.round((27 / (baseByLv * SPAWN_RATE_SCALE * staffMult)) * (barStaff ? 1.55 : 1.0));
+      const renTipSum = simRens.reduce((acc, id) => {
+        const rr = (typeof TAPROOM_RENOVATIONS !== "undefined") ? TAPROOM_RENOVATIONS.find(x => x.id === id) : null;
+        return acc + (rr ? rr.tipPct : 0);
+      }, 0);
       const avgP = avgOrderByLv[tapLv];
       const ingPerSrv = avgP * avgIngShareByLv[tapLv] * ingScale * (Math.random() < skillRate ? 0.72 : 1.0);
       const sRatio = tapLv < 3 ? 0 : (susp >= 7 ? 0.65 : (susp >= 4 ? 0.40 : (susp >= 2 ? 0.18 : 0)));
@@ -10727,7 +11092,7 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       const tipFrac = Math.min(1.15, (tapTier === 3 && !rl ? 0.64 : (tapTier === 2 && !rl ? 0.44 : (skillRate * 0.36))) + (skillRate >= 0.8 ? 0.12 : 0.04));
       const stageSize = stage ? (1 + tapLv * 0.064 + (d >= 4 ? 0.12 : 0)) : 1.0;
       const dailySales = Math.round(customers * Math.max(1, avgP * diff.payoutMult - ingPerSrv));
-      const dailyTips = Math.round(civs * tipProb * avgP * tipFrac * stageSize * diff.payoutMult);
+      const dailyTips = Math.round(civs * tipProb * avgP * tipFrac * stageSize * (1 + renTipSum) * diff.payoutMult);
       gold += dailySales + dailyTips;
       gold += Math.round(guild.length * 12 * diff.payoutMult) + ((!rl && tapLv >= 2) ? diff.stipendGold : 0);
       if (stables && !rl) gold += horses.reduce((s, h) => s + Math.max(2, Math.round(h * diff.boardingPerStar)), 0);
@@ -11125,19 +11490,116 @@ function getStageBookButtonRect() {
   return { x: 774, y: 318, w: 132, h: 36 };
 }
 
+// Cached high-res modular Taproom canvas compositing owned piece-by-piece renovations seamlessly from Taproom_Level_1..5!
+let _taproomCompCanvas = null;
+let _taproomMaskCanvas = null;
+let _taproomPatchCanvas = null;
+window._taproomCompKey = "";
+
+function getModularTaproomCanvas() {
+  if (!S) return LOADED_ASSETS.Taproom_Level_1 || null;
+  const rens = Array.isArray(S.renovations) ? S.renovations : [];
+  if (typeof ensureAssetLoaded === "function") {
+    for (let i = 1; i <= 5; i++) ensureAssetLoaded(`Taproom_Level_${i}`);
+  }
+  const baseImg = LOADED_ASSETS.Taproom_Level_1;
+  if (!baseImg) return LOADED_ASSETS[`Taproom_Level_${S.taproomLv || 1}`] || null;
+  if (rens.length === 0) return baseImg;
+  if (typeof TAPROOM_RENOVATIONS !== "undefined" && rens.length >= TAPROOM_RENOVATIONS.length && LOADED_ASSETS.Taproom_Level_5) {
+    return LOADED_ASSETS.Taproom_Level_5;
+  }
+
+  const loadedFlags = [1, 2, 3, 4, 5].map(i => LOADED_ASSETS[`Taproom_Level_${i}`] ? "1" : "0").join("");
+  const key = rens.slice().sort().join(",") + "|" + loadedFlags;
+  if (_taproomCompCanvas && window._taproomCompKey === key) return _taproomCompCanvas;
+
+  const CW = 1920, CH = 900, sx = CW / 960, sy = CH / 450;
+  if (!_taproomCompCanvas) { _taproomCompCanvas = document.createElement("canvas"); _taproomCompCanvas.width = CW; _taproomCompCanvas.height = CH; }
+  if (!_taproomMaskCanvas) { _taproomMaskCanvas = document.createElement("canvas"); _taproomMaskCanvas.width = CW; _taproomMaskCanvas.height = CH; }
+  if (!_taproomPatchCanvas) { _taproomPatchCanvas = document.createElement("canvas"); _taproomPatchCanvas.width = CW; _taproomPatchCanvas.height = CH; }
+
+  const cctx = _taproomCompCanvas.getContext("2d");
+  const mctx = _taproomMaskCanvas.getContext("2d");
+  const pctx = _taproomPatchCanvas.getContext("2d");
+  cctx.imageSmoothingEnabled = true; cctx.imageSmoothingQuality = "high";
+  cctx.clearRect(0, 0, CW, CH);
+  cctx.drawImage(baseImg, 0, 0, CW, CH);
+
+  const ownedSet = new Set(rens);
+  const drawOrder = (typeof TAPROOM_RENOVATION_DRAW_ORDER !== "undefined") ? TAPROOM_RENOVATION_DRAW_ORDER : rens;
+
+  drawOrder.forEach(pid => {
+    if (!ownedSet.has(pid)) return;
+    if ((pid === "patch_hearth_wall" || pid === "patch_stair_wall" || pid === "patch_back_walls") && ownedSet.has("timber_walls")) return;
+    const def = (typeof TAPROOM_RENOVATIONS !== "undefined") ? TAPROOM_RENOVATIONS.find(r => r.id === pid) : null;
+    if (!def || !Array.isArray(def.regions)) return;
+
+    def.regions.forEach(reg => {
+      const srcImg = LOADED_ASSETS[`Taproom_Level_${reg.lv}`];
+      if (!srcImg) return;
+      const blurPx = Math.max(2, Math.round((reg.f || 10) * 0.9));
+
+      // 1. Build feathered alpha mask for this renovation patch
+      mctx.save();
+      mctx.clearRect(0, 0, CW, CH);
+      mctx.filter = `blur(${blurPx}px)`;
+      mctx.fillStyle = "#ffffff";
+      if (reg.kind === "poly" && Array.isArray(reg.pts) && reg.pts.length >= 3) {
+        mctx.beginPath();
+        reg.pts.forEach((pt, idx) => {
+          if (idx === 0) mctx.moveTo(pt[0] * sx, pt[1] * sy);
+          else mctx.lineTo(pt[0] * sx, pt[1] * sy);
+        });
+        mctx.closePath();
+        mctx.fill();
+      } else {
+        const pad = Math.max(3, Math.round((reg.f || 10) * 0.5));
+        const rx = (reg.x + pad) * sx, ry = (reg.y + pad) * sy;
+        const rw = Math.max(4, (reg.w - pad * 2) * sx), rh = Math.max(4, (reg.h - pad * 2) * sy);
+        const rad = Math.max(6, (reg.f || 10) * 1.4);
+        mctx.beginPath();
+        if (mctx.roundRect) mctx.roundRect(rx, ry, rw, rh, rad);
+        else mctx.rect(rx, ry, rw, rh);
+        mctx.fill();
+      }
+      mctx.restore();
+
+      // 2. Cut feathered patch from source Taproom level artwork
+      pctx.save();
+      pctx.globalCompositeOperation = "source-over";
+      pctx.clearRect(0, 0, CW, CH);
+      pctx.drawImage(_taproomMaskCanvas, 0, 0);
+      pctx.globalCompositeOperation = "source-in";
+      pctx.imageSmoothingEnabled = true; pctx.imageSmoothingQuality = "high";
+      pctx.drawImage(srcImg, 0, 0, CW, CH);
+      pctx.restore();
+
+      // 3. Composite smoothly onto Taproom hall
+      cctx.drawImage(_taproomPatchCanvas, 0, 0);
+    });
+  });
+
+  window._taproomCompKey = key;
+  return _taproomCompCanvas;
+}
+
 function drawTaproomScene(ctx, dt) {
   const lv = S.taproomLv;
-  const tapKey = `Taproom_Level_${lv}`;
+  const hasMarbleBar = (typeof hasRenovation === "function") ? hasRenovation("marble_bar") : (lv >= 5);
+  const hasCarvedTables = (typeof hasRenovation === "function") ? hasRenovation("carved_tables") : (lv >= 5);
+  const hasTimberWalls = (typeof hasRenovation === "function") ? hasRenovation("timber_walls") : (lv >= 3);
   if (typeof ensureAssetLoaded === "function") {
-    ensureAssetLoaded(tapKey);
-    if (lv >= 5) { ensureAssetLoaded("Level_5_Chairs"); ensureAssetLoaded("Level_5_Bar"); ensureAssetLoaded("Level_5_Tables"); }
+    if (hasMarbleBar || hasCarvedTables || lv >= 5) {
+      ensureAssetLoaded("Level_5_Chairs"); ensureAssetLoaded("Level_5_ChairSeats"); ensureAssetLoaded("Level_5_ChairBacks");
+      ensureAssetLoaded("Level_5_Bar"); ensureAssetLoaded("Level_5_Tables");
+    }
     if (S.stageBuilt) {
       ensureAssetLoaded(lv >= 4 ? "Level_4-5_Stage" : "Level_1-3_Stage");
       if (S.bookedBand) ensureAssetLoaded(`Band_${S.bookedBand}`);
       else ensureAssetLoaded("Stage_Band");
     }
   }
-  const bgImg = LOADED_ASSETS[tapKey] || LOADED_ASSETS.Taproom_Level_1;
+  const bgImg = getModularTaproomCanvas();
   const now = performance.now() * 0.001;
 
   if (bgImg) {
@@ -11212,17 +11674,20 @@ function drawTaproomScene(ctx, dt) {
   if (typeof ensureAssetLoaded === "function") ensureAssetLoaded(bkKey);
   drawCharacterSprite(ctx, bkKey, barkeepAnim.x, barkeepAnim.y, bkClock, bkPose, 0, 0.96);
 
-  // 3. Ensure active tier furniture & bar layers are loaded (Lv.1-2 Rustic Oak | Lv.3-4 Mahogany & Leather | Lv.5 Royal Velvet)
-  const furnTier = lv >= 5 ? "Level_5" : (lv >= 3 ? "Level_3-4" : "Level_1-2");
-  if (lv >= 3 && typeof ensureAssetLoaded === "function") {
-    ensureAssetLoaded(`${furnTier}_Bar`);
-    ensureAssetLoaded(`${furnTier}_Chairs`);
-    ensureAssetLoaded(`${furnTier}_ChairSeats`);
-    ensureAssetLoaded(`${furnTier}_ChairBacks`);
-    ensureAssetLoaded(`${furnTier}_Tables`);
+  // 3. Per-piece foreground furniture & bar layers (marble bar/stools & carved marble tables upgrade independently!)
+  const barFurnTier = hasMarbleBar ? "Level_5" : (hasTimberWalls ? "Level_3-4" : "Level_1-2");
+  const tableFurnTier = hasCarvedTables ? "Level_5" : (hasTimberWalls ? "Level_3-4" : "Level_1-2");
+  if (typeof ensureAssetLoaded === "function") {
+    if (barFurnTier !== "Level_1-2") { ensureAssetLoaded(`${barFurnTier}_Bar`); ensureAssetLoaded(`${barFurnTier}_Chairs`); }
+    if (tableFurnTier !== "Level_1-2") {
+      ensureAssetLoaded(`${tableFurnTier}_Chairs`);
+      ensureAssetLoaded(`${tableFurnTier}_ChairSeats`);
+      ensureAssetLoaded(`${tableFurnTier}_ChairBacks`);
+      ensureAssetLoaded(`${tableFurnTier}_Tables`);
+    }
   }
 
-  const barImg = LOADED_ASSETS[`${furnTier}_Bar`] || LOADED_ASSETS["Level_1-2_Bar"];
+  const barImg = LOADED_ASSETS[`${barFurnTier}_Bar`] || LOADED_ASSETS["Level_1-2_Bar"];
   if (barImg) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
@@ -11419,14 +11884,15 @@ function drawTaproomScene(ctx, dt) {
 
   // 5. Y-Sorted Render Queue: Exact 4 Split Tabletops + 22 Depth-Split Chairs/Stools/Backrests + Guild Floor Heroes + Patrons
   const renderQueue = [];
+  const stoolImg = LOADED_ASSETS[`${barFurnTier}_Chairs`] || LOADED_ASSETS["Level_1-2_Chairs"];
   const chairLayerImgs = {
-    chairs: LOADED_ASSETS[`${furnTier}_Chairs`]     || LOADED_ASSETS["Level_1-2_Chairs"],
-    seats:  LOADED_ASSETS[`${furnTier}_ChairSeats`] || LOADED_ASSETS["Level_1-2_ChairSeats"],
-    backs:  LOADED_ASSETS[`${furnTier}_ChairBacks`] || LOADED_ASSETS["Level_1-2_ChairBacks"]
+    chairs: LOADED_ASSETS[`${tableFurnTier}_Chairs`]     || LOADED_ASSETS["Level_1-2_Chairs"],
+    seats:  LOADED_ASSETS[`${tableFurnTier}_ChairSeats`] || LOADED_ASSETS["Level_1-2_ChairSeats"],
+    backs:  LOADED_ASSETS[`${tableFurnTier}_ChairBacks`] || LOADED_ASSETS["Level_1-2_ChairBacks"]
   };
   if (typeof CHAIR_SLICES !== "undefined") {
     CHAIR_SLICES.forEach(cs => {
-      const img = chairLayerImgs[cs.layer];
+      const img = cs.stoolFrontDrop ? stoolImg : chairLayerImgs[cs.layer];
       if (!img) return;
       const cw = img.width || img.naturalWidth;
       const ch = img.height || img.naturalHeight;
@@ -11474,7 +11940,7 @@ function drawTaproomScene(ctx, dt) {
       }
     });
   }
-  const tablesImg = LOADED_ASSETS[`${furnTier}_Tables`] || LOADED_ASSETS["Level_1-2_Tables"];
+  const tablesImg = LOADED_ASSETS[`${tableFurnTier}_Tables`] || LOADED_ASSETS["Level_1-2_Tables"];
   if (tablesImg) {
     const tw = tablesImg.width || tablesImg.naturalWidth;
     const th = tablesImg.height || tablesImg.naturalHeight;
@@ -14178,16 +14644,16 @@ const TUTORIAL_POPUPS = {
     tip: "<b>Pro Tip:</b> Watch for <b>Hot Lead</b> contracts and <b>2-Part Chain Ops</b> on the Weekly Board — they pay out major Intel, gold, and rare supplies."
   },
   campus_upgrades: {
-    kicker: "CAMPUS EXPANSION",
-    title: "How to Upgrade the Tavern",
-    caption: "Live Demo: Renovate Taproom Lv.1→5, unlock gated Draft Taps, Music Stage, Blacksmith Forge & Warhorse Stables!",
-    body: "Reinvest tavern profits during <b>12:00 PM Setup</b> to renovate The Cobalt Chicken from a modest roadhouse into a grand rebel stronghold.",
+    kicker: "TAVERN RENOVATIONS & WINGS",
+    title: "Renovating Piece-by-Piece & Campus Wings",
+    caption: "Live Demo: Patch walls, hang lanterns, upholster booths, install Taps & hire Full Bar Staff!",
+    body: "Reinvest tavern profits during <b>12:00 PM Setup</b> to renovate The Cobalt Chicken piece by piece — every upgrade visibly transforms the hall and adds permanent <b>Tip %</b>!",
     steps: [
-      "Open <b>☰ Menu → Upgrades [U]</b> (Setup phase only) to advance <b>Taproom Level (1 → 5)</b> — unlocking richer patrons, more Guild slots, new recipes, and upgraded Barkeep outfits.",
-      "<b>Gated Draft Taps:</b> Install the <b>Brass Tap</b> at <b>Taproom Lv.2</b> and the <b>Alchemist Auto-Perfect Tap</b> at <b>Taproom Lv.3</b> (standard modes).",
-      "<b>Campus Wings:</b> Build the <b>Music Stage</b> (Week 2+), <b>Blacksmith Forge</b>, and <b>Warhorse Stables</b> (Taproom Lv.2+) to supercharge income and missions."
+      "Open <b>☰ Menu → Upgrades [U] → Taproom Pieces</b> to buy individual upgrades (patch wall holes, hang lanterns, stock bottles, cobalt stair carpet, velvet booth, marble bar &amp; chandeliers). Each adds <b>+2% to +6% Tips</b> and builds <b>Tavern Renown (I → V)</b>.",
+      "<b>Draft Taps &amp; Full Bar Staff:</b> At Renown II (4 pieces), install the <b>Brass Tap</b> — then hire <b>Full Bar Staff (2 Barmaids &amp; 1 Barback)</b> to <b>100% automate service</b> for triple guest volume even at <b>3× speed</b>!",
+      "<b>Campus Wings:</b> Build the <b>Music Stage</b> (Week 2+), <b>Blacksmith Forge</b>, and <b>Warhorse Stables</b> (Renown II+) to supercharge income and missions."
     ],
-    tip: "<b>Key Milestone:</b> Reaching <b>Taproom Level 3</b> unbolts the secret upstairs war room and unlocks the Secret Society!"
+    tip: "<b>Key Milestone:</b> Reaching <b>Renown III (9 Pieces)</b> or unbolting the <b>Secret Upstairs Panel</b> unlocks the upstairs war room and the Secret Society!"
   },
   suspicion_patrols: {
     kicker: "TAPROOM LEVEL 2 · COVERT HEAT",
@@ -15727,12 +16193,49 @@ function renderMenuModal() {
   }).join("");
 }
 
+let activeUpgradeTab = "pieces";
+
 function renderUpgradeModal() {
   if (!S) return;
   const locked = S.phase !== "setup";
+  const rl = getDiff().realLifeRules;
+  const ownedIds = Array.isArray(S.renovations) ? S.renovations : [];
+  const allPieces = (typeof TAPROOM_RENOVATIONS !== "undefined") ? TAPROOM_RENOVATIONS : [];
+  const totalPieces = allPieces.length;
+  const ownedCnt = ownedIds.length;
+  const tipBonusPct = Math.round((typeof getRenovationTipBonus === "function" ? getRenovationTipBonus() : 0) * 100);
+  const curTierDef = TAPROOM_TIERS[S.taproomLv] || TAPROOM_TIERS[1];
+  const nextInfo = (typeof getNextRenownTierInfo === "function") ? getNextRenownTierInfo() : null;
+  const romans = ["", "I", "II", "III", "IV", "V"];
+
+  const bannerEl = document.getElementById("upgrade-renown-banner");
+  if (bannerEl) {
+    const pct = totalPieces ? Math.min(100, Math.round((ownedCnt / totalPieces) * 100)) : 0;
+    const nextUnlockItems = nextInfo ? MENU_ITEMS.filter(m => !m.secret && m.reqTapLv === nextInfo.nextLv).map(m => m.name).join(" & ") : "";
+    const nextTxt = nextInfo
+      ? `Next Milestone — <b>Renown ${romans[nextInfo.nextLv]} (${nextInfo.title})</b> in <b>${nextInfo.remaining} more piece${nextInfo.remaining === 1 ? "" : "s"}</b>: expands Guild to ${TAPROOM_TIERS[nextInfo.nextLv].guildCap}${nextUnlockItems ? `, unlocks ${nextUnlockItems}` : ""}${nextInfo.nextLv === 3 ? " & Secret Society" : ""}.`
+      : `👑 <b>Grand Cobalt Hall Complete!</b> Maximum Tavern Renown reached — all recipes, patrons &amp; wings unlocked!`;
+    bannerEl.innerHTML = `
+      <div class="renown-banner">
+        <div class="renown-top-row">
+          <span>🏰 Tavern Renown ${romans[S.taproomLv] || S.taproomLv} — ${curTierDef.title || "Taproom"} (${ownedCnt}/${totalPieces} Pieces)</span>
+          <span class="renown-tip-pill">💰 +${tipBonusPct}% Renovation Tips</span>
+        </div>
+        <div class="stat-mini-bar" style="height:7px;margin:5px 0 4px 0;"><div class="stat-mini-fill" style="width:${pct}%;background:linear-gradient(90deg,#c9861f,#f5d05c);"></div></div>
+        <div class="renown-sub">${nextTxt}${locked ? ` <span style="color:#a82424;">(Build during 12:00 PM Setup)</span>` : ""}</div>
+      </div>`;
+  }
+
+  const tabsEl = document.getElementById("upgrade-tabs-bar");
+  if (tabsEl) {
+    tabsEl.innerHTML = `
+      <button class="btn ${activeUpgradeTab === "pieces" ? "gold active" : ""}" data-action="upg-tab" data-tab="pieces">🔨 Taproom Pieces (${ownedCnt}/${totalPieces})</button>
+      <button class="btn ${activeUpgradeTab === "wings" ? "gold active" : ""}" data-action="upg-tab" data-tab="wings">🏰 Wings, Taps &amp; Bar Staff</button>`;
+  }
+
   const unlockedCards = [];
   const lockedCards = [];
-  const rl = getDiff().realLifeRules;
+  const builtCards = [];
 
   const pushCard = (innerHtml, reqText = "") => {
     if (reqText) {
@@ -15751,141 +16254,164 @@ function renderUpgradeModal() {
     }
   };
 
-  if (S.taproomLv < 5) {
-    const nextLv = S.taproomLv + 1;
-    const tDef = TAPROOM_TIERS[nextLv];
-    const cost = getUpgradePrice(tDef.cost);
-    const newItems = MENU_ITEMS.filter(m => !m.secret && m.reqTapLv === nextLv).map(m => m.name).join(" & ");
-    pushCard(`
-        <div class="upg-thumb-row">
-          <img class="upg-thumb" src="Taproom_Level_${nextLv}.jfif" alt="Taproom Level ${nextLv}" style="object-fit:cover;">
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;"><b>🏰 Upgrade to Taproom Level ${nextLv}</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">Expands Guild to ${tDef.guildCap} slots, unlocks ${newItems}${nextLv === 3 ? ", and unbolts the locked upstairs room..." : "."}</div>
+  if (activeUpgradeTab === "pieces") {
+    allPieces.forEach(r => {
+      const isBuilt = ownedIds.includes(r.id);
+      const cost = getUpgradePrice(r.cost);
+      const tipTag = `<span class="ren-tip-tag">+${Math.round((r.tipPct || 0) * 100)}% Tips</span>`;
+      const th = r.thumb || { lv: r.srcLv || 2, x: 0.25, y: 0.25, w: 0.25, h: 0.25 };
+      const bgSizeX = Math.round(100 / Math.max(0.1, th.w));
+      const bgSizeY = Math.round(100 / Math.max(0.1, th.h));
+      const posX = Math.round((th.x / Math.max(0.01, 1 - th.w)) * 100);
+      const posY = Math.round((th.y / Math.max(0.01, 1 - th.h)) * 100);
+      const thumbHtml = `<div class="upg-thumb" style="background-image:url('Taproom_Level_${th.lv}.jfif');background-size:${bgSizeX}% ${bgSizeY}%;background-position:${Math.min(100, Math.max(0, posX))}% ${Math.min(100, Math.max(0, posY))}%;background-repeat:no-repeat;" aria-label="${r.name}"></div>`;
+      if (isBuilt) {
+        builtCards.push(`
+          <div class="menu-card upg-card-built">
+            <div class="upg-thumb-row">
+              ${thumbHtml}
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;"><b>${r.icon} ${r.name}</b><span style="color:#1b6b36;font-weight:800;font-size:11.5px;">✓ BUILT</span></div>
+                <div class="p-muted" style="margin:2px 0;">${r.desc} ${tipTag}</div>
+              </div>
+            </div>
+          </div>`);
+      } else {
+        const need = r.reqPieces || 0;
+        const prereq = ownedCnt < need ? `${r.name} requires ${need} Taproom Pieces (${ownedCnt}/${need} built)` : "";
+        pushCard(`
+            <div class="upg-thumb-row">
+              ${thumbHtml}
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px;"><b>${r.icon} ${r.name}</b><b class="p-gold">${cost}g</b></div>
+                <div style="margin:2px 0 3px;"><span class="badge" style="font-size:10px;">${r.cat}</span>${tipTag}</div>
+                <div class="p-muted" style="margin:2px 0 4px;">${r.desc}</div>
+              </div>
+            </div>
+            <button class="btn primary" data-action="buy-renovation" data-ren="${r.id}" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Piece (${cost}g)</button>`, prereq);
+      }
+    });
+  } else {
+    if (S.tapTier === 1) {
+      const cost = getUpgradePrice(120);
+      const prereq = S.taproomLv < 2 ? "Pressurized Brass Tap requires Tavern Renown II (4 Pieces)" : "";
+      pushCard(`
+          <div class="upg-thumb-row">
+            <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:380% 315%;background-position:50.5% 9%;" aria-label="Pressurized Brass Tap"></div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>⚙️ Pressurized Brass Tap</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;">${rl ? "Widens Good (+4%) &amp; Perfect (+2%) pour zones — unlocks Full Bar Staff." : "Guarantees at least a <b>GOOD (+20% tip)</b> pour/plate on every release &amp; unlocks Full Bar Staff."}</div>
+            </div>
           </div>
-        </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="taproom_next" ${(locked || S.gold < cost) ? "disabled" : ""}>Upgrade Taproom (${cost}g)</button>`);
+          <button class="btn primary" data-action="buy-upgrade" data-upg="tap_brass" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Install Brass Tap (${cost}g)</button>`, prereq);
+    }
+
+    if (!S.barStaffHired) {
+      const cost = getUpgradePrice(260);
+      const prereq = S.tapTier < 2 ? "Full Bar Staff requires Pressurized Brass Tap" : "";
+      pushCard(`
+          <div class="upg-thumb-row">
+            <div class="upg-thumb" style="background-image:url('Barmaid_1.png');background-size:500% 500%;background-position:0% 100%;background-repeat:no-repeat;" aria-label="Full Bar Staff"></div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>🍻 Full Bar Staff (2 Barmaids &amp; 1 Barback)</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;"><b>100% Automated Serving!</b> Tessa, Elena &amp; Bram weave trays to every seat &amp; standing spot — drawing <b>~3× guests</b> smoothly even at <b>3× speed</b>.</div>
+            </div>
+          </div>
+          <button class="btn primary" data-action="buy-upgrade" data-upg="bar_staff" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Hire Bar Staff (${cost}g)</button>`, prereq);
+    }
+
+    if (S.tapTier < 3 && !rl) {
+      const cost = getUpgradePrice(800);
+      const missing = [];
+      if (S.tapTier < 2) missing.push("Pressurized Brass Tap");
+      if (S.taproomLv < 3) missing.push("Tavern Renown III (9 Pieces)");
+      const prereq = missing.length ? `Master Alchemist Tap requires ${missing.join(" & ")}` : "";
+      pushCard(`
+          <div class="upg-thumb-row">
+            <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:400% 262%;background-position:94% 4%;" aria-label="Master Alchemist Tap"></div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>⚗️ Master Alchemist Tap</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;">Instant <b>AUTO-PERFECT (+50% tip & 45% Intel)</b> service on touch (and 100% Perfect for Bar Staff!).</div>
+            </div>
+          </div>
+          <button class="btn primary" data-action="buy-upgrade" data-upg="tap_alch" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Install Alchemist Tap (${cost}g)</button>`, prereq);
+    }
+
+    if (!S.stageBuilt) {
+      const cost = getUpgradePrice(200);
+      const prereq = S.week < 2 ? "Live Music Stage requires Week 2" : "";
+      pushCard(`
+          <div class="upg-thumb-row">
+            <img class="upg-thumb" src="Band_Concepts/01_caitlin.jpg" alt="Velvet Live Music Stage" style="object-fit:cover;">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>🎸 Velvet Live Music Stage</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;">Boosts daily tip chance & size, unlocks <b>Bard</b> recruits, Stage Idle station & Thu–Sat Bands.</div>
+            </div>
+          </div>
+          <button class="btn primary" data-action="buy-upgrade" data-upg="stage" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Stage (${cost}g)</button>`, prereq);
+    }
+
+    if (!S.stablesBuilt) {
+      const cost = getUpgradePrice(320);
+      const prereq = S.taproomLv < 2 ? "Warhorse Stables requires Tavern Renown II (4 Pieces)" : "";
+      pushCard(`
+          <div class="upg-thumb-row">
+            <img class="upg-thumb" src="Courtyard_BS0-S1.png" alt="Warhorse Stables" style="object-fit:cover;">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>🐎 Courtyard Warhorse Stables</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;">6-stall courtyard paddock, 3-day breeding up to 5.0★ (800g foals), unlocks <b>Knights &amp; Cavaliers</b>.</div>
+            </div>
+          </div>
+          <button class="btn primary" data-action="buy-upgrade" data-upg="stables" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Stables (${cost}g)</button>`, prereq);
+    }
+
+    if (S.blacksmithLv === 0) {
+      const cost = getUpgradePrice(260);
+      pushCard(`
+          <div class="upg-thumb-row">
+            <img class="upg-thumb" src="Courtyard_BS1-S0.png" alt="Blacksmith Forge" style="object-fit:cover;">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>⚒️ Blacksmith Shop (Stage 1)</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;">+5% Global Mission Success, Forge idle station, unlocks <b>Smiths &amp; Professors</b> at Renown III+.</div>
+            </div>
+          </div>
+          <button class="btn primary" data-action="buy-upgrade" data-upg="bs_1" ${(locked || S.gold < cost) ? "disabled" : ""}>Build Blacksmith (${cost}g)</button>`);
+    } else if (S.blacksmithLv === 1) {
+      const cost = getUpgradePrice(900);
+      const missing = [];
+      if (S.taproomLv < 3) missing.push("Tavern Renown III (9 Pieces)");
+      if (!S.bsUnlock1Done) missing.push("'Forge Blueprint' Weekly Mission");
+      const prereq = missing.length ? `Forge Lv.2 requires ${missing.join(" & ")}` : "";
+      pushCard(`
+          <div class="upg-thumb-row">
+            <img class="upg-thumb" src="Courtyard_BS2-S0.png" alt="Reinforced Forge" style="object-fit:cover;">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>⚒️ Reinforced Forge (Stage 2)</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;">+10% Global Mission Success. ${S.bsUnlock1Done ? "✅ Blueprint Ready!" : "Complete 'Forge Blueprint' Weekly Mission."}</div>
+            </div>
+          </div>
+          <button class="btn primary" data-action="buy-upgrade" data-upg="bs_2" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Upgrade Forge (${cost}g)</button>`, prereq);
+    } else if (S.blacksmithLv === 2) {
+      const cost = getUpgradePrice(rl ? 2200 : 1600);
+      const missing = [];
+      if (S.taproomLv < 5) missing.push("Tavern Renown V (17 Pieces)");
+      if (!S.bsUnlock2B) missing.push(`Foundry Weekly Contracts (${S.bsUnlock2A ? "1/2" : "0/2"} done)`);
+      const prereq = missing.length ? `Forge Lv.3 requires ${missing.join(" & ")}` : "";
+      pushCard(`
+          <div class="upg-thumb-row">
+            <img class="upg-thumb" src="Courtyard_BS3-S0.png" alt="Masterwork Foundry" style="object-fit:cover;">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;"><b>⚒️ Masterwork Foundry (Stage 3)</b><b class="p-gold">${cost}g</b></div>
+              <div class="p-muted" style="margin:3px 0 5px;">+15% Global Mission Success. ${S.bsUnlock2B && S.taproomLv >= 5 ? "✅ Crucible Ready!" : "Complete Foundry Parts 1 & 2 Weekly Missions."}</div>
+            </div>
+          </div>
+          <button class="btn primary" data-action="buy-upgrade" data-upg="bs_3" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Foundry (${cost}g)</button>`, prereq);
+    }
   }
 
-  if (S.tapTier === 1) {
-    const cost = getUpgradePrice(120);
-    const prereq = S.taproomLv < 2 ? "Pressurized Brass Tap requires Taproom Level 2" : "";
-    pushCard(`
-        <div class="upg-thumb-row">
-          <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:380% 315%;background-position:50.5% 9%;" aria-label="Pressurized Brass Tap"></div>
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;"><b>⚙️ Pressurized Brass Tap</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">${rl ? "Widens Good (+4%) &amp; Perfect (+2%) pour zones — unlocks Full Bar Staff." : "Guarantees at least a <b>GOOD (+20% tip)</b> pour/plate on every release &amp; unlocks Full Bar Staff."}</div>
-          </div>
-        </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="tap_brass" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Install Brass Tap (${cost}g)</button>`, prereq);
-  }
-
-  if (!S.barStaffHired) {
-    const cost = getUpgradePrice(260);
-    const prereq = S.tapTier < 2 ? "Full Bar Staff requires Pressurized Brass Tap" : "";
-    pushCard(`
-        <div class="upg-thumb-row">
-          <div class="upg-thumb" style="background-image:url('Barmaid_1.png');background-size:500% 500%;background-position:0% 100%;background-repeat:no-repeat;" aria-label="Full Bar Staff"></div>
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;"><b>🍻 Full Bar Staff (2 Barmaids &amp; 1 Barback)</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;"><b>100% Automated Serving!</b> Tessa, Elena &amp; Bram weave trays to every seat &amp; standing spot — drawing <b>~3× guests</b> smoothly even at <b>3× speed</b>.</div>
-          </div>
-        </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="bar_staff" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Hire Bar Staff (${cost}g)</button>`, prereq);
-  }
-
-  if (S.tapTier < 3 && !rl) {
-    const cost = getUpgradePrice(800);
-    const missing = [];
-    if (S.tapTier < 2) missing.push("Pressurized Brass Tap");
-    if (S.taproomLv < 3) missing.push("Taproom Level 3");
-    const prereq = missing.length ? `Master Alchemist Tap requires ${missing.join(" & ")}` : "";
-    pushCard(`
-        <div class="upg-thumb-row">
-          <div class="upg-thumb upg-thumb-tap" style="background-image:url('Props_Taps_Memorials.png');background-size:400% 262%;background-position:94% 4%;" aria-label="Master Alchemist Tap"></div>
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;"><b>⚗️ Master Alchemist Tap</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">Instant <b>AUTO-PERFECT (+50% tip & 45% Intel)</b> service on touch!</div>
-          </div>
-        </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="tap_alch" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Install Alchemist Tap (${cost}g)</button>`, prereq);
-  }
-
-  if (!S.stageBuilt) {
-    const cost = getUpgradePrice(200);
-    const prereq = S.week < 2 ? "Live Music Stage requires Week 2" : "";
-    pushCard(`
-        <div class="upg-thumb-row">
-          <img class="upg-thumb" src="Band_Concepts/01_caitlin.jpg" alt="Velvet Live Music Stage" style="object-fit:cover;">
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;"><b>🎸 Velvet Live Music Stage (${S.taproomLv}b)</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">Boosts daily tip chance & size, unlocks <b>Bard</b> recruits, Stage Idle station & Thu–Sat Bands.</div>
-          </div>
-        </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="stage" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Stage (${cost}g)</button>`, prereq);
-  }
-
-  if (!S.stablesBuilt) {
-    const cost = getUpgradePrice(320);
-    const prereq = S.taproomLv < 2 ? "Warhorse Stables requires Taproom Level 2" : "";
-    pushCard(`
-        <div class="upg-thumb-row">
-          <img class="upg-thumb" src="Courtyard_BS0-S1.png" alt="Warhorse Stables" style="object-fit:cover;">
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;"><b>🐎 Courtyard Warhorse Stables</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">6-stall courtyard paddock, 3-generation breeding up to 5.0★ (800g foals), unlocks <b>Knights &amp; Cavaliers</b>.</div>
-          </div>
-        </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="stables" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Stables (${cost}g)</button>`, prereq);
-  }
-
-  if (S.blacksmithLv === 0) {
-    const cost = getUpgradePrice(260);
-    pushCard(`
-        <div class="upg-thumb-row">
-          <img class="upg-thumb" src="Courtyard_BS1-S0.png" alt="Blacksmith Forge" style="object-fit:cover;">
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;"><b>⚒️ Blacksmith Shop (Stage 1)</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">+5% Global Mission Success, Forge idle station, unlocks <b>Smiths &amp; Professors</b> at Taproom Lv.3+.</div>
-          </div>
-        </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="bs_1" ${(locked || S.gold < cost) ? "disabled" : ""}>Build Blacksmith (${cost}g)</button>`);
-  } else if (S.blacksmithLv === 1) {
-    const cost = getUpgradePrice(900);
-    const missing = [];
-    if (S.taproomLv < 3) missing.push("Taproom Level 3");
-    if (!S.bsUnlock1Done) missing.push("'Forge Blueprint' Weekly Mission");
-    const prereq = missing.length ? `Forge Lv.2 requires ${missing.join(" & ")}` : "";
-    pushCard(`
-        <div class="upg-thumb-row">
-          <img class="upg-thumb" src="Courtyard_BS2-S0.png" alt="Reinforced Forge" style="object-fit:cover;">
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;"><b>⚒️ Reinforced Forge (Stage 2)</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">+10% Global Mission Success. ${S.bsUnlock1Done ? "✅ Blueprint Ready!" : "Complete 'Forge Blueprint' Weekly Mission."}</div>
-          </div>
-        </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="bs_2" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Upgrade Forge (${cost}g)</button>`, prereq);
-  } else if (S.blacksmithLv === 2) {
-    const cost = getUpgradePrice(rl ? 2200 : 1600);
-    const missing = [];
-    if (S.taproomLv < 5) missing.push("Taproom Level 5");
-    if (!S.bsUnlock2B) missing.push(`Foundry Weekly Contracts (${S.bsUnlock2A ? "1/2" : "0/2"} done)`);
-    const prereq = missing.length ? `Forge Lv.3 requires ${missing.join(" & ")}` : "";
-    pushCard(`
-        <div class="upg-thumb-row">
-          <img class="upg-thumb" src="Courtyard_BS3-S0.png" alt="Masterwork Foundry" style="object-fit:cover;">
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;"><b>⚒️ Masterwork Foundry (Stage 3)</b><b class="p-gold">${cost}g</b></div>
-            <div class="p-muted" style="margin:3px 0 5px;">+15% Global Mission Success. ${S.bsUnlock2B && S.taproomLv >= 5 ? "✅ Crucible Ready!" : "Complete Foundry Parts 1 & 2 Weekly Missions."}</div>
-          </div>
-        </div>
-        <button class="btn primary" data-action="buy-upgrade" data-upg="bs_3" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Foundry (${cost}g)</button>`, prereq);
-  }
-
-  const cards = [...unlockedCards, ...lockedCards];
+  const cards = [...unlockedCards, ...lockedCards, ...builtCards];
   const grid = document.getElementById("upgrade-list-grid");
-  if (grid) grid.innerHTML = cards.length ? cards.join("") : `<div class="menu-card">All Campus Upgrades have been constructed!</div>`;
+  if (grid) grid.innerHTML = cards.length ? cards.join("") : `<div class="menu-card">All upgrades in this section have been constructed!</div>`;
 }
 
 function renderBandModal() {
@@ -17044,6 +17570,15 @@ function bindAllEvents() {
         toggleChalkboardItem(btn.getAttribute("data-item"));
         renderMenuModal(); renderDeck(); renderHUD(true);
         break;
+      case "upg-tab":
+        activeUpgradeTab = btn.getAttribute("data-tab") || "pieces";
+        renderUpgradeModal();
+        break;
+      case "buy-renovation":
+        buyRenovation(btn.getAttribute("data-ren"));
+        if (document.getElementById("modal-upgrade").classList.contains("open")) renderUpgradeModal();
+        renderAllUI();
+        break;
       case "buy-upgrade":
         buyUpgrade(btn.getAttribute("data-upg"));
         renderUpgradeModal(); renderAllUI();
@@ -17391,7 +17926,7 @@ function bindAllEvents() {
         else if (cmd === "spawn-patron") spawnPatron("civilian");
         else if (cmd === "spawn-soldier") spawnPatron("soldier");
         else if (cmd === "lv7-all") { if (!S.guildUnlocked) unlockVesperaAndGuild(false); S.guild.forEach(h => { h.lv = Math.max(8, h.lv); h.xp = XP_THRESHOLDS[h.lv]; }); }
-        else if (cmd === "unlock-all") { if (!S.guildUnlocked) unlockVesperaAndGuild(false); S.taproomLv = 5; S.tapTier = 3; S.barStaffHired = true; resetBarStaffPositions(); S.stageBuilt = true; S.stablesBuilt = true; S.blacksmithLv = 3; refreshBandOffers(); refreshHorseMarket(); generateDailyBoard(); generateWeeklyBoard(); }
+        else if (cmd === "unlock-all") { if (!S.guildUnlocked) unlockVesperaAndGuild(false); S.renovations = (typeof TAPROOM_RENOVATIONS !== "undefined") ? TAPROOM_RENOVATIONS.map(r => r.id) : []; window._taproomCompKey = ""; S.taproomLv = 5; S.tapTier = 3; S.barStaffHired = true; resetBarStaffPositions(); S.stageBuilt = true; S.stablesBuilt = true; S.blacksmithLv = 3; refreshBandOffers(); refreshHorseMarket(); generateDailyBoard(); generateWeeklyBoard(); }
         else if (cmd === "unlock-rl") { META.realLifeUnlocked = true; saveMetaProfile(); }
         saveActiveRun(); renderAllUI();
         break;

@@ -1,6 +1,6 @@
 // Lightweight PWA Service Worker for The Year of Thorns (The Cobalt Chicken)
 // Enables Android Chrome "Install App" fullscreen mode + smooth asset caching.
-const CACHE_NAME = "year-of-thorns-v3-4";
+const CACHE_NAME = "year-of-thorns-v3-5";
 const CORE_SHELL = [
   "./",
   "./index.html",

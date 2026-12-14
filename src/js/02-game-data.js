@@ -146,11 +146,203 @@ const STORY_DISPATCHES = {
 
 const TAPROOM_TIERS = [
   null,
-  { lv: 1, cost: 0,     guildCap: 3,  drinkSlots: 1, foodSlots: 0, dailies: 2, weeklies: 1, gardenSlots: 1, stableSlots: 0 },
-  { lv: 2, cost: 320,   guildCap: 5,  drinkSlots: 2, foodSlots: 1, dailies: 3, weeklies: 2, gardenSlots: 1, stableSlots: 1 },
-  { lv: 3, cost: 950,   guildCap: 10, drinkSlots: 2, foodSlots: 2, dailies: 5, weeklies: 3, gardenSlots: 2, stableSlots: 1 },
-  { lv: 4, cost: 2200,  guildCap: 15, drinkSlots: 2, foodSlots: 2, dailies: 6, weeklies: 4, gardenSlots: 2, stableSlots: 2 },
-  { lv: 5, cost: 4400,  guildCap: 20, drinkSlots: 2, foodSlots: 2, dailies: 8, weeklies: 5, gardenSlots: 3, stableSlots: 2 }
+  { lv: 1, cost: 0,     guildCap: 3,  drinkSlots: 1, foodSlots: 0, dailies: 2, weeklies: 1, gardenSlots: 1, stableSlots: 0, reqPieces: 0,  title: "Humble Roadhouse" },
+  { lv: 2, cost: 320,   guildCap: 5,  drinkSlots: 2, foodSlots: 1, dailies: 3, weeklies: 2, gardenSlots: 1, stableSlots: 1, reqPieces: 4,  title: "Trade-Road Tavern" },
+  { lv: 3, cost: 950,   guildCap: 10, drinkSlots: 2, foodSlots: 2, dailies: 5, weeklies: 3, gardenSlots: 2, stableSlots: 1, reqPieces: 9,  title: "Thriving Rebel Hall" },
+  { lv: 4, cost: 2200,  guildCap: 15, drinkSlots: 2, foodSlots: 2, dailies: 6, weeklies: 4, gardenSlots: 2, stableSlots: 2, reqPieces: 13, title: "Capital Haunt" },
+  { lv: 5, cost: 4400,  guildCap: 20, drinkSlots: 2, foodSlots: 2, dailies: 8, weeklies: 5, gardenSlots: 3, stableSlots: 2, reqPieces: 17, title: "Grand Cobalt Hall" }
+];
+
+// 18 Piece-by-Piece Modular Taproom Renovations (composited faithfully from Taproom_Level_1..5 artwork!)
+// Each piece visibly upgrades the room, adds incremental Tip %, and builds Tavern Renown (I -> V).
+const TAPROOM_RENOVATIONS = [
+  {
+    id: "patch_hearth_wall", name: "Patch Fireplace Wall Hole", cat: "Repairs", icon: "🧱",
+    cost: 60, tipPct: 0.02, reqPieces: 0, srcLv: 3,
+    desc: "Repairs the cracked plaster & exposed brick hole beside the hearth.",
+    thumb: { lv: 3, x: 0.00, y: 0.42, w: 0.16, h: 0.34 },
+    regions: [
+      { kind: "rect", lv: 3, x: 0, y: 200, w: 58, h: 130, f: 10 },
+      { kind: "rect", lv: 2, x: 0, y: 45, w: 76, h: 135, f: 12 }
+    ]
+  },
+  {
+    id: "patch_stair_wall", name: "Repair Stair Wall & Frame Art", cat: "Repairs", icon: "🖼️",
+    cost: 75, tipPct: 0.02, reqPieces: 0, srcLv: 2,
+    desc: "Seals the brick hole above the stairs and hangs a framed landscape.",
+    thumb: { lv: 2, x: 0.21, y: 0.14, w: 0.18, h: 0.32 },
+    regions: [
+      { kind: "rect", lv: 2, x: 210, y: 48, w: 148, h: 132, f: 12 }
+    ]
+  },
+  {
+    id: "patch_back_walls", name: "Patch Balcony & Side Plaster", cat: "Repairs", icon: "🪵",
+    cost: 85, tipPct: 0.02, reqPieces: 0, srcLv: 4,
+    desc: "Seals the crumbling plaster holes along the upper balcony and east wall.",
+    thumb: { lv: 2, x: 0.58, y: 0.06, w: 0.18, h: 0.24 },
+    regions: [
+      { kind: "rect", lv: 2, x: 558, y: 22, w: 168, h: 80, f: 12 },
+      { kind: "rect", lv: 4, x: 686, y: 152, w: 64, h: 70, f: 10 },
+      { kind: "rect", lv: 4, x: 906, y: 140, w: 54, h: 185, f: 10 }
+    ]
+  },
+  {
+    id: "hang_herb_bundles", name: "Hang Dried Hops & Herb Bundles", cat: "Atmosphere", icon: "🌿",
+    cost: 95, tipPct: 0.03, reqPieces: 0, srcLv: 4,
+    desc: "Aromatic rafters & bar herb racks (+1 Free Hops every Sunday morning!).",
+    thumb: { lv: 4, x: 0.64, y: 0.06, w: 0.14, h: 0.22 },
+    regions: [
+      { kind: "rect", lv: 4, x: 618, y: 24, w: 124, h: 72, f: 10 },
+      { kind: "rect", lv: 4, x: 678, y: 152, w: 68, h: 66, f: 10 }
+    ]
+  },
+  {
+    id: "iron_lanterns", name: "Hang Glowing Iron Lanterns", cat: "Lighting", icon: "🏮",
+    cost: 130, tipPct: 0.03, reqPieces: 2, srcLv: 3,
+    desc: "Replaces dim wall candles with bright iron sconces (-8% patron patience drain!).",
+    thumb: { lv: 3, x: 0.37, y: 0.05, w: 0.12, h: 0.20 },
+    regions: [
+      { kind: "rect", lv: 3, x: 6, y: 172, w: 46, h: 62, f: 10 },
+      { kind: "rect", lv: 3, x: 166, y: 148, w: 44, h: 58, f: 10 },
+      { kind: "rect", lv: 3, x: 378, y: 24, w: 48, h: 56, f: 10 },
+      { kind: "rect", lv: 3, x: 508, y: 24, w: 48, h: 56, f: 10 },
+      { kind: "rect", lv: 3, x: 876, y: 160, w: 44, h: 60, f: 10 }
+    ]
+  },
+  {
+    id: "booth_lantern", name: "Install Guild Booth Pendant", cat: "Lighting", icon: "💡",
+    cost: 145, tipPct: 0.03, reqPieces: 2, srcLv: 3,
+    desc: "Suspends a warm brass lantern above Vespera's back-right Guild booth.",
+    thumb: { lv: 3, x: 0.79, y: 0.24, w: 0.14, h: 0.24 },
+    regions: [
+      { kind: "rect", lv: 3, x: 758, y: 114, w: 120, h: 82, f: 12 }
+    ]
+  },
+  {
+    id: "sweep_cobwebs", name: "Sweep Rafters & Refinish Beams", cat: "Repairs", icon: "🧹",
+    cost: 160, tipPct: 0.03, reqPieces: 3, srcLv: 4,
+    desc: "Clears cobwebs from the high rafters and oils every overhead timber beam.",
+    thumb: { lv: 4, x: 0.16, y: 0.00, w: 0.26, h: 0.18 },
+    regions: [
+      { kind: "rect", lv: 4, x: 145, y: 0, w: 260, h: 56, f: 14 },
+      { kind: "rect", lv: 4, x: 540, y: 0, w: 420, h: 44, f: 14 }
+    ]
+  },
+  {
+    id: "alcove_shelves", name: "Stock Upper Alcove Shelves", cat: "Decor", icon: "🏺",
+    cost: 185, tipPct: 0.03, reqPieces: 4, srcLv: 4,
+    desc: "Fills the bare timber shelves above the Guild alcove with vintage bottles.",
+    thumb: { lv: 4, x: 0.79, y: 0.08, w: 0.14, h: 0.18 },
+    regions: [
+      { kind: "rect", lv: 4, x: 768, y: 34, w: 102, h: 68, f: 10 }
+    ]
+  },
+  {
+    id: "backbar_bottles", name: "Stock Gleaming Back-Bar Shelves", cat: "Bar & Decor", icon: "🍾",
+    cost: 220, tipPct: 0.04, reqPieces: 4, srcLv: 4,
+    desc: "Stocks the bar shelves with rare tinted spirits, stemmed glassware & oak cask.",
+    thumb: { lv: 4, x: 0.52, y: 0.30, w: 0.20, h: 0.24 },
+    regions: [
+      { kind: "rect", lv: 4, x: 502, y: 136, w: 178, h: 92, f: 8 }
+    ]
+  },
+  {
+    id: "heraldic_shields", name: "Mount Shields & Cobalt Banner", cat: "Decor", icon: "🛡️",
+    cost: 270, tipPct: 0.04, reqPieces: 6, srcLv: 4,
+    desc: "Mounts knightly iron shields, a hearth crest & the stitched Cobalt Chicken tapestry.",
+    thumb: { lv: 4, x: 0.25, y: 0.08, w: 0.15, h: 0.28 },
+    regions: [
+      { kind: "rect", lv: 4, x: 218, y: 44, w: 150, h: 132, f: 10 },
+      { kind: "rect", lv: 4, x: 558, y: 26, w: 62, h: 66, f: 10 },
+      { kind: "rect", lv: 4, x: 102, y: 138, w: 42, h: 48, f: 8 }
+    ]
+  },
+  {
+    id: "timber_walls", name: "Warm Timber Paneling & Brick", cat: "Architecture", icon: "🏛️",
+    cost: 340, tipPct: 0.04, reqPieces: 6, srcLv: 4,
+    desc: "Upgrades rough plaster into rich brick hearth masonry and oiled oak wall paneling.",
+    thumb: { lv: 4, x: 0.02, y: 0.12, w: 0.22, h: 0.34 },
+    regions: [
+      { kind: "rect", lv: 4, x: 0, y: 28, w: 375, h: 295, f: 14 },
+      { kind: "rect", lv: 4, x: 375, y: 18, w: 380, h: 95, f: 14 },
+      { kind: "rect", lv: 4, x: 745, y: 25, w: 215, h: 310, f: 14 }
+    ]
+  },
+  {
+    id: "secret_panel", name: "Unbolt Secret Upstairs Panel", cat: "Architecture", icon: "🌹",
+    cost: 360, tipPct: 0.04, reqPieces: 8, srcLv: 5,
+    desc: "Unbolts the hidden landing war-room — unlocks the Upstairs Sanctum & Petal & Thorn!",
+    thumb: { lv: 5, x: 0.43, y: 0.06, w: 0.12, h: 0.22 },
+    regions: [
+      { kind: "rect", lv: 5, x: 426, y: 26, w: 86, h: 78, f: 10 }
+    ]
+  },
+  {
+    id: "refinish_floor", name: "Refinish Polished Oak Floor", cat: "Architecture", icon: "✨",
+    cost: 420, tipPct: 0.04, reqPieces: 9, srcLv: 5,
+    desc: "Sands and varnishes every floorboard to a warm candlelit amber glow.",
+    thumb: { lv: 5, x: 0.56, y: 0.68, w: 0.24, h: 0.26 },
+    regions: [
+      { kind: "rect", lv: 5, x: 0, y: 295, w: 960, h: 155, f: 18 },
+      { kind: "rect", lv: 5, x: 675, y: 215, w: 285, h: 120, f: 16 }
+    ]
+  },
+  {
+    id: "stair_carpet", name: "Lay Royal Cobalt Stair Runner", cat: "Luxury", icon: "🟦",
+    cost: 460, tipPct: 0.04, reqPieces: 10, srcLv: 5,
+    desc: "Rolls plush royal-cobalt carpet with brass stair rods down the grand staircase.",
+    thumb: { lv: 5, x: 0.29, y: 0.34, w: 0.14, h: 0.28 },
+    regions: [
+      { kind: "poly", lv: 5, pts: [[282,190],[388,112],[418,118],[340,210],[394,256],[376,282],[282,216]], f: 6 }
+    ]
+  },
+  {
+    id: "velvet_booth", name: "Upholster Cobalt Velvet Booth", cat: "Luxury", icon: "🛋️",
+    cost: 520, tipPct: 0.05, reqPieces: 11, srcLv: 5,
+    desc: "Fits the Guild booth with plush tufted cobalt-blue velvet cushions & pillows.",
+    thumb: { lv: 5, x: 0.78, y: 0.36, w: 0.14, h: 0.24 },
+    regions: [
+      { kind: "rect", lv: 5, x: 760, y: 168, w: 120, h: 96, f: 10 }
+    ]
+  },
+  {
+    id: "marble_bar", name: "Marble Bar Top & Cobalt Stools", cat: "Luxury", icon: "🍸",
+    cost: 680, tipPct: 0.05, reqPieces: 12, srcLv: 5,
+    desc: "Crowns the bar with polished white marble and padded cobalt-velvet barstools.",
+    thumb: { lv: 5, x: 0.45, y: 0.48, w: 0.24, h: 0.22 },
+    regions: [
+      { kind: "rect", lv: 5, x: 412, y: 214, w: 318, h: 96, f: 10 }
+    ]
+  },
+  {
+    id: "carved_tables", name: "Carved Chairs & Marble Tables", cat: "Luxury", icon: "🪑",
+    cost: 760, tipPct: 0.05, reqPieces: 13, srcLv: 5,
+    desc: "Replaces rustic tables & chairs with carved oak high-backs and white marble tops.",
+    thumb: { lv: 5, x: 0.16, y: 0.68, w: 0.22, h: 0.26 },
+    regions: [
+      { kind: "rect", lv: 5, x: 142, y: 265, w: 405, h: 148, f: 12 }
+    ]
+  },
+  {
+    id: "twin_chandeliers", name: "Twin Chandeliers, Banners & Gold Trim", cat: "Luxury", icon: "👑",
+    cost: 950, tipPct: 0.06, reqPieces: 14, srcLv: 5,
+    desc: "Suspends twin iron chandeliers, triple Cobalt Chicken hearth banners & gold molding!",
+    thumb: { lv: 5, x: 0.35, y: 0.00, w: 0.16, h: 0.24 },
+    regions: [
+      { kind: "rect", lv: 5, x: 336, y: 0, w: 116, h: 104, f: 12 },
+      { kind: "rect", lv: 5, x: 616, y: 0, w: 130, h: 110, f: 12 },
+      { kind: "rect", lv: 5, x: 4, y: 48, w: 200, h: 156, f: 12 },
+      { kind: "rect", lv: 5, x: 0, y: 0, w: 960, h: 42, f: 10 }
+    ]
+  }
+];
+
+const TAPROOM_RENOVATION_DRAW_ORDER = [
+  "refinish_floor", "timber_walls", "sweep_cobwebs",
+  "patch_hearth_wall", "patch_stair_wall", "patch_back_walls",
+  "marble_bar", "carved_tables", "stair_carpet",
+  "hang_herb_bundles", "backbar_bottles", "alcove_shelves", "heraldic_shields", "secret_panel",
+  "iron_lanterns", "booth_lantern", "velvet_booth", "twin_chandeliers"
 ];
 
 // iconIdx matches exact 4x8 grid in Items_UI.png (row * 8 + col)

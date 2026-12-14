@@ -384,6 +384,7 @@ function buildDefaultCampaignState(diffId) {
     taproomLv: 1,
     tapTier: 1,
     barStaffHired: false,
+    renovations: [],
     stageBuilt: false,
     blacksmithLv: 0,
     bsUnlock1Done: false,
@@ -647,6 +648,12 @@ function migrateAndNormalizeState(raw) {
   m.incidentDoneToday = !!raw.incidentDoneToday;
   m.tavernIncident = (raw.tavernIncident && typeof raw.tavernIncident === "object") ? raw.tavernIncident : null;
   if (m.pourStreak === undefined) m.pourStreak = 0;
+  if (!Array.isArray(m.renovations)) {
+    const cnt = [0, 0, 4, 9, 13, 18][Math.max(1, Math.min(5, m.taproomLv || 1))] || 0;
+    m.renovations = (typeof TAPROOM_RENOVATIONS !== "undefined")
+      ? TAPROOM_RENOVATIONS.slice(0, cnt).map(r => r.id)
+      : [];
+  }
   if (!m.shiftSpeed) m.shiftSpeed = 1;
   if (!m.eventRushMult) m.eventRushMult = 1.0;
   if (!m.eventTipBonus) m.eventTipBonus = 0.0;
@@ -1261,9 +1268,89 @@ function adjustSuspicion(delta, reason = "") {
     triggerCampaignEnd(false, "⚔️ GARRISON RAID (10/10 SUSPICION)", "Regime shock-troops stormed The Cobalt Chicken, seizing the taproom and arresting your resistance cell.");
   }
 }
+function hasRenovation(renId) {
+  return !!(S && Array.isArray(S.renovations) && S.renovations.includes(renId));
+}
+function getRenovationTipBonus() {
+  if (!S || !Array.isArray(S.renovations) || typeof TAPROOM_RENOVATIONS === "undefined") return 0;
+  let sum = 0;
+  S.renovations.forEach(id => {
+    const r = TAPROOM_RENOVATIONS.find(x => x.id === id);
+    if (r) sum += (r.tipPct || 0);
+  });
+  return Math.round(sum * 1000) / 1000;
+}
+function computeRenownLevelFromRenovations(rens) {
+  const list = Array.isArray(rens) ? rens : [];
+  const n = list.length;
+  if (n >= 17) return 5;
+  if (n >= 13) return 4;
+  if (n >= 9 || (n >= 8 && list.includes("secret_panel"))) return 3;
+  if (n >= 4) return 2;
+  return 1;
+}
+function getNextRenownTierInfo() {
+  if (!S) return null;
+  const lv = S.taproomLv || 1;
+  if (lv >= 5) return null;
+  const next = TAPROOM_TIERS[lv + 1];
+  const owned = (S.renovations || []).length;
+  return {
+    nextLv: lv + 1,
+    title: next.title || `Renown Tier ${lv + 1}`,
+    reqPieces: next.reqPieces || 0,
+    remaining: Math.max(0, (next.reqPieces || 0) - owned)
+  };
+}
+function buyRenovation(renId) {
+  if (!S || S.phase !== "setup" || typeof TAPROOM_RENOVATIONS === "undefined") return false;
+  const r = TAPROOM_RENOVATIONS.find(x => x.id === renId);
+  if (!r) return false;
+  if (!Array.isArray(S.renovations)) S.renovations = [];
+  if (S.renovations.includes(r.id)) return false;
+  if (S.renovations.length < (r.reqPieces || 0)) return false;
+  const cost = getUpgradePrice(r.cost);
+  if (S.gold < cost) return false;
+
+  S.gold -= cost;
+  S.renovations.push(r.id);
+  window._taproomCompKey = "";
+  const prevLv = S.taproomLv || 1;
+  const newLv = Math.max(prevLv, computeRenownLevelFromRenovations(S.renovations));
+  S.taproomLv = newLv;
+  SoundEngine.playSFX(newLv > prevLv ? "victory" : "coin");
+  addLog(`🔨 Built ${r.name} (+${Math.round(r.tipPct * 100)}% Tips · ${S.renovations.length}/${TAPROOM_RENOVATIONS.length} Renovations)!`, "#72e698");
+
+  if (newLv > prevLv) {
+    const tDef = TAPROOM_TIERS[newLv];
+    const newItems = MENU_ITEMS.filter(m => !m.secret && m.reqTapLv === newLv).map(m => m.name).join(" & ");
+    addLog(`🏆 TAVERN RENOWN TIER ${newLv} (${tDef.title})! Guild expanded to ${tDef.guildCap} slots${newItems ? `, unlocked ${newItems}` : ""}!`, "#ffe58f");
+    generateDailyBoard();
+    generateWeeklyBoard();
+    if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
+    if (newLv === 2 && typeof showTutorialPopup === "function") {
+      showTutorialPopup("suspicion_patrols");
+    }
+    if (newLv >= 3 && prevLv < 3 && typeof openStoryDispatch === "function") {
+      saveActiveRun();
+      openStoryDispatch("society_founded");
+      return true;
+    }
+  } else if (r.id === "secret_panel" && S.taproomLv >= 3 && S.seenDispatches && !S.seenDispatches.society_founded && typeof openStoryDispatch === "function") {
+    saveActiveRun();
+    openStoryDispatch("society_founded");
+    return true;
+  }
+  if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
+  if (typeof checkAllAchievements === "function") checkAllAchievements();
+  saveActiveRun();
+  return true;
+}
+
 function getStagePatienceDrainMult() {
   if (!S) return 1.0;
   let mult = 1.0;
+  if (hasRenovation("iron_lanterns")) mult *= 0.92;
   if (S.stageBuilt) {
     const stageHero = S.guild.find(h => !h.missionId && h.injuredDays === 0 && h.station === "stage");
     if (stageHero) {
@@ -1795,8 +1882,9 @@ function completeServePatron(patron, quality, sourcePos = null) {
           if (S.bookedBand === "glassharbor" && item.reqTapLv >= 4) bandItemMult += 0.32;
           if (S.bookedBand === "silverline") bandItemMult += 0.35;
         }
+        const renTipMult = 1 + (typeof getRenovationTipBonus === "function" ? getRenovationTipBonus() : 0);
         const cappedPct = Math.min(1.15, sweetBonus + pourBonus + streakBonus + lastCallBonus + vipBonus + (S.eventTipBonus || 0));
-        const rawTip = price * cappedPct * stageSizeMult * bandItemMult * diff.payoutMult;
+        const rawTip = price * cappedPct * stageSizeMult * bandItemMult * renTipMult * diff.payoutMult;
         if (rawTip >= 0.5) tipGold = Math.max(1, Math.round(rawTip));
       }
     }
@@ -3621,6 +3709,10 @@ function advanceToNextMorning() {
       generateWeeklyBoard();
       if (S.stageBuilt) refreshBandOffers();
       if (S.stablesBuilt) refreshHorseMarket();
+      if (hasRenovation("hang_herb_bundles")) {
+        S.pantry.hops = (S.pantry.hops || 0) + 1;
+        addLog("🌿 Hanging Hop Bundles dried +1 Free Hops for the pantry!", "#72e698");
+      }
       if (S.guildUnlocked) checkLegendaryQuestTrigger();
       S.hotLeadWonThisWeek = false;
       // Real Life: Unpredictable Regime Crackdown / Garrison Inspection RNG (Wk 4+)
@@ -3738,8 +3830,9 @@ function cycleShiftSpeed() {
 function simulateSingleCampaign(diffId, skillRate = 0.82) {
   const diff = DIFFICULTIES[diffId];
   const rl = diff.realLifeRules;
-  let gold = diff.startGold, intel = 0, susp = 0, tapLv = 1, tapTier = 1;
+  let gold = diff.startGold, intel = 0, susp = 0, tapLv = 1, tapTier = 1, barStaff = false;
   let stage = false, bsLv = 0, stables = false, lv3Week = 0, lv5Week = 0;
+  const simRens = [];
   const eg = rollEndgameTraits();
   const others = TRAITS.filter(t => t !== eg.strengthTrait && t !== eg.hazardWeakness);
   let recon30 = false, recon40 = false;
@@ -3772,10 +3865,21 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       }
     }
     const tryBuy = (base, fn) => { const c = Math.round(base * diff.costMult); if (gold >= c) { gold -= c; fn(); return true; } return false; };
+    // Buy piece-by-piece taproom renovations (up to 3 per week as budget allows!)
+    for (let rb = 0; rb < 3; rb++) {
+      const nextRen = (typeof TAPROOM_RENOVATIONS !== "undefined")
+        ? TAPROOM_RENOVATIONS.find(r => !simRens.includes(r.id) && simRens.length >= (r.reqPieces || 0))
+        : null;
+      if (nextRen && tryBuy(nextRen.cost, () => {
+        simRens.push(nextRen.id);
+        const nl = computeRenownLevelFromRenovations(simRens);
+        if (nl > tapLv) { tapLv = nl; if (tapLv >= 3 && !lv3Week) lv3Week = wk; if (tapLv >= 5 && !lv5Week) lv5Week = wk; }
+      })) { /* bought piece */ } else break;
+    }
     if (tapTier === 1 && tapLv >= 2) tryBuy(120, () => { tapTier = 2; });
+    if (!barStaff && tapTier >= 2) tryBuy(260, () => { barStaff = true; });
     if (!stage && wk >= 2) tryBuy(200, () => { stage = true; });
     if (bsLv === 0 && wk >= 2) tryBuy(260, () => { bsLv = 1; });
-    if (tapLv < 5) tryBuy(TAPROOM_TIERS[tapLv + 1].cost, () => { tapLv++; if (tapLv === 3) lv3Week = wk; if (tapLv === 5) lv5Week = wk; });
     if (!stables && tapLv >= 2) tryBuy(320, () => { stables = true; horses = [1.0, 1.0]; });
     if (tapTier === 2 && !rl && tapLv >= 3) tryBuy(800, () => { tapTier = 3; });
     if (bsLv === 1 && tapLv >= 3) tryBuy(900, () => { bsLv = 2; });
@@ -3838,8 +3942,13 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
     }
 
     for (let d = 0; d < 7; d++) {
-      const baseByLv = [0, 2.75, 2.25, 1.85, 1.50, 1.22][tapLv];
-      const customers = Math.round(27 / (baseByLv * SPAWN_RATE_SCALE));
+      const baseByLv = [0, 2.55, 2.10, 1.75, 1.45, 1.18][tapLv];
+      const staffMult = barStaff ? 0.50 : 1.0;
+      const customers = Math.round((27 / (baseByLv * SPAWN_RATE_SCALE * staffMult)) * (barStaff ? 1.55 : 1.0));
+      const renTipSum = simRens.reduce((acc, id) => {
+        const rr = (typeof TAPROOM_RENOVATIONS !== "undefined") ? TAPROOM_RENOVATIONS.find(x => x.id === id) : null;
+        return acc + (rr ? rr.tipPct : 0);
+      }, 0);
       const avgP = avgOrderByLv[tapLv];
       const ingPerSrv = avgP * avgIngShareByLv[tapLv] * ingScale * (Math.random() < skillRate ? 0.72 : 1.0);
       const sRatio = tapLv < 3 ? 0 : (susp >= 7 ? 0.65 : (susp >= 4 ? 0.40 : (susp >= 2 ? 0.18 : 0)));
@@ -3848,7 +3957,7 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       const tipFrac = Math.min(1.15, (tapTier === 3 && !rl ? 0.64 : (tapTier === 2 && !rl ? 0.44 : (skillRate * 0.36))) + (skillRate >= 0.8 ? 0.12 : 0.04));
       const stageSize = stage ? (1 + tapLv * 0.064 + (d >= 4 ? 0.12 : 0)) : 1.0;
       const dailySales = Math.round(customers * Math.max(1, avgP * diff.payoutMult - ingPerSrv));
-      const dailyTips = Math.round(civs * tipProb * avgP * tipFrac * stageSize * diff.payoutMult);
+      const dailyTips = Math.round(civs * tipProb * avgP * tipFrac * stageSize * (1 + renTipSum) * diff.payoutMult);
       gold += dailySales + dailyTips;
       gold += Math.round(guild.length * 12 * diff.payoutMult) + ((!rl && tapLv >= 2) ? diff.stipendGold : 0);
       if (stables && !rl) gold += horses.reduce((s, h) => s + Math.max(2, Math.round(h * diff.boardingPerStar)), 0);

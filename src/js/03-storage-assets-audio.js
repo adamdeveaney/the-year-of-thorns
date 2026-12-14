@@ -428,11 +428,14 @@ function ensureAssetLoaded(key) {
 function preloadCampaignAssets(st) {
   if (!st) return;
   const lv = st.taproomLv || 1;
-  ensureAssetLoaded(`Taproom_Level_${lv}`);
-  if (lv >= 5) {
+  // Preload all 5 Taproom art shells for instant piece-by-piece modular renovation compositing!
+  for (let i = 1; i <= 5; i++) ensureAssetLoaded(`Taproom_Level_${i}`);
+  const rens = Array.isArray(st.renovations) ? st.renovations : [];
+  if (lv >= 5 || rens.includes("marble_bar") || rens.includes("carved_tables")) {
     ensureAssetLoaded("Level_5_Chairs"); ensureAssetLoaded("Level_5_ChairSeats"); ensureAssetLoaded("Level_5_ChairBacks");
     ensureAssetLoaded("Level_5_Bar"); ensureAssetLoaded("Level_5_Tables");
-  } else if (lv >= 3) {
+  }
+  if (lv >= 3 || rens.includes("timber_walls")) {
     ensureAssetLoaded("Level_3-4_Chairs"); ensureAssetLoaded("Level_3-4_ChairSeats"); ensureAssetLoaded("Level_3-4_ChairBacks");
     ensureAssetLoaded("Level_3-4_Bar"); ensureAssetLoaded("Level_3-4_Tables");
   }

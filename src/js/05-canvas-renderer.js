@@ -256,19 +256,116 @@ function getStageBookButtonRect() {
   return { x: 774, y: 318, w: 132, h: 36 };
 }
 
+// Cached high-res modular Taproom canvas compositing owned piece-by-piece renovations seamlessly from Taproom_Level_1..5!
+let _taproomCompCanvas = null;
+let _taproomMaskCanvas = null;
+let _taproomPatchCanvas = null;
+window._taproomCompKey = "";
+
+function getModularTaproomCanvas() {
+  if (!S) return LOADED_ASSETS.Taproom_Level_1 || null;
+  const rens = Array.isArray(S.renovations) ? S.renovations : [];
+  if (typeof ensureAssetLoaded === "function") {
+    for (let i = 1; i <= 5; i++) ensureAssetLoaded(`Taproom_Level_${i}`);
+  }
+  const baseImg = LOADED_ASSETS.Taproom_Level_1;
+  if (!baseImg) return LOADED_ASSETS[`Taproom_Level_${S.taproomLv || 1}`] || null;
+  if (rens.length === 0) return baseImg;
+  if (typeof TAPROOM_RENOVATIONS !== "undefined" && rens.length >= TAPROOM_RENOVATIONS.length && LOADED_ASSETS.Taproom_Level_5) {
+    return LOADED_ASSETS.Taproom_Level_5;
+  }
+
+  const loadedFlags = [1, 2, 3, 4, 5].map(i => LOADED_ASSETS[`Taproom_Level_${i}`] ? "1" : "0").join("");
+  const key = rens.slice().sort().join(",") + "|" + loadedFlags;
+  if (_taproomCompCanvas && window._taproomCompKey === key) return _taproomCompCanvas;
+
+  const CW = 1920, CH = 900, sx = CW / 960, sy = CH / 450;
+  if (!_taproomCompCanvas) { _taproomCompCanvas = document.createElement("canvas"); _taproomCompCanvas.width = CW; _taproomCompCanvas.height = CH; }
+  if (!_taproomMaskCanvas) { _taproomMaskCanvas = document.createElement("canvas"); _taproomMaskCanvas.width = CW; _taproomMaskCanvas.height = CH; }
+  if (!_taproomPatchCanvas) { _taproomPatchCanvas = document.createElement("canvas"); _taproomPatchCanvas.width = CW; _taproomPatchCanvas.height = CH; }
+
+  const cctx = _taproomCompCanvas.getContext("2d");
+  const mctx = _taproomMaskCanvas.getContext("2d");
+  const pctx = _taproomPatchCanvas.getContext("2d");
+  cctx.imageSmoothingEnabled = true; cctx.imageSmoothingQuality = "high";
+  cctx.clearRect(0, 0, CW, CH);
+  cctx.drawImage(baseImg, 0, 0, CW, CH);
+
+  const ownedSet = new Set(rens);
+  const drawOrder = (typeof TAPROOM_RENOVATION_DRAW_ORDER !== "undefined") ? TAPROOM_RENOVATION_DRAW_ORDER : rens;
+
+  drawOrder.forEach(pid => {
+    if (!ownedSet.has(pid)) return;
+    if ((pid === "patch_hearth_wall" || pid === "patch_stair_wall" || pid === "patch_back_walls") && ownedSet.has("timber_walls")) return;
+    const def = (typeof TAPROOM_RENOVATIONS !== "undefined") ? TAPROOM_RENOVATIONS.find(r => r.id === pid) : null;
+    if (!def || !Array.isArray(def.regions)) return;
+
+    def.regions.forEach(reg => {
+      const srcImg = LOADED_ASSETS[`Taproom_Level_${reg.lv}`];
+      if (!srcImg) return;
+      const blurPx = Math.max(2, Math.round((reg.f || 10) * 0.9));
+
+      // 1. Build feathered alpha mask for this renovation patch
+      mctx.save();
+      mctx.clearRect(0, 0, CW, CH);
+      mctx.filter = `blur(${blurPx}px)`;
+      mctx.fillStyle = "#ffffff";
+      if (reg.kind === "poly" && Array.isArray(reg.pts) && reg.pts.length >= 3) {
+        mctx.beginPath();
+        reg.pts.forEach((pt, idx) => {
+          if (idx === 0) mctx.moveTo(pt[0] * sx, pt[1] * sy);
+          else mctx.lineTo(pt[0] * sx, pt[1] * sy);
+        });
+        mctx.closePath();
+        mctx.fill();
+      } else {
+        const pad = Math.max(3, Math.round((reg.f || 10) * 0.5));
+        const rx = (reg.x + pad) * sx, ry = (reg.y + pad) * sy;
+        const rw = Math.max(4, (reg.w - pad * 2) * sx), rh = Math.max(4, (reg.h - pad * 2) * sy);
+        const rad = Math.max(6, (reg.f || 10) * 1.4);
+        mctx.beginPath();
+        if (mctx.roundRect) mctx.roundRect(rx, ry, rw, rh, rad);
+        else mctx.rect(rx, ry, rw, rh);
+        mctx.fill();
+      }
+      mctx.restore();
+
+      // 2. Cut feathered patch from source Taproom level artwork
+      pctx.save();
+      pctx.globalCompositeOperation = "source-over";
+      pctx.clearRect(0, 0, CW, CH);
+      pctx.drawImage(_taproomMaskCanvas, 0, 0);
+      pctx.globalCompositeOperation = "source-in";
+      pctx.imageSmoothingEnabled = true; pctx.imageSmoothingQuality = "high";
+      pctx.drawImage(srcImg, 0, 0, CW, CH);
+      pctx.restore();
+
+      // 3. Composite smoothly onto Taproom hall
+      cctx.drawImage(_taproomPatchCanvas, 0, 0);
+    });
+  });
+
+  window._taproomCompKey = key;
+  return _taproomCompCanvas;
+}
+
 function drawTaproomScene(ctx, dt) {
   const lv = S.taproomLv;
-  const tapKey = `Taproom_Level_${lv}`;
+  const hasMarbleBar = (typeof hasRenovation === "function") ? hasRenovation("marble_bar") : (lv >= 5);
+  const hasCarvedTables = (typeof hasRenovation === "function") ? hasRenovation("carved_tables") : (lv >= 5);
+  const hasTimberWalls = (typeof hasRenovation === "function") ? hasRenovation("timber_walls") : (lv >= 3);
   if (typeof ensureAssetLoaded === "function") {
-    ensureAssetLoaded(tapKey);
-    if (lv >= 5) { ensureAssetLoaded("Level_5_Chairs"); ensureAssetLoaded("Level_5_Bar"); ensureAssetLoaded("Level_5_Tables"); }
+    if (hasMarbleBar || hasCarvedTables || lv >= 5) {
+      ensureAssetLoaded("Level_5_Chairs"); ensureAssetLoaded("Level_5_ChairSeats"); ensureAssetLoaded("Level_5_ChairBacks");
+      ensureAssetLoaded("Level_5_Bar"); ensureAssetLoaded("Level_5_Tables");
+    }
     if (S.stageBuilt) {
       ensureAssetLoaded(lv >= 4 ? "Level_4-5_Stage" : "Level_1-3_Stage");
       if (S.bookedBand) ensureAssetLoaded(`Band_${S.bookedBand}`);
       else ensureAssetLoaded("Stage_Band");
     }
   }
-  const bgImg = LOADED_ASSETS[tapKey] || LOADED_ASSETS.Taproom_Level_1;
+  const bgImg = getModularTaproomCanvas();
   const now = performance.now() * 0.001;
 
   if (bgImg) {
@@ -343,17 +440,20 @@ function drawTaproomScene(ctx, dt) {
   if (typeof ensureAssetLoaded === "function") ensureAssetLoaded(bkKey);
   drawCharacterSprite(ctx, bkKey, barkeepAnim.x, barkeepAnim.y, bkClock, bkPose, 0, 0.96);
 
-  // 3. Ensure active tier furniture & bar layers are loaded (Lv.1-2 Rustic Oak | Lv.3-4 Mahogany & Leather | Lv.5 Royal Velvet)
-  const furnTier = lv >= 5 ? "Level_5" : (lv >= 3 ? "Level_3-4" : "Level_1-2");
-  if (lv >= 3 && typeof ensureAssetLoaded === "function") {
-    ensureAssetLoaded(`${furnTier}_Bar`);
-    ensureAssetLoaded(`${furnTier}_Chairs`);
-    ensureAssetLoaded(`${furnTier}_ChairSeats`);
-    ensureAssetLoaded(`${furnTier}_ChairBacks`);
-    ensureAssetLoaded(`${furnTier}_Tables`);
+  // 3. Per-piece foreground furniture & bar layers (marble bar/stools & carved marble tables upgrade independently!)
+  const barFurnTier = hasMarbleBar ? "Level_5" : (hasTimberWalls ? "Level_3-4" : "Level_1-2");
+  const tableFurnTier = hasCarvedTables ? "Level_5" : (hasTimberWalls ? "Level_3-4" : "Level_1-2");
+  if (typeof ensureAssetLoaded === "function") {
+    if (barFurnTier !== "Level_1-2") { ensureAssetLoaded(`${barFurnTier}_Bar`); ensureAssetLoaded(`${barFurnTier}_Chairs`); }
+    if (tableFurnTier !== "Level_1-2") {
+      ensureAssetLoaded(`${tableFurnTier}_Chairs`);
+      ensureAssetLoaded(`${tableFurnTier}_ChairSeats`);
+      ensureAssetLoaded(`${tableFurnTier}_ChairBacks`);
+      ensureAssetLoaded(`${tableFurnTier}_Tables`);
+    }
   }
 
-  const barImg = LOADED_ASSETS[`${furnTier}_Bar`] || LOADED_ASSETS["Level_1-2_Bar"];
+  const barImg = LOADED_ASSETS[`${barFurnTier}_Bar`] || LOADED_ASSETS["Level_1-2_Bar"];
   if (barImg) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
@@ -550,14 +650,15 @@ function drawTaproomScene(ctx, dt) {
 
   // 5. Y-Sorted Render Queue: Exact 4 Split Tabletops + 22 Depth-Split Chairs/Stools/Backrests + Guild Floor Heroes + Patrons
   const renderQueue = [];
+  const stoolImg = LOADED_ASSETS[`${barFurnTier}_Chairs`] || LOADED_ASSETS["Level_1-2_Chairs"];
   const chairLayerImgs = {
-    chairs: LOADED_ASSETS[`${furnTier}_Chairs`]     || LOADED_ASSETS["Level_1-2_Chairs"],
-    seats:  LOADED_ASSETS[`${furnTier}_ChairSeats`] || LOADED_ASSETS["Level_1-2_ChairSeats"],
-    backs:  LOADED_ASSETS[`${furnTier}_ChairBacks`] || LOADED_ASSETS["Level_1-2_ChairBacks"]
+    chairs: LOADED_ASSETS[`${tableFurnTier}_Chairs`]     || LOADED_ASSETS["Level_1-2_Chairs"],
+    seats:  LOADED_ASSETS[`${tableFurnTier}_ChairSeats`] || LOADED_ASSETS["Level_1-2_ChairSeats"],
+    backs:  LOADED_ASSETS[`${tableFurnTier}_ChairBacks`] || LOADED_ASSETS["Level_1-2_ChairBacks"]
   };
   if (typeof CHAIR_SLICES !== "undefined") {
     CHAIR_SLICES.forEach(cs => {
-      const img = chairLayerImgs[cs.layer];
+      const img = cs.stoolFrontDrop ? stoolImg : chairLayerImgs[cs.layer];
       if (!img) return;
       const cw = img.width || img.naturalWidth;
       const ch = img.height || img.naturalHeight;
@@ -605,7 +706,7 @@ function drawTaproomScene(ctx, dt) {
       }
     });
   }
-  const tablesImg = LOADED_ASSETS[`${furnTier}_Tables`] || LOADED_ASSETS["Level_1-2_Tables"];
+  const tablesImg = LOADED_ASSETS[`${tableFurnTier}_Tables`] || LOADED_ASSETS["Level_1-2_Tables"];
   if (tablesImg) {
     const tw = tablesImg.width || tablesImg.naturalWidth;
     const th = tablesImg.height || tablesImg.naturalHeight;
