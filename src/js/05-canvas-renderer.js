@@ -1177,56 +1177,26 @@ function drawTaproomScene(ctx, dt) {
     ctx.fillStyle = hg;
     ctx.beginPath(); ctx.arc(144, 294, 152, 0, Math.PI * 2); ctx.fill();
 
-    // 2. Pixel-verified per-level flickering lantern & candle halos (ZERO phantom glows on unlit walls!)
-    const TAPROOM_SCONCES_BY_LV = {
-      1: [
-        { x: 25,  y: 206, r: 34, a: 0.15, ph: 0.3 },
-        { x: 186, y: 172, r: 36, a: 0.16, ph: 1.7 },
-        { x: 394, y: 50,  r: 42, a: 0.14, ph: 2.3 },
-        { x: 527, y: 51,  r: 42, a: 0.14, ph: 3.1 },
-        { x: 605, y: 163, r: 30, a: 0.14, ph: 4.5 },
-        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
-      ],
-      2: [
-        { x: 25,  y: 205, r: 34, a: 0.15, ph: 0.3 },
-        { x: 186, y: 170, r: 36, a: 0.16, ph: 1.7 },
-        { x: 398, y: 50,  r: 44, a: 0.15, ph: 2.3 },
-        { x: 529, y: 54,  r: 44, a: 0.15, ph: 3.1 },
-        { x: 605, y: 164, r: 30, a: 0.14, ph: 4.5 },
-        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
-      ],
-      3: [
-        { x: 33,  y: 209, r: 40, a: 0.18, ph: 0.3 },
-        { x: 186, y: 175, r: 42, a: 0.18, ph: 1.7 },
-        { x: 398, y: 53,  r: 48, a: 0.17, ph: 2.3 },
-        { x: 530, y: 54,  r: 48, a: 0.17, ph: 3.1 },
-        { x: 605, y: 163, r: 30, a: 0.14, ph: 4.5 },
-        { x: 814, y: 146, r: 50, a: 0.18, ph: 3.9 },
-        { x: 891, y: 190, r: 44, a: 0.17, ph: 5.2 },
-        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
-      ],
-      4: [
-        { x: 23,  y: 205, r: 38, a: 0.16, ph: 0.3 },
-        { x: 182, y: 177, r: 40, a: 0.17, ph: 1.7 },
-        { x: 397, y: 51,  r: 46, a: 0.16, ph: 2.3 },
-        { x: 528, y: 53,  r: 46, a: 0.16, ph: 3.1 },
-        { x: 597, y: 160, r: 32, a: 0.14, ph: 4.5 },
-        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
-      ],
-      5: [
-        { x: 25,  y: 206, r: 38, a: 0.16, ph: 0.3 },
-        { x: 179, y: 181, r: 40, a: 0.17, ph: 1.7 },
-        { x: 388, y: 52,  r: 56, a: 0.18, ph: 2.1 },
-        { x: 528, y: 53,  r: 46, a: 0.16, ph: 3.1 },
-        { x: 668, y: 56,  r: 56, a: 0.18, ph: 3.8 },
-        { x: 599, y: 161, r: 30, a: 0.14, ph: 4.5 },
-        { x: 815, y: 138, r: 46, a: 0.17, ph: 4.1 },
-        { x: 898, y: 189, r: 36, a: 0.16, ph: 5.0 },
-        { x: 938, y: 224, r: 34, a: 0.15, ph: 5.7 },
-        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
-      ]
-    };
-    const sconces = TAPROOM_SCONCES_BY_LV[lv] || TAPROOM_SCONCES_BY_LV[1];
+    // 2. Piece-accurate dynamic lantern, booth & chandelier glows (ZERO phantom glows on unbought fixtures!)
+    const hasIronLanterns = (typeof hasRenovation === "function") ? hasRenovation("iron_lanterns") : (lv >= 3);
+    const hasBoothLantern = (typeof hasRenovation === "function") ? hasRenovation("booth_lantern") : (lv >= 3);
+    const hasChandeliers  = (typeof hasRenovation === "function") ? hasRenovation("twin_chandeliers") : (lv >= 5);
+    const hasSecretPanel  = (typeof hasRenovation === "function") ? hasRenovation("secret_panel") : (lv >= 5);
+    const sconces = [
+      { x: 25,  y: 206, r: hasIronLanterns ? 40 : 34, a: hasIronLanterns ? 0.18 : 0.15, ph: 0.3 },
+      { x: 186, y: 173, r: hasIronLanterns ? 42 : 36, a: hasIronLanterns ? 0.18 : 0.16, ph: 1.7 },
+      { x: 396, y: 51,  r: hasChandeliers ? 56 : (hasIronLanterns ? 48 : 42), a: hasChandeliers ? 0.18 : (hasIronLanterns ? 0.17 : 0.14), ph: 2.3 },
+      { x: 528, y: 53,  r: hasIronLanterns ? 48 : 42, a: hasIronLanterns ? 0.17 : 0.14, ph: 3.1 },
+      { x: 603, y: 162, r: 30, a: 0.14, ph: 4.5 },
+      { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
+    ];
+    if (hasIronLanterns) sconces.push({ x: 894, y: 190, r: 42, a: 0.17, ph: 5.2 });
+    if (hasBoothLantern) sconces.push({ x: 814, y: 144, r: 48, a: 0.18, ph: 3.9 });
+    if (hasSecretPanel)  sconces.push({ x: 468, y: 66,  r: 40, a: 0.15, ph: 1.4 });
+    if (hasChandeliers) {
+      sconces.push({ x: 668, y: 56,  r: 56, a: 0.18, ph: 3.8 });
+      sconces.push({ x: 938, y: 224, r: 34, a: 0.15, ph: 5.7 });
+    }
     sconces.forEach(sc => {
       const flk = 0.86 + 0.14 * Math.sin(now * 5.2 + sc.ph) + 0.05 * Math.cos(now * 11.7 + sc.ph);
       const sg = ctx.createRadialGradient(sc.x, sc.y, 2, sc.x, sc.y, sc.r);
@@ -2171,6 +2141,14 @@ function findEntityAtCanvas(cx, cy) {
         return { kind: "patron", id: p.id, data: p };
       }
     }
+    if (S.barStaffHired && typeof barStaffEntities !== "undefined" && barStaffEntities.length) {
+      for (let i = barStaffEntities.length - 1; i >= 0; i--) {
+        const st = barStaffEntities[i];
+        if (Math.abs(st.x - cx) < 28 && cy >= st.y - 88 && cy <= st.y + 12) {
+          return { kind: "staff", id: st.id, data: st };
+        }
+      }
+    }
     let floorSlotIdx = 0;
     for (let i = 0; i < S.guild.length; i++) {
       const h = S.guild[i];
@@ -2550,16 +2528,16 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
       drawDemoPill(ctx, 132, 54, "Spring · Dawn ✦ Forge: Unbuilt ✦ Stables: Unbuilt", "rgba(22,13,7,0.92)", "#c89b3c", "#ffe6a8", 8.2);
     }
 
-    // Top-left Chalkboard + HUD bar + Top-right Menu
-    drawDemoUiButton(ctx, "oak", 8, 8, 92, 24, "🍺 Chalkboard", cyc < 1.5, 9.2);
-    drawDemoPill(ctx, 224, 20, "Wk 1 · Sun  |  12:00 PM  |  💰 85g  |  🕵️ 0", "rgba(20,12,7,0.92)", "#9e7736", "#f7e7c5", 8.5);
-    drawDemoUiButton(ctx, "oak", 396, 8, 76, 24, "☰ Menu", cyc >= 1.5 && cyc < 3.0, 9.5);
+    // Top-left Chalkboard + HUD bar + Top-right Open Bar & Menu
+    drawDemoUiButton(ctx, "oak", 8, 8, 88, 24, "🍺 Chalkboard", cyc < 1.5, 9.0);
+    drawDemoPill(ctx, 200, 20, "Wk 1 · Sun | 12:00 PM | 💰 85g", "rgba(20,12,7,0.92)", "#9e7736", "#f7e7c5", 8.2);
+    drawDemoUiButton(ctx, "emerald", 316, 8, 84, 24, "🚪 Open Bar", cyc >= 4.5, 9.0);
+    drawDemoUiButton(ctx, "oak", 404, 8, 68, 24, "☰ Menu", cyc >= 1.5 && cyc < 3.0, 9.2);
 
-    // Bottom-left Room & Shift stack
-    drawDemoUiButton(ctx, "oak", 8, 146, 84, 22, "🍺 Tavern", !showYard, 9);
-    drawDemoUiButton(ctx, "oak", 8, 171, 84, 22, "🌲 Yard", showYard, 9);
-    drawDemoUiButton(ctx, "oak", 8, 196, 84, 20, "⏩ 1× / 2×", false, 8.6);
-    drawDemoUiButton(ctx, "emerald", 8, 220, 84, 38, "🚪 Open Bar", cyc >= 4.5, 9.6);
+    // Bottom-left Room & Speed stack (no Open Bar down here — safe from accidental clicks!)
+    drawDemoUiButton(ctx, "oak", 8, 174, 84, 24, "🍺 Tavern", !showYard, 9);
+    drawDemoUiButton(ctx, "oak", 8, 202, 84, 24, "🌲 Yard", showYard, 9);
+    drawDemoUiButton(ctx, "oak", 8, 230, 84, 22, "⏩ 1×–3×", false, 8.8);
 
     // Bottom-right Pour Dock
     ctx.fillStyle = "rgba(18, 10, 6, 0.90)";
@@ -2571,10 +2549,10 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     drawDemoPourGauge(ctx, 278, 234, 106, 20, 58, "tap_wood");
     drawDemoUiButton(ctx, "gold", 390, 232, 76, 24, "POUR", false, 9.2);
 
-    if (cyc < 1.5) drawDemoPointer(ctx, 54, 20, true, "PRICES & BREWING");
-    else if (cyc < 3.0) drawDemoPointer(ctx, 434, 20, true, "GUILD · UPGRADES · MAP");
-    else if (cyc < 4.5) drawDemoPointer(ctx, 50, 182, true, "VIEW COURTYARD");
-    else drawDemoPointer(ctx, 50, 239, true, "START 90s SHIFT");
+    if (cyc < 1.5) drawDemoPointer(ctx, 52, 20, true, "PRICES & BREWING");
+    else if (cyc < 3.0) drawDemoPointer(ctx, 438, 20, true, "GUILD · UPGRADES · MAP");
+    else if (cyc < 4.5) drawDemoPointer(ctx, 50, 214, true, "VIEW COURTYARD");
+    else drawDemoPointer(ctx, 358, 20, true, "OPEN BAR (30s SHIFT)");
     ctx.restore();
     return;
   }
@@ -2628,7 +2606,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   }
 
   if (tutId === "pantry_brewing") {
-    // 3. Redesigned Chalkboard & Pantry Card: Buy +1/+5, Brew +4 (+4 per Hops), Auto-Brew + Swill Alert
+    // 3. Redesigned Chalkboard & Pantry Card: Buy +1/+5, Brew +8 (+8 per Hops), Auto-Brew + Swill Alert
     drawDemoCrop(ctx, "Taproom_Level_1", 340, 120, 440, 248);
     drawCharacterSprite(ctx, bkKey, 118, 154, 6, "idle", 1, 0.96, false);
     drawDemoCrop(ctx, "Level_1-2_Bar", 340, 120, 440, 248);
@@ -2645,12 +2623,12 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 
     const step = cyc < 1.8 ? 0 : (cyc < 3.8 ? 1 : 2);
     const hopsCnt = step === 0 ? 1 : (step === 1 ? 6 : 5);
-    const readyCnt = step < 2 ? 0 : 4;
+    const readyCnt = step < 2 ? 0 : 8;
 
     drawItemIconCanvas(ctx, 0, 224, 38, 22);
     ctx.fillStyle = "#fff2d0"; ctx.font = "800 12px 'Bitter', Georgia, serif"; ctx.textAlign = "left";
     ctx.fillText("Cobalt Ale", 242, 36);
-    drawDemoPill(ctx, 412, 34, "+4 per Hops", "rgba(26,56,36,0.95)", "#57d982", "#b8ffd0", 8.8);
+    drawDemoPill(ctx, 412, 34, "+8 per Hops", "rgba(26,56,36,0.95)", "#57d982", "#b8ffd0", 8.8);
 
     // Ingredient row
     ctx.fillStyle = "rgba(38, 22, 12, 0.92)";
@@ -2662,14 +2640,14 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     drawDemoUiButton(ctx, "oak", 316, 61, 64, 24, "Buy +1", false, 9.2);
     drawDemoUiButton(ctx, "emerald", 385, 61, 68, 24, "Buy +5", step === 0, 9.2);
 
-    // Ready stock + Brew +4 row
+    // Ready stock + Brew +8 row
     ctx.fillStyle = "rgba(38, 22, 12, 0.92)";
     ctx.fillRect(214, 98, 244, 36);
     ctx.strokeStyle = readyCnt > 0 ? "#57d982" : "#d9534f"; ctx.lineWidth = 1.2;
     ctx.strokeRect(214, 98, 244, 36);
     ctx.fillStyle = readyCnt > 0 ? "#8ae6a5" : "#ff9494"; ctx.font = "800 11px 'Segoe UI', sans-serif";
     ctx.fillText(`🍺 Ready: ${readyCnt} mugs`, 222, 120);
-    drawDemoUiButton(ctx, "gold", 358, 104, 94, 24, "Brew +4", step === 1, 9.6);
+    drawDemoUiButton(ctx, "gold", 358, 104, 94, 24, "Brew +8", step === 1, 9.6);
 
     // Auto-brew toggle
     ctx.fillStyle = "#ffe58f"; ctx.font = "700 10px 'Segoe UI', sans-serif";
@@ -2691,7 +2669,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     ctx.restore();
 
     if (step === 0) drawDemoPointer(ctx, 419, 73, true, "BUY INGREDIENTS");
-    else if (step === 1) drawDemoPointer(ctx, 405, 116, true, "BREW +4 BATCH");
+    else if (step === 1) drawDemoPointer(ctx, 405, 116, true, "BREW +8 BATCH");
     else drawDemoPointer(ctx, 290, 152, false, "AUTO-BREW ON!");
     ctx.restore();
     return;
@@ -2816,7 +2794,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     const bgK  = tier === 0 ? "Taproom_Level_1" : (tier === 1 ? "Taproom_Level_3" : "Taproom_Level_5");
     const pf   = tier === 0 ? "Level_1-2" : (tier === 1 ? "Level_3-4" : "Level_5");
     const bkT  = getDemoBarkeepKey(tier === 0 ? "Lv1" : (tier === 1 ? "Lv3" : "Lv5"));
-    const lbl  = tier === 0 ? "Lv.1–2: Oak Hall · Brass Tap at Lv.2" : (tier === 1 ? "Lv.3–4: Mahogany · Alchemist Tap!" : "Lv.5: Royal Velvet & Full Campus!");
+    const lbl  = tier === 0 ? "Renown I–II: Renovate Pieces · Brass Tap" : (tier === 1 ? "Renown III–IV: Full Bar Staff & Sanctum!" : "Renown V: Marble, Chandeliers & Alch Tap!");
 
     drawDemoCrop(ctx, bgK, 120, 150, 560, 315);
     drawCharacterSprite(ctx, bkT, 344, 102, 6, "idle", 1, 0.72, false);
@@ -2831,9 +2809,9 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 
     if (propsImg) {
       const taps = [
-        { rect: UI_SLICE_DEFAULTS.props.tapWood,  name: "Oak (Lv.1)",   active: tier === 0 },
-        { rect: UI_SLICE_DEFAULTS.props.tapBrass, name: "Brass (Lv.2)", active: tier === 1 },
-        { rect: UI_SLICE_DEFAULTS.props.tapAlch,  name: "Alch (Lv.3)",  active: tier === 2 }
+        { rect: UI_SLICE_DEFAULTS.props.tapWood,  name: "Oak (I)",    active: tier === 0 },
+        { rect: UI_SLICE_DEFAULTS.props.tapBrass, name: "Brass (II)", active: tier === 1 },
+        { rect: UI_SLICE_DEFAULTS.props.tapAlch,  name: "Alch (III)", active: tier === 2 }
       ];
       taps.forEach((tp, i) => {
         const bx = 256 + i * 72, by = 186;
@@ -2872,7 +2850,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     drawCharacterSprite(ctx, "Regime_Soldier_Male", sx, sy, 12, "waiting", 2, 1.18, true);
     const ratio = Math.max(0.15, 1 - ((cyc % 3.2) / 3.2) * 0.82);
     drawDemoOrderMedallion(ctx, sx, 94, 0, ratio, true, t);
-    drawDemoPill(ctx, 148, 28, "🛡️ SOLDIERS ARRIVE AT LV.3 — SERVE FIRST!", "rgba(92,16,20,0.95)", "#ff6b6b", "#ffe3e3", 9.2);
+    drawDemoPill(ctx, 148, 28, "🛡️ SOLDIERS AT RENOWN III — SERVE FIRST!", "rgba(92,16,20,0.95)", "#ff6b6b", "#ffe3e3", 9.0);
 
     ctx.save();
     ctx.fillStyle = "rgba(24, 9, 12, 0.96)";
@@ -2882,8 +2860,8 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     else ctx.rect(256, 108, 214, 148);
     ctx.fill(); ctx.stroke();
 
-    ctx.fillStyle = "#ffadb3"; ctx.font = "800 10.5px 'Cinzel', Georgia, serif"; ctx.textAlign = "left";
-    ctx.fillText("RUBY EYE (LV.2+)", 268, 128);
+    ctx.fillStyle = "#ffadb3"; ctx.font = "800 10px 'Cinzel', Georgia, serif"; ctx.textAlign = "left";
+    ctx.fillText("RUBY EYE (RENOWN II+)", 266, 128);
     const filled = 2 + Math.floor((cyc / 6.0) * 7);
     drawDemoSuspicionBar(ctx, 266, 136, 194, 30, filled);
     ctx.fillStyle = "#ffe58f"; ctx.font = "800 10px sans-serif"; ctx.textAlign = "right";
@@ -2892,7 +2870,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     ctx.textAlign = "left";
     ctx.fillStyle = "#f5e6c8"; ctx.font = "600 10px 'Segoe UI', sans-serif";
     ctx.fillText("• Outrageous price = +1 Ruby", 268, 186);
-    ctx.fillText("• Soldier walkout (Lv.3+) = +1 Ruby", 268, 203);
+    ctx.fillText("• Soldier walkout (III+) = +1 Ruby", 268, 203);
     ctx.fillStyle = "#8ae6a5";
     ctx.fillText("• Counter-Intel / Brawls = -Ruby", 268, 220);
     ctx.fillStyle = "#ff7878"; ctx.font = "800 10.2px 'Segoe UI', sans-serif";
@@ -2957,7 +2935,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 
     const tierLabels = ["⚒️ Stage 1 Forge: +5% All Missions", "🔥 Stage 2 Forge: +10% All Missions", "👑 Stage 3 Foundry: +15% All Missions!"];
     drawDemoPill(ctx, 240, 26, tierLabels[fTier], "rgba(42,20,10,0.96)", "#ffaa44", "#ffe8a3", 10.5);
-    drawDemoPill(ctx, 240, 246, "Complete Weekly Forge Contracts at Taproom Lv.3 & Lv.5 to Upgrade!", "rgba(18,10,6,0.95)", "#d4a24c", "#f5e6c8", 9.4);
+    drawDemoPill(ctx, 240, 246, "Complete Weekly Forge Contracts at Renown III & V to Upgrade!", "rgba(18,10,6,0.95)", "#d4a24c", "#f5e6c8", 9.4);
     ctx.restore();
     return;
   }
@@ -3017,7 +2995,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   }
 
   if (tutId === "recon_finale") {
-    // 13. Parchment Kingdom Map + Week 30 / Week 40 Recon Seals + Weeks 51-52 85%+ Coup Meter
+    // 13. Parchment Kingdom Map + Week 7 / Week 9 Recon Seals + Week 12 85%+ Coup Meter
     const mapImg = LOADED_ASSETS.Kingdom_Map;
     if (mapImg) {
       ctx.imageSmoothingEnabled = true;
@@ -3032,8 +3010,8 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     // Two Recon milestone cards
     const r30Done = cyc >= 1.5;
     const r40Done = cyc >= 3.2;
-    drawDemoPill(ctx, 132, 46, r30Done ? "✓ WK 30 RECON: +15% Strength Trait!" : "🕵️ WK 30 RECON (6 Intel)", r30Done ? "rgba(22,68,36,0.96)" : "rgba(24,16,10,0.94)", r30Done ? "#72e698" : "#6bd4ff", "#fff4dc", 9.5);
-    drawDemoPill(ctx, 348, 46, r40Done ? "✓ WK 40 RECON: Hazard Exposed!" : "🕵️ WK 40 RECON (6 Intel)", r40Done ? "rgba(22,68,36,0.96)" : "rgba(24,16,10,0.94)", r40Done ? "#72e698" : "#ffaa44", "#fff4dc", 9.5);
+    drawDemoPill(ctx, 132, 46, r30Done ? "✓ WK 7 RECON: +15% Strength Trait!" : "🕵️ WK 7 RECON (6 Intel)", r30Done ? "rgba(22,68,36,0.96)" : "rgba(24,16,10,0.94)", r30Done ? "#72e698" : "#6bd4ff", "#fff4dc", 9.5);
+    drawDemoPill(ctx, 348, 46, r40Done ? "✓ WK 9 RECON: Hazard Exposed!" : "🕵️ WK 9 RECON (6 Intel)", r40Done ? "rgba(22,68,36,0.96)" : "rgba(24,16,10,0.94)", r40Done ? "#72e698" : "#ffaa44", "#fff4dc", 9.5);
 
     // Rising Coup Probability gauge
     const prob = Math.round(32 + (cyc / 6.0) * 58);
@@ -3045,14 +3023,14 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     ctx.fill(); ctx.stroke();
 
     ctx.fillStyle = "#ffe58f"; ctx.font = "800 11.5px 'Cinzel', Georgia, serif"; ctx.textAlign = "center";
-    ctx.fillText(`WEEKS 51–52 OVERTHROW PROBABILITY: ${prob}%`, 240, 150);
+    ctx.fillText(`WEEK 12 OVERTHROW PROBABILITY: ${prob}%`, 240, 150);
     ctx.fillStyle = "#160a0d"; ctx.fillRect(62, 162, 356, 18);
     ctx.fillStyle = prob >= 85 ? "#57d982" : "#d9434e";
     ctx.fillRect(62, 162, 356 * (prob / 100), 18);
     // 85% decisive threshold tick
     ctx.fillStyle = "#ffe58f"; ctx.fillRect(62 + 356 * 0.85, 158, 2.5, 26);
     ctx.fillStyle = "#f5e6c8"; ctx.font = "700 9.5px 'Segoe UI', sans-serif";
-    ctx.fillText("28 Coup Ops (2/Day · 1-Day Hero Cooldown) — Hit 85%+ for Decisive Victory!", 240, 198);
+    ctx.fillText("14 Coup Ops (2/Day · 1-Day Hero Cooldown) — Hit 85%+ for Decisive Victory!", 240, 198);
 
     drawDemoPill(ctx, 240, 244, "🌹 THE NIGHT OF THE COBALT ROSE — FREE THE REALM!", "rgba(68,14,28,0.96)", "#ff9ebb", "#ffe6ef", 10);
     ctx.restore();

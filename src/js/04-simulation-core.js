@@ -456,7 +456,7 @@ function buildDefaultCampaignState(diffId) {
     seenRegimePatrol: false,
     legendary: {
       active: null,        // { questId, heroId, stageIdx, retryAvailable, spawnedWeek }
-      completed: [],       // artifactIds earned this run (max 1 during 52-week campaign)
+      completed: [],       // artifactIds earned this run (max 1 during 12-week campaign)
       failed: [],          // questIds lost this run
       questSpawnedThisRun: false,
       vesperaDone: false,
@@ -1124,7 +1124,7 @@ function checkLegendaryQuestTrigger() {
 
   if (!S.endlessMode) S.legendary.questSpawnedThisRun = true;
 
-  // If Vespera qualifies (Wk 40+), 40% share of the rare discovery goes to her secret quest (100% if no class hero qualifies)
+  // If Vespera qualifies (Wk 9+, Lv.8+), 40% share of the rare discovery goes to her secret quest (100% if no class hero qualifies)
   if (vespHero && (!candidates.length || Math.random() < 0.40)) {
     const vDef = LEGENDARY_QUESTS.find(q => q.id === "leg_vespera");
     S.legendary.active = { questId: "leg_vespera", heroId: vespHero.id, stageIdx: 0, retryAvailable: false, spawnedWeek: S.week, inProgress: false };
@@ -1247,7 +1247,7 @@ function triggerCanvasEasterEgg(kind) {
 
 function adjustSuspicion(delta, reason = "") {
   if (!S || isFinaleMode() || S.endlessMode || S.phase === "gameover") return;
-  // Calm Level 1 intro: Regime Suspicion only begins accumulating once you expand to Taproom Level 2+!
+  // Calm Renown I intro: Regime Suspicion only begins accumulating once you reach Tavern Renown II+!
   if (delta > 0 && (S.taproomLv || 1) < 2) return;
   // Warden's Master Ring Legendary Passive: halves Regime Suspicion gains (50% chance to negate +1)!
   if (delta > 0 && hasRelic("wardens_ring")) {
@@ -1319,7 +1319,12 @@ function buyRenovation(renId) {
   const newLv = Math.max(prevLv, computeRenownLevelFromRenovations(S.renovations));
   S.taproomLv = newLv;
   SoundEngine.playSFX(newLv > prevLv ? "victory" : "coin");
-  addLog(`🔨 Built ${r.name} (+${Math.round(r.tipPct * 100)}% Tips · ${S.renovations.length}/${TAPROOM_RENOVATIONS.length} Renovations)!`, "#72e698");
+  if (r.id === "secret_panel" && prevLv >= 3) {
+    S.intel = (S.intel || 0) + 2;
+    addLog(`🌹 Built ${r.name} (+${Math.round(r.tipPct * 100)}% Tips & +2 Whispered Intel · ${S.renovations.length}/${TAPROOM_RENOVATIONS.length} Renovations)!`, "#e6a8ff");
+  } else {
+    addLog(`🔨 Built ${r.name} (+${Math.round(r.tipPct * 100)}% Tips · ${S.renovations.length}/${TAPROOM_RENOVATIONS.length} Renovations)!`, "#72e698");
+  }
 
   if (newLv > prevLv) {
     const tDef = TAPROOM_TIERS[newLv];
@@ -1457,7 +1462,7 @@ function spawnPatron(forceType = null) {
 
   const effSusp = S.endlessMode ? 0 : getEffectiveSuspicion();
   let soldierChance = 0;
-  // Regime Soldiers & Officers only start patrolling inside the bar once you reach Taproom Level 3+!
+  // Regime Soldiers & Officers only start patrolling inside the bar once you reach Tavern Renown III+!
   if (!S.endlessMode && (S.taproomLv || 1) >= 3) {
     if (effSusp >= 7) soldierChance = 0.75;
     else if (effSusp >= 4) soldierChance = 0.45;
@@ -1577,7 +1582,7 @@ function checkAllAchievements() {
   if (S.stats && S.stats.totalGoldEarned >= 1000) unlockAchievement("gold_1000");
   if (S.guild && S.guild.length >= 5) unlockAchievement("full_guild");
   if (isWeekendBandActive()) unlockAchievement("band_night");
-  if (S.horses && S.horses.some(h => (h.gen || 1) >= 2)) unlockAchievement("horse_gen2");
+  if (S.horses && S.horses.some(h => (h.gen || 1) >= 2 || (Array.isArray(h.gen1) && h.gen1.length > 0))) unlockAchievement("horse_gen2");
   if (S.taproomLv >= 3) unlockAchievement("sanctum_open");
   if (S.taproomLv >= 5) unlockAchievement("royal_tavern");
   if (S.week >= 6 && (S.peakSuspicion || 0) <= 3) unlockAchievement("ghost_cover");
@@ -2989,23 +2994,7 @@ function getUpgradePrice(baseCost) {
 function buyUpgrade(upgKey) {
   if (!S || S.phase !== "setup") return;
   const diff = getDiff();
-  if (upgKey === "taproom_next" && S.taproomLv < 5) {
-    const nextLv = S.taproomLv + 1;
-    const cost = getUpgradePrice(TAPROOM_TIERS[nextLv].cost);
-    if (S.gold < cost) return;
-    S.gold -= cost; S.taproomLv = nextLv;
-    SoundEngine.playSFX("victory");
-    addLog(`Upgraded Taproom to Level ${nextLv}! Expanded Guild, menu & seating unlocked!`, "#ffe58f");
-    generateDailyBoard(); generateWeeklyBoard();
-    if (nextLv === 2 && typeof showTutorialPopup === "function") {
-      showTutorialPopup("suspicion_patrols");
-    }
-    if (nextLv === 3 && typeof openStoryDispatch === "function") {
-      saveActiveRun();
-      openStoryDispatch("society_founded");
-      return;
-    }
-  } else if (upgKey === "tap_brass" && S.tapTier === 1 && S.taproomLv >= 2) {
+  if (upgKey === "tap_brass" && S.tapTier === 1 && S.taproomLv >= 2) {
     const cost = getUpgradePrice(120);
     if (S.gold < cost) return;
     S.gold -= cost; S.tapTier = 2;
@@ -3030,7 +3019,7 @@ function buyUpgrade(upgKey) {
     S.gold -= cost; S.stageBuilt = true;
     refreshBandOffers();
     SoundEngine.playSFX("coin");
-    addLog(`Built Live Music Stage (${S.taproomLv}b)! Bards & Weekend Bands unlocked!`, "#ffe58f");
+    addLog(`Built Live Music Stage! Bards & Weekend Bands unlocked!`, "#ffe58f");
     if (typeof showTutorialPopup === "function") showTutorialPopup("stage_bands");
   } else if (upgKey === "stables" && !S.stablesBuilt && S.taproomLv >= 2) {
     const cost = getUpgradePrice(320);
@@ -3093,11 +3082,11 @@ function bookWeekendBand(bandId) {
     if (!Array.isArray(S.secrets.bandsBookedSet)) S.secrets.bandsBookedSet = [];
     if (!band.secret && !S.secrets.bandsBookedSet.includes(band.id)) S.secrets.bandsBookedSet.push(band.id);
     if (band.id === "cobalt_choir") unlockSecretMedal("cobalt_choir");
-    if (!S.secrets.cobaltChoirUnlocked && S.secrets.bandsBookedSet.length >= 5 && S.taproomLv >= 5) {
+    if (!S.secrets.cobaltChoirUnlocked && S.secrets.bandsBookedSet.length >= 3 && S.taproomLv >= 4) {
       S.secrets.cobaltChoirUnlocked = true;
       addLog(`🎼 SECRET BAND UNLOCKED: "The Cobalt Choir" will appear on your next weekly Band Board!`, "#e6a8ff");
       if (typeof showSystemToast === "function") {
-        showSystemToast("SECRET ENCORE BAND UNLOCKED", "🎼 The Cobalt Choir", "Having hosted 5 touring bands at Taproom Lv.5, a legendary rebel choir has offered to perform next week!");
+        showSystemToast("SECRET ENCORE BAND UNLOCKED", "🎼 The Cobalt Choir", "Having hosted 3 touring bands at Tavern Renown IV+, a legendary rebel choir has offered to perform next week!");
       }
     }
   }
@@ -3120,7 +3109,7 @@ function makeMarketHorse(maxStars, gender, extraUsed = null) {
   return {
     id: nextUid("hrs"),
     name,
-    gender, stars, buyPrice: val.buy, sellPrice: val.sell,
+    gender, stars, gen: 1, buyPrice: val.buy, sellPrice: val.sell,
     breeding: false, gen1: [], gen2: [], gen3: []
   };
 }
@@ -3218,12 +3207,13 @@ function resolveHorseBreeding(summaryLines) {
     for (let k = 0; k < 5; k++) { acc += weights[k]; if (r < acc) { delta = mods[k]; break; } }
 
     const foalStars = Math.max(0.0, Math.min(5.0, avg + delta));
+    const foalGen = Math.max(sire.gen || 1, dam.gen || 1) + 1;
     const val = getHorseVal(foalStars);
     const foal = {
       id: nextUid("foal"),
       name: pickUniqueHorseName(),
       gender: Math.random() < 0.5 ? "M" : "F",
-      stars: foalStars, buyPrice: val.buy, sellPrice: val.sell, breeding: false,
+      stars: foalStars, gen: foalGen, buyPrice: val.buy, sellPrice: val.sell, breeding: false,
       gen1: [sire.id, dam.id],
       gen2: [...(sire.gen1 || []), ...(dam.gen1 || [])],
       gen3: [...(sire.gen2 || []), ...(dam.gen2 || [])]
@@ -3231,18 +3221,19 @@ function resolveHorseBreeding(summaryLines) {
 
     if (S.horses.length < 6) {
       S.horses.push(foal);
-      const msg = `🐎 Foal Born! ${foal.name} (${foal.stars.toFixed(1)}★ ${foal.gender === "M" ? "♂" : "♀"}, Resale: ${foal.sellPrice}g).`;
+      const msg = `🐎 Foal Born! ${foal.name} (Gen ${foal.gen} · ${foal.stars.toFixed(1)}★ ${foal.gender === "M" ? "♂" : "♀"}, Resale: ${foal.sellPrice}g).`;
       summaryLines.push(msg); addLog(msg, "#ffe58f");
     } else {
       S.gold += foal.sellPrice;
-      const msg = `🐎 Foal Born (${foal.stars.toFixed(1)}★) — Stables full, sold for +${foal.sellPrice}g!`;
+      const msg = `🐎 Foal Born (Gen ${foal.gen} · ${foal.stars.toFixed(1)}★) — Stables full, sold for +${foal.sellPrice}g!`;
       summaryLines.push(msg); addLog(msg, "#ffe58f");
     }
+    if (typeof checkAllAchievements === "function") checkAllAchievements();
   }
 }
 
 /* ============================================================================
-   PHASE 3: PETAL & THORN, WEEKS 51-52 COUP FINALE & 12:00 AM MIDNIGHT END-OF-DAY
+   PHASE 3: PETAL & THORN, WEEK 12 COUP FINALE & 12:00 AM MIDNIGHT END-OF-DAY
    ============================================================================ */
 function initiateIntoSociety(heroId) {
   if (!S || S.taproomLv < 3) return;
@@ -3557,7 +3548,7 @@ function getKingdomInfluenceSummary(st, forcePreFinale = false) {
   } else if (!forcePreFinale && s && typeof isFinaleMode === "function" && isFinaleMode(s)) {
     coupOdds = Math.round((s.endgame && typeof s.endgame.overthrowProb === "number") ? s.endgame.overthrowProb : 25);
   } else if (s) {
-    // Exact same formula used when Week 51 Coup Finale starts — Map Influence directly drives your starting Coup %!
+    // Exact same formula used when Week 12 Coup Finale starts — Map Influence directly drives your starting Coup %!
     const baseMap = { easy: 10, normal: 7, hard: 4, reallife: 2 };
     let p = (baseMap[s.diffId] ?? 7) + mapBonus;
     if (!diff.realLifeRules) {

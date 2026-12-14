@@ -69,7 +69,7 @@ const STORY_DISPATCHES = {
     ]
   },
   society_founded: {
-    kicker: "TAPROOM LEVEL 3 · BEHIND LOCKED DOORS · THE TRUTH REVEALED",
+    kicker: "TAVERN RENOWN III · BEHIND LOCKED DOORS · THE TRUTH REVEALED",
     title: "The True Purpose: Petal and Thorn",
     cta: "Enter the Conspiracy →",
     paragraphs: [
@@ -78,7 +78,7 @@ const STORY_DISPATCHES = {
       "Tonight, Petal and Thorn is officially founded. Any Guild operative who proves themselves by reaching Level 7 may now be sworn in as one of the 5 Thornbound (up to 2 initiations per week). Prepare your Thornbound carefully—they alone will have the nerve to infiltrate the capital and lead the uprising in Week 12."
     ],
     deadVariant: {
-      kicker: "TAPROOM LEVEL 3 · BEHIND LOCKED DOORS · VESPERA'S FINAL PLANS",
+      kicker: "TAVERN RENOWN III · BEHIND LOCKED DOORS · VESPERA'S FINAL PLANS",
       title: "Vespera's Hidden Legacy: Petal and Thorn",
       cta: "Carry Forward Her Plan →",
       paragraphs: [
@@ -270,8 +270,8 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "secret_panel", name: "Unbolt Secret Upstairs Panel", cat: "Architecture", icon: "🌹",
-    cost: 360, tipPct: 0.04, reqPieces: 8, srcLv: 5,
-    desc: "Unbolts the hidden landing war-room — unlocks the Upstairs Sanctum & Petal & Thorn!",
+    cost: 360, tipPct: 0.04, reqPieces: 7, srcLv: 5,
+    desc: "Unbolts the hidden landing war-room — opens Upstairs Sanctum early at 8 pieces (or +2 Intel if open)!",
     thumb: { lv: 5, x: 0.43, y: 0.06, w: 0.12, h: 0.22 },
     regions: [
       { kind: "rect", lv: 5, x: 426, y: 26, w: 86, h: 78, f: 10 }
@@ -954,7 +954,7 @@ const KINGDOM_DISTRICTS = [
   },
   {
     id: "millbrook", name: "Millbrook Crossroads", x: 236, y: 190,
-    desc: "Farming hamlets crushed by grain levies. Guild deeds & Taproom Lv.2+ turn quiet fear into readiness to rise.",
+    desc: "Farming hamlets crushed by grain levies. Guild deeds & Tavern Renown II+ turn quiet fear into readiness to rise.",
     statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.taproomLv >= 3 || s.week >= 4) ? "ready" : ((s.guildUnlocked || s.taproomLv >= 2) ? "stirring" : "fear"))
   },
   {
@@ -964,7 +964,7 @@ const KINGDOM_DISTRICTS = [
   },
   {
     id: "harbor", name: "Harbor Customhouse", x: 397, y: 255,
-    desc: "River piers stifled by Red Banner tolls. Thriving tavern fame, weekend bands & Taproom Lv.4+ rally the dockworkers.",
+    desc: "River piers stifled by Red Banner tolls. Thriving tavern fame, weekend bands & Tavern Renown IV+ rally the dockworkers.",
     statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.taproomLv >= 5 || (s.endgame && s.endgame.recon40Done)) ? "ready" : ((s.stageBuilt || s.taproomLv >= 3) ? "stirring" : "fear"))
   },
   {
@@ -997,8 +997,8 @@ const ACHIEVEMENTS = [
   { id: "full_guild",    ico: "🛡️", name: "Founders of the Guild",desc: "Have 5 or more hired operatives on your Guild roster." },
   { id: "band_night",    ico: "🎸", name: "Raise the Roof",       desc: "Host a live Weekend Band on your taproom stage." },
   { id: "horse_gen2",    ico: "🐎", name: "Pedigree Breeder",     desc: "Breed a Generation 2 or higher warhorse at the Stables." },
-  { id: "sanctum_open",  ico: "🌹", name: "Lavender Council",     desc: "Unbolt the upstairs Secret Society Sanctum (Taproom Lv.3)." },
-  { id: "royal_tavern",  ico: "👑", name: "Crown of the Outskirts",desc: "Upgrade The Cobalt Chicken all the way to Taproom Lv.5." },
+  { id: "sanctum_open",  ico: "🌹", name: "Lavender Council",     desc: "Unbolt the upstairs Secret Society Sanctum (Tavern Renown III)." },
+  { id: "royal_tavern",  ico: "👑", name: "Crown of the Outskirts",desc: "Reach Tavern Renown V (17+ Taproom Renovations)." },
   { id: "ghost_cover",   ico: "🕵️", name: "Ghost of the Outskirts",desc: "Reach Week 6 without ever exceeding 3 Suspicion." },
   { id: "liberator",     ico: "🏆", name: "Liberator of the Realm",desc: "Topple Varek and win the Week 12 Coup Finale!" }
 ];
@@ -1067,7 +1067,7 @@ const MISSION_TEMPLATES = {
   ],
   society_weekly: [
     { verb: "Turn Ironspire Gate-Guard", brief: "Secretly recruit a disillusioned lieutenant stationed near {LANDMARK} to unbar the postern on Coup Night.", chainTitle: "Chain Payoff: Duplicate the Postern Key", chainBrief: "Your turned lieutenant in {REGION} can slip the master iron key to an operative for one midnight hour." },
-    { verb: "Cache Signal Pitch", brief: "Hide lavender-marked oil barrels along {LANDMARK} so the Valley beacons ignite in unison when Week 51 strikes.", chainTitle: "Chain Payoff: Link the Ridge Runners", chainBrief: "With the beacons stocked, pay and coordinate fast couriers across {REGION} for extra rebel funding." },
+    { verb: "Cache Signal Pitch", brief: "Hide lavender-marked oil barrels along {LANDMARK} so the Valley beacons ignite in unison when Week 12 strikes.", chainTitle: "Chain Payoff: Link the Ridge Runners", chainBrief: "With the beacons stocked, pay and coordinate fast couriers across {REGION} for extra rebel funding." },
     { verb: "Extract Captive Sympathizer", brief: "Spring an imprisoned council ally from a holding wagon moving through {REGION} without leaving a witness.", chainTitle: "Chain Payoff: Recover the Ally's War Chest", chainBrief: "The freed sympathizer revealed where they buried gold and ciphers near {LANDMARK}." },
     { verb: "Sabotage Varek's Armory Locks", brief: "Weaken the hinge pins and jam reserve weapon racks near {LANDMARK} ahead of the uprising.", chainTitle: "Chain Payoff: Skim the Officer Treasury", chainBrief: "Chaos from the sabotaged armory left the adjacent pay-office in {REGION} wide open." }
   ]
@@ -1145,7 +1145,7 @@ function buildMissionDebrief(hero, msn, outcome, odds, rewardTxt) {
 
 /* ============================================================================
    SECRET 5-PART LEGENDARY CLASS QUESTS (10 CLASSES + HIDDEN 11TH VESPERA CHAIN)
-   Unlocks Weeks 22–44 for veteran Lv.6+ clean-trait heroes (<=20% chance/run, max 1 per campaign)
+   Unlocks Weeks 5–10 for veteran Lv.6+ clean-trait heroes (<=20% chance/run, max 1 per campaign)
    ============================================================================ */
 const LEGENDARY_QUESTS = [
   {
@@ -1155,7 +1155,7 @@ const LEGENDARY_QUESTS = [
     passiveTag: "+15% Stealth Ops · -50% Coup Casualty",
     passiveDesc: "+10% Starting Coup (+5% Real Life cap), +15% odds on Stealth Finale ops & halves Coup casualty risk.",
     traits: ["Stealth", "Education"], hazard: "Strength",
-    campusReq: { kind: "taproom", min: 4, label: "Taproom Lv.4+ (Whisper Network)" },
+    campusReq: { kind: "taproom", min: 4, label: "Tavern Renown IV+ (Whisper Network)" },
     part4Cost: { intel: 3, gold: 120, label: "Forge Spire Pass (-3 Intel, -120g -> +15% Odds & Half Risk)" },
     stages: [
       { title: "I. The Cipher in the Chimney",    brief: "Decode an invisible-ink note tucked behind the Cobalt Chicken mantle pointing to an exiled spymaster.", days: 1, baseChance: 84, risk: "low" },
@@ -1274,7 +1274,7 @@ const LEGENDARY_QUESTS = [
     passiveTag: "Halves Suspicion · +15% Garrison Ops",
     passiveDesc: "+10% Starting Coup (+5% Real Life cap), halves all future Regime Suspicion gains & adds +15% Garrison Finale odds.",
     traits: ["Stealth", "Strength"], hazard: "Charisma",
-    campusReq: { kind: "taproom", min: 3, label: "Sanctum Unlocked (Taproom Lv.3+)" },
+    campusReq: { kind: "taproom", min: 3, label: "Sanctum Unlocked (Tavern Renown III+)" },
     part4Cost: { intel: 3, gold: 120, label: "Duplicate Wax Impressions (-3 Intel, -120g -> +15% Odds & Half Risk)" },
     stages: [
       { title: "I. The Midnight Shift Roster",    brief: "Lift the patrol shift book off a dozing watch-sergeant to map when the Iron Bastion's inner cells go dark.", days: 1, baseChance: 84, risk: "low" },
@@ -1289,7 +1289,7 @@ const LEGENDARY_QUESTS = [
     title: "Hammer of the Old Crown",
     artifactId: "anvil_sledge", artifactName: "Anvil-Heart Sledge", artifactIcon: "🔨", relicIdx: 8, artifactColor: "#f0a858",
     passiveTag: "+1 Virtual Level to Thornbound",
-    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & outfits all Thornbound with masterwork arms (+1 virtual Level in Weeks 51–52).",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & outfits all Thornbound with masterwork arms (+1 virtual Level in Week 12).",
     traits: ["Strength", "Education"], hazard: "Stealth",
     campusReq: { kind: "blacksmith", min: 3, label: "Blacksmith Lv.3 Built" },
     part4Cost: { intel: 2, gold: 160, label: "Smuggle Meteoric Iron (-2 Intel, -160g -> +15% Odds & Half Risk)" },
@@ -1306,7 +1306,7 @@ const LEGENDARY_QUESTS = [
     title: "The Burnt Archives",
     artifactId: "cipher_codex", artifactName: "Royal Cipher Codex", artifactIcon: "📜", relicIdx: 9, artifactColor: "#92d8ff",
     passiveTag: "Leftover Intel -> +2% Coup Each",
-    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & converts leftover Whispered Intel at Week 51 into +2% bonus Coup Probability each (up to +16%).",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & converts leftover Whispered Intel at Week 12 into +2% bonus Coup Probability each (up to +16%).",
     traits: ["Charisma", "Education"], hazard: "Strength",
     campusReq: { kind: "intel", min: 6, label: "Hold 6+ Whispered Intel" },
     part4Cost: { intel: 3, gold: 110, label: "Bribe Palace Archivist (-3 Intel, -110g -> +15% Odds & Half Risk)" },
@@ -1318,7 +1318,7 @@ const LEGENDARY_QUESTS = [
       { title: "V. Recover the Cipher Codex",     brief: "Extract the intact Royal Cipher Codex from beneath the burnt marble floor and carry it back to the Sanctum.", days: 2, baseChance: 62, risk: "extreme" }
     ]
   },
-  // HIDDEN 11TH SECRET QUEST: VESPERA'S TRUE HERITAGE (Wk 40+, Vespera Alive & Lv.9+, Suspicion <= 2)
+  // HIDDEN 11TH SECRET QUEST: VESPERA'S TRUE HERITAGE (Wk 9+, Vespera Alive & Lv.8+, Suspicion <= 2)
   {
     id: "leg_vespera", clsId: "Botanist", secret: true,
     title: "The First Cobalt Rose",
@@ -1326,7 +1326,7 @@ const LEGENDARY_QUESTS = [
     passiveTag: "Golden Dawn Ending · +12% Coup",
     passiveDesc: "+12% Starting Coup (+8% Real Life cap), +10% ALL Finale ops & unlocks the secret GOLDEN DAWN True Ending!",
     traits: ["Survival", "Education"], hazard: "Strength",
-    campusReq: { kind: "taproom", min: 4, label: "Taproom Lv.4+ & Suspicion ≤ 2" },
+    campusReq: { kind: "taproom", min: 4, label: "Tavern Renown IV+ & Suspicion ≤ 2" },
     part4Cost: { intel: 4, gold: 150, label: "Call the Old Loyalists (-4 Intel, -150g -> +15% Odds & Half Risk)" },
     stages: [
       { title: "I. The Lavender Seal",            brief: "Vespera finally shows you the royal crest stitched inside her lavender cloak — and the location of the original rebel greenhouse.", days: 1, baseChance: 86, risk: "low" },
@@ -1347,7 +1347,7 @@ const HOODED_STRANGERS = [
     name: "Hooded Stranger",
     revealName: "Captain Corren (Defector)",
     hintQuote: "Pour it steady... I've been riding from Ironspire all night.",
-    revealMsg: "The stranger lowers his hood—it's Captain Corren of Varek's own gate watch! He hands you the postern cipher: +8% Week 51 Coup Probability & +3 Whispered Intel!",
+    revealMsg: "The stranger lowers his hood—it's Captain Corren of Varek's own gate watch! He hands you the postern cipher: +8% Week 12 Coup Probability & +3 Whispered Intel!",
     apply: (st) => { st.secrets.strangerCoupBonus = (st.secrets.strangerCoupBonus || 0) + 8; st.intel += 3; }
   },
   {

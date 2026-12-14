@@ -220,13 +220,13 @@ const TUTORIAL_POPUPS = {
     tip: "<b>Key Milestone:</b> Reaching <b>Renown III (9 Pieces)</b> or unbolting the <b>Secret Upstairs Panel</b> unlocks the upstairs war room and the Secret Society!"
   },
   suspicion_patrols: {
-    kicker: "TAPROOM LEVEL 2 · COVERT HEAT",
+    kicker: "TAVERN RENOWN II (4 PIECES) · COVERT HEAT",
     title: "How Suspicion & Patrols Work",
-    caption: "Live Demo: Watch the 0–10 Ruby Eye gauge, keep prices fair, and prioritize Red Banner Soldiers once they arrive at Lv.3!",
-    body: "Now that your tavern has grown to <b>Taproom Level 2</b>, High Marshal Varek's informers have started watching your road. Keep the <b>Ruby Eye</b> below 10/10 or face a Garrison Raid!",
+    caption: "Live Demo: Watch the 0–10 Ruby Eye gauge, keep prices fair, and prioritize Red Banner Soldiers once they arrive at Renown III!",
+    body: "Now that your tavern has reached <b>Tavern Renown II (4 Renovations)</b>, High Marshal Varek's informers have started watching your road. Keep the <b>Ruby Eye</b> below 10/10 or face a Garrison Raid!",
     steps: [
       "<b>What Raises Suspicion:</b> Gouging guests with <b>😡 Outrageous prices</b>, launching high-heat covert missions, or letting uniformed patrols walk out unserved.",
-      "<b>Red Banner Soldiers (Taproom Lv.3+):</b> Uniformed soldiers appear with a pulsing <b>Red Shield Crest</b>. Click them to serve them first — letting a soldier walk out adds <b>+1 Suspicion</b>!",
+      "<b>Red Banner Soldiers (Tavern Renown III+):</b> Uniformed soldiers appear with a pulsing <b>Red Shield Crest</b>. Click them to serve them first (or let your Bar Staff prioritize them) — letting a soldier walk out adds <b>+1 Suspicion</b>!",
       "<b>Cooling Heat:</b> Run <b>Counter-Intel</b> missions, keep prices Fair, stop brawls, and choose cover-preserving options in weekly tavern events."
     ],
     tip: "<b>Warning:</b> Hitting <b>10/10 Suspicion</b> triggers a devastating Regime Raid that ends your campaign — never leave overpriced items up mid-shift!"
@@ -250,7 +250,7 @@ const TUTORIAL_POPUPS = {
     body: "Your <b>Courtyard Blacksmith</b> arms every Guild and Secret Society operative with stronger steel, permanently raising mission success odds.",
     steps: [
       "<b>Stage 1 (+5%):</b> Active immediately on every Daily, Weekly, Recon, and Finale mission!",
-      "<b>Stage 2 (+10%) &amp; Stage 3 (+15%):</b> Unlock higher Forge tiers by completing special <b>Forge Unlock Contracts</b> on your Weekly Mission Board at Taproom Lv.3 and Lv.5.",
+      "<b>Stage 2 (+10%) &amp; Stage 3 (+15%):</b> Unlock higher Forge tiers by completing special <b>Forge Unlock Contracts</b> on your Weekly Mission Board at Tavern Renown III and V.",
       "Assign an idle hero (especially a <b>Smith</b>) to the <b>Forge Station</b> for extra gold and XP while watching sparks fly in the Courtyard!"
     ],
     tip: "<b>Pro Tip:</b> Reaching Forge Lv.3 (+15% to all ops) is one of the strongest late-game multipliers for the Week 12 Coup Finale."
@@ -268,7 +268,7 @@ const TUTORIAL_POPUPS = {
     tip: "<b>Pro Tip:</b> Stables also unlock elite mounted classes — <b>Knights &amp; Cavaliers</b> — on your Sunday Recruit board!"
   },
   secret_society: {
-    kicker: "TAPROOM LEVEL 3 · UPSTAIRS SANCTUM",
+    kicker: "TAVERN RENOWN III · UPSTAIRS SANCTUM",
     title: "Petal & Thorn — The Thornbound",
     caption: "Live Demo: Swear 5 Lv.7+ heroes in as Thornbound & track Kingdom Influence toward the uprising!",
     body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must swear in 5 elite <b>Thornbound</b> and stir the realm toward revolution.",
@@ -296,7 +296,7 @@ const TUTORIAL_POPUPS = {
     kicker: "RARE DISCOVERY · 5-PART LEGENDARY CHAIN",
     title: "Rare Legendary Class Quests",
     caption: "Live Demo: Complete all 5 escalating stages with your veteran hero to forge a legendary endgame Relic!",
-    body: "A rare <b>5-Part Legendary Quest</b> has appeared on your Mission Board! Only clean-trait veteran heroes (Lv.6+ with 3+ wins) can uncover one — and at most <b>one relic</b> can be earned per campaign.",
+    body: "A rare <b>5-Part Legendary Quest</b> has appeared on your Mission Board! Only clean-trait veteran heroes (Lv.6+ with 2+ wins) can uncover one — and at most <b>one relic</b> can be earned per campaign.",
     steps: [
       "Look for the gilded <b>Legendary Quest Banner</b> at the top of <b>Missions</b> — only a matching class hero (or Vespera for her hidden chain) can lead each stage.",
       "Complete <b>Parts I through V</b> in order. Later stages unlock campus requirements and an optional <b>Part IV Tactical Boost</b> (gold + Intel) to slash risk.",
@@ -1053,6 +1053,24 @@ function renderInspectCard() {
       <div style="color:var(--muted);">State: <b>${p.state}</b> • Order: <b>${p.isSwill ? "House Swill" : (it ? it.name : "Deciding")}</b></div>
       ${p.state === "waiting" ? `<div style="margin-top:3px;">Patience: <b style="color:var(--gold);">${p.patience.toFixed(1)}s / ${p.maxPatience}s</b></div>` : ""}
     `;
+  } else if (ent.kind === "staff") {
+    const st = ent.data;
+    const statusMap = {
+      idle: "Ready at Bar",
+      to_bar: "Fetching fresh tray from Tap",
+      pouring: "Drawing drink at Tap",
+      to_patron: "Delivering order to guest",
+      returning: "Returning to Bar"
+    };
+    const tapQual = S.tapTier >= 3 ? "100% Perfect (Alchemist Tap)" : "Auto-Good / 38% Perfect (Brass Tap)";
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <b style="color:#ffe58f;">🍻 ${st.name} (${st.role})</b>
+        <button class="btn" style="padding:1px 5px;font-size:9.5px;" data-action="close-inspect">✕</button>
+      </div>
+      <div style="color:var(--muted);">Status: <b>${statusMap[st.state] || st.state}</b></div>
+      <div style="color:#8ae6a5;margin-top:3px;font-size:10.5px;">Service: <b>${tapQual}</b></div>
+    `;
   } else if (ent.kind === "fallen") {
     const f = ent.data;
     const p = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(f) : "";
@@ -1346,14 +1364,14 @@ function renderHUD(force = false) {
   if (mmStb) mmStb.style.display = S.stablesBuilt ? "" : "none";
 
   const isMob = document.documentElement.classList.contains("mobile-edition") || /mobile\.html$/i.test(location.pathname);
-  const suf = S.stageBuilt ? "b" : "a";
+  const romans = ["", "I", "II", "III", "IV", "V"];
   const tTap = document.getElementById("tab-room-taproom");
   const tCourt = document.getElementById("tab-room-courtyard");
   const courtUnlocked = S.guildUnlocked || S.blacksmithLv > 0 || S.stablesBuilt;
   const rTabs = document.querySelector(".room-tabs");
   if (rTabs) rTabs.style.display = (isMob && !courtUnlocked && !socUnlocked) ? "none" : "flex";
   if (tTap) {
-    tTap.innerHTML = `${pxIco("mug")}${isMob ? "Tavern" : `Taproom (${S.taproomLv}${suf})`}`;
+    tTap.innerHTML = `${pxIco("mug")}${isMob ? "Tavern" : `Taproom (${romans[S.taproomLv] || S.taproomLv})`}`;
     // On Mobile, hide the room switcher when Taproom is the only unlocked room (clean bottom-left for the big Open/End button!)
     tTap.style.display = (isMob && !courtUnlocked && !socUnlocked) ? "none" : "inline-flex";
     tTap.classList.toggle("active", S.room === "taproom");
@@ -1735,7 +1753,7 @@ function renderMenuModal() {
           ${readyRowHtml}
         </div>
         <div class="price-meter-wrap">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;">${sweetBadge}<span style="color:var(--muted);">Cost: ${(batchCost / 4).toFixed(2)}g/ea</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;">${sweetBadge}<span style="color:var(--muted);">Cost: ${(batchCost / BREW_BATCH_SIZE).toFixed(2)}g/ea</span></div>
           <div class="price-meter-track">
             <div class="pm-seg cheap ${hasCheap ? "lit" : ""}"></div>
             <div class="pm-seg fair ${hasFair ? "lit" : ""}"></div>
@@ -1829,6 +1847,10 @@ function renderUpgradeModal() {
       const posX = Math.round((th.x / Math.max(0.01, 1 - th.w)) * 100);
       const posY = Math.round((th.y / Math.max(0.01, 1 - th.h)) * 100);
       const thumbHtml = `<div class="upg-thumb" style="background-image:url('Taproom_Level_${th.lv}.jfif');background-size:${bgSizeX}% ${bgSizeY}%;background-position:${Math.min(100, Math.max(0, posX))}% ${Math.min(100, Math.max(0, posY))}%;background-repeat:no-repeat;" aria-label="${r.name}"></div>`;
+      const need = r.reqPieces || 0;
+      const pieceDesc = (r.id === "secret_panel" && S.taproomLv >= 3)
+        ? "Illuminates the upstairs landing archway & grants +2 Bonus Whispered Intel on completion!"
+        : r.desc;
       if (isBuilt) {
         builtCards.push(`
           <div class="menu-card upg-card-built">
@@ -1841,7 +1863,6 @@ function renderUpgradeModal() {
             </div>
           </div>`);
       } else {
-        const need = r.reqPieces || 0;
         const prereq = ownedCnt < need ? `${r.name} requires ${need} Taproom Pieces (${ownedCnt}/${need} built)` : "";
         pushCard(`
             <div class="upg-thumb-row">
@@ -1849,7 +1870,7 @@ function renderUpgradeModal() {
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px;"><b>${r.icon} ${r.name}</b><b class="p-gold">${cost}g</b></div>
                 <div style="margin:2px 0 3px;"><span class="badge" style="font-size:10px;">${r.cat}</span>${tipTag}</div>
-                <div class="p-muted" style="margin:2px 0 4px;">${r.desc}</div>
+                <div class="p-muted" style="margin:2px 0 4px;">${pieceDesc}</div>
               </div>
             </div>
             <button class="btn primary" data-action="buy-renovation" data-ren="${r.id}" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Piece (${cost}g)</button>`, prereq);
@@ -2800,8 +2821,9 @@ function renderCompendiumModal() {
       <div class="menu-card">
         <b class="p-gold">🍺 Tavern &amp; 30s Service Rules</b>
         <div class="p-muted" style="margin-top:4px;line-height:1.45;">
-          • New recipes arrive <b>unpriced (??g)</b> — set an initial price in <b>Chalkboard [M]</b> to unlock brewing &amp; adjust prices live mid-shift anytime! Watch reactions: 🤩 Cheap, 😊 Fair (Sweet Spot), 😒 Pricey, 😡 Outrageous.<br>
-          • <b>Suspicion</b> unlocks at <b>Taproom Lv.2</b> and uniformed <b>Regime Soldiers</b> begin patrolling at <b>Taproom Lv.3</b> (serve them first — walkouts add +1 Suspicion!).<br>
+          • New recipes arrive <b>unpriced (??g)</b> — set an initial price in <b>Chalkboard [M]</b> to unlock <b>+8 batch</b> brewing &amp; adjust prices live mid-shift! Watch reactions: 🤩 Cheap, 😊 Fair (Sweet Spot), 😒 Pricey, 😡 Outrageous.<br>
+          • <b>Piece-by-Piece Renovations &amp; Staff:</b> Buy 18 individual upgrades in <b>Upgrades [U]</b> to raise <b>Tavern Renown (I–V)</b> &amp; permanent tips. Hire <b>Full Bar Staff</b> after the Brass Tap to auto-serve 30 guests smoothly at <b>1×–3× speed</b>!<br>
+          • <b>Suspicion</b> unlocks at <b>Tavern Renown II (4 Pieces)</b> and uniformed <b>Regime Soldiers</b> begin patrolling at <b>Tavern Renown III (9 Pieces)</b> (serve them first — walkouts add +1 Suspicion!).<br>
           • Hold <b>SPACE</b> or press &amp; hold the Pour button / a seated patron (click any guest to target them first!) and release in Green (GOOD) or Gold (PERFECT).
         </div>
       </div>
@@ -2838,7 +2860,7 @@ function renderCompendiumModal() {
                 ${hist.slice(0, 6).map(r => `
                   <div class="run-hist-row">
                     <span><b>${r.won ? "🏆 Victory" : "💀 Defeat"}</b> · ${(r.diffId || "normal").toUpperCase()} · Wk ${r.week} ${DAYS_OF_WEEK[r.dayIdx || 0]}</span>
-                    <span style="color:#5c3d22;">Tap Lv.${r.taproomLv} · ${r.served} served · ${r.missionsWon} ops · ${(r.gold || 0).toLocaleString()}g</span>
+                    <span style="color:#5c3d22;">Renown ${r.taproomLv} · ${r.served} served · ${r.missionsWon} ops · ${(r.gold || 0).toLocaleString()}g</span>
                   </div>`).join("")}
               </div>
             </div>` : ""}`;
@@ -3618,9 +3640,9 @@ function bindAllEvents() {
           renderHUD(true);
           return;
         }
-        if (hit && (hit.kind === "hero" || hit.kind === "society")) {
+        if (hit && (hit.kind === "hero" || hit.kind === "society" || hit.kind === "staff")) {
           inspectedEntity = hit; renderInspectCard();
-          if (typeof spawnTavernQuip === "function" && typeof pickQuipForHero === "function") {
+          if ((hit.kind === "hero" || hit.kind === "society") && typeof spawnTavernQuip === "function" && typeof pickQuipForHero === "function") {
             spawnTavernQuip(cx, cy - 34, pickQuipForHero(hit.data));
           }
           return;

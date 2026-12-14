@@ -3269,7 +3269,7 @@ canvas#game-canvas {
   <div class="stage-box">
     <div class="room-bar">
       <div class="room-tabs">
-        <button class="btn active" id="tab-room-taproom" data-action="switch-room" data-room="taproom"><span class="px-ico" data-px="mug"></span>Taproom (1a)</button>
+        <button class="btn active" id="tab-room-taproom" data-action="switch-room" data-room="taproom"><span class="px-ico" data-px="mug"></span>Taproom (I)</button>
         <button class="btn" id="tab-room-courtyard" data-action="switch-room" data-room="courtyard"><span class="px-ico" data-px="pine"></span>Courtyard</button>
         <button class="btn society" id="tab-room-sanctum" data-action="switch-room" data-room="sanctum" style="display:none;"><span class="px-ico" data-px="rose"></span>Upstairs Sanctum</button>
         <button class="btn" id="btn-stables-quick" data-action="open-modal" data-modal="modal-stables" style="display:none;"><span class="px-ico" data-px="horse"></span>Stables (<span id="hud-horse-cnt">0/6</span>)</button>
@@ -4218,7 +4218,7 @@ const STORY_DISPATCHES = {
     ]
   },
   society_founded: {
-    kicker: "TAPROOM LEVEL 3 · BEHIND LOCKED DOORS · THE TRUTH REVEALED",
+    kicker: "TAVERN RENOWN III · BEHIND LOCKED DOORS · THE TRUTH REVEALED",
     title: "The True Purpose: Petal and Thorn",
     cta: "Enter the Conspiracy →",
     paragraphs: [
@@ -4227,7 +4227,7 @@ const STORY_DISPATCHES = {
       "Tonight, Petal and Thorn is officially founded. Any Guild operative who proves themselves by reaching Level 7 may now be sworn in as one of the 5 Thornbound (up to 2 initiations per week). Prepare your Thornbound carefully—they alone will have the nerve to infiltrate the capital and lead the uprising in Week 12."
     ],
     deadVariant: {
-      kicker: "TAPROOM LEVEL 3 · BEHIND LOCKED DOORS · VESPERA'S FINAL PLANS",
+      kicker: "TAVERN RENOWN III · BEHIND LOCKED DOORS · VESPERA'S FINAL PLANS",
       title: "Vespera's Hidden Legacy: Petal and Thorn",
       cta: "Carry Forward Her Plan →",
       paragraphs: [
@@ -4419,8 +4419,8 @@ const TAPROOM_RENOVATIONS = [
   },
   {
     id: "secret_panel", name: "Unbolt Secret Upstairs Panel", cat: "Architecture", icon: "🌹",
-    cost: 360, tipPct: 0.04, reqPieces: 8, srcLv: 5,
-    desc: "Unbolts the hidden landing war-room — unlocks the Upstairs Sanctum & Petal & Thorn!",
+    cost: 360, tipPct: 0.04, reqPieces: 7, srcLv: 5,
+    desc: "Unbolts the hidden landing war-room — opens Upstairs Sanctum early at 8 pieces (or +2 Intel if open)!",
     thumb: { lv: 5, x: 0.43, y: 0.06, w: 0.12, h: 0.22 },
     regions: [
       { kind: "rect", lv: 5, x: 426, y: 26, w: 86, h: 78, f: 10 }
@@ -5103,7 +5103,7 @@ const KINGDOM_DISTRICTS = [
   },
   {
     id: "millbrook", name: "Millbrook Crossroads", x: 236, y: 190,
-    desc: "Farming hamlets crushed by grain levies. Guild deeds & Taproom Lv.2+ turn quiet fear into readiness to rise.",
+    desc: "Farming hamlets crushed by grain levies. Guild deeds & Tavern Renown II+ turn quiet fear into readiness to rise.",
     statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.taproomLv >= 3 || s.week >= 4) ? "ready" : ((s.guildUnlocked || s.taproomLv >= 2) ? "stirring" : "fear"))
   },
   {
@@ -5113,7 +5113,7 @@ const KINGDOM_DISTRICTS = [
   },
   {
     id: "harbor", name: "Harbor Customhouse", x: 397, y: 255,
-    desc: "River piers stifled by Red Banner tolls. Thriving tavern fame, weekend bands & Taproom Lv.4+ rally the dockworkers.",
+    desc: "River piers stifled by Red Banner tolls. Thriving tavern fame, weekend bands & Tavern Renown IV+ rally the dockworkers.",
     statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.taproomLv >= 5 || (s.endgame && s.endgame.recon40Done)) ? "ready" : ((s.stageBuilt || s.taproomLv >= 3) ? "stirring" : "fear"))
   },
   {
@@ -5146,8 +5146,8 @@ const ACHIEVEMENTS = [
   { id: "full_guild",    ico: "🛡️", name: "Founders of the Guild",desc: "Have 5 or more hired operatives on your Guild roster." },
   { id: "band_night",    ico: "🎸", name: "Raise the Roof",       desc: "Host a live Weekend Band on your taproom stage." },
   { id: "horse_gen2",    ico: "🐎", name: "Pedigree Breeder",     desc: "Breed a Generation 2 or higher warhorse at the Stables." },
-  { id: "sanctum_open",  ico: "🌹", name: "Lavender Council",     desc: "Unbolt the upstairs Secret Society Sanctum (Taproom Lv.3)." },
-  { id: "royal_tavern",  ico: "👑", name: "Crown of the Outskirts",desc: "Upgrade The Cobalt Chicken all the way to Taproom Lv.5." },
+  { id: "sanctum_open",  ico: "🌹", name: "Lavender Council",     desc: "Unbolt the upstairs Secret Society Sanctum (Tavern Renown III)." },
+  { id: "royal_tavern",  ico: "👑", name: "Crown of the Outskirts",desc: "Reach Tavern Renown V (17+ Taproom Renovations)." },
   { id: "ghost_cover",   ico: "🕵️", name: "Ghost of the Outskirts",desc: "Reach Week 6 without ever exceeding 3 Suspicion." },
   { id: "liberator",     ico: "🏆", name: "Liberator of the Realm",desc: "Topple Varek and win the Week 12 Coup Finale!" }
 ];
@@ -5216,7 +5216,7 @@ const MISSION_TEMPLATES = {
   ],
   society_weekly: [
     { verb: "Turn Ironspire Gate-Guard", brief: "Secretly recruit a disillusioned lieutenant stationed near {LANDMARK} to unbar the postern on Coup Night.", chainTitle: "Chain Payoff: Duplicate the Postern Key", chainBrief: "Your turned lieutenant in {REGION} can slip the master iron key to an operative for one midnight hour." },
-    { verb: "Cache Signal Pitch", brief: "Hide lavender-marked oil barrels along {LANDMARK} so the Valley beacons ignite in unison when Week 51 strikes.", chainTitle: "Chain Payoff: Link the Ridge Runners", chainBrief: "With the beacons stocked, pay and coordinate fast couriers across {REGION} for extra rebel funding." },
+    { verb: "Cache Signal Pitch", brief: "Hide lavender-marked oil barrels along {LANDMARK} so the Valley beacons ignite in unison when Week 12 strikes.", chainTitle: "Chain Payoff: Link the Ridge Runners", chainBrief: "With the beacons stocked, pay and coordinate fast couriers across {REGION} for extra rebel funding." },
     { verb: "Extract Captive Sympathizer", brief: "Spring an imprisoned council ally from a holding wagon moving through {REGION} without leaving a witness.", chainTitle: "Chain Payoff: Recover the Ally's War Chest", chainBrief: "The freed sympathizer revealed where they buried gold and ciphers near {LANDMARK}." },
     { verb: "Sabotage Varek's Armory Locks", brief: "Weaken the hinge pins and jam reserve weapon racks near {LANDMARK} ahead of the uprising.", chainTitle: "Chain Payoff: Skim the Officer Treasury", chainBrief: "Chaos from the sabotaged armory left the adjacent pay-office in {REGION} wide open." }
   ]
@@ -5294,7 +5294,7 @@ function buildMissionDebrief(hero, msn, outcome, odds, rewardTxt) {
 
 /* ============================================================================
    SECRET 5-PART LEGENDARY CLASS QUESTS (10 CLASSES + HIDDEN 11TH VESPERA CHAIN)
-   Unlocks Weeks 22–44 for veteran Lv.6+ clean-trait heroes (<=20% chance/run, max 1 per campaign)
+   Unlocks Weeks 5–10 for veteran Lv.6+ clean-trait heroes (<=20% chance/run, max 1 per campaign)
    ============================================================================ */
 const LEGENDARY_QUESTS = [
   {
@@ -5304,7 +5304,7 @@ const LEGENDARY_QUESTS = [
     passiveTag: "+15% Stealth Ops · -50% Coup Casualty",
     passiveDesc: "+10% Starting Coup (+5% Real Life cap), +15% odds on Stealth Finale ops & halves Coup casualty risk.",
     traits: ["Stealth", "Education"], hazard: "Strength",
-    campusReq: { kind: "taproom", min: 4, label: "Taproom Lv.4+ (Whisper Network)" },
+    campusReq: { kind: "taproom", min: 4, label: "Tavern Renown IV+ (Whisper Network)" },
     part4Cost: { intel: 3, gold: 120, label: "Forge Spire Pass (-3 Intel, -120g -> +15% Odds & Half Risk)" },
     stages: [
       { title: "I. The Cipher in the Chimney",    brief: "Decode an invisible-ink note tucked behind the Cobalt Chicken mantle pointing to an exiled spymaster.", days: 1, baseChance: 84, risk: "low" },
@@ -5423,7 +5423,7 @@ const LEGENDARY_QUESTS = [
     passiveTag: "Halves Suspicion · +15% Garrison Ops",
     passiveDesc: "+10% Starting Coup (+5% Real Life cap), halves all future Regime Suspicion gains & adds +15% Garrison Finale odds.",
     traits: ["Stealth", "Strength"], hazard: "Charisma",
-    campusReq: { kind: "taproom", min: 3, label: "Sanctum Unlocked (Taproom Lv.3+)" },
+    campusReq: { kind: "taproom", min: 3, label: "Sanctum Unlocked (Tavern Renown III+)" },
     part4Cost: { intel: 3, gold: 120, label: "Duplicate Wax Impressions (-3 Intel, -120g -> +15% Odds & Half Risk)" },
     stages: [
       { title: "I. The Midnight Shift Roster",    brief: "Lift the patrol shift book off a dozing watch-sergeant to map when the Iron Bastion's inner cells go dark.", days: 1, baseChance: 84, risk: "low" },
@@ -5438,7 +5438,7 @@ const LEGENDARY_QUESTS = [
     title: "Hammer of the Old Crown",
     artifactId: "anvil_sledge", artifactName: "Anvil-Heart Sledge", artifactIcon: "🔨", relicIdx: 8, artifactColor: "#f0a858",
     passiveTag: "+1 Virtual Level to Thornbound",
-    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & outfits all Thornbound with masterwork arms (+1 virtual Level in Weeks 51–52).",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & outfits all Thornbound with masterwork arms (+1 virtual Level in Week 12).",
     traits: ["Strength", "Education"], hazard: "Stealth",
     campusReq: { kind: "blacksmith", min: 3, label: "Blacksmith Lv.3 Built" },
     part4Cost: { intel: 2, gold: 160, label: "Smuggle Meteoric Iron (-2 Intel, -160g -> +15% Odds & Half Risk)" },
@@ -5455,7 +5455,7 @@ const LEGENDARY_QUESTS = [
     title: "The Burnt Archives",
     artifactId: "cipher_codex", artifactName: "Royal Cipher Codex", artifactIcon: "📜", relicIdx: 9, artifactColor: "#92d8ff",
     passiveTag: "Leftover Intel -> +2% Coup Each",
-    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & converts leftover Whispered Intel at Week 51 into +2% bonus Coup Probability each (up to +16%).",
+    passiveDesc: "+10% Starting Coup (+5% Real Life cap) & converts leftover Whispered Intel at Week 12 into +2% bonus Coup Probability each (up to +16%).",
     traits: ["Charisma", "Education"], hazard: "Strength",
     campusReq: { kind: "intel", min: 6, label: "Hold 6+ Whispered Intel" },
     part4Cost: { intel: 3, gold: 110, label: "Bribe Palace Archivist (-3 Intel, -110g -> +15% Odds & Half Risk)" },
@@ -5467,7 +5467,7 @@ const LEGENDARY_QUESTS = [
       { title: "V. Recover the Cipher Codex",     brief: "Extract the intact Royal Cipher Codex from beneath the burnt marble floor and carry it back to the Sanctum.", days: 2, baseChance: 62, risk: "extreme" }
     ]
   },
-  // HIDDEN 11TH SECRET QUEST: VESPERA'S TRUE HERITAGE (Wk 40+, Vespera Alive & Lv.9+, Suspicion <= 2)
+  // HIDDEN 11TH SECRET QUEST: VESPERA'S TRUE HERITAGE (Wk 9+, Vespera Alive & Lv.8+, Suspicion <= 2)
   {
     id: "leg_vespera", clsId: "Botanist", secret: true,
     title: "The First Cobalt Rose",
@@ -5475,7 +5475,7 @@ const LEGENDARY_QUESTS = [
     passiveTag: "Golden Dawn Ending · +12% Coup",
     passiveDesc: "+12% Starting Coup (+8% Real Life cap), +10% ALL Finale ops & unlocks the secret GOLDEN DAWN True Ending!",
     traits: ["Survival", "Education"], hazard: "Strength",
-    campusReq: { kind: "taproom", min: 4, label: "Taproom Lv.4+ & Suspicion ≤ 2" },
+    campusReq: { kind: "taproom", min: 4, label: "Tavern Renown IV+ & Suspicion ≤ 2" },
     part4Cost: { intel: 4, gold: 150, label: "Call the Old Loyalists (-4 Intel, -150g -> +15% Odds & Half Risk)" },
     stages: [
       { title: "I. The Lavender Seal",            brief: "Vespera finally shows you the royal crest stitched inside her lavender cloak — and the location of the original rebel greenhouse.", days: 1, baseChance: 86, risk: "low" },
@@ -5496,7 +5496,7 @@ const HOODED_STRANGERS = [
     name: "Hooded Stranger",
     revealName: "Captain Corren (Defector)",
     hintQuote: "Pour it steady... I've been riding from Ironspire all night.",
-    revealMsg: "The stranger lowers his hood—it's Captain Corren of Varek's own gate watch! He hands you the postern cipher: +8% Week 51 Coup Probability & +3 Whispered Intel!",
+    revealMsg: "The stranger lowers his hood—it's Captain Corren of Varek's own gate watch! He hands you the postern cipher: +8% Week 12 Coup Probability & +3 Whispered Intel!",
     apply: (st) => { st.secrets.strangerCoupBonus = (st.secrets.strangerCoupBonus || 0) + 8; st.intel += 3; }
   },
   {
@@ -8170,7 +8170,7 @@ function buildDefaultCampaignState(diffId) {
     seenRegimePatrol: false,
     legendary: {
       active: null,        // { questId, heroId, stageIdx, retryAvailable, spawnedWeek }
-      completed: [],       // artifactIds earned this run (max 1 during 52-week campaign)
+      completed: [],       // artifactIds earned this run (max 1 during 12-week campaign)
       failed: [],          // questIds lost this run
       questSpawnedThisRun: false,
       vesperaDone: false,
@@ -8838,7 +8838,7 @@ function checkLegendaryQuestTrigger() {
 
   if (!S.endlessMode) S.legendary.questSpawnedThisRun = true;
 
-  // If Vespera qualifies (Wk 40+), 40% share of the rare discovery goes to her secret quest (100% if no class hero qualifies)
+  // If Vespera qualifies (Wk 9+, Lv.8+), 40% share of the rare discovery goes to her secret quest (100% if no class hero qualifies)
   if (vespHero && (!candidates.length || Math.random() < 0.40)) {
     const vDef = LEGENDARY_QUESTS.find(q => q.id === "leg_vespera");
     S.legendary.active = { questId: "leg_vespera", heroId: vespHero.id, stageIdx: 0, retryAvailable: false, spawnedWeek: S.week, inProgress: false };
@@ -8961,7 +8961,7 @@ function triggerCanvasEasterEgg(kind) {
 
 function adjustSuspicion(delta, reason = "") {
   if (!S || isFinaleMode() || S.endlessMode || S.phase === "gameover") return;
-  // Calm Level 1 intro: Regime Suspicion only begins accumulating once you expand to Taproom Level 2+!
+  // Calm Renown I intro: Regime Suspicion only begins accumulating once you reach Tavern Renown II+!
   if (delta > 0 && (S.taproomLv || 1) < 2) return;
   // Warden's Master Ring Legendary Passive: halves Regime Suspicion gains (50% chance to negate +1)!
   if (delta > 0 && hasRelic("wardens_ring")) {
@@ -9033,7 +9033,12 @@ function buyRenovation(renId) {
   const newLv = Math.max(prevLv, computeRenownLevelFromRenovations(S.renovations));
   S.taproomLv = newLv;
   SoundEngine.playSFX(newLv > prevLv ? "victory" : "coin");
-  addLog(`🔨 Built ${r.name} (+${Math.round(r.tipPct * 100)}% Tips · ${S.renovations.length}/${TAPROOM_RENOVATIONS.length} Renovations)!`, "#72e698");
+  if (r.id === "secret_panel" && prevLv >= 3) {
+    S.intel = (S.intel || 0) + 2;
+    addLog(`🌹 Built ${r.name} (+${Math.round(r.tipPct * 100)}% Tips & +2 Whispered Intel · ${S.renovations.length}/${TAPROOM_RENOVATIONS.length} Renovations)!`, "#e6a8ff");
+  } else {
+    addLog(`🔨 Built ${r.name} (+${Math.round(r.tipPct * 100)}% Tips · ${S.renovations.length}/${TAPROOM_RENOVATIONS.length} Renovations)!`, "#72e698");
+  }
 
   if (newLv > prevLv) {
     const tDef = TAPROOM_TIERS[newLv];
@@ -9171,7 +9176,7 @@ function spawnPatron(forceType = null) {
 
   const effSusp = S.endlessMode ? 0 : getEffectiveSuspicion();
   let soldierChance = 0;
-  // Regime Soldiers & Officers only start patrolling inside the bar once you reach Taproom Level 3+!
+  // Regime Soldiers & Officers only start patrolling inside the bar once you reach Tavern Renown III+!
   if (!S.endlessMode && (S.taproomLv || 1) >= 3) {
     if (effSusp >= 7) soldierChance = 0.75;
     else if (effSusp >= 4) soldierChance = 0.45;
@@ -9291,7 +9296,7 @@ function checkAllAchievements() {
   if (S.stats && S.stats.totalGoldEarned >= 1000) unlockAchievement("gold_1000");
   if (S.guild && S.guild.length >= 5) unlockAchievement("full_guild");
   if (isWeekendBandActive()) unlockAchievement("band_night");
-  if (S.horses && S.horses.some(h => (h.gen || 1) >= 2)) unlockAchievement("horse_gen2");
+  if (S.horses && S.horses.some(h => (h.gen || 1) >= 2 || (Array.isArray(h.gen1) && h.gen1.length > 0))) unlockAchievement("horse_gen2");
   if (S.taproomLv >= 3) unlockAchievement("sanctum_open");
   if (S.taproomLv >= 5) unlockAchievement("royal_tavern");
   if (S.week >= 6 && (S.peakSuspicion || 0) <= 3) unlockAchievement("ghost_cover");
@@ -10703,23 +10708,7 @@ function getUpgradePrice(baseCost) {
 function buyUpgrade(upgKey) {
   if (!S || S.phase !== "setup") return;
   const diff = getDiff();
-  if (upgKey === "taproom_next" && S.taproomLv < 5) {
-    const nextLv = S.taproomLv + 1;
-    const cost = getUpgradePrice(TAPROOM_TIERS[nextLv].cost);
-    if (S.gold < cost) return;
-    S.gold -= cost; S.taproomLv = nextLv;
-    SoundEngine.playSFX("victory");
-    addLog(`Upgraded Taproom to Level ${nextLv}! Expanded Guild, menu & seating unlocked!`, "#ffe58f");
-    generateDailyBoard(); generateWeeklyBoard();
-    if (nextLv === 2 && typeof showTutorialPopup === "function") {
-      showTutorialPopup("suspicion_patrols");
-    }
-    if (nextLv === 3 && typeof openStoryDispatch === "function") {
-      saveActiveRun();
-      openStoryDispatch("society_founded");
-      return;
-    }
-  } else if (upgKey === "tap_brass" && S.tapTier === 1 && S.taproomLv >= 2) {
+  if (upgKey === "tap_brass" && S.tapTier === 1 && S.taproomLv >= 2) {
     const cost = getUpgradePrice(120);
     if (S.gold < cost) return;
     S.gold -= cost; S.tapTier = 2;
@@ -10744,7 +10733,7 @@ function buyUpgrade(upgKey) {
     S.gold -= cost; S.stageBuilt = true;
     refreshBandOffers();
     SoundEngine.playSFX("coin");
-    addLog(`Built Live Music Stage (${S.taproomLv}b)! Bards & Weekend Bands unlocked!`, "#ffe58f");
+    addLog(`Built Live Music Stage! Bards & Weekend Bands unlocked!`, "#ffe58f");
     if (typeof showTutorialPopup === "function") showTutorialPopup("stage_bands");
   } else if (upgKey === "stables" && !S.stablesBuilt && S.taproomLv >= 2) {
     const cost = getUpgradePrice(320);
@@ -10807,11 +10796,11 @@ function bookWeekendBand(bandId) {
     if (!Array.isArray(S.secrets.bandsBookedSet)) S.secrets.bandsBookedSet = [];
     if (!band.secret && !S.secrets.bandsBookedSet.includes(band.id)) S.secrets.bandsBookedSet.push(band.id);
     if (band.id === "cobalt_choir") unlockSecretMedal("cobalt_choir");
-    if (!S.secrets.cobaltChoirUnlocked && S.secrets.bandsBookedSet.length >= 5 && S.taproomLv >= 5) {
+    if (!S.secrets.cobaltChoirUnlocked && S.secrets.bandsBookedSet.length >= 3 && S.taproomLv >= 4) {
       S.secrets.cobaltChoirUnlocked = true;
       addLog(`🎼 SECRET BAND UNLOCKED: "The Cobalt Choir" will appear on your next weekly Band Board!`, "#e6a8ff");
       if (typeof showSystemToast === "function") {
-        showSystemToast("SECRET ENCORE BAND UNLOCKED", "🎼 The Cobalt Choir", "Having hosted 5 touring bands at Taproom Lv.5, a legendary rebel choir has offered to perform next week!");
+        showSystemToast("SECRET ENCORE BAND UNLOCKED", "🎼 The Cobalt Choir", "Having hosted 3 touring bands at Tavern Renown IV+, a legendary rebel choir has offered to perform next week!");
       }
     }
   }
@@ -10834,7 +10823,7 @@ function makeMarketHorse(maxStars, gender, extraUsed = null) {
   return {
     id: nextUid("hrs"),
     name,
-    gender, stars, buyPrice: val.buy, sellPrice: val.sell,
+    gender, stars, gen: 1, buyPrice: val.buy, sellPrice: val.sell,
     breeding: false, gen1: [], gen2: [], gen3: []
   };
 }
@@ -10932,12 +10921,13 @@ function resolveHorseBreeding(summaryLines) {
     for (let k = 0; k < 5; k++) { acc += weights[k]; if (r < acc) { delta = mods[k]; break; } }
 
     const foalStars = Math.max(0.0, Math.min(5.0, avg + delta));
+    const foalGen = Math.max(sire.gen || 1, dam.gen || 1) + 1;
     const val = getHorseVal(foalStars);
     const foal = {
       id: nextUid("foal"),
       name: pickUniqueHorseName(),
       gender: Math.random() < 0.5 ? "M" : "F",
-      stars: foalStars, buyPrice: val.buy, sellPrice: val.sell, breeding: false,
+      stars: foalStars, gen: foalGen, buyPrice: val.buy, sellPrice: val.sell, breeding: false,
       gen1: [sire.id, dam.id],
       gen2: [...(sire.gen1 || []), ...(dam.gen1 || [])],
       gen3: [...(sire.gen2 || []), ...(dam.gen2 || [])]
@@ -10945,18 +10935,19 @@ function resolveHorseBreeding(summaryLines) {
 
     if (S.horses.length < 6) {
       S.horses.push(foal);
-      const msg = `🐎 Foal Born! ${foal.name} (${foal.stars.toFixed(1)}★ ${foal.gender === "M" ? "♂" : "♀"}, Resale: ${foal.sellPrice}g).`;
+      const msg = `🐎 Foal Born! ${foal.name} (Gen ${foal.gen} · ${foal.stars.toFixed(1)}★ ${foal.gender === "M" ? "♂" : "♀"}, Resale: ${foal.sellPrice}g).`;
       summaryLines.push(msg); addLog(msg, "#ffe58f");
     } else {
       S.gold += foal.sellPrice;
-      const msg = `🐎 Foal Born (${foal.stars.toFixed(1)}★) — Stables full, sold for +${foal.sellPrice}g!`;
+      const msg = `🐎 Foal Born (Gen ${foal.gen} · ${foal.stars.toFixed(1)}★) — Stables full, sold for +${foal.sellPrice}g!`;
       summaryLines.push(msg); addLog(msg, "#ffe58f");
     }
+    if (typeof checkAllAchievements === "function") checkAllAchievements();
   }
 }
 
 /* ============================================================================
-   PHASE 3: PETAL & THORN, WEEKS 51-52 COUP FINALE & 12:00 AM MIDNIGHT END-OF-DAY
+   PHASE 3: PETAL & THORN, WEEK 12 COUP FINALE & 12:00 AM MIDNIGHT END-OF-DAY
    ============================================================================ */
 function initiateIntoSociety(heroId) {
   if (!S || S.taproomLv < 3) return;
@@ -11271,7 +11262,7 @@ function getKingdomInfluenceSummary(st, forcePreFinale = false) {
   } else if (!forcePreFinale && s && typeof isFinaleMode === "function" && isFinaleMode(s)) {
     coupOdds = Math.round((s.endgame && typeof s.endgame.overthrowProb === "number") ? s.endgame.overthrowProb : 25);
   } else if (s) {
-    // Exact same formula used when Week 51 Coup Finale starts — Map Influence directly drives your starting Coup %!
+    // Exact same formula used when Week 12 Coup Finale starts — Map Influence directly drives your starting Coup %!
     const baseMap = { easy: 10, normal: 7, hard: 4, reallife: 2 };
     let p = (baseMap[s.diffId] ?? 7) + mapBonus;
     if (!diff.realLifeRules) {
@@ -12990,56 +12981,26 @@ function drawTaproomScene(ctx, dt) {
     ctx.fillStyle = hg;
     ctx.beginPath(); ctx.arc(144, 294, 152, 0, Math.PI * 2); ctx.fill();
 
-    // 2. Pixel-verified per-level flickering lantern & candle halos (ZERO phantom glows on unlit walls!)
-    const TAPROOM_SCONCES_BY_LV = {
-      1: [
-        { x: 25,  y: 206, r: 34, a: 0.15, ph: 0.3 },
-        { x: 186, y: 172, r: 36, a: 0.16, ph: 1.7 },
-        { x: 394, y: 50,  r: 42, a: 0.14, ph: 2.3 },
-        { x: 527, y: 51,  r: 42, a: 0.14, ph: 3.1 },
-        { x: 605, y: 163, r: 30, a: 0.14, ph: 4.5 },
-        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
-      ],
-      2: [
-        { x: 25,  y: 205, r: 34, a: 0.15, ph: 0.3 },
-        { x: 186, y: 170, r: 36, a: 0.16, ph: 1.7 },
-        { x: 398, y: 50,  r: 44, a: 0.15, ph: 2.3 },
-        { x: 529, y: 54,  r: 44, a: 0.15, ph: 3.1 },
-        { x: 605, y: 164, r: 30, a: 0.14, ph: 4.5 },
-        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
-      ],
-      3: [
-        { x: 33,  y: 209, r: 40, a: 0.18, ph: 0.3 },
-        { x: 186, y: 175, r: 42, a: 0.18, ph: 1.7 },
-        { x: 398, y: 53,  r: 48, a: 0.17, ph: 2.3 },
-        { x: 530, y: 54,  r: 48, a: 0.17, ph: 3.1 },
-        { x: 605, y: 163, r: 30, a: 0.14, ph: 4.5 },
-        { x: 814, y: 146, r: 50, a: 0.18, ph: 3.9 },
-        { x: 891, y: 190, r: 44, a: 0.17, ph: 5.2 },
-        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
-      ],
-      4: [
-        { x: 23,  y: 205, r: 38, a: 0.16, ph: 0.3 },
-        { x: 182, y: 177, r: 40, a: 0.17, ph: 1.7 },
-        { x: 397, y: 51,  r: 46, a: 0.16, ph: 2.3 },
-        { x: 528, y: 53,  r: 46, a: 0.16, ph: 3.1 },
-        { x: 597, y: 160, r: 32, a: 0.14, ph: 4.5 },
-        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
-      ],
-      5: [
-        { x: 25,  y: 206, r: 38, a: 0.16, ph: 0.3 },
-        { x: 179, y: 181, r: 40, a: 0.17, ph: 1.7 },
-        { x: 388, y: 52,  r: 56, a: 0.18, ph: 2.1 },
-        { x: 528, y: 53,  r: 46, a: 0.16, ph: 3.1 },
-        { x: 668, y: 56,  r: 56, a: 0.18, ph: 3.8 },
-        { x: 599, y: 161, r: 30, a: 0.14, ph: 4.5 },
-        { x: 815, y: 138, r: 46, a: 0.17, ph: 4.1 },
-        { x: 898, y: 189, r: 36, a: 0.16, ph: 5.0 },
-        { x: 938, y: 224, r: 34, a: 0.15, ph: 5.7 },
-        { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
-      ]
-    };
-    const sconces = TAPROOM_SCONCES_BY_LV[lv] || TAPROOM_SCONCES_BY_LV[1];
+    // 2. Piece-accurate dynamic lantern, booth & chandelier glows (ZERO phantom glows on unbought fixtures!)
+    const hasIronLanterns = (typeof hasRenovation === "function") ? hasRenovation("iron_lanterns") : (lv >= 3);
+    const hasBoothLantern = (typeof hasRenovation === "function") ? hasRenovation("booth_lantern") : (lv >= 3);
+    const hasChandeliers  = (typeof hasRenovation === "function") ? hasRenovation("twin_chandeliers") : (lv >= 5);
+    const hasSecretPanel  = (typeof hasRenovation === "function") ? hasRenovation("secret_panel") : (lv >= 5);
+    const sconces = [
+      { x: 25,  y: 206, r: hasIronLanterns ? 40 : 34, a: hasIronLanterns ? 0.18 : 0.15, ph: 0.3 },
+      { x: 186, y: 173, r: hasIronLanterns ? 42 : 36, a: hasIronLanterns ? 0.18 : 0.16, ph: 1.7 },
+      { x: 396, y: 51,  r: hasChandeliers ? 56 : (hasIronLanterns ? 48 : 42), a: hasChandeliers ? 0.18 : (hasIronLanterns ? 0.17 : 0.14), ph: 2.3 },
+      { x: 528, y: 53,  r: hasIronLanterns ? 48 : 42, a: hasIronLanterns ? 0.17 : 0.14, ph: 3.1 },
+      { x: 603, y: 162, r: 30, a: 0.14, ph: 4.5 },
+      { x: 466, y: 205, r: 56, a: 0.13, ph: 0.9 }
+    ];
+    if (hasIronLanterns) sconces.push({ x: 894, y: 190, r: 42, a: 0.17, ph: 5.2 });
+    if (hasBoothLantern) sconces.push({ x: 814, y: 144, r: 48, a: 0.18, ph: 3.9 });
+    if (hasSecretPanel)  sconces.push({ x: 468, y: 66,  r: 40, a: 0.15, ph: 1.4 });
+    if (hasChandeliers) {
+      sconces.push({ x: 668, y: 56,  r: 56, a: 0.18, ph: 3.8 });
+      sconces.push({ x: 938, y: 224, r: 34, a: 0.15, ph: 5.7 });
+    }
     sconces.forEach(sc => {
       const flk = 0.86 + 0.14 * Math.sin(now * 5.2 + sc.ph) + 0.05 * Math.cos(now * 11.7 + sc.ph);
       const sg = ctx.createRadialGradient(sc.x, sc.y, 2, sc.x, sc.y, sc.r);
@@ -13984,6 +13945,14 @@ function findEntityAtCanvas(cx, cy) {
         return { kind: "patron", id: p.id, data: p };
       }
     }
+    if (S.barStaffHired && typeof barStaffEntities !== "undefined" && barStaffEntities.length) {
+      for (let i = barStaffEntities.length - 1; i >= 0; i--) {
+        const st = barStaffEntities[i];
+        if (Math.abs(st.x - cx) < 28 && cy >= st.y - 88 && cy <= st.y + 12) {
+          return { kind: "staff", id: st.id, data: st };
+        }
+      }
+    }
     let floorSlotIdx = 0;
     for (let i = 0; i < S.guild.length; i++) {
       const h = S.guild[i];
@@ -14363,16 +14332,16 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
       drawDemoPill(ctx, 132, 54, "Spring · Dawn ✦ Forge: Unbuilt ✦ Stables: Unbuilt", "rgba(22,13,7,0.92)", "#c89b3c", "#ffe6a8", 8.2);
     }
 
-    // Top-left Chalkboard + HUD bar + Top-right Menu
-    drawDemoUiButton(ctx, "oak", 8, 8, 92, 24, "🍺 Chalkboard", cyc < 1.5, 9.2);
-    drawDemoPill(ctx, 224, 20, "Wk 1 · Sun  |  12:00 PM  |  💰 85g  |  🕵️ 0", "rgba(20,12,7,0.92)", "#9e7736", "#f7e7c5", 8.5);
-    drawDemoUiButton(ctx, "oak", 396, 8, 76, 24, "☰ Menu", cyc >= 1.5 && cyc < 3.0, 9.5);
+    // Top-left Chalkboard + HUD bar + Top-right Open Bar & Menu
+    drawDemoUiButton(ctx, "oak", 8, 8, 88, 24, "🍺 Chalkboard", cyc < 1.5, 9.0);
+    drawDemoPill(ctx, 200, 20, "Wk 1 · Sun | 12:00 PM | 💰 85g", "rgba(20,12,7,0.92)", "#9e7736", "#f7e7c5", 8.2);
+    drawDemoUiButton(ctx, "emerald", 316, 8, 84, 24, "🚪 Open Bar", cyc >= 4.5, 9.0);
+    drawDemoUiButton(ctx, "oak", 404, 8, 68, 24, "☰ Menu", cyc >= 1.5 && cyc < 3.0, 9.2);
 
-    // Bottom-left Room & Shift stack
-    drawDemoUiButton(ctx, "oak", 8, 146, 84, 22, "🍺 Tavern", !showYard, 9);
-    drawDemoUiButton(ctx, "oak", 8, 171, 84, 22, "🌲 Yard", showYard, 9);
-    drawDemoUiButton(ctx, "oak", 8, 196, 84, 20, "⏩ 1× / 2×", false, 8.6);
-    drawDemoUiButton(ctx, "emerald", 8, 220, 84, 38, "🚪 Open Bar", cyc >= 4.5, 9.6);
+    // Bottom-left Room & Speed stack (no Open Bar down here — safe from accidental clicks!)
+    drawDemoUiButton(ctx, "oak", 8, 174, 84, 24, "🍺 Tavern", !showYard, 9);
+    drawDemoUiButton(ctx, "oak", 8, 202, 84, 24, "🌲 Yard", showYard, 9);
+    drawDemoUiButton(ctx, "oak", 8, 230, 84, 22, "⏩ 1×–3×", false, 8.8);
 
     // Bottom-right Pour Dock
     ctx.fillStyle = "rgba(18, 10, 6, 0.90)";
@@ -14384,10 +14353,10 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     drawDemoPourGauge(ctx, 278, 234, 106, 20, 58, "tap_wood");
     drawDemoUiButton(ctx, "gold", 390, 232, 76, 24, "POUR", false, 9.2);
 
-    if (cyc < 1.5) drawDemoPointer(ctx, 54, 20, true, "PRICES & BREWING");
-    else if (cyc < 3.0) drawDemoPointer(ctx, 434, 20, true, "GUILD · UPGRADES · MAP");
-    else if (cyc < 4.5) drawDemoPointer(ctx, 50, 182, true, "VIEW COURTYARD");
-    else drawDemoPointer(ctx, 50, 239, true, "START 90s SHIFT");
+    if (cyc < 1.5) drawDemoPointer(ctx, 52, 20, true, "PRICES & BREWING");
+    else if (cyc < 3.0) drawDemoPointer(ctx, 438, 20, true, "GUILD · UPGRADES · MAP");
+    else if (cyc < 4.5) drawDemoPointer(ctx, 50, 214, true, "VIEW COURTYARD");
+    else drawDemoPointer(ctx, 358, 20, true, "OPEN BAR (30s SHIFT)");
     ctx.restore();
     return;
   }
@@ -14441,7 +14410,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   }
 
   if (tutId === "pantry_brewing") {
-    // 3. Redesigned Chalkboard & Pantry Card: Buy +1/+5, Brew +4 (+4 per Hops), Auto-Brew + Swill Alert
+    // 3. Redesigned Chalkboard & Pantry Card: Buy +1/+5, Brew +8 (+8 per Hops), Auto-Brew + Swill Alert
     drawDemoCrop(ctx, "Taproom_Level_1", 340, 120, 440, 248);
     drawCharacterSprite(ctx, bkKey, 118, 154, 6, "idle", 1, 0.96, false);
     drawDemoCrop(ctx, "Level_1-2_Bar", 340, 120, 440, 248);
@@ -14458,12 +14427,12 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 
     const step = cyc < 1.8 ? 0 : (cyc < 3.8 ? 1 : 2);
     const hopsCnt = step === 0 ? 1 : (step === 1 ? 6 : 5);
-    const readyCnt = step < 2 ? 0 : 4;
+    const readyCnt = step < 2 ? 0 : 8;
 
     drawItemIconCanvas(ctx, 0, 224, 38, 22);
     ctx.fillStyle = "#fff2d0"; ctx.font = "800 12px 'Bitter', Georgia, serif"; ctx.textAlign = "left";
     ctx.fillText("Cobalt Ale", 242, 36);
-    drawDemoPill(ctx, 412, 34, "+4 per Hops", "rgba(26,56,36,0.95)", "#57d982", "#b8ffd0", 8.8);
+    drawDemoPill(ctx, 412, 34, "+8 per Hops", "rgba(26,56,36,0.95)", "#57d982", "#b8ffd0", 8.8);
 
     // Ingredient row
     ctx.fillStyle = "rgba(38, 22, 12, 0.92)";
@@ -14475,14 +14444,14 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     drawDemoUiButton(ctx, "oak", 316, 61, 64, 24, "Buy +1", false, 9.2);
     drawDemoUiButton(ctx, "emerald", 385, 61, 68, 24, "Buy +5", step === 0, 9.2);
 
-    // Ready stock + Brew +4 row
+    // Ready stock + Brew +8 row
     ctx.fillStyle = "rgba(38, 22, 12, 0.92)";
     ctx.fillRect(214, 98, 244, 36);
     ctx.strokeStyle = readyCnt > 0 ? "#57d982" : "#d9534f"; ctx.lineWidth = 1.2;
     ctx.strokeRect(214, 98, 244, 36);
     ctx.fillStyle = readyCnt > 0 ? "#8ae6a5" : "#ff9494"; ctx.font = "800 11px 'Segoe UI', sans-serif";
     ctx.fillText(`🍺 Ready: ${readyCnt} mugs`, 222, 120);
-    drawDemoUiButton(ctx, "gold", 358, 104, 94, 24, "Brew +4", step === 1, 9.6);
+    drawDemoUiButton(ctx, "gold", 358, 104, 94, 24, "Brew +8", step === 1, 9.6);
 
     // Auto-brew toggle
     ctx.fillStyle = "#ffe58f"; ctx.font = "700 10px 'Segoe UI', sans-serif";
@@ -14504,7 +14473,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     ctx.restore();
 
     if (step === 0) drawDemoPointer(ctx, 419, 73, true, "BUY INGREDIENTS");
-    else if (step === 1) drawDemoPointer(ctx, 405, 116, true, "BREW +4 BATCH");
+    else if (step === 1) drawDemoPointer(ctx, 405, 116, true, "BREW +8 BATCH");
     else drawDemoPointer(ctx, 290, 152, false, "AUTO-BREW ON!");
     ctx.restore();
     return;
@@ -14629,7 +14598,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     const bgK  = tier === 0 ? "Taproom_Level_1" : (tier === 1 ? "Taproom_Level_3" : "Taproom_Level_5");
     const pf   = tier === 0 ? "Level_1-2" : (tier === 1 ? "Level_3-4" : "Level_5");
     const bkT  = getDemoBarkeepKey(tier === 0 ? "Lv1" : (tier === 1 ? "Lv3" : "Lv5"));
-    const lbl  = tier === 0 ? "Lv.1–2: Oak Hall · Brass Tap at Lv.2" : (tier === 1 ? "Lv.3–4: Mahogany · Alchemist Tap!" : "Lv.5: Royal Velvet & Full Campus!");
+    const lbl  = tier === 0 ? "Renown I–II: Renovate Pieces · Brass Tap" : (tier === 1 ? "Renown III–IV: Full Bar Staff & Sanctum!" : "Renown V: Marble, Chandeliers & Alch Tap!");
 
     drawDemoCrop(ctx, bgK, 120, 150, 560, 315);
     drawCharacterSprite(ctx, bkT, 344, 102, 6, "idle", 1, 0.72, false);
@@ -14644,9 +14613,9 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 
     if (propsImg) {
       const taps = [
-        { rect: UI_SLICE_DEFAULTS.props.tapWood,  name: "Oak (Lv.1)",   active: tier === 0 },
-        { rect: UI_SLICE_DEFAULTS.props.tapBrass, name: "Brass (Lv.2)", active: tier === 1 },
-        { rect: UI_SLICE_DEFAULTS.props.tapAlch,  name: "Alch (Lv.3)",  active: tier === 2 }
+        { rect: UI_SLICE_DEFAULTS.props.tapWood,  name: "Oak (I)",    active: tier === 0 },
+        { rect: UI_SLICE_DEFAULTS.props.tapBrass, name: "Brass (II)", active: tier === 1 },
+        { rect: UI_SLICE_DEFAULTS.props.tapAlch,  name: "Alch (III)", active: tier === 2 }
       ];
       taps.forEach((tp, i) => {
         const bx = 256 + i * 72, by = 186;
@@ -14685,7 +14654,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     drawCharacterSprite(ctx, "Regime_Soldier_Male", sx, sy, 12, "waiting", 2, 1.18, true);
     const ratio = Math.max(0.15, 1 - ((cyc % 3.2) / 3.2) * 0.82);
     drawDemoOrderMedallion(ctx, sx, 94, 0, ratio, true, t);
-    drawDemoPill(ctx, 148, 28, "🛡️ SOLDIERS ARRIVE AT LV.3 — SERVE FIRST!", "rgba(92,16,20,0.95)", "#ff6b6b", "#ffe3e3", 9.2);
+    drawDemoPill(ctx, 148, 28, "🛡️ SOLDIERS AT RENOWN III — SERVE FIRST!", "rgba(92,16,20,0.95)", "#ff6b6b", "#ffe3e3", 9.0);
 
     ctx.save();
     ctx.fillStyle = "rgba(24, 9, 12, 0.96)";
@@ -14695,8 +14664,8 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     else ctx.rect(256, 108, 214, 148);
     ctx.fill(); ctx.stroke();
 
-    ctx.fillStyle = "#ffadb3"; ctx.font = "800 10.5px 'Cinzel', Georgia, serif"; ctx.textAlign = "left";
-    ctx.fillText("RUBY EYE (LV.2+)", 268, 128);
+    ctx.fillStyle = "#ffadb3"; ctx.font = "800 10px 'Cinzel', Georgia, serif"; ctx.textAlign = "left";
+    ctx.fillText("RUBY EYE (RENOWN II+)", 266, 128);
     const filled = 2 + Math.floor((cyc / 6.0) * 7);
     drawDemoSuspicionBar(ctx, 266, 136, 194, 30, filled);
     ctx.fillStyle = "#ffe58f"; ctx.font = "800 10px sans-serif"; ctx.textAlign = "right";
@@ -14705,7 +14674,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     ctx.textAlign = "left";
     ctx.fillStyle = "#f5e6c8"; ctx.font = "600 10px 'Segoe UI', sans-serif";
     ctx.fillText("• Outrageous price = +1 Ruby", 268, 186);
-    ctx.fillText("• Soldier walkout (Lv.3+) = +1 Ruby", 268, 203);
+    ctx.fillText("• Soldier walkout (III+) = +1 Ruby", 268, 203);
     ctx.fillStyle = "#8ae6a5";
     ctx.fillText("• Counter-Intel / Brawls = -Ruby", 268, 220);
     ctx.fillStyle = "#ff7878"; ctx.font = "800 10.2px 'Segoe UI', sans-serif";
@@ -14770,7 +14739,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 
     const tierLabels = ["⚒️ Stage 1 Forge: +5% All Missions", "🔥 Stage 2 Forge: +10% All Missions", "👑 Stage 3 Foundry: +15% All Missions!"];
     drawDemoPill(ctx, 240, 26, tierLabels[fTier], "rgba(42,20,10,0.96)", "#ffaa44", "#ffe8a3", 10.5);
-    drawDemoPill(ctx, 240, 246, "Complete Weekly Forge Contracts at Taproom Lv.3 & Lv.5 to Upgrade!", "rgba(18,10,6,0.95)", "#d4a24c", "#f5e6c8", 9.4);
+    drawDemoPill(ctx, 240, 246, "Complete Weekly Forge Contracts at Renown III & V to Upgrade!", "rgba(18,10,6,0.95)", "#d4a24c", "#f5e6c8", 9.4);
     ctx.restore();
     return;
   }
@@ -14830,7 +14799,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   }
 
   if (tutId === "recon_finale") {
-    // 13. Parchment Kingdom Map + Week 30 / Week 40 Recon Seals + Weeks 51-52 85%+ Coup Meter
+    // 13. Parchment Kingdom Map + Week 7 / Week 9 Recon Seals + Week 12 85%+ Coup Meter
     const mapImg = LOADED_ASSETS.Kingdom_Map;
     if (mapImg) {
       ctx.imageSmoothingEnabled = true;
@@ -14845,8 +14814,8 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     // Two Recon milestone cards
     const r30Done = cyc >= 1.5;
     const r40Done = cyc >= 3.2;
-    drawDemoPill(ctx, 132, 46, r30Done ? "✓ WK 30 RECON: +15% Strength Trait!" : "🕵️ WK 30 RECON (6 Intel)", r30Done ? "rgba(22,68,36,0.96)" : "rgba(24,16,10,0.94)", r30Done ? "#72e698" : "#6bd4ff", "#fff4dc", 9.5);
-    drawDemoPill(ctx, 348, 46, r40Done ? "✓ WK 40 RECON: Hazard Exposed!" : "🕵️ WK 40 RECON (6 Intel)", r40Done ? "rgba(22,68,36,0.96)" : "rgba(24,16,10,0.94)", r40Done ? "#72e698" : "#ffaa44", "#fff4dc", 9.5);
+    drawDemoPill(ctx, 132, 46, r30Done ? "✓ WK 7 RECON: +15% Strength Trait!" : "🕵️ WK 7 RECON (6 Intel)", r30Done ? "rgba(22,68,36,0.96)" : "rgba(24,16,10,0.94)", r30Done ? "#72e698" : "#6bd4ff", "#fff4dc", 9.5);
+    drawDemoPill(ctx, 348, 46, r40Done ? "✓ WK 9 RECON: Hazard Exposed!" : "🕵️ WK 9 RECON (6 Intel)", r40Done ? "rgba(22,68,36,0.96)" : "rgba(24,16,10,0.94)", r40Done ? "#72e698" : "#ffaa44", "#fff4dc", 9.5);
 
     // Rising Coup Probability gauge
     const prob = Math.round(32 + (cyc / 6.0) * 58);
@@ -14858,14 +14827,14 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     ctx.fill(); ctx.stroke();
 
     ctx.fillStyle = "#ffe58f"; ctx.font = "800 11.5px 'Cinzel', Georgia, serif"; ctx.textAlign = "center";
-    ctx.fillText(`WEEKS 51–52 OVERTHROW PROBABILITY: ${prob}%`, 240, 150);
+    ctx.fillText(`WEEK 12 OVERTHROW PROBABILITY: ${prob}%`, 240, 150);
     ctx.fillStyle = "#160a0d"; ctx.fillRect(62, 162, 356, 18);
     ctx.fillStyle = prob >= 85 ? "#57d982" : "#d9434e";
     ctx.fillRect(62, 162, 356 * (prob / 100), 18);
     // 85% decisive threshold tick
     ctx.fillStyle = "#ffe58f"; ctx.fillRect(62 + 356 * 0.85, 158, 2.5, 26);
     ctx.fillStyle = "#f5e6c8"; ctx.font = "700 9.5px 'Segoe UI', sans-serif";
-    ctx.fillText("28 Coup Ops (2/Day · 1-Day Hero Cooldown) — Hit 85%+ for Decisive Victory!", 240, 198);
+    ctx.fillText("14 Coup Ops (2/Day · 1-Day Hero Cooldown) — Hit 85%+ for Decisive Victory!", 240, 198);
 
     drawDemoPill(ctx, 240, 244, "🌹 THE NIGHT OF THE COBALT ROSE — FREE THE REALM!", "rgba(68,14,28,0.96)", "#ff9ebb", "#ffe6ef", 10);
     ctx.restore();
@@ -15235,13 +15204,13 @@ const TUTORIAL_POPUPS = {
     tip: "<b>Key Milestone:</b> Reaching <b>Renown III (9 Pieces)</b> or unbolting the <b>Secret Upstairs Panel</b> unlocks the upstairs war room and the Secret Society!"
   },
   suspicion_patrols: {
-    kicker: "TAPROOM LEVEL 2 · COVERT HEAT",
+    kicker: "TAVERN RENOWN II (4 PIECES) · COVERT HEAT",
     title: "How Suspicion & Patrols Work",
-    caption: "Live Demo: Watch the 0–10 Ruby Eye gauge, keep prices fair, and prioritize Red Banner Soldiers once they arrive at Lv.3!",
-    body: "Now that your tavern has grown to <b>Taproom Level 2</b>, High Marshal Varek's informers have started watching your road. Keep the <b>Ruby Eye</b> below 10/10 or face a Garrison Raid!",
+    caption: "Live Demo: Watch the 0–10 Ruby Eye gauge, keep prices fair, and prioritize Red Banner Soldiers once they arrive at Renown III!",
+    body: "Now that your tavern has reached <b>Tavern Renown II (4 Renovations)</b>, High Marshal Varek's informers have started watching your road. Keep the <b>Ruby Eye</b> below 10/10 or face a Garrison Raid!",
     steps: [
       "<b>What Raises Suspicion:</b> Gouging guests with <b>😡 Outrageous prices</b>, launching high-heat covert missions, or letting uniformed patrols walk out unserved.",
-      "<b>Red Banner Soldiers (Taproom Lv.3+):</b> Uniformed soldiers appear with a pulsing <b>Red Shield Crest</b>. Click them to serve them first — letting a soldier walk out adds <b>+1 Suspicion</b>!",
+      "<b>Red Banner Soldiers (Tavern Renown III+):</b> Uniformed soldiers appear with a pulsing <b>Red Shield Crest</b>. Click them to serve them first (or let your Bar Staff prioritize them) — letting a soldier walk out adds <b>+1 Suspicion</b>!",
       "<b>Cooling Heat:</b> Run <b>Counter-Intel</b> missions, keep prices Fair, stop brawls, and choose cover-preserving options in weekly tavern events."
     ],
     tip: "<b>Warning:</b> Hitting <b>10/10 Suspicion</b> triggers a devastating Regime Raid that ends your campaign — never leave overpriced items up mid-shift!"
@@ -15265,7 +15234,7 @@ const TUTORIAL_POPUPS = {
     body: "Your <b>Courtyard Blacksmith</b> arms every Guild and Secret Society operative with stronger steel, permanently raising mission success odds.",
     steps: [
       "<b>Stage 1 (+5%):</b> Active immediately on every Daily, Weekly, Recon, and Finale mission!",
-      "<b>Stage 2 (+10%) &amp; Stage 3 (+15%):</b> Unlock higher Forge tiers by completing special <b>Forge Unlock Contracts</b> on your Weekly Mission Board at Taproom Lv.3 and Lv.5.",
+      "<b>Stage 2 (+10%) &amp; Stage 3 (+15%):</b> Unlock higher Forge tiers by completing special <b>Forge Unlock Contracts</b> on your Weekly Mission Board at Tavern Renown III and V.",
       "Assign an idle hero (especially a <b>Smith</b>) to the <b>Forge Station</b> for extra gold and XP while watching sparks fly in the Courtyard!"
     ],
     tip: "<b>Pro Tip:</b> Reaching Forge Lv.3 (+15% to all ops) is one of the strongest late-game multipliers for the Week 12 Coup Finale."
@@ -15283,7 +15252,7 @@ const TUTORIAL_POPUPS = {
     tip: "<b>Pro Tip:</b> Stables also unlock elite mounted classes — <b>Knights &amp; Cavaliers</b> — on your Sunday Recruit board!"
   },
   secret_society: {
-    kicker: "TAPROOM LEVEL 3 · UPSTAIRS SANCTUM",
+    kicker: "TAVERN RENOWN III · UPSTAIRS SANCTUM",
     title: "Petal & Thorn — The Thornbound",
     caption: "Live Demo: Swear 5 Lv.7+ heroes in as Thornbound & track Kingdom Influence toward the uprising!",
     body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must swear in 5 elite <b>Thornbound</b> and stir the realm toward revolution.",
@@ -15311,7 +15280,7 @@ const TUTORIAL_POPUPS = {
     kicker: "RARE DISCOVERY · 5-PART LEGENDARY CHAIN",
     title: "Rare Legendary Class Quests",
     caption: "Live Demo: Complete all 5 escalating stages with your veteran hero to forge a legendary endgame Relic!",
-    body: "A rare <b>5-Part Legendary Quest</b> has appeared on your Mission Board! Only clean-trait veteran heroes (Lv.6+ with 3+ wins) can uncover one — and at most <b>one relic</b> can be earned per campaign.",
+    body: "A rare <b>5-Part Legendary Quest</b> has appeared on your Mission Board! Only clean-trait veteran heroes (Lv.6+ with 2+ wins) can uncover one — and at most <b>one relic</b> can be earned per campaign.",
     steps: [
       "Look for the gilded <b>Legendary Quest Banner</b> at the top of <b>Missions</b> — only a matching class hero (or Vespera for her hidden chain) can lead each stage.",
       "Complete <b>Parts I through V</b> in order. Later stages unlock campus requirements and an optional <b>Part IV Tactical Boost</b> (gold + Intel) to slash risk.",
@@ -16068,6 +16037,24 @@ function renderInspectCard() {
       <div style="color:var(--muted);">State: <b>${p.state}</b> • Order: <b>${p.isSwill ? "House Swill" : (it ? it.name : "Deciding")}</b></div>
       ${p.state === "waiting" ? `<div style="margin-top:3px;">Patience: <b style="color:var(--gold);">${p.patience.toFixed(1)}s / ${p.maxPatience}s</b></div>` : ""}
     `;
+  } else if (ent.kind === "staff") {
+    const st = ent.data;
+    const statusMap = {
+      idle: "Ready at Bar",
+      to_bar: "Fetching fresh tray from Tap",
+      pouring: "Drawing drink at Tap",
+      to_patron: "Delivering order to guest",
+      returning: "Returning to Bar"
+    };
+    const tapQual = S.tapTier >= 3 ? "100% Perfect (Alchemist Tap)" : "Auto-Good / 38% Perfect (Brass Tap)";
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <b style="color:#ffe58f;">🍻 ${st.name} (${st.role})</b>
+        <button class="btn" style="padding:1px 5px;font-size:9.5px;" data-action="close-inspect">✕</button>
+      </div>
+      <div style="color:var(--muted);">Status: <b>${statusMap[st.state] || st.state}</b></div>
+      <div style="color:#8ae6a5;margin-top:3px;font-size:10.5px;">Service: <b>${tapQual}</b></div>
+    `;
   } else if (ent.kind === "fallen") {
     const f = ent.data;
     const p = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(f) : "";
@@ -16361,14 +16348,14 @@ function renderHUD(force = false) {
   if (mmStb) mmStb.style.display = S.stablesBuilt ? "" : "none";
 
   const isMob = document.documentElement.classList.contains("mobile-edition") || /mobile\.html$/i.test(location.pathname);
-  const suf = S.stageBuilt ? "b" : "a";
+  const romans = ["", "I", "II", "III", "IV", "V"];
   const tTap = document.getElementById("tab-room-taproom");
   const tCourt = document.getElementById("tab-room-courtyard");
   const courtUnlocked = S.guildUnlocked || S.blacksmithLv > 0 || S.stablesBuilt;
   const rTabs = document.querySelector(".room-tabs");
   if (rTabs) rTabs.style.display = (isMob && !courtUnlocked && !socUnlocked) ? "none" : "flex";
   if (tTap) {
-    tTap.innerHTML = `${pxIco("mug")}${isMob ? "Tavern" : `Taproom (${S.taproomLv}${suf})`}`;
+    tTap.innerHTML = `${pxIco("mug")}${isMob ? "Tavern" : `Taproom (${romans[S.taproomLv] || S.taproomLv})`}`;
     // On Mobile, hide the room switcher when Taproom is the only unlocked room (clean bottom-left for the big Open/End button!)
     tTap.style.display = (isMob && !courtUnlocked && !socUnlocked) ? "none" : "inline-flex";
     tTap.classList.toggle("active", S.room === "taproom");
@@ -16750,7 +16737,7 @@ function renderMenuModal() {
           ${readyRowHtml}
         </div>
         <div class="price-meter-wrap">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;">${sweetBadge}<span style="color:var(--muted);">Cost: ${(batchCost / 4).toFixed(2)}g/ea</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;">${sweetBadge}<span style="color:var(--muted);">Cost: ${(batchCost / BREW_BATCH_SIZE).toFixed(2)}g/ea</span></div>
           <div class="price-meter-track">
             <div class="pm-seg cheap ${hasCheap ? "lit" : ""}"></div>
             <div class="pm-seg fair ${hasFair ? "lit" : ""}"></div>
@@ -16844,6 +16831,10 @@ function renderUpgradeModal() {
       const posX = Math.round((th.x / Math.max(0.01, 1 - th.w)) * 100);
       const posY = Math.round((th.y / Math.max(0.01, 1 - th.h)) * 100);
       const thumbHtml = `<div class="upg-thumb" style="background-image:url('Taproom_Level_${th.lv}.jfif');background-size:${bgSizeX}% ${bgSizeY}%;background-position:${Math.min(100, Math.max(0, posX))}% ${Math.min(100, Math.max(0, posY))}%;background-repeat:no-repeat;" aria-label="${r.name}"></div>`;
+      const need = r.reqPieces || 0;
+      const pieceDesc = (r.id === "secret_panel" && S.taproomLv >= 3)
+        ? "Illuminates the upstairs landing archway & grants +2 Bonus Whispered Intel on completion!"
+        : r.desc;
       if (isBuilt) {
         builtCards.push(`
           <div class="menu-card upg-card-built">
@@ -16856,7 +16847,6 @@ function renderUpgradeModal() {
             </div>
           </div>`);
       } else {
-        const need = r.reqPieces || 0;
         const prereq = ownedCnt < need ? `${r.name} requires ${need} Taproom Pieces (${ownedCnt}/${need} built)` : "";
         pushCard(`
             <div class="upg-thumb-row">
@@ -16864,7 +16854,7 @@ function renderUpgradeModal() {
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px;"><b>${r.icon} ${r.name}</b><b class="p-gold">${cost}g</b></div>
                 <div style="margin:2px 0 3px;"><span class="badge" style="font-size:10px;">${r.cat}</span>${tipTag}</div>
-                <div class="p-muted" style="margin:2px 0 4px;">${r.desc}</div>
+                <div class="p-muted" style="margin:2px 0 4px;">${pieceDesc}</div>
               </div>
             </div>
             <button class="btn primary" data-action="buy-renovation" data-ren="${r.id}" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Build Piece (${cost}g)</button>`, prereq);
@@ -17815,8 +17805,9 @@ function renderCompendiumModal() {
       <div class="menu-card">
         <b class="p-gold">🍺 Tavern &amp; 30s Service Rules</b>
         <div class="p-muted" style="margin-top:4px;line-height:1.45;">
-          • New recipes arrive <b>unpriced (??g)</b> — set an initial price in <b>Chalkboard [M]</b> to unlock brewing &amp; adjust prices live mid-shift anytime! Watch reactions: 🤩 Cheap, 😊 Fair (Sweet Spot), 😒 Pricey, 😡 Outrageous.<br>
-          • <b>Suspicion</b> unlocks at <b>Taproom Lv.2</b> and uniformed <b>Regime Soldiers</b> begin patrolling at <b>Taproom Lv.3</b> (serve them first — walkouts add +1 Suspicion!).<br>
+          • New recipes arrive <b>unpriced (??g)</b> — set an initial price in <b>Chalkboard [M]</b> to unlock <b>+8 batch</b> brewing &amp; adjust prices live mid-shift! Watch reactions: 🤩 Cheap, 😊 Fair (Sweet Spot), 😒 Pricey, 😡 Outrageous.<br>
+          • <b>Piece-by-Piece Renovations &amp; Staff:</b> Buy 18 individual upgrades in <b>Upgrades [U]</b> to raise <b>Tavern Renown (I–V)</b> &amp; permanent tips. Hire <b>Full Bar Staff</b> after the Brass Tap to auto-serve 30 guests smoothly at <b>1×–3× speed</b>!<br>
+          • <b>Suspicion</b> unlocks at <b>Tavern Renown II (4 Pieces)</b> and uniformed <b>Regime Soldiers</b> begin patrolling at <b>Tavern Renown III (9 Pieces)</b> (serve them first — walkouts add +1 Suspicion!).<br>
           • Hold <b>SPACE</b> or press &amp; hold the Pour button / a seated patron (click any guest to target them first!) and release in Green (GOOD) or Gold (PERFECT).
         </div>
       </div>
@@ -17853,7 +17844,7 @@ function renderCompendiumModal() {
                 ${hist.slice(0, 6).map(r => `
                   <div class="run-hist-row">
                     <span><b>${r.won ? "🏆 Victory" : "💀 Defeat"}</b> · ${(r.diffId || "normal").toUpperCase()} · Wk ${r.week} ${DAYS_OF_WEEK[r.dayIdx || 0]}</span>
-                    <span style="color:#5c3d22;">Tap Lv.${r.taproomLv} · ${r.served} served · ${r.missionsWon} ops · ${(r.gold || 0).toLocaleString()}g</span>
+                    <span style="color:#5c3d22;">Renown ${r.taproomLv} · ${r.served} served · ${r.missionsWon} ops · ${(r.gold || 0).toLocaleString()}g</span>
                   </div>`).join("")}
               </div>
             </div>` : ""}`;
@@ -18633,9 +18624,9 @@ function bindAllEvents() {
           renderHUD(true);
           return;
         }
-        if (hit && (hit.kind === "hero" || hit.kind === "society")) {
+        if (hit && (hit.kind === "hero" || hit.kind === "society" || hit.kind === "staff")) {
           inspectedEntity = hit; renderInspectCard();
-          if (typeof spawnTavernQuip === "function" && typeof pickQuipForHero === "function") {
+          if ((hit.kind === "hero" || hit.kind === "society") && typeof spawnTavernQuip === "function" && typeof pickQuipForHero === "function") {
             spawnTavernQuip(cx, cy - 34, pickQuipForHero(hit.data));
           }
           return;
