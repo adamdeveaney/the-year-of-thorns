@@ -2911,11 +2911,12 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     ctx.fillRect(0, 206, W, 64);
     ctx.strokeStyle = "#b88a44"; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(0, 206); ctx.lineTo(W, 206); ctx.stroke();
+    const isMobTut = (typeof isMobileEdition === "function") && isMobileEdition();
     drawDemoPourGauge(ctx, 16, 224, 272, 30, pct, "tap_wood");
-    drawDemoUiButton(ctx, "gold", 298, 221, 166, 36, "HOLD TO POUR [SPACE]", pouring, 9.8);
+    drawDemoUiButton(ctx, "gold", 298, 221, 166, 36, isMobTut ? "HOLD TO POUR" : "HOLD TO POUR [SPACE]", pouring, 9.8);
 
     if (cyc < 1.1) {
-      drawDemoPointer(ctx, 164, 136, true, "CLICK GUEST TO TARGET FIRST!");
+      drawDemoPointer(ctx, 164, 136, true, isMobTut ? "TAP GUEST TO TARGET FIRST!" : "CLICK GUEST TO TARGET FIRST!");
     } else if (pouring) {
       drawDemoPill(ctx, 240, 194, "RELEASE IN GREEN (GOOD) OR GOLD (PERFECT + INTEL)!", "rgba(24,14,8,0.95)", "#f3c852", "#ffe8a3", 9.8);
       drawDemoPointer(ctx, 381, 239, true);
@@ -2977,7 +2978,8 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     drawDemoCrop(ctx, "Courtyard_BS0-S0", 140, 110, 560, 315, 189, 0, 291, 270);
     ctx.fillStyle = "#c89b3c"; ctx.fillRect(186, 0, 3, 270);
 
-    drawDemoUiButton(ctx, "cyan", 12, 12, 162, 28, "☰ Menu → Guild [G]", cyc < 3.0, 9.8);
+    const isMobTut = (typeof isMobileEdition === "function") && isMobileEdition();
+    drawDemoUiButton(ctx, "cyan", 12, 12, 162, 28, isMobTut ? "☰ Menu → Guild" : "☰ Menu → Guild [G]", cyc < 3.0, 9.8);
     drawDemoUiButton(ctx, "cyan", 202, 12, 264, 28, "Missions · Trait Match +15%", cyc >= 3.0, 9.8);
 
     const marchDir = cyc < 3.0 ? 3 : 9;
@@ -3091,8 +3093,9 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     drawDemoCrop(ctx, "Level_3-4_Stage", 620, 185, 340, 192);
     const performing = cyc >= 2.8;
     if (!performing) {
+      const isMobTut = (typeof isMobileEdition === "function") && isMobileEdition();
       drawDemoUiButton(ctx, "gold", 222, 178, 152, 34, "🎸 Book Band", true, 11);
-      drawDemoPointer(ctx, 298, 195, cyc > 1.3 && cyc < 2.4, "CLICK STAGE BUTTON (SUN–THU)");
+      drawDemoPointer(ctx, 298, 195, cyc > 1.3 && cyc < 2.4, isMobTut ? "TAP STAGE BUTTON (SUN–THU)" : "CLICK STAGE BUTTON (SUN–THU)");
       drawDemoPill(ctx, 240, 26, "TAP THE STAGE TO AUDITION & BOOK WEEKLY BANDS!", "rgba(38,18,52,0.95)", "#f3c852", "#ffe8a3", 9.6);
     } else {
       const sheet = LOADED_ASSETS.Band_caitlin || LOADED_ASSETS.Stage_Band;
@@ -3192,7 +3195,8 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     drawCharacterSprite(ctx, "Bard_Female",    352, 226, 10, "seated", 5, 1.14, false);
     drawDemoCrop(ctx, "Sanctum_ChairBacks", 160, 80, 640, 360);
 
-    drawDemoUiButton(ctx, "crimson", 12, 12, 146, 28, "🌹 Sanctum [3]", true, 10);
+    const isMobTut = (typeof isMobileEdition === "function") && isMobileEdition();
+    drawDemoUiButton(ctx, "crimson", 12, 12, 146, 28, isMobTut ? "🌹 Sanctum" : "🌹 Sanctum [3]", true, 10);
     drawDemoUiButton(ctx, "oak", 336, 12, 132, 28, "🗺️ Kingdom Map", cyc >= 3.0, 9.8);
     drawDemoPill(ctx, 240, 248, "🚩 Regime Fear  →  🔥 Restless Whispers  →  🌹 Ready to Rise!", "rgba(28,10,24,0.96)", "#d4a24c", "#ffe58f", 9.6);
     ctx.restore();

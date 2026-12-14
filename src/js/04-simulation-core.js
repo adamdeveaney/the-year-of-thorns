@@ -177,8 +177,9 @@ function isSimulationPaused() {
 }
 function addLog(msg, color = null) {
   if (!S) return;
+  const cleanMsg = (typeof mobileizeCopy === "function") ? mobileizeCopy(msg) : msg;
   const tag = `Wk${S.week} ${DAYS_OF_WEEK[S.dayIdx]}`;
-  S.logs.unshift({ tag, msg, color });
+  S.logs.unshift({ tag, msg: cleanMsg, color });
   if (S.logs.length > 80) S.logs.length = 80;
   if (typeof renderLogBox === "function") renderLogBox();
 }

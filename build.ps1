@@ -29,8 +29,19 @@ $pcOut = Join-Path $root 'index.html'
 [System.IO.File]::WriteAllText($pcOut, $pcHtml, [System.Text.Encoding]::UTF8)
 Write-Output "Built index.html (PC Edition) cleanly from $($jsFiles.Count) JS modules + main.css ($((Get-Item $pcOut).Length) bytes)."
 
-# 2. Mobile Landscape Edition (mobile.html — zero-scroll full-bleed landscape layout)
-$mobHtml = $template.
+# 2. Mobile Landscape Edition (mobile.html — zero-scroll full-bleed landscape layout, touch-only copy)
+$mobTemplate = $template.
+  Replace('🍺 HOLD TO SERVE [SPACE]', '🍺 HOLD TO POUR').
+  Replace('then click <b>Open Tavern</b>.', 'then tap <b>Open Bar</b>.').
+  Replace('<span>Keys: <b>1/2/3</b> Rooms • <b>M</b> Chalkboard • <b>G</b> Guild • <b>U</b> Upgrades • <b>P</b> Pause • <b>SPACE</b> Serve • Click characters to inspect</span>', '<span>Tap any guest to target • Press &amp; hold Pour or a guest to serve • Tap characters to inspect</span>').
+  Replace(' [M]"', '"').
+  Replace(' [P]"', '"').
+  Replace(' [G]"', '"').
+  Replace(' [K]"', '"').
+  Replace(' [S]"', '"').
+  Replace(' [U]"', '"')
+
+$mobHtml = $mobTemplate.
   Replace('<html lang="en">', '<html lang="en" class="mobile-edition">').
   Replace('/* __INLINE_CSS__ */', $css).
   Replace('/* __MOBILE_CSS__ */', $mobileCss).

@@ -369,6 +369,31 @@ function flushTutorialQueue() {
   return false;
 }
 
+function isMobileEdition() {
+  return !!(typeof document !== "undefined" && ((document.documentElement && document.documentElement.classList.contains("mobile-edition")) || /mobile\.html$/i.test((typeof location !== "undefined" && location.pathname) || "")));
+}
+function mobileizeCopy(str) {
+  if (!str || !isMobileEdition()) return str;
+  return String(str)
+    .replace(/\s*\[(?:SPACE|Space|M|G|U|S|H|K|P|1|2|3|F9)\]/g, "")
+    .replace(/Hold\s+<b>SPACE<\/b>,\s+the\s+gold\s+Serve\s+button,\s+or\s+click\s+a\s+seated\s+patron/gi, "Press &amp; hold the gold Pour button or a seated patron")
+    .replace(/Press\s+&amp;\s+hold\s+<b>SPACE<\/b>,\s+the\s+bottom-right\s+<b>Pour<\/b>\s+button,\s+or\s+directly\s+on\s+a\s+seated\s+patron/gi, "Press &amp; hold the bottom-right <b>Pour</b> button or directly on a seated patron")
+    .replace(/Hold\s+<b>SPACE<\/b>\s+or\s+press\s+&amp;\s+hold\s+the\s+Pour\s+button/gi, "Press &amp; hold the Pour button")
+    .replace(/Hold\s+SPACE\s+or\s+the\s+Pour\s+button/gi, "Press &amp; hold the Pour button")
+    .replace(/Hold\s+SPACE\s+or\s+click\s+patrons/gi, "Press &amp; hold the Pour button or tap patrons")
+    .replace(/Open\s+<b>Stables<\/b>\s*\(bottom-left button on Mobile or <b>Stables<\/b> on PC\)/gi, "Tap <b>Stables</b> in the bottom-left corner")
+    .replace(/Switch to Room 3 \[Sanctum\]/gi, "Tap <b>Sanctum</b> in the bottom-left corner")
+    .replace(/<b>🚪 Open Tavern \(30s Shift\)<\/b>/gi, "<b>🚪 Open Bar</b>")
+    .replace(/<b>🚪 Open Tavern<\/b>/gi, "<b>🚪 Open Bar</b>")
+    .replace(/<b>Open Tavern<\/b>/gi, "<b>Open Bar</b>")
+    .replace(/\bClick or tap\b/g, "Tap")
+    .replace(/\bclick or tap\b/g, "tap")
+    .replace(/\bClicking\b/g, "Tapping")
+    .replace(/\bclicking\b/g, "tapping")
+    .replace(/\bClick\b/g, "Tap")
+    .replace(/\bclick\b/g, "tap");
+}
+
 function showTutorialPopup(tutId, forceOpen = false, browseMode = false) {
   const cfg = TUTORIAL_POPUPS[tutId];
   if (!cfg) return;
@@ -397,17 +422,17 @@ function showTutorialPopup(tutId, forceOpen = false, browseMode = false) {
   const visOrder = getBrowsableTutorialOrder();
   const idx = visOrder.indexOf(tutId);
   const totalCount = visOrder.length || TUTORIAL_ORDER.length;
-  document.getElementById("tut-kicker").textContent = cfg.kicker;
-  document.getElementById("tut-title").textContent = cfg.title;
-  document.getElementById("tut-caption").textContent = cfg.caption || "";
-  document.getElementById("tut-body").innerHTML = (S && S.vesperaDead && cfg.deadVesperaBody) ? cfg.deadVesperaBody : cfg.body;
+  document.getElementById("tut-kicker").textContent = mobileizeCopy(cfg.kicker);
+  document.getElementById("tut-title").textContent = mobileizeCopy(cfg.title);
+  document.getElementById("tut-caption").textContent = mobileizeCopy(cfg.caption || "");
+  document.getElementById("tut-body").innerHTML = mobileizeCopy((S && S.vesperaDead && cfg.deadVesperaBody) ? cfg.deadVesperaBody : cfg.body);
   document.getElementById("tut-index-pill").textContent = `${idx >= 0 ? idx + 1 : totalCount} / ${totalCount}`;
   document.getElementById("tut-steps").innerHTML = (cfg.steps || []).map((st, i) => `
     <div class="tut-step-card">
       <div class="tut-step-num">${i + 1}</div>
-      <div class="tut-step-text">${st}</div>
+      <div class="tut-step-text">${mobileizeCopy(st)}</div>
     </div>`).join("");
-  document.getElementById("tut-tip").innerHTML = cfg.tip || "";
+  document.getElementById("tut-tip").innerHTML = mobileizeCopy(cfg.tip || "");
 
   const skipBtn = document.getElementById("btn-tut-skip");
   const prevBtn = document.getElementById("btn-tut-prev");
@@ -446,9 +471,9 @@ function showSystemToast(kicker, title, bodyHtml) {
   const k = document.getElementById("toast-kicker");
   const t = document.getElementById("toast-title");
   const b = document.getElementById("toast-body");
-  if (k) k.textContent = kicker;
-  if (t) t.textContent = title;
-  if (b) b.innerHTML = bodyHtml;
+  if (k) k.textContent = mobileizeCopy(kicker);
+  if (t) t.textContent = mobileizeCopy(title);
+  if (b) b.innerHTML = mobileizeCopy(bodyHtml);
   toast.classList.remove("hidden");
 }
 
@@ -582,7 +607,7 @@ let overpriceAlertTimer = null;
 function showOverpriceAlert(itemName, price) {
   const el = document.getElementById("overprice-alert");
   if (!el) return;
-  el.textContent = `⚠️ ${itemName} overpriced (${price}g)! Tap to Fix [M]`;
+  el.textContent = mobileizeCopy(`⚠️ ${itemName} overpriced (${price}g)! Tap to Fix [M]`);
   el.classList.add("show");
   if (overpriceAlertTimer) clearTimeout(overpriceAlertTimer);
   overpriceAlertTimer = setTimeout(() => { el.classList.remove("show"); }, 5500);
@@ -972,8 +997,8 @@ function openStoryDispatch(key, forceReplay = false) {
       ${d.tiles.map(t => `
         <div class="story-mandate-tile">
           ${getIconHTML(UI_ICON_IDX[t.ico], "✦", 22)}
-          <b>${t.title}</b>
-          <span class="p-muted">${t.desc}</span>
+          <b>${mobileizeCopy(t.title)}</b>
+          <span class="p-muted">${mobileizeCopy(t.desc)}</span>
         </div>`).join("")}
     </div>` : "";
   const ctaAct = d.ctaAction || "close-modals";
@@ -1030,7 +1055,7 @@ function renderOnboardingBanner() {
     }
   }
   el.innerHTML = `
-    <span>💡 ${stepMsg}</span>
+    <span>💡 ${mobileizeCopy(stepMsg)}</span>
     <button class="btn sm" data-action="dismiss-onboarding">Got it ✕</button>
   `;
 }
@@ -1529,7 +1554,7 @@ function renderHUD(force = false) {
   const stTxt = document.getElementById("serve-status-text");
   if (stTxt && !holdState.latched) {
     if (finMode) {
-      stTxt.innerHTML = `<b style="color:#ff9ebb;">Week 12 Coup Finale:</b> Bar closed. Open <b>🌹 Society [S]</b> to assign 2 active operatives daily!`;
+      stTxt.innerHTML = mobileizeCopy(`<b style="color:#ff9ebb;">Week 12 Coup Finale:</b> Bar closed. Open <b>🌹 Society [S]</b> to assign 2 active operatives daily!`);
     } else if (swillSt.servingSwillNow) {
       stTxt.innerHTML = `<b style="color:#ff8a6b;">⚠️ ${swillSt.shortMsg}</b>`;
     } else if (S.phase === "setup") {
@@ -1540,7 +1565,7 @@ function renderHUD(force = false) {
         : (sModS && sModS.shortDesc ? ` <span style="color:#9ad8ff;">• ${sModS.icon} ${sModS.name}: ${sModS.shortDesc}</span>` : "");
       stTxt.innerHTML = S.endlessMode
         ? `<b style="color:#ffe58f;">👑 Liberated Freeplay (Wk ${S.week}):</b> Zero Regime pressure! Pour ales, host bands &amp; hunt remaining Legendary Relics.`
-        : (S.guildUnlocked
+        : mobileizeCopy(S.guildUnlocked
           ? `<b>12:00 PM Setup:</b> Curate Chalkboard, stock Pantry & dispatch Guild.${modTag}`
           : `<b>12:00 PM Setup:</b> Curate Chalkboard [M] &amp; click <b>Open Tavern</b>.${modTag}`);
     } else if (S.phase === "service") {
@@ -2964,19 +2989,26 @@ function renderCompendiumModal() {
       <div class="menu-card">
         <b class="p-gold">🍺 Tavern &amp; 30s Service Rules</b>
         <div class="p-muted" style="margin-top:4px;line-height:1.45;">
-          • New recipes arrive <b>unpriced (??g)</b> — set an initial price in <b>Chalkboard [M]</b> to unlock <b>+8 batch</b> brewing &amp; adjust prices live mid-shift! Watch reactions: 🤩 Cheap, 😊 Fair (Sweet Spot), 😒 Pricey, 😡 Outrageous.<br>
-          • <b>Piece-by-Piece Renovations &amp; Staff:</b> Buy 18 individual upgrades in <b>Upgrades [U]</b> to raise <b>Tavern Renown (I–V)</b> &amp; permanent tips. Hire <b>Full Bar Staff</b> after the Brass Tap to auto-serve 30 guests smoothly at <b>1×–3× speed</b>!<br>
+          ${mobileizeCopy(`• New recipes arrive <b>unpriced (??g)</b> — set an initial price in <b>Chalkboard [M]</b> to unlock <b>+8 batch</b> brewing &amp; adjust prices live mid-shift! Watch reactions: 🤩 Cheap, 😊 Fair (Sweet Spot), 😒 Pricey, 😡 Outrageous.<br>
+          • <b>Piece-by-Piece Renovations &amp; Staff:</b> Buy individual Taproom, Exterior &amp; Sanctum upgrades in <b>Upgrades [U]</b> to raise <b>Tavern Renown (I–V)</b> &amp; permanent tips. Hire <b>Full Bar Staff</b> after the Brass Tap to auto-serve 30 guests smoothly at <b>1×–3× speed</b>!<br>
           • <b>Suspicion</b> unlocks at <b>Tavern Renown II (4 Pieces)</b> and uniformed <b>Regime Soldiers</b> begin patrolling at <b>Tavern Renown III (9 Pieces)</b> (serve them first — walkouts add +1 Suspicion!).<br>
-          • Hold <b>SPACE</b> or press &amp; hold the Pour button / a seated patron (click any guest to target them first!) and release in Green (GOOD) or Gold (PERFECT).
+          • Hold <b>SPACE</b> or press &amp; hold the Pour button / a seated patron (click any guest to target them first!) and release in Green (GOOD) or Gold (PERFECT).`)}
         </div>
       </div>
       <div class="menu-card">
+        ${isMobileEdition() ? `
+        <b class="p-gold">📱 Touch Controls &amp; Navigation</b>
+        <div class="p-muted" style="margin-top:4px;line-height:1.45;">
+          • <b>Bottom-Left Stack:</b> Switch rooms (<b>Tavern</b> / <b>Yard</b> / <b>Sanctum</b>), open <b>Stables</b> &amp; toggle <b>1×–3×</b> speed.<br>
+          • <b>Top Bar:</b> <b>Chalkboard</b> (left) · <b>🚪 Open Bar</b> &amp; <b>☰ Menu</b> (right) for Guild, Missions, Upgrades, Map &amp; Settings.<br>
+          • <b>Pouring &amp; Inspecting:</b> Press &amp; hold the <b>Pour</b> button or any seated guest to serve · Tap a guest to target them first · Tap characters or brawls directly on screen!
+        </div>` : `
         <b class="p-gold">⌨️ Keyboard Shortcuts &amp; Controls</b>
         <div class="p-muted" style="margin-top:4px;line-height:1.45;">
           • <b>1 / 2 / 3</b>: Switch Rooms (Taproom / Courtyard / Sanctum)<br>
           • <b>M</b> Chalkboard · <b>G</b> Guild · <b>U</b> Upgrades · <b>S</b> Society · <b>H</b> Stables · <b>K</b> Map<br>
           • <b>SPACE</b> Hold-to-Serve · <b>P</b> Pause · <b>Esc</b> Close Modal · <b>Click Characters</b> to Inspect
-        </div>
+        </div>`}
       </div>
     </div>
     <div class="menu-card" style="margin-bottom:10px;">
@@ -3087,7 +3119,7 @@ function renderCompendiumModal() {
         <summary>🔧 Advanced, Save Export &amp; Modding Tools</summary>
         <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn sm" data-action="open-modal" data-modal="modal-assets">🖼️ Assets (${countLoadedAssets()}/${Object.keys(ASSET_MANIFEST).length})</button>
-          <button class="btn cyan sm" data-action="open-modal" data-modal="modal-dev">🛠️ Dev &amp; Simulator [F9]</button>
+          <button class="btn cyan sm" data-action="open-modal" data-modal="modal-dev">${isMobileEdition() ? "🛠️ Dev &amp; Simulator" : "🛠️ Dev &amp; Simulator [F9]"}</button>
           <button class="btn sm" data-action="export-save">💾 Copy Save JSON</button>
           <button class="btn warn sm" data-action="wipe-save">Reset Run</button>
         </div>
