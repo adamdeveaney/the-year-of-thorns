@@ -394,6 +394,18 @@ function mobileizeCopy(str) {
     .replace(/\bclick\b/g, "tap");
 }
 
+function resetModalScrollTop(modalEl) {
+  if (!modalEl) return;
+  const resetNow = () => {
+    modalEl.scrollTop = 0;
+    modalEl.querySelectorAll(".modal, .story-modal, .tut-full-modal, .tut-info-col, .fallen-hero-body, #story-modal-inner, #event-modal-inner, #gameover-body").forEach(el => {
+      el.scrollTop = 0;
+    });
+  };
+  resetNow();
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(resetNow);
+}
+
 function showTutorialPopup(tutId, forceOpen = false, browseMode = false) {
   const cfg = TUTORIAL_POPUPS[tutId];
   if (!cfg) return;
@@ -453,6 +465,7 @@ function showTutorialPopup(tutId, forceOpen = false, browseMode = false) {
   }
   modal.classList.add("open");
   modalPaused = true;
+  resetModalScrollTop(modal);
   if (typeof ensureTutorialDemoAssets === "function") ensureTutorialDemoAssets(tutId);
   startTutorialDemoLoop();
 }
@@ -667,6 +680,7 @@ function showNextFallenHeroModal(thenOpenEod = false) {
   document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
   modal.classList.add("open");
   modalPaused = true;
+  resetModalScrollTop(modal);
   if (typeof ensureAssetLoaded === "function" && f.assetKey) ensureAssetLoaded(f.assetKey);
   let tries = 0;
   const paintFallenPortrait = () => {
@@ -711,6 +725,7 @@ function openModal(modalId) {
   SoundEngine.playSFX("page_turn");
   target.classList.add("open");
   modalPaused = true;
+  resetModalScrollTop(target);
 
   if (modalId === "modal-menu") renderMenuModal();
   else if (modalId === "modal-upgrade") renderUpgradeModal();
@@ -879,6 +894,7 @@ function showGameOverModal(won, title, detail) {
   `;
   m.classList.add("open");
   modalPaused = true;
+  resetModalScrollTop(m);
 
   // Launch animated 6-district Crimson → Amber → Cobalt Blue Liberation Map playback!
   if (won) {
@@ -945,6 +961,7 @@ function openRandomTavernEvent() {
   `;
   modal.classList.add("open");
   modalPaused = true;
+  resetModalScrollTop(modal);
   renderHUD(true);
 }
 
@@ -967,6 +984,7 @@ function resolveTavernEventChoice(idx) {
         <button class="btn primary" style="min-width:190px;" data-action="close-modals">Continue Setup →</button>
       </div>
     `;
+    resetModalScrollTop(document.getElementById("modal-event"));
   }
   activeTavernEvent = null;
   renderAllUI();
@@ -1016,6 +1034,7 @@ function openStoryDispatch(key, forceReplay = false) {
   `;
   modal.classList.add("open");
   modalPaused = true;
+  resetModalScrollTop(modal);
   if (S) renderHUD(true);
 }
 
