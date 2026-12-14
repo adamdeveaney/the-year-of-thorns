@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Guild — Batch #FF00FF Magenta-to-PNG Converter</title>
+<style>
+  :root {
+    --bg: #0e0705;
+    --panel: #1b0f0a;
+    --panel-alt: #120906;
+    --border: #4d2e1e;
+    --gold: #f0c05a;
+    --green: #4cae68;
+    --crimson: #d64242;
+    --cyan: #5bc0de;
+    --text: #f3e6d4;
+    --muted: #b09780;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0; padding: 12px; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .shell { width: 100%; max-width: 1260px; display: flex; flex-direction: column; gap: 10px; }
+  .top-bar {
+    background: var(--panel); border: 2px solid var(--border); border-radius: 8px;
+    padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  h1 { margin: 0; font-size: 17px; color: var(--gold); }
+  .sub { font-size: 12px; color: var(--muted); }
+  .btn, label.btn {
+    background: #2b1910; color: var(--text); border: 1px solid var(--border);
+    padding: 6px 11px; border-radius: 5px; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover:not(:disabled), label.btn:hover { background: var(--gold); color: #140b07; border-color: #fff0b3; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.primary { background: #214d2e; border-color: var(--green); color: #eafff0; }
+  .btn.primary:hover:not(:disabled) { background: var(--green); color: #091c0e; }
+  .btn.active { background: var(--gold); color: #140b07; }
+
+  .workspace { display: grid; grid-template-columns: 310px 1fr; gap: 10px; }
+  @media (max-width: 860px) { .workspace { grid-template-columns: 1fr; } }
+
+  .card { background: var(--panel); border: 2px solid var(--border); border-radius: 8px; padding: 10px; }
+  .drop-zone {
+    border: 2px dashed var(--gold); background: rgba(240,192,90,0.06); border-radius: 6px;
+    padding: 14px 10px; text-align: center; font-size: 12px; color: var(--gold); cursor: pointer; margin-bottom: 8px;
+  }
+  .drop-zone.dragover { background: rgba(240,192,90,0.2); border-color: #fff; }
+
+  .file-list { max-height: 490px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 3px; }
+  .file-row {
+    background: var(--panel-alt); border: 1px solid #382015; border-radius: 5px;
+    padding: 6px 8px; font-size: 11.5px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .file-row.selected { border-color: var(--gold); background: #2c190f; }
+  .badge {
+    font-size: 10px; padding: 1px 5px; border-radius: 3px; white-space: nowrap;
+    border: 1px solid #4d2e1e; background: #24140c;
+  }
+  .badge.wood { border-color: var(--gold); color: var(--gold); }
+  .badge.flood { border-color: var(--cyan); color: var(--cyan); }
+  .badge.skip { border-color: var(--muted); color: var(--muted); }
+
+  .ctrl-strip {
+    background: var(--panel-alt); border: 1px solid #3b2316; border-radius: 6px;
+    padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 11.5px; margin-bottom: 8px;
+  }
+  select, input[type="range"] { vertical-align: middle; }
+  select {
+    background: #0d0604; color: var(--text); border: 1px solid var(--border);
+    padding: 4px 6px; border-radius: 4px; font-size: 11.5px;
+  }
+  input[type="range"] { width: 88px; }
+
+  .canvas-viewport {
+    border: 1px solid #452819; border-radius: 6px; overflow: auto;
+    height: 470px; display: flex; align-items: flex-start; justify-content: flex-start; padding: 8px;
+  }
+  .bg-wood { background: #2c180f; }
+  .bg-checker {
+    background-color: #1e1e1e;
+    background-image: linear-gradient(45deg, #2e2e2e 25%, transparent 25%),
+                      linear-gradient(-45deg, #2e2e2e 25%, transparent 25%),
+                      linear-gradient(45deg, transparent 75%, #2e2e2e 75%),
+                      linear-gradient(-45deg, transparent 75%, #2e2e2e 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+  .bg-green { background: #00b853; }
+  canvas#preview-cv { image-rendering: pixelated; cursor: crosshair; display: block; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="top-bar">
+    <div>
+      <h1>🧪 The Guild — Batch #FF00FF Magenta-to-PNG Cutout Converter</h1>
+      <div class="sub">Strips #FF00FF &amp; .jfif/.jpeg pink halos into clean alpha PNGs • Protects Moonwine/Berry purples &amp; clears Railing spindle gaps</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <label class="btn">📂 Add Images (.jfif / .jpeg / .png) <input type="file" id="file-in" multiple accept="image/*,.jfif" hidden></label>
+      <button class="btn" id="btn-dl-one" disabled onclick="downloadSelectedPNG()">💾 Download Selected .PNG</button>
+      <button class="btn primary" id="btn-dl-zip" disabled onclick="downloadAllAsZip()">📦 Download All Clean .PNGs (.ZIP)</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <!-- LEFT QUEUE -->
+    <div class="card">
+      <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-in').click()">
+        📥 <b>Drop Railing.png, Layers &amp; Sprite Sheets Here</b><br>
+        <span style="color:var(--muted);font-size:11px;">Or drop your whole art folder — solid room backgrounds auto-skip!</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;">
+        <span id="queue-stats">0 files loaded</span>
+        <a href="#" style="color:var(--gold);text-decoration:none;" onclick="clearQueue(event)">Clear List</a>
+      </div>
+      <div class="file-list" id="file-list"></div>
+    </div>
+
+    <!-- RIGHT INSPECTOR & CONTROLS -->
+    <div class="card">
+      <div class="ctrl-strip">
+        <label><b>Key Mode:</b>
+          <select id="sel-mode" onchange="onSettingChange()">
+            <option value="flood">🛡️ Safe Flood-Fill (Sprites, Props &amp; Items_UI)</option>
+            <option value="global">🪵 Spindle &amp; Gap Global (Railing, Bar, Chairs, Tables)</option>
+            <option value="skip">🏞️ Skip (Opaque Room Background)</option>
+          </select>
+        </label>
+
+        <label title="Lower = erases fainter pink smudges; Higher = stricter">
+          Tol: <b id="lbl-tol">44</b>
+          <input type="range" id="rng-tol" min="18" max="95" value="44" oninput="onSettingChange()">
+        </label>
+
+        <label title="Pulls pink compression halos back into dark 1px outlines">
+          Despill: <b id="lbl-despill">88%</b>
+          <input type="range" id="rng-despill" min="0" max="100" value="88" oninput="onSettingChange()">
+        </label>
+
+        <label title="2-pixel deep edge cleanup for heavily compressed .jfif sheets" style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="checkbox" id="chk-deep" checked onchange="onSettingChange()"> 2px Halo Clean
+        </label>
+
+        <button class="btn" onclick="applySettingsToSameMode()" title="Copy current sliders to all files with the same Key Mode">
+          ⚡ Apply to All Same-Mode
+        </button>
+      </div>
+
+      <div class="ctrl-strip" style="justify-content:space-between;">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <b>Touch-Up Click:</b>
+          <button class="btn active" id="tool-pocket" onclick="setClickTool('pocket')">🪄 Erase Trapped Pocket</button>
+          <button class="btn" id="tool-restore" onclick="setClickTool('restore')">🖌️ Restore Original (10px)</button>
+          <button class="btn" id="btn-undo" disabled onclick="undoManualEdit()">↩️ Undo</button>
+          <button class="btn" id="btn-reset" disabled onclick="resetManualEdits()">🔄 Reset Image</button>
+        </div>
+
+        <div style="display:flex;gap:6px;align-items:center;">
+          <b>Backdrop:</b>
+          <button class="btn active" id="bg-btn-wood" onclick="setBackdrop('wood')">🪵 Wood</button>
+          <button class="btn" id="bg-btn-checker" onclick="setBackdrop('checker')">🏁 Checkers</button>
+          <button class="btn" id="bg-btn-green" onclick="setBackdrop('green')">🟩 Green</button>
+          <span>Zoom: <b id="lbl-zoom">100%</b> <input type="range" id="rng-zoom" min="25" max="400" step="25" value="100" oninput="applyZoom()"></span>
+        </div>
+      </div>
+
+      <div class="canvas-viewport bg-wood" id="viewport">
+        <canvas id="preview-cv" width="640" height="360"></canvas>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--muted);">
+        <span id="status-msg">Drop images on the left to inspect and batch-export clean .png cutouts.</span>
+        <span id="dim-msg"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   1. AUTO-CLASSIFIER FOR THE GUILD'S 71-FILE MANIFEST
+   ============================================================================ */
+const ITEMS = []; // { id, origName, outName, img, w, h, mode, tol, despill, deep, customData, undoStack }
+let selectedIdx = -1;
+let clickTool = "pocket";
+let isPointerDown = false;
+
+const cv = document.getElementById("preview-cv");
+const ctx = cv.getContext("2d", { willReadFrequently: true });
+
+function detectDefaultMode(filename) {
+  const low = filename.toLowerCase();
+  // Full-frame opaque backgrounds need zero keying
+  if (low.startsWith("taproom_level_") || low.startsWith("courtyard_") || low.startsWith("secret_society")) {
+    return { mode: "skip", tol: 44, despill: 88, deep: true };
+  }
+  // Wood/furniture overlays with narrow spindle/rung pockets (no purple berries/robes)
+  if (low.includes("railing") || low.includes("_chairs") || low.includes("_tables") || low.includes("_bar") || low.includes("_stage")) {
+    return { mode: "global", tol: 38, despill: 92, deep: true };
+  }
+  // Character sheets, Items_UI, Props, Horses, Band -> Safe Border + Pure-Core Flood
+  return { mode: "flood", tol: 46, despill: 88, deep: true };
+}
+
+function toCleanPngName(filename) {
+  return filename.replace(/\.[^.]+$/, "") + ".png";
+}
+
+/* ============================================================================
+   2. CORE TWO-MODE CHROMA KEYER + MULTI-PASS EDGE DESPILL
+   ============================================================================ */
+function processItemToImageData(item) {
+  const w = item.w, h = item.h;
+  const off = document.createElement("canvas");
+  off.width = w; off.height = h;
+  const ox = off.getContext("2d", { willReadFrequently: true });
+  ox.drawImage(item.img, 0, 0);
+  const imgData = ox.getImageData(0, 0, w, h);
+
+  if (item.mode === "skip") return imgData;
+
+  const d = imgData.data;
+  const total = w * h;
+  const tol = item.tol;
+  const despillStrength = item.despill / 100;
+
+  // Helper: Green-deficit + Blue-over-Green guard prevents warm wood/gold/skin false matches
+  const isMagentaCandidate = (p) => {
+    const i = p * 4;
+    const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+    if (a < 16) return true;
+    const deficit = ((r + b) * 0.5) - g;
+    return deficit >= tol && b >= g + 12 && r >= g + 12;
+  };
+
+  const erased = new Uint8Array(total);
+
+  if (item.mode === "global") {
+    // WOOD / SPINDLE MODE: Clears 100% of narrow 1-2px enclosed gaps in Railing/Chairs/Tables/Bar
+    for (let p = 0; p < total; p++) {
+      if (isMagentaCandidate(p)) {
+        erased[p] = 1;
+        d[p * 4 + 3] = 0;
+      }
+    }
+  } else {
+    // SAFE FLOOD-FILL MODE: Protects Moonwine, Berry Pie, Wild Berries & Violet Tunics
+    const q = new Int32Array(total);
+    let head = 0, tail = 0;
+    const seed = (p) => {
+      if (!erased[p] && isMagentaCandidate(p)) {
+        erased[p] = 1;
+        q[tail++] = p;
+      }
+    };
+
+    // 1. Seed all 4 borders
+    for (let x = 0; x < w; x++) { seed(x); seed((h - 1) * w + x); }
+    for (let y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1); }
+
+    // 2. Seed pure neon #FF00FF interior holes (mug handles, bowstrings, arm gaps)
+    for (let p = 0; p < total; p++) {
+      if (erased[p]) continue;
+      const i = p * 4;
+      if (d[i + 3] >= 128 && d[i] >= 218 && d[i + 1] <= 42 && d[i + 2] >= 218) {
+        erased[p] = 1;
+        q[tail++] = p;
+      }
+    }
+
+    // 3. 4-Connected Flood-Fill (stops cleanly at 1px dark outlines)
+    while (head < tail) {
+      const p = q[head++];
+      d[p * 4 + 3] = 0;
+      const x = p % w, y = (p / w) | 0;
+      if (x > 0) seed(p - 1);
+      if (x + 1 < w) seed(p + 1);
+      if (y > 0) seed(p - w);
+      if (y + 1 < h) seed(p + w);
+    }
+  }
+
+  // EDGE DESPILL & HALO CLEANUP PASS (1px or 2px boundary around newly transparent space)
+  if (despillStrength > 0) {
+    const passes = item.deep ? 2 : 1;
+    let boundaryMask = erased;
+
+    for (let pass = 0; pass < passes; pass++) {
+      const nextMask = new Uint8Array(boundaryMask);
+      const passFactor = pass === 0 ? despillStrength : despillStrength * 0.65;
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const p = y * w + x;
+          const i = p * 4;
+          if (d[i + 3] === 0) continue;
+
+          const touchesAlpha =
+            (x > 0 && boundaryMask[p - 1]) ||
+            (x + 1 < w && boundaryMask[p + 1]) ||
+            (y > 0 && boundaryMask[p - w]) ||
+            (y + 1 < h && boundaryMask[p + w]);
+
+          if (!touchesAlpha) continue;
+          nextMask[p] = 1;
+
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          const deficit = ((r + b) * 0.5) - g;
+          if (deficit > 10 && b > g + 6) {
+            // Very heavy outer pink fringe pixel -> feather/trim alpha cleanly
+            if (pass === 0 && deficit > tol * 0.82 && g < 90) {
+              d[i + 3] = 0;
+              erased[p] = 1;
+              continue;
+            }
+            // Pull excess Red & Blue down toward Green to restore crisp dark outline
+            d[i] = Math.max(0, Math.round(r - deficit * passFactor));
+            d[i + 2] = Math.max(0, Math.round(b - (b - g) * passFactor));
+          }
+        }
+      }
+      boundaryMask = nextMask;
+    }
+  }
+
+  return imgData;
+}
+
+/* ============================================================================
+   3. FILE LOADING, QUEUE MANAGEMENT & LIVE PREVIEW
+   ============================================================================ */
+document.getElementById("file-in").addEventListener("change", (e) => {
+  if (e.target.files.length) handleFiles(e.target.files);
+  e.target.value = "";
+});
+
+const dz = document.getElementById("drop-zone");
+window.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+window.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+window.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dz.classList.remove("dragover");
+  if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+});
+
+function handleFiles(fileList) {
+  const arr = Array.from(fileList).filter(f => /\.(jfif|jpe?g|png|webp)$/i.test(f.name) || f.type.startsWith("image/"));
+  if (!arr.length) return;
+
+  let loaded = 0;
+  arr.forEach((file) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const def = detectDefaultMode(file.name);
+      const existingIdx = ITEMS.findIndex(x => x.origName.toLowerCase() === file.name.toLowerCase());
+      const entry = {
+        id: Math.random().toString(36).slice(2, 9),
+        origName: file.name,
+        outName: toCleanPngName(file.name),
+        img,
+        w: img.naturalWidth,
+        h: img.naturalHeight,
+        mode: def.mode,
+        tol: def.tol,
+        despill: def.despill,
+        deep: def.deep,
+        customData: null,
+        undoStack: []
+      };
+      if (existingIdx >= 0) ITEMS[existingIdx] = entry;
+      else ITEMS.push(entry);
+
+      loaded++;
+      if (loaded === arr.length) {
+        ITEMS.sort((a, b) => a.origName.localeCompare(b.origName));
+        if (selectedIdx === -1) selectedIdx = 0;
+        renderQueue();
+        selectItem(selectedIdx);
+      }
+    };
+    img.src = url;
+  });
+}
+
+function clearQueue(e) {
+  if (e) e.preventDefault();
+  ITEMS.length = 0;
+  selectedIdx = -1;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  renderQueue();
+  document.getElementById("btn-dl-one").disabled = true;
+  document.getElementById("btn-dl-zip").disabled = true;
+}
+
+function renderQueue() {
+  const box = document.getElementById("file-list");
+  const convertCount = ITEMS.filter(x => x.mode !== "skip").length;
+  document.getElementById("queue-stats").textContent = `${ITEMS.length} files (${convertCount} to convert)`;
+  document.getElementById("btn-dl-zip").disabled = convertCount === 0;
+
+  box.innerHTML = ITEMS.map((it, idx) => {
+    const bCls = it.mode === "global" ? "wood" : (it.mode === "flood" ? "flood" : "skip");
+    const bTxt = it.mode === "global" ? "Spindle/Wood" : (it.mode === "flood" ? "Safe Flood" : "Skip BG");
+    return `
+      <div class="file-row ${idx === selectedIdx ? 'selected' : ''}" onclick="selectItem(${idx})">
+        <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+          <b>${it.origName}</b>
+          <div style="font-size:10px;color:var(--muted);">→ ${it.mode === 'skip' ? '(Skipped)' : it.outName}</div>
+        </div>
+        <span class="badge ${bCls}">${bTxt}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+function selectItem(idx) {
+  if (idx < 0 || idx >= ITEMS.length) return;
+  selectedIdx = idx;
+  const it = ITEMS[idx];
+
+  document.getElementById("sel-mode").value = it.mode;
+  document.getElementById("rng-tol").value = it.tol;
+  document.getElementById("lbl-tol").textContent = it.tol;
+  document.getElementById("rng-despill").value = it.despill;
+  document.getElementById("lbl-despill").textContent = it.despill + "%";
+  document.getElementById("chk-deep").checked = it.deep;
+  document.getElementById("btn-dl-one").disabled = it.mode === "skip";
+
+  refreshActiveCanvas();
+  renderQueue();
+}
+
+function refreshActiveCanvas() {
+  if (selectedIdx < 0) return;
+  const it = ITEMS[selectedIdx];
+  cv.width = it.w;
+  cv.height = it.h;
+  ctx.imageSmoothingEnabled = false;
+
+  const data = it.customData || processItemToImageData(it);
+  ctx.putImageData(data, 0, 0);
+  applyZoom();
+
+  document.getElementById("btn-undo").disabled = it.undoStack.length === 0;
+  document.getElementById("btn-reset").disabled = !it.customData;
+  document.getElementById("status-msg").textContent =
+    `Viewing ${it.origName} → ${it.outName} (${it.mode === 'global' ? 'Global Spindle/Gap Mode' : it.mode === 'flood' ? 'Safe Flood-Fill Mode' : 'Skipped Solid Scene'})`;
+  document.getElementById("dim-msg").textContent = `${it.w} × ${it.h} px`;
+}
+
+function onSettingChange() {
+  const tol = +document.getElementById("rng-tol").value;
+  const despill = +document.getElementById("rng-despill").value;
+  document.getElementById("lbl-tol").textContent = tol;
+  document.getElementById("lbl-despill").textContent = despill + "%";
+
+  if (selectedIdx < 0) return;
+  const it = ITEMS[selectedIdx];
+  it.mode = document.getElementById("sel-mode").value;
+  it.tol = tol;
+  it.despill = despill;
+  it.deep = document.getElementById("chk-deep").checked;
+  it.customData = null;
+  it.undoStack = [];
+  document.getElementById("btn-dl-one").disabled = it.mode === "skip";
+  refreshActiveCanvas();
+  renderQueue();
+}
+
+function applySettingsToSameMode() {
+  if (selectedIdx < 0) return;
+  const src = ITEMS[selectedIdx];
+  let count = 0;
+  ITEMS.forEach((it) => {
+    if (it.mode === src.mode) {
+      it.tol = src.tol;
+      it.despill = src.despill;
+      it.deep = src.deep;
+      it.customData = null;
+      it.undoStack = [];
+      count++;
+    }
+  });
+  refreshActiveCanvas();
+  document.getElementById("status-msg").textContent = `Applied settings across ${count} "${src.mode}" files.`;
+}
+
+/* ============================================================================
+   4. INTERACTIVE TOUCH-UP TOOLS (CLICK POCKET FLOOD-ERASE & RESTORE BRUSH)
+   ============================================================================ */
+function setClickTool(t) {
+  clickTool = t;
+  document.getElementById("tool-pocket").classList.toggle("active", t === "pocket");
+  document.getElementById("tool-restore").classList.toggle("active", t === "restore");
+}
+
+function pushUndo(it) {
+  const cur = ctx.getImageData(0, 0, it.w, it.h);
+  it.undoStack.push(cur);
+  if (it.undoStack.length > 12) it.undoStack.shift();
+}
+
+function undoManualEdit() {
+  if (selectedIdx < 0) return;
+  const it = ITEMS[selectedIdx];
+  if (!it.undoStack.length) return;
+  it.customData = it.undoStack.pop();
+  refreshActiveCanvas();
+}
+
+function resetManualEdits() {
+  if (selectedIdx < 0) return;
+  const it = ITEMS[selectedIdx];
+  it.customData = null;
+  it.undoStack = [];
+  refreshActiveCanvas();
+}
+
+function getCanvasCoords(e) {
+  const rect = cv.getBoundingClientRect();
+  return {
+    x: Math.floor((e.clientX - rect.left) * (cv.width / rect.width)),
+    y: Math.floor((e.clientY - rect.top) * (cv.height / rect.height))
+  };
+}
+
+cv.addEventListener("pointerdown", (e) => {
+  if (selectedIdx < 0) return;
+  const it = ITEMS[selectedIdx];
+  if (it.mode === "skip") return;
+  const { x, y } = getCanvasCoords(e);
+  if (x < 0 || y < 0 || x >= it.w || y >= it.h) return;
+
+  pushUndo(it);
+  isPointerDown = true;
+
+  if (clickTool === "pocket") {
+    floodEraseClickedPocket(it, x, y);
+  } else {
+    restoreBrushAt(it, x, y);
+  }
+});
+
+window.addEventListener("pointermove", (e) => {
+  if (!isPointerDown || selectedIdx < 0 || clickTool !== "restore") return;
+  const it = ITEMS[selectedIdx];
+  const { x, y } = getCanvasCoords(e);
+  restoreBrushAt(it, x, y);
+});
+window.addEventListener("pointerup", () => { isPointerDown = false; });
+
+function floodEraseClickedPocket(it, sx, sy) {
+  const cur = ctx.getImageData(0, 0, it.w, it.h);
+  const d = cur.data;
+  const w = it.w, h = it.h;
+  const start = sy * w + sx;
+  if (d[start * 4 + 3] === 0) return;
+
+  const sr = d[start * 4], sg = d[start * 4 + 1], sb = d[start * 4 + 2];
+  const tol = it.tol;
+  const vis = new Uint8Array(w * h);
+  const q = new Int32Array(w * h);
+  let head = 0, tail = 0;
+  vis[start] = 1; q[tail++] = start;
+
+  const match = (p) => {
+    const i = p * 4;
+    if (d[i + 3] === 0) return false;
+    const dist = Math.hypot(d[i] - sr, d[i + 1] - sg, d[i + 2] - sb);
+    const deficit = ((d[i] + d[i + 2]) * 0.5) - d[i + 1];
+    return dist <= tol || (deficit >= tol * 0.85 && d[i + 2] > d[i + 1] + 10);
+  };
+
+  while (head < tail) {
+    const p = q[head++];
+    d[p * 4 + 3] = 0;
+    const x = p % w, y = (p / w) | 0;
+    if (x > 0 && !vis[p - 1] && match(p - 1)) { vis[p - 1] = 1; q[tail++] = p - 1; }
+    if (x + 1 < w && !vis[p + 1] && match(p + 1)) { vis[p + 1] = 1; q[tail++] = p + 1; }
+    if (y > 0 && !vis[p - w] && match(p - w)) { vis[p - w] = 1; q[tail++] = p - w; }
+    if (y + 1 < h && !vis[p + w] && match(p + w)) { vis[p + w] = 1; q[tail++] = p + w; }
+  }
+
+  it.customData = cur;
+  refreshActiveCanvas();
+}
+
+function restoreBrushAt(it, cx, cy) {
+  const origCv = document.createElement("canvas");
+  origCv.width = it.w; origCv.height = it.h;
+  const ox = origCv.getContext("2d");
+  ox.drawImage(it.img, 0, 0);
+  const orig = ox.getImageData(0, 0, it.w, it.h).data;
+
+  const cur = ctx.getImageData(0, 0, it.w, it.h);
+  const d = cur.data;
+  const rad = 5;
+  for (let dy = -rad; dy <= rad; dy++) {
+    for (let dx = -rad; dx <= rad; dx++) {
+      if (dx * dx + dy * dy > rad * rad) continue;
+      const px = cx + dx, py = cy + dy;
+      if (px < 0 || py < 0 || px >= it.w || py >= it.h) continue;
+      const i = (py * it.w + px) * 4;
+      d[i] = orig[i]; d[i + 1] = orig[i + 1]; d[i + 2] = orig[i + 2]; d[i + 3] = orig[i + 3];
+    }
+  }
+  it.customData = cur;
+  ctx.putImageData(cur, 0, 0);
+  document.getElementById("btn-undo").disabled = false;
+  document.getElementById("btn-reset").disabled = false;
+}
+
+function setBackdrop(kind) {
+  const vp = document.getElementById("viewport");
+  vp.className = "canvas-viewport bg-" + kind;
+  ["wood", "checker", "green"].forEach(k => document.getElementById("bg-btn-" + k).classList.toggle("active", k === kind));
+}
+
+function applyZoom() {
+  const z = +document.getElementById("rng-zoom").value;
+  document.getElementById("lbl-zoom").textContent = z + "%";
+  cv.style.width = Math.round(cv.width * (z / 100)) + "px";
+  cv.style.height = Math.round(cv.height * (z / 100)) + "px";
+}
+
+/* ============================================================================
+   5. SINGLE PNG EXPORT & ZERO-DEPENDENCY PURE-JS .ZIP BUNDLER
+   ============================================================================ */
+function itemToPngBytes(it) {
+  return new Promise((resolve) => {
+    const c = document.createElement("canvas");
+    c.width = it.w; c.height = it.h;
+    const x = c.getContext("2d");
+    const data = it.customData || processItemToImageData(it);
+    x.putImageData(data, 0, 0);
+    c.toBlob(async (blob) => {
+      const buf = await blob.arrayBuffer();
+      resolve(new Uint8Array(buf));
+    }, "image/png");
+  });
+}
+
+async function downloadSelectedPNG() {
+  if (selectedIdx < 0) return;
+  const it = ITEMS[selectedIdx];
+  if (it.mode === "skip") return;
+  const bytes = await itemToPngBytes(it);
+  const blob = new Blob([bytes], { type: "image/png" });
+  const a = document.createElement("a");
+  a.download = it.outName;
+  a.href = URL.createObjectURL(blob);
+  a.click();
+}
+
+// Standard CRC-32 Lookup Table for ZIP Archive Integrity
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function buildZipArchive(files) {
+  const enc = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  for (const f of files) {
+    const nameBytes = enc.encode(f.name);
+    const data = f.bytes;
+    const crc = crc32(data);
+
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lhv = new DataView(lh.buffer);
+    lhv.setUint32(0, 0x04034b50, true);
+    lhv.setUint16(4, 20, true);
+    lhv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+    lhv.setUint16(8, 0, true);      // STORE (PNG is already compressed)
+    lhv.setUint16(10, 0, true);
+    lhv.setUint16(12, 0x5421, true);
+    lhv.setUint32(14, crc, true);
+    lhv.setUint32(18, data.length, true);
+    lhv.setUint32(22, data.length, true);
+    lhv.setUint16(26, nameBytes.length, true);
+    lhv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+
+    const cd = new Uint8Array(46 + nameBytes.length);
+    const cdv = new DataView(cd.buffer);
+    cdv.setUint32(0, 0x02014b50, true);
+    cdv.setUint16(4, 20, true);
+    cdv.setUint16(6, 20, true);
+    cdv.setUint16(8, 0x0800, true);
+    cdv.setUint16(10, 0, true);
+    cdv.setUint16(12, 0, true);
+    cdv.setUint16(14, 0x5421, true);
+    cdv.setUint32(16, crc, true);
+    cdv.setUint32(20, data.length, true);
+    cdv.setUint32(24, data.length, true);
+    cdv.setUint16(28, nameBytes.length, true);
+    cdv.setUint16(30, 0, true);
+    cdv.setUint16(32, 0, true);
+    cdv.setUint16(34, 0, true);
+    cdv.setUint16(36, 0, true);
+    cdv.setUint32(38, 0, true);
+    cdv.setUint32(42, offset, true);
+    cd.set(nameBytes, 46);
+
+    localParts.push(lh, data);
+    centralParts.push(cd);
+    offset += lh.length + data.length;
+  }
+
+  let cdSize = 0;
+  centralParts.forEach(p => cdSize += p.length);
+
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+}
+
+async function downloadAllAsZip() {
+  const targets = ITEMS.filter(x => x.mode !== "skip");
+  if (!targets.length) return;
+
+  const btn = document.getElementById("btn-dl-zip");
+  btn.disabled = true;
+  const outFiles = [];
+
+  for (let i = 0; i < targets.length; i++) {
+    btn.textContent = `⏳ Converting ${i + 1}/${targets.length}...`;
+    await new Promise(r => setTimeout(r, 10)); // Yield UI repaint
+    const bytes = await itemToPngBytes(targets[i]);
+    outFiles.push({ name: targets[i].outName, bytes });
+  }
+
+  const zipBlob = buildZipArchive(outFiles);
+  const a = document.createElement("a");
+  a.download = "cobalt_chicken_clean_pngs.zip";
+  a.href = URL.createObjectURL(zipBlob);
+  a.click();
+
+  btn.disabled = false;
+  btn.textContent = "📦 Download All Clean .PNGs (.ZIP)";
+  document.getElementById("status-msg").textContent = `✅ Exported ${outFiles.length} clean transparent .png files inside cobalt_chicken_clean_pngs.zip!`;
+}
+</script>
+</body>
+</html>

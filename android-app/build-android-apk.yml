@@ -1,0 +1,133 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'mobile.html'
+      - 'src/ui/**'
+      - 'Audio/**'
+      - 'Band_Sheets/**'
+      - 'Hero_Variants/**'
+      - '*.png'
+      - '*.jpg'
+      - '*.jfif'
+      - 'android-app/**'
+      - '.github/workflows/build-android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Cache persistent Android sideload keystore (keeps saves intact across updates)
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: year-of-thorns-android-keystore-v1
+
+      - name: Install Capacitor dependencies
+        working-directory: android-app
+        run: npm install --no-audit --no-fund
+
+      - name: Bundle mobile.html & offline assets into android-app/www
+        working-directory: android-app
+        run: node prepare-www.mjs
+
+      - name: Generate Capacitor Android project
+        working-directory: android-app
+        run: |
+          npx cap add android
+          npx cap sync android
+          node configure-android.mjs
+
+      - name: Generate Cobalt Chicken launcher icons
+        run: |
+          python3 - << 'PY'
+          import os
+          from PIL import Image
+          src = "src/ui/icon-512.png"
+          if not os.path.exists(src):
+              print("icon-512.png missing, keeping default icon")
+              raise SystemExit(0)
+          im = Image.open(src).convert("RGBA")
+          densities = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          res_root = "android-app/android/app/src/main/res"
+          for folder, sz in densities.items():
+              d = os.path.join(res_root, folder)
+              if not os.path.isdir(d):
+                  continue
+              resized = im.resize((sz, sz), Image.Resampling.LANCZOS)
+              resized.save(os.path.join(d, "ic_launcher.png"))
+              resized.save(os.path.join(d, "ic_launcher_round.png"))
+              # Adaptive foreground (108dp canvas with centered art)
+              fg_sz = round(sz * 108 / 48)
+              fg = Image.new("RGBA", (fg_sz, fg_sz), (20, 12, 7, 255))
+              pad_sz = round(fg_sz * 0.72)
+              art = im.resize((pad_sz, pad_sz), Image.Resampling.LANCZOS)
+              off = (fg_sz - pad_sz) // 2
+              fg.paste(art, (off, off), art)
+              fg.save(os.path.join(d, "ic_launcher_foreground.png"))
+          # Set dark tavern adaptive icon background color
+          bg_xml = os.path.join(res_root, "values", "ic_launcher_background.xml")
+          if os.path.exists(bg_xml):
+              with open(bg_xml, "w", encoding="utf-8") as f:
+                  f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#140C07</color>\n</resources>\n')
+          print("Generated all Android launcher icons cleanly.")
+          PY
+
+      - name: Build signed sideloadable Android APK
+        working-directory: android-app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Package final APK
+        run: |
+          cp android-app/android/app/build/outputs/apk/debug/app-debug.apk YearOfThorns-Android.apk
+          ls -lh YearOfThorns-Android.apk
+
+      - name: Upload APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YearOfThorns-Android-APK
+          path: YearOfThorns-Android.apk
+
+      - name: Publish latest APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: "The Year of Thorns — Latest Android APK"
+          body: |
+            ### Native Offline Android Edition (`.apk`)
+            Download **`YearOfThorns-Android.apk`** below on your Android phone and tap it to install!
+            - **100% Offline:** All HD-2D art, sprites, and music are bundled inside the app.
+            - **True Immersive Landscape:** No browser bars, automatic landscape lock, persistent local saves.
+            - **Note:** If Android asks, tap *Allow from this source* to sideload the APK.
+            - **Web / iPhone Edition:** Play in Safari → Share → Add to Home Screen at https://adamdeveaney.github.io/the-year-of-thorns/mobile.html
+          files: YearOfThorns-Android.apk
+          make_latest: true
+          overwrite_files: true

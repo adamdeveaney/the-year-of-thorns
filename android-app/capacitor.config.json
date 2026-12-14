@@ -1,0 +1,11 @@
+{
+  "appId": "com.yearofthorns.game",
+  "appName": "The Year of Thorns",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#060302",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

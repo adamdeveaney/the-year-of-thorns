@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Guild: The Cobalt Chicken — Master Coordinate, Clock & Crop Mapper (v3.0)</title>
+<style>
+  :root {
+    --bg: #0b0604;
+    --panel: #170d08;
+    --panel-alt: #23140d;
+    --border: #5c3923;
+    --gold: #f5c651;
+    --emerald: #45b86b;
+    --cyan: #5ce6e6;
+    --crimson: #e05252;
+    --purple: #b87aff;
+    --text: #f7ebd2;
+    --muted: #b89f7d;
+  }
+  * { box-sizing: border-box; user-select: none; font-family: 'Courier New', monospace; }
+  body {
+    margin: 0; padding: 10px; background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  h1 { margin: 0; font-size: 16px; color: var(--gold); letter-spacing: 0.5px; text-align: center; }
+  .sub { font-size: 11px; color: var(--muted); text-align: center; }
+
+  .scene-bar {
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+    width: 100%; max-width: 1380px; background: var(--panel);
+    border: 2px solid var(--border); border-radius: 6px; padding: 6px 10px;
+    align-items: center;
+  }
+
+  .workspace {
+    display: grid; grid-template-columns: 380px 1fr; gap: 10px;
+    width: 100%; max-width: 1380px; align-items: start;
+  }
+  .card {
+    background: var(--panel); border: 2px solid var(--border);
+    border-radius: 6px; padding: 9px; box-shadow: 0 8px 24px rgba(0,0,0,0.85);
+  }
+  .card h3 {
+    margin: 0 0 6px 0; font-size: 11.5px; color: var(--gold);
+    border-bottom: 1px solid var(--border); padding-bottom: 4px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .btn {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    padding: 5px 8px; border-radius: 4px; font-size: 10.5px; font-weight: bold;
+    cursor: pointer; transition: 0.12s; text-align: center;
+  }
+  .btn:hover { border-color: var(--gold); color: #fff; }
+  .btn.active { background: var(--gold); color: #140a05; border-color: #fff3b8; }
+  .btn.emerald { border-color: var(--emerald); color: #8affa8; }
+  .btn.emerald.active { background: var(--emerald); color: #081c0e; }
+  .btn.cyan { border-color: var(--cyan); color: var(--cyan); }
+  .btn.cyan.active { background: var(--cyan); color: #051919; }
+  .btn.crimson { border-color: var(--crimson); color: #ffb3b3; }
+  .btn.purple { border-color: var(--purple); color: #e2c7ff; }
+  .btn.purple.active { background: var(--purple); color: #18082b; }
+
+  .mode-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin-bottom: 7px; }
+
+  .slot-list {
+    max-height: 165px; overflow-y: auto; border: 1px solid #382114;
+    background: #100906; border-radius: 4px; padding: 4px;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin-bottom: 6px;
+  }
+  .slot-item {
+    padding: 4px 6px; border: 1px solid #2e1b10; border-radius: 3px;
+    font-size: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    background: #160c08;
+  }
+  .slot-item:hover { border-color: var(--gold); }
+  .slot-item.selected { background: #382012; border-color: var(--gold); color: var(--gold); font-weight: bold; }
+  .slot-item .badge { font-size: 9px; padding: 1px 4px; border-radius: 2px; background: #26160d; color: var(--muted); }
+
+  .clock-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 5px 0; }
+  .clock-btn {
+    padding: 4px 2px; font-size: 10px; font-weight: bold;
+    background: #140b07; border: 1px solid #422717; color: var(--text);
+    border-radius: 3px; cursor: pointer;
+  }
+  .clock-btn:hover { border-color: var(--gold); }
+  .clock-btn.active { background: var(--gold); color: #120904; border-color: #fff; }
+
+  .ctrl-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 5px; margin-bottom: 5px; font-size: 10.5px;
+  }
+  select, input[type="text"], input[type="number"] {
+    background: #100805; color: var(--text); border: 1px solid var(--border);
+    padding: 3px 5px; border-radius: 3px; font-size: 10px; flex: 1;
+  }
+  input[type="file"] { font-size: 9.5px; color: var(--muted); width: 100%; }
+
+  .layer-scroll {
+    max-height: 175px; overflow-y: auto; border: 1px solid #382114;
+    border-radius: 4px; padding: 4px; background: #0f0805; margin-bottom: 6px;
+  }
+  .layer-box {
+    background: #160c08; border: 1px solid #2e1b10; padding: 4px 6px;
+    border-radius: 3px; margin-bottom: 4px; font-size: 9.5px;
+  }
+  .layer-box b { color: var(--gold); display: flex; justify-content: space-between; margin-bottom: 2px; }
+  .loaded-tag { color: #8affa8; font-weight: bold; }
+
+  canvas {
+    image-rendering: pixelated; display: block; width: 100%; height: auto;
+    background: #0e0705; border: 2px solid var(--gold); border-radius: 4px;
+    cursor: crosshair;
+  }
+  .top-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 6px; margin-bottom: 6px;
+    background: #120906; border: 1px solid #382114; padding: 6px 8px; border-radius: 4px;
+  }
+  textarea {
+    width: 100%; height: 85px; background: #0a0503; color: #8affa8;
+    border: 1px solid var(--border); border-radius: 4px; padding: 6px;
+    font-size: 10px; resize: vertical; user-select: text;
+  }
+  .help-banner {
+    background: #24140b; border-left: 3px solid var(--gold);
+    padding: 5px 7px; font-size: 10px; line-height: 1.35; margin-bottom: 6px; color: #ffdf9e;
+  }
+  .folder-drop {
+    border: 1px dashed var(--gold); background: #1f1109; border-radius: 4px;
+    padding: 6px; text-align: center; margin-bottom: 6px; font-size: 10px;
+  }
+</style>
+</head>
+<body>
+
+<h1>🧭 THE GUILD: THE COBALT CHICKEN — MASTER COORDINATE, CLOCK & CROP MAPPER (v3.0)</h1>
+<div class="sub">960×450 Isometric Calibrator • 71-File Folder Auto-Loader • #FF00FF Chroma-Key • 5-Angle + Mirror Sprite Preview • Multi-Room & Crop Export</div>
+
+<!-- TOP SCENE SWITCHER -->
+<div class="scene-bar">
+  <span style="font-size:11px;color:var(--gold);font-weight:bold;">SCENE:</span>
+  <button class="btn active" id="scene-taproom" onclick="setScene('taproom')">🍺 1. Taproom (Lv.1–5 + Railing/Bar/Tables)</button>
+  <button class="btn" id="scene-courtyard" onclick="setScene('courtyard')">🌲 2. Outdoor Courtyard (Forge/Stables/Herbs)</button>
+  <button class="btn" id="scene-cellar" onclick="setScene('cellar')">🌹 3. Secret Society Cellar (Council + Candles)</button>
+  <button class="btn cyan" id="scene-crops" onclick="setScene('crops')">✂️ 4. Prop & 32-Icon Crop Picker</button>
+
+  <span style="margin-left:auto;display:flex;gap:5px;align-items:center;" id="taproom-tier-controls">
+    <span style="font-size:10.5px;color:var(--muted);">Taproom View:</span>
+    <select id="taproom-level-sel" style="width:115px;flex:none;" onchange="onTierChange()">
+      <option value="1">Level 1 (4-Stool)</option>
+      <option value="2">Level 2 (4-Stool)</option>
+      <option value="3">Level 3 (4-Stool)</option>
+      <option value="4" selected>Level 4 (4-Stool)</option>
+      <option value="5">Level 5 (6-Stool)</option>
+    </select>
+    <button class="btn purple" id="btn-stage-built" onclick="toggleStageBuilt()">🎭 Stage (b): ON</button>
+  </span>
+</div>
+
+<div class="workspace">
+  <!-- LEFT SIDEBAR -->
+  <div class="card">
+    <h3>
+      <span id="sidebar-mode-title">1. Mapping Mode</span>
+      <span id="coord-live" style="color:var(--cyan);">X: 0, Y: 0</span>
+    </h3>
+
+    <!-- TAPROOM MODES -->
+    <div class="mode-tabs" id="tabs-taproom">
+      <button class="btn active" id="mode-route" onclick="setMode('route')">🧭 1. Routing & Anchors</button>
+      <button class="btn" id="mode-seats" onclick="setMode('seats')">🪑 2. Seats (<span id="cnt-seats">18</span>)</button>
+      <button class="btn" id="mode-guild" onclick="setMode('guild')">🗡️ 3. Guild (<span id="cnt-guild">20</span>)</button>
+      <button class="btn" id="mode-society" onclick="setMode('society')">🌹 4. Upstairs (<span id="cnt-soc">5</span>)</button>
+      <button class="btn cyan" style="grid-column: span 2;" id="mode-fixer" onclick="setMode('fixer')">🧼 5. #FF00FF Chroma-Key & Layer Eraser</button>
+    </div>
+
+    <!-- COURTYARD MODES -->
+    <div class="mode-tabs" id="tabs-courtyard" style="display:none;">
+      <button class="btn active" id="mode-cy_route" onclick="setMode('cy_route')">🧭 Courtyard Routing</button>
+      <button class="btn" id="mode-cy_slots" onclick="setMode('cy_slots')">⚒️ Campus & Horses (<span id="cnt-cy">13</span>)</button>
+    </div>
+
+    <!-- CELLAR MODES -->
+    <div class="mode-tabs" id="tabs-cellar" style="display:none;">
+      <button class="btn active" id="mode-cel_council" onclick="setMode('cel_council')">🌹 5 Council Seats</button>
+      <button class="btn" id="mode-cel_candles" onclick="setMode('cel_candles')">🕯️ 10 Fallen Candles</button>
+    </div>
+
+    <!-- CROPS MODES -->
+    <div id="tabs-crops" style="display:none;margin-bottom:6px;">
+      <div class="ctrl-row">
+        <span>Sheet:</span>
+        <select id="crop-sheet-sel" onchange="selectCropSheet(this.value)">
+          <option value="items_ui">items_ui.jfif (8×4 32-Icon Grid)</option>
+          <option value="props_taps">props_taps_memorials.jfif (Taps/Statue/Candles)</option>
+          <option value="horses">horses.jfif (Warhorses)</option>
+          <option value="stage_band">stage_band.jfif (Stage Performers)</option>
+        </select>
+      </div>
+      <div class="ctrl-row">
+        <input type="file" accept="image/*" onchange="loadCropSheetFile(event)">
+      </div>
+      <div class="ctrl-row">
+        <button class="btn emerald" style="flex:1;" onclick="autoGrid32Icons()">⚡ Auto-Slice 8×4 (32 Icons)</button>
+        <button class="btn crimson" onclick="deleteSelectedCrop()">🗑️ Delete Crop</button>
+      </div>
+      <div class="ctrl-row">
+        <span>Crop Label:</span>
+        <input type="text" id="crop-label-input" placeholder="e.g. tap_tier_2" oninput="renameSelectedCrop(this.value)">
+      </div>
+      <div class="slot-list" id="crop-list"></div>
+    </div>
+
+    <div class="help-banner" id="mode-instructions"></div>
+
+    <!-- PANEL: ROUTING (TAPROOM OR COURTYARD) -->
+    <div id="panel-route">
+      <div class="ctrl-row" id="special-anchors-taproom" style="flex-wrap:wrap;">
+        <button class="btn cyan" onclick="selectSpecialNode('DOOR')">Set DOOR</button>
+        <button class="btn purple" onclick="selectSpecialNode('STAGE')">Set STAGE</button>
+        <button class="btn emerald" onclick="selectSpecialNode('CENTER')">Set CENTER</button>
+        <button class="btn" onclick="selectSpecialNode('BARKEEP')">Set BARKEEP</button>
+        <button class="btn" onclick="selectSpecialNode('BAR_TAP')">Set BAR_TAP</button>
+      </div>
+      <div class="ctrl-row" id="special-anchors-courtyard" style="display:none;">
+        <button class="btn cyan" style="flex:1;" onclick="selectSpecialNode('CY_DOOR')">Set CY_DOOR (Tavern Rear)</button>
+        <button class="btn purple" style="flex:1;" onclick="selectSpecialNode('VESPERA_STATUE')">Set VESPERA_STATUE</button>
+      </div>
+      <div class="ctrl-row">
+        <button class="btn crimson" style="flex:1;" onclick="deleteActiveItem()">🗑️ Delete Waypoint</button>
+        <button class="btn crimson" onclick="clearCurrentMode()">🧹 Clear Graph</button>
+      </div>
+      <div class="slot-list" id="waypoint-list"></div>
+    </div>
+
+    <!-- PANEL: CUSTOMER SEATS (18) -->
+    <div id="panel-seats" style="display:none;">
+      <div class="ctrl-row">
+        <span>Step: <b id="seat-step-label" style="color:var(--gold);">1. Cushion (seatX,Y)</b></span>
+        <button class="btn" onclick="toggleSeatStep()">Switch Step</button>
+      </div>
+      <div class="ctrl-row">
+        <button class="btn emerald" onclick="addNewSeat('stool')">+ Stool</button>
+        <button class="btn emerald" onclick="addNewSeat('chair')">+ Chair</button>
+        <button class="btn crimson" onclick="deleteActiveItem()">🗑️ Delete</button>
+        <button class="btn crimson" onclick="clearCurrentMode()">🧹 Clear</button>
+      </div>
+      <div class="ctrl-row">
+        <span>Seated Hip Offset: <b id="hip-val">+10px</b></span>
+        <input type="range" min="4" max="20" value="10" oninput="updateHipOffset(this.value)">
+      </div>
+      <div class="ctrl-row">
+        <span>Seated Clock Facing:</span>
+        <select id="seat-clock-sel" onchange="updateSeatMeta()"></select>
+        <span>Min Lv:</span>
+        <select id="seat-minlv-sel" style="max-width:52px;" onchange="updateSeatMeta()">
+          <option value="1">Lv1</option>
+          <option value="5">Lv5</option>
+        </select>
+      </div>
+      <div class="slot-list" id="seat-list"></div>
+    </div>
+
+    <!-- PANEL: CLOCK-ANGLED CHARACTER SLOTS (GUILD / UPSTAIRS / COURTYARD / CELLAR) -->
+    <div id="panel-slots" style="display:none;">
+      <div class="ctrl-row">
+        <button class="btn emerald" style="flex:1;" onclick="addNewCharSlot()">+ Add Slot</button>
+        <button class="btn crimson" style="flex:1;" onclick="deleteActiveItem()">🗑️ Delete</button>
+        <button class="btn crimson" onclick="clearCurrentMode()">🧹 Clear</button>
+      </div>
+      <div class="slot-list" id="char-slot-list"></div>
+
+      <h3>
+        <span>🕒 Clock Dial (5-Angle + Flip)</span>
+        <span id="active-slot-badge" style="color:var(--emerald);">G_01</span>
+      </h3>
+      <div id="sprite-row-readout" style="font-size:9.5px;color:var(--cyan);margin-bottom:3px;">
+        Row 4 (4:00–5:00) • Mirrored (-1)
+      </div>
+      <div class="clock-grid" id="clock-buttons"></div>
+
+      <div class="ctrl-row" id="row-look-mode">
+        <span>Look Mode:</span>
+        <select id="slot-look-mode" onchange="updateSlotMeta()">
+          <option value="fixed">Fixed Clock (1–12)</option>
+          <option value="stage_when_active">Watch Stage When Active</option>
+          <option value="center">Auto-Face Room Center</option>
+          <option value="partner">Face Partner (Fallback Center)</option>
+        </select>
+      </div>
+      <div class="ctrl-row" id="row-partner">
+        <span>Partner:</span>
+        <select id="slot-partner" onchange="updateSlotMeta()"></select>
+        <label style="font-size:9.5px;cursor:pointer;">
+          <input type="checkbox" id="slot-occupied" checked onchange="updateSlotMeta()"> Occupied
+        </label>
+      </div>
+    </div>
+
+    <!-- PANEL: CHROMA-KEY & LAYER ERASER -->
+    <div id="panel-fixer" style="display:none;">
+      <div class="ctrl-row">
+        <span>#FF00FF Key Tolerance: <b id="mag-tol-val">52</b></span>
+        <input type="range" min="0" max="110" value="52" oninput="updateMagentaTolerance(this.value)">
+      </div>
+      <div class="ctrl-row">
+        <span>Bar Y-Sort Line: <b id="barsort-val">180</b></span>
+        <input type="range" min="110" max="260" value="180" oninput="updateSortLine('bar', this.value)">
+      </div>
+      <div class="ctrl-row">
+        <span>Tables Y-Sort Line: <b id="tabsort-val">318</b></span>
+        <input type="range" min="200" max="440" value="318" oninput="updateSortLine('tables', this.value)">
+      </div>
+      <div class="ctrl-row">
+        <span>Target Layer:</span>
+        <select id="fixer-layer-select">
+          <option value="chairs">Middle: Chairs & Barstools</option>
+          <option value="bar">Foreground: Bar Counter</option>
+          <option value="tables">Foreground: Tables & Front Chairs</option>
+          <option value="railing">Upstairs: Stair Railing</option>
+          <option value="stage">Right Wall: Stage Overlay</option>
+        </select>
+      </div>
+      <div class="ctrl-row">
+        <button class="btn active" id="fix-tool-picker" onclick="setFixerTool('picker')">💧 Click-Erase Color</button>
+        <button class="btn" id="fix-tool-eraser" onclick="setFixerTool('eraser')">🧽 Box Eraser</button>
+        <button class="btn" onclick="undoLayerEdit()">↩️ Undo</button>
+      </div>
+      <div class="ctrl-row">
+        <button class="btn cyan" style="flex:1;" onclick="autoStripCheckerboard()">🪄 Strip Gray/White Checkers</button>
+        <button class="btn emerald" onclick="downloadCleanedLayer()">💾 Save PNG</button>
+      </div>
+    </div>
+
+    <!-- 71-FILE AUTO-MATCH FOLDER LOADER + LAYER SLOTS -->
+    <h3>
+      <span>🖼️ Art Folder & Layer Loader</span>
+      <span id="matched-count" style="color:var(--emerald);font-size:10px;">0 files loaded</span>
+    </h3>
+    <div class="folder-drop" id="drop-zone">
+      <div style="margin-bottom:4px;color:var(--gold);font-weight:bold;">📂 Select Desktop Art Folder (Auto-Matches 71 Files)</div>
+      <input type="file" webkitdirectory directory multiple onchange="handleBulkFiles(this.files)">
+    </div>
+
+    <div class="layer-scroll">
+      <div class="layer-box">
+        <b><span>Taproom Base (Taproom_Level_1..5.jfif)</span><span id="st-bg"></span></b>
+        <input type="file" accept="image/*" onchange="loadSingleSlot(event, 'bg')">
+      </div>
+      <div class="layer-box">
+        <b><span>Upstairs Railing (railing.png)</span><span id="st-railing"></span></b>
+        <input type="file" accept="image/*" onchange="loadSingleSlot(event, 'railing')">
+      </div>
+      <div class="layer-box">
+        <b><span>Middle Chairs/Stools (level_1-4 / 5_chairs.jfif)</span><span id="st-chairs"></span></b>
+        <input type="file" accept="image/*" onchange="loadSingleSlot(event, 'chairs')">
+      </div>
+      <div class="layer-box">
+        <b><span>Front Bar Counter (level_1-4_bar.jpeg / 5_bar.jfif)</span><span id="st-bar"></span></b>
+        <input type="file" accept="image/*" onchange="loadSingleSlot(event, 'bar')">
+      </div>
+      <div class="layer-box">
+        <b><span>Foreground Tables (level_1-4_tables.jpeg / 5.jfif)</span><span id="st-tables"></span></b>
+        <input type="file" accept="image/*" onchange="loadSingleSlot(event, 'tables')">
+      </div>
+      <div class="layer-box">
+        <b><span>Stage Overlay (level_1-3 / 4-5_stage.jfif)</span><span id="st-stage"></span></b>
+        <input type="file" accept="image/*" onchange="loadSingleSlot(event, 'stage')">
+      </div>
+      <div class="layer-box">
+        <b><span>Courtyard Bg (courtyard_bs*-s*.jpeg)</span><span id="st-courtyard"></span></b>
+        <input type="file" accept="image/*" onchange="loadSingleSlot(event, 'courtyard')">
+      </div>
+      <div class="layer-box">
+        <b><span>Secret Society Cellar (secret_society_room.jfif)</span><span id="st-cellar"></span></b>
+        <input type="file" accept="image/*" onchange="loadSingleSlot(event, 'cellar')">
+      </div>
+      <div class="layer-box">
+        <b><span>5×4 Character Sheet Test (e.g. vespera_botanist.jfif)</span><span id="st-char"></span></b>
+        <input type="file" accept="image/*" onchange="loadCharacterSheetPreview(event)">
+      </div>
+    </div>
+
+    <!-- MASTER JSON EXPORT / IMPORT -->
+    <h3>
+      <span>📋 Master JSON Coordinates</span>
+      <div style="display:flex;gap:4px;">
+        <button class="btn emerald" onclick="copyJSON()">Copy JSON</button>
+        <button class="btn cyan" onclick="downloadJSON()">💾 .json</button>
+      </div>
+    </h3>
+    <textarea id="json-box" readonly></textarea>
+    <div style="display:flex;gap:4px;margin-top:4px;">
+      <button class="btn" style="flex:1;" onclick="importJSON()">📥 Load Pasted JSON</button>
+      <button class="btn" onclick="toggleEditableJSON()">✏️ Unlock</button>
+      <button class="btn crimson" onclick="resetFactoryDefaults()">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- RIGHT CANVAS & SIMULATION CONTROLS -->
+  <div class="card">
+    <div class="top-bar">
+      <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;" id="sim-controls">
+        <button class="btn emerald" onclick="spawnTestPatron(null, false)">🚶 + Walk-In Patron</button>
+        <button class="btn crimson" onclick="spawnTestPatron(null, true)">⚔️ + Regime Soldier</button>
+        <button class="btn" onclick="fillAllSeatsTest()">🍻 Fill Active Seats</button>
+        <button class="btn" onclick="clearTestPatrons()">🧹 Clear Walkers</button>
+        <button class="btn purple" id="btn-stage-band" onclick="toggleStageBand()">🎸 Band Playing: OFF</button>
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+        <button class="btn active" id="vis-routes" onclick="toggleVis('routes')">Routes</button>
+        <button class="btn active" id="vis-seats" onclick="toggleVis('seats')">Seats</button>
+        <button class="btn active" id="vis-guild" onclick="toggleVis('guild')">Guild</button>
+        <button class="btn active" id="vis-society" onclick="toggleVis('society')">Upstairs</button>
+        <button class="btn active" id="vis-railing" onclick="toggleVis('railing')">Railing</button>
+        <button class="btn active" id="vis-cones" onclick="toggleVis('cones')">Cones</button>
+      </div>
+    </div>
+
+    <canvas id="cal-canvas" width="960" height="450" oncontextmenu="return false;"></canvas>
+
+    <div style="margin-top:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:10.5px;color:var(--muted);">
+      <span id="status-bar">Ready. Auto-saved locally. Drop your 71-file art folder on the left or start clicking nodes directly!</span>
+      <span>Right-Click or [Delete] removes any node • Drag outward (or Shift+Drag) aims Clock 1–12</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// 1. DEFAULT MASTER STATE (ALL 3 ROOMS + CROP REGISTRY + 71-FILE LOWERCASE SPEC)
+// ============================================================================
+function createDefaultState() {
+  return {
+    scene: 'taproom',           // 'taproom' | 'courtyard' | 'cellar' | 'crops'
+    mode: 'route',
+    taproomLevel: 4,            // 1..5 (1-4 uses 4-stool bar; 5 uses 6-stool bar)
+    stageBuilt: true,           // a vs b
+    stageActive: false,         // Band actively performing (triggers stage_when_active lookMode)
+    specialTarget: null,
+    selectedWaypoint: 'N1',
+    selectedSeatId: 'S1',
+    seatClickStep: 1,
+    hipOffset: 10,
+    selectedSlotId: 'G_01',
+    magentaTolerance: 52,
+    barSortY: 180,
+    tablesSortY: 318,
+    fixerTool: 'picker',
+    vis: { routes: true, seats: true, guild: true, society: true, railing: true, cones: true },
+
+    // TAPROOM ANCHORS
+    door:    { x: 465, y: 428 },
+    stage:   { x: 865, y: 315 },
+    center:  { x: 480, y: 285 },
+    barkeep: { x: 495, y: 152, clock: 6 },
+    barTap:  { x: 435, y: 146 },
+    bandSlots: [
+      { id: 'BAND_1', x: 855, y: 295, clock: 8 },
+      { id: 'BAND_2', x: 895, y: 280, clock: 7 },
+      { id: 'BAND_3', x: 895, y: 330, clock: 9 }
+    ],
+
+    // TAPROOM DIAGONAL ISOMETRIC WAYPOINT GRAPH
+    waypoints: [
+      { id: 'N1', x: 465, y: 365 },
+      { id: 'N2', x: 350, y: 325 },
+      { id: 'N3', x: 575, y: 325 },
+      { id: 'N4', x: 245, y: 270 },
+      { id: 'N5', x: 465, y: 265 },
+      { id: 'N6', x: 675, y: 265 },
+      { id: 'N7', x: 380, y: 215 },
+      { id: 'N8', x: 520, y: 215 },
+      { id: 'N9', x: 650, y: 215 },
+      { id: 'N10', x: 745, y: 195 }
+    ],
+    edges: [
+      ['DOOR', 'N1'],
+      ['N1', 'N2'], ['N1', 'N3'], ['N1', 'N5'],
+      ['N2', 'N4'], ['N2', 'N5'],
+      ['N3', 'N5'], ['N3', 'N6'],
+      ['N5', 'N7'], ['N5', 'N8'],
+      ['N6', 'N9'], ['N7', 'N8'], ['N8', 'N9'], ['N9', 'N10']
+    ],
+
+    // 18 CUSTOMER SEATS (6 Barstools + 12 Table Chairs across 3 Four-Person Round Tables)
+    seats: [
+      { id: 'S1', type: 'stool', minLv: 1, seatX: 375, seatY: 185, approachX: 375, approachY: 212, clock: 12 },
+      { id: 'S2', type: 'stool', minLv: 1, seatX: 445, seatY: 185, approachX: 445, approachY: 212, clock: 12 },
+      { id: 'S3', type: 'stool', minLv: 1, seatX: 515, seatY: 185, approachX: 515, approachY: 212, clock: 12 },
+      { id: 'S4', type: 'stool', minLv: 1, seatX: 585, seatY: 185, approachX: 585, approachY: 212, clock: 12 },
+      { id: 'S5', type: 'stool', minLv: 5, seatX: 685, seatY: 165, approachX: 715, approachY: 175, clock: 9 },
+      { id: 'S6', type: 'stool', minLv: 5, seatX: 685, seatY: 192, approachX: 715, approachY: 202, clock: 9 },
+
+      { id: 'T1_TL', type: 'chair', minLv: 1, seatX: 218, seatY: 295, approachX: 218, approachY: 270, clock: 4 },
+      { id: 'T1_TR', type: 'chair', minLv: 1, seatX: 292, seatY: 295, approachX: 318, approachY: 285, clock: 8 },
+      { id: 'T1_BL', type: 'chair', minLv: 1, seatX: 215, seatY: 336, approachX: 195, approachY: 345, clock: 2 },
+      { id: 'T1_BR', type: 'chair', minLv: 1, seatX: 295, seatY: 336, approachX: 325, approachY: 340, clock: 10 },
+
+      { id: 'T2_TL', type: 'chair', minLv: 1, seatX: 393, seatY: 295, approachX: 370, approachY: 285, clock: 4 },
+      { id: 'T2_TR', type: 'chair', minLv: 1, seatX: 467, seatY: 295, approachX: 467, approachY: 268, clock: 8 },
+      { id: 'T2_BL', type: 'chair', minLv: 1, seatX: 390, seatY: 336, approachX: 365, approachY: 342, clock: 2 },
+      { id: 'T2_BR', type: 'chair', minLv: 1, seatX: 470, seatY: 336, approachX: 490, approachY: 348, clock: 10 },
+
+      { id: 'T3_TL', type: 'chair', minLv: 1, seatX: 578, seatY: 295, approachX: 555, approachY: 285, clock: 4 },
+      { id: 'T3_TR', type: 'chair', minLv: 1, seatX: 652, seatY: 295, approachX: 668, approachY: 272, clock: 8 },
+      { id: 'T3_BL', type: 'chair', minLv: 1, seatX: 575, seatY: 336, approachX: 555, approachY: 345, clock: 2 },
+      { id: 'T3_BR', type: 'chair', minLv: 1, seatX: 655, seatY: 336, approachX: 682, approachY: 345, clock: 10 }
+    ],
+
+    // 20 GUILD FLOOR SLOTS (G_01 to G_20)
+    guildSlots: [
+      { id: 'G_01', zone: 'Guild Booth (Vespera)', x: 845, y: 175, clock: 7, lookMode: 'fixed', partnerId: 'G_02', occupied: true, color: '#2b804a' },
+      { id: 'G_02', zone: 'Guild Booth', x: 800, y: 182, clock: 5, lookMode: 'partner', partnerId: 'G_03', occupied: true, color: '#3b73b8' },
+      { id: 'G_03', zone: 'Guild Booth', x: 888, y: 192, clock: 9, lookMode: 'partner', partnerId: 'G_02', occupied: true, color: '#9466db' },
+      { id: 'G_04', zone: 'Booth Lookout', x: 765, y: 205, clock: 7, lookMode: 'stage_when_active', partnerId: '', occupied: true, color: '#d49b35' },
+
+      { id: 'G_05', zone: 'Hearth Upper', x: 92, y: 225, clock: 9, lookMode: 'fixed', partnerId: '', occupied: true, color: '#c93b3b' },
+      { id: 'G_06', zone: 'Hearth Mantle', x: 138, y: 235, clock: 5, lookMode: 'partner', partnerId: 'G_07', occupied: true, color: '#32aba4' },
+      { id: 'G_07', zone: 'Hearth Rug', x: 142, y: 278, clock: 11, lookMode: 'partner', partnerId: 'G_06', occupied: true, color: '#e0a829' },
+      { id: 'G_08', zone: 'Hearth South L', x: 88, y: 318, clock: 4, lookMode: 'partner', partnerId: 'G_09', occupied: true, color: '#7ea339' },
+      { id: 'G_09', zone: 'Hearth South R', x: 135, y: 342, clock: 10, lookMode: 'partner', partnerId: 'G_08', occupied: true, color: '#d4712f' },
+
+      { id: 'G_10', zone: 'Stage North', x: 785, y: 255, clock: 5, lookMode: 'stage_when_active', partnerId: 'G_11', occupied: true, color: '#6b42ab' },
+      { id: 'G_11', zone: 'Stage Front L', x: 748, y: 305, clock: 3, lookMode: 'stage_when_active', partnerId: 'G_10', occupied: true, color: '#4678a8' },
+      { id: 'G_12', zone: 'Stage Front R', x: 758, y: 358, clock: 2, lookMode: 'stage_when_active', partnerId: 'G_13', occupied: true, color: '#a63737' },
+      { id: 'G_13', zone: 'Stage South', x: 815, y: 392, clock: 12, lookMode: 'stage_when_active', partnerId: 'G_12', occupied: true, color: '#29593f' },
+
+      { id: 'G_14', zone: 'Stairs Base L', x: 205, y: 195, clock: 5, lookMode: 'center', partnerId: 'G_15', occupied: true, color: '#3c5273' },
+      { id: 'G_15', zone: 'Stairs Base R', x: 262, y: 195, clock: 7, lookMode: 'partner', partnerId: 'G_14', occupied: true, color: '#824f38' },
+      { id: 'G_16', zone: 'Bar Corner Post', x: 325, y: 185, clock: 6, lookMode: 'stage_when_active', partnerId: '', occupied: true, color: '#b08016' },
+
+      { id: 'G_17', zone: 'Door Bouncer L', x: 395, y: 418, clock: 1, lookMode: 'center', partnerId: '', occupied: true, color: '#3c5273' },
+      { id: 'G_18', zone: 'Door Bouncer R', x: 535, y: 418, clock: 11, lookMode: 'center', partnerId: '', occupied: true, color: '#a63737' },
+      { id: 'G_19', zone: 'Lower Left Alcove', x: 115, y: 408, clock: 2, lookMode: 'stage_when_active', partnerId: '', occupied: true, color: '#5c7a26' },
+      { id: 'G_20', zone: 'Lower Right Alcove', x: 695, y: 412, clock: 10, lookMode: 'stage_when_active', partnerId: '', occupied: true, color: '#1d7a75' }
+    ],
+
+    // 5 UPSTAIRS LANDING SECRET SOCIETY SLOTS (Rendered BEHIND railing.png)
+    societySlots: [
+      { id: 'SS_01', zone: 'Upstairs Landing L', x: 255, y: 78, clock: 5, lookMode: 'center', partnerId: 'SS_02', occupied: true, color: '#9e2033' },
+      { id: 'SS_02', zone: 'Upstairs Landing ML', x: 355, y: 78, clock: 5, lookMode: 'stage_when_active', partnerId: 'SS_01', occupied: true, color: '#9e2033' },
+      { id: 'SS_03', zone: 'Upstairs Landing C', x: 465, y: 78, clock: 6, lookMode: 'center', partnerId: '', occupied: true, color: '#9e2033' },
+      { id: 'SS_04', zone: 'Upstairs Landing MR', x: 575, y: 78, clock: 6, lookMode: 'stage_when_active', partnerId: 'SS_05', occupied: true, color: '#9e2033' },
+      { id: 'SS_05', zone: 'Upstairs Landing R', x: 675, y: 78, clock: 7, lookMode: 'center', partnerId: 'SS_04', occupied: true, color: '#9e2033' }
+    ],
+
+    // SCENE 2: OUTDOOR COURTYARD DATA
+    courtyard: {
+      door: { x: 145, y: 295 },
+      vesperaStatue: { x: 475, y: 215 },
+      waypoints: [
+        { id: 'CY_N1', x: 235, y: 315 },
+        { id: 'CY_N2', x: 445, y: 325 },
+        { id: 'CY_N3', x: 665, y: 325 }
+      ],
+      edges: [['CY_DOOR', 'CY_N1'], ['CY_N1', 'CY_N2'], ['CY_N2', 'CY_N3']],
+      slots: [
+        { id: 'HERB_1', zone: 'Herb Garden 1', x: 220, y: 375, clock: 12, lookMode: 'fixed', partnerId: '', occupied: true, color: '#2b804a' },
+        { id: 'HERB_2', zone: 'Herb Garden 2', x: 285, y: 375, clock: 12, lookMode: 'fixed', partnerId: '', occupied: true, color: '#2b804a' },
+        { id: 'HERB_3', zone: 'Herb Garden 3', x: 350, y: 375, clock: 12, lookMode: 'fixed', partnerId: '', occupied: true, color: '#2b804a' },
+        { id: 'FORGE_1', zone: 'Blacksmith Anvil', x: 495, y: 275, clock: 2, lookMode: 'fixed', partnerId: '', occupied: true, color: '#d4712f' },
+        { id: 'STABLE_1', zone: 'Stablehand 1 (Lv2+)', x: 695, y: 295, clock: 2, lookMode: 'fixed', partnerId: '', occupied: true, color: '#b08016' },
+        { id: 'STABLE_2', zone: 'Stablehand 2 (Lv4+)', x: 765, y: 315, clock: 10, lookMode: 'fixed', partnerId: '', occupied: true, color: '#b08016' },
+        { id: 'HORSE_1', zone: 'Stall 1', x: 715, y: 245, clock: 7, lookMode: 'fixed', partnerId: '', occupied: true, color: '#7a4b2a' },
+        { id: 'HORSE_2', zone: 'Stall 2', x: 775, y: 245, clock: 7, lookMode: 'fixed', partnerId: '', occupied: true, color: '#59371e' },
+        { id: 'HORSE_3', zone: 'Stall 3', x: 835, y: 245, clock: 7, lookMode: 'fixed', partnerId: '', occupied: true, color: '#9c6b3e' },
+        { id: 'HORSE_4', zone: 'Paddock 4', x: 735, y: 365, clock: 9, lookMode: 'fixed', partnerId: '', occupied: true, color: '#8a5a36' },
+        { id: 'HORSE_5', zone: 'Paddock 5', x: 805, y: 375, clock: 10, lookMode: 'fixed', partnerId: '', occupied: true, color: '#4a3222' },
+        { id: 'HORSE_6', zone: 'Paddock 6', x: 875, y: 365, clock: 9, lookMode: 'fixed', partnerId: '', occupied: true, color: '#d4af37' }
+      ]
+    },
+
+    // SCENE 3: SECRET SOCIETY CELLAR DATA
+    cellar: {
+      councilSeats: [
+        { id: 'COUNCIL_1', zone: 'Head Chair (N)', x: 480, y: 195, clock: 6, lookMode: 'fixed', partnerId: '', occupied: true, color: '#9e2033' },
+        { id: 'COUNCIL_2', zone: 'Council Upper L', x: 365, y: 235, clock: 4, lookMode: 'fixed', partnerId: '', occupied: true, color: '#9e2033' },
+        { id: 'COUNCIL_3', zone: 'Council Upper R', x: 595, y: 235, clock: 8, lookMode: 'fixed', partnerId: '', occupied: true, color: '#9e2033' },
+        { id: 'COUNCIL_4', zone: 'Council Lower L', x: 385, y: 315, clock: 2, lookMode: 'fixed', partnerId: '', occupied: true, color: '#9e2033' },
+        { id: 'COUNCIL_5', zone: 'Council Lower R', x: 575, y: 315, clock: 10, lookMode: 'fixed', partnerId: '', occupied: true, color: '#9e2033' }
+      ],
+      fallenCandles: Array.from({ length: 10 }, (_, i) => ({
+        id: `CANDLE_${String(i + 1).padStart(2, '0')}`,
+        x: 245 + i * 48,
+        y: 122
+      }))
+    },
+
+    // SCENE 4: COMPOSITE PROP & 32-ICON SHEET CROPS
+    crops: {
+      activeSheet: 'items_ui',
+      selectedCropId: null,
+      items_ui: [],
+      props_taps: [
+        { id: 'tap_tier_1', x: 20, y: 20, w: 64, h: 64 },
+        { id: 'tap_tier_2', x: 100, y: 20, w: 64, h: 64 },
+        { id: 'tap_tier_3', x: 180, y: 20, w: 64, h: 64 },
+        { id: 'vespera_statue', x: 260, y: 20, w: 96, h: 128 },
+        { id: 'memorial_candle_1', x: 380, y: 20, w: 32, h: 48 }
+      ],
+      horses: [],
+      stage_band: []
+    }
+  };
+}
+
+let state = createDefaultState();
+try {
+  const saved = localStorage.getItem('cobalt_chicken_mapper_v3');
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    state = Object.assign(createDefaultState(), parsed);
+  }
+} catch (e) {}
+
+function persistState() {
+  try { localStorage.setItem('cobalt_chicken_mapper_v3', JSON.stringify(state)); } catch (e) {}
+}
+
+// ============================================================================
+// 2. IMAGE STORAGE, 71-FILE AUTO-MATCHER & #FF00FF CHROMA-KEY ENGINE
+// ============================================================================
+const rawImages = {};        // Stores original Image objects by slot key
+const keyedCanvases = {};    // Stores 960x450 chroma-keyed offscreen canvases
+const layerHistory = {};     // Undo stacks per layer
+const folderBank = {};       // Stores uploaded files by lowercase filename
+let loadedCharSheet = null;  // Optional 5x4 character sprite sheet canvas
+let selectedCandleId = 'CANDLE_01';
+
+// Chroma-keys #FF00FF magenta (including .jfif/.jpeg lossy artifacts) + suppresses purple fringe
+function buildChromaKeyedCanvas(img, w, h, applyKey) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const octx = c.getContext('2d');
+  octx.drawImage(img, 0, 0, w, h);
+  if (!applyKey || state.magentaTolerance <= 0) return c;
+
+  const imgData = octx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+  const tol = state.magentaTolerance;
+
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] === 0) continue;
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    // Distance from pure #FF00FF (255, 0, 255) + magenta dominance check
+    const dist = Math.hypot(255 - r, g, 255 - b);
+    if (dist <= tol * 1.45 || (r > 185 && b > 185 && g < tol * 1.35 && (r - g) > 95 && (b - g) > 95)) {
+      d[i + 3] = 0;
+    } else if (dist <= tol * 2.0 && r > 150 && b > 150 && g < 90) {
+      // Despill slight JPEG magenta halo along dark 1px outlines
+      d[i] = Math.round(r * 0.45);
+      d[i + 2] = Math.round(b * 0.45);
+    }
+  }
+  octx.putImageData(imgData, 0, 0);
+  return c;
+}
+
+function rebuildAllKeyedLayers() {
+  const opaqueSlots = new Set(['bg', 'courtyard', 'cellar']);
+  Object.keys(rawImages).forEach(k => {
+    if (!rawImages[k]) return;
+    if (k.startsWith('crop_')) {
+      keyedCanvases[k] = buildChromaKeyedCanvas(rawImages[k], rawImages[k].width, rawImages[k].height, true);
+    } else {
+      keyedCanvases[k] = buildChromaKeyedCanvas(rawImages[k], 960, 450, !opaqueSlots.has(k));
+    }
+  });
+  if (rawImages.charSheet) {
+    loadedCharSheet = buildChromaKeyedCanvas(rawImages.charSheet, rawImages.charSheet.width, rawImages.charSheet.height, true);
+  }
+}
+
+function assignSlotImage(slotKey, img, label) {
+  rawImages[slotKey] = img;
+  const opaqueSlots = new Set(['bg', 'courtyard', 'cellar']);
+  keyedCanvases[slotKey] = buildChromaKeyedCanvas(img, 960, 450, !opaqueSlots.has(slotKey));
+  layerHistory[slotKey] = [];
+  const badge = document.getElementById('st-' + slotKey);
+  if (badge) badge.innerHTML = `<span class="loaded-tag">✓ ${label || 'Loaded'}</span>`;
+}
+
+function loadSingleSlot(ev, slotKey) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  readImageFile(file, img => {
+    assignSlotImage(slotKey, img, file.name.toLowerCase());
+    setStatus(`Loaded ${file.name.toLowerCase()} into '${slotKey}'.`);
+  });
+}
+
+function loadCharacterSheetPreview(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  readImageFile(file, img => {
+    rawImages.charSheet = img;
+    loadedCharSheet = buildChromaKeyedCanvas(img, img.width, img.height, true);
+    document.getElementById('st-char').innerHTML = `<span class="loaded-tag">✓ ${file.name.toLowerCase()}</span>`;
+    setStatus(`Loaded 5×4 sprite sheet '${file.name.toLowerCase()}' — live sprites now use your 5-row clock sheet!`);
+  });
+}
+
+function readImageFile(file, cb) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => cb(img);
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// Auto-matches all 71 desktop folder filenames (case-insensitively)
+function handleBulkFiles(fileList) {
+  if (!fileList || !fileList.length) return;
+  let loaded = 0;
+  Array.from(fileList).forEach(file => {
+    const lower = file.name.toLowerCase();
+    if (!/\.(jfif|jpeg|jpg|png|webp)$/.test(lower)) return;
+    readImageFile(file, img => {
+      folderBank[lower] = img;
+      loaded++;
+      document.getElementById('matched-count').textContent = `${loaded} files loaded`;
+      syncTierAssetsFromFolder();
+    });
+  });
+  setStatus(`Scanning art folder and auto-matching Taproom, Railing, Chairs, Bar, Tables, Courtyard, Cellar & Sprite files...`);
+}
+
+function syncTierAssetsFromFolder() {
+  const lv = state.taproomLevel;
+  const pick = (...names) => {
+    for (const n of names) if (folderBank[n]) return [folderBank[n], n];
+    return null;
+  };
+
+  const bgHit = pick(`taproom_level_${lv}.jfif`, `taproom_level_${lv}.jpeg`, `taproom_level_${lv}.png`, 'taproom_level_4.jfif');
+  if (bgHit) assignSlotImage('bg', bgHit[0], bgHit[1]);
+
+  const railHit = pick('railing.png', 'railing.jfif', 'upstairs_stair_railing.png');
+  if (railHit) assignSlotImage('railing', railHit[0], railHit[1]);
+
+  const chairHit = lv === 5
+    ? pick('level_5_chairs.jfif', 'level_5_chairs.png', 'level_1-4_chairs.jfif')
+    : pick('level_1-4_chairs.jfif', 'level_1-4_chairs.png', 'level_5_chairs.jfif');
+  if (chairHit) assignSlotImage('chairs', chairHit[0], chairHit[1]);
+
+  const barHit = lv === 5
+    ? pick('level_5_bar.jfif', 'level_5_bar.jpeg', 'level_5_tables_bar.jfif')
+    : pick('level_1-4_bar.jpeg', 'level_1-4_bar.jfif', 'level_5_bar.jfif');
+  if (barHit) assignSlotImage('bar', barHit[0], barHit[1]);
+
+  const tabHit = lv === 5
+    ? pick('level_5_tables.jfif', 'level_5_tables.jpeg', 'level_1-4_tables.jpeg')
+    : pick('level_1-4_tables.jpeg', 'level_1-4_tables.jfif', 'level_5_tables.jfif');
+  if (tabHit) assignSlotImage('tables', tabHit[0], tabHit[1]);
+
+  const stgHit = lv >= 4
+    ? pick('level_4-5_stage.jfif', 'level_1-3_stage.jfif')
+    : pick('level_1-3_stage.jfif', 'level_4-5_stage.jfif');
+  if (stgHit) assignSlotImage('stage', stgHit[0], stgHit[1]);
+
+  const cyKeys = Object.keys(folderBank).filter(k => k.startsWith('courtyard_'));
+  if (cyKeys.length) assignSlotImage('courtyard', folderBank[cyKeys[0]], cyKeys[0]);
+
+  const celHit = pick('secret_society_room.jfif', 'secret_society_room.jpeg', 'cellar.jpg');
+  if (celHit) assignSlotImage('cellar', celHit[0], celHit[1]);
+
+  const uiHit = pick('items_ui.jfif', 'items_and_ui.png', 'items_ui.png');
+  if (uiHit) { rawImages.crop_items_ui = uiHit[0]; keyedCanvases.crop_items_ui = buildChromaKeyedCanvas(uiHit[0], uiHit[0].width, uiHit[0].height, true); }
+
+  const propHit = pick('props_taps_memorials.jfif', 'props_taps_memorials.png');
+  if (propHit) { rawImages.crop_props_taps = propHit[0]; keyedCanvases.crop_props_taps = buildChromaKeyedCanvas(propHit[0], propHit[0].width, propHit[0].height, true); }
+
+  const horseHit = pick('horses.jfif', 'horses.png');
+  if (horseHit) { rawImages.crop_horses = horseHit[0]; keyedCanvases.crop_horses = buildChromaKeyedCanvas(horseHit[0], horseHit[0].width, horseHit[0].height, true); }
+
+  const bandHit = pick('stage_band.jfif', 'stage_band.png');
+  if (bandHit) { rawImages.crop_stage_band = bandHit[0]; keyedCanvases.crop_stage_band = buildChromaKeyedCanvas(bandHit[0], bandHit[0].width, bandHit[0].height, true); }
+
+  const heroHit = pick('vespera_botanist.jfif', 'nightwatch_male.jfif', 'assassin_female.jfif', 'knight_male.jfif');
+  if (heroHit && !rawImages.charSheet) {
+    rawImages.charSheet = heroHit[0];
+    loadedCharSheet = buildChromaKeyedCanvas(heroHit[0], heroHit[0].width, heroHit[0].height, true);
+    document.getElementById('st-char').innerHTML = `<span class="loaded-tag">✓ ${heroHit[1]}</span>`;
+  }
+}
+
+function onTierChange() {
+  state.taproomLevel = Number(document.getElementById('taproom-level-sel').value);
+  syncTierAssetsFromFolder();
+  persistState();
+  refreshAllLists();
+}
+
+function toggleStageBuilt() {
+  state.stageBuilt = !state.stageBuilt;
+  const b = document.getElementById('btn-stage-built');
+  b.textContent = state.stageBuilt ? '🎭 Stage (b): ON' : '🎭 Stage (a): OFF';
+  b.classList.toggle('active', state.stageBuilt);
+  persistState();
+}
+
+// ============================================================================
+// 3. CLOCK ANGLE (1–12) & 5-ROW × 4-COL SPRITE / PROCEDURAL RENDERING
+// ============================================================================
+function getClockFromPoints(fromX, fromY, toX, toY) {
+  const rad = Math.atan2(toX - fromX, fromY - toY); // 0 rad = 12:00 (Up)
+  const deg = (rad * (180 / Math.PI) + 360) % 360;
+  const clk = Math.round(deg / 30);
+  return clk === 0 ? 12 : clk;
+}
+
+function clockToSpriteSpec(clock) {
+  const map = {
+    12: { row: 0, baseAngle: 'BACK',       flip:  1, deg: 0,   desc: 'Row 1 (12:00 Pure Back) • Normal (1)' },
+    1:  { row: 1, baseAngle: 'BACK_DIAG',  flip:  1, deg: 30,  desc: 'Row 2 (1:00–2:00 3/4 Back) • Normal (1)' },
+    2:  { row: 1, baseAngle: 'BACK_DIAG',  flip:  1, deg: 60,  desc: 'Row 2 (1:00–2:00 3/4 Back) • Normal (1)' },
+    3:  { row: 2, baseAngle: 'PROFILE',    flip:  1, deg: 90,  desc: 'Row 3 (3:00 Profile Right) • Normal (1)' },
+    4:  { row: 3, baseAngle: 'FRONT_DIAG', flip:  1, deg: 120, desc: 'Row 4 (4:00–5:00 3/4 Front) • Normal (1)' },
+    5:  { row: 3, baseAngle: 'FRONT_DIAG', flip:  1, deg: 150, desc: 'Row 4 (4:00–5:00 3/4 Front) • Normal (1)' },
+    6:  { row: 4, baseAngle: 'FRONT',      flip:  1, deg: 180, desc: 'Row 5 (6:00 Pure Front) • Normal (1)' },
+    7:  { row: 3, baseAngle: 'FRONT_DIAG', flip: -1, deg: 210, desc: 'Row 4 (4:00–5:00) • Mirrored (scaleX = -1)' },
+    8:  { row: 3, baseAngle: 'FRONT_DIAG', flip: -1, deg: 240, desc: 'Row 4 (4:00–5:00) • Mirrored (scaleX = -1)' },
+    9:  { row: 2, baseAngle: 'PROFILE',    flip: -1, deg: 270, desc: 'Row 3 (3:00 Profile) • Mirrored (scaleX = -1)' },
+    10: { row: 1, baseAngle: 'BACK_DIAG',  flip: -1, deg: 300, desc: 'Row 2 (1:00–2:00) • Mirrored (scaleX = -1)' },
+    11: { row: 1, baseAngle: 'BACK_DIAG',  flip: -1, deg: 330, desc: 'Row 2 (1:00–2:00) • Mirrored (scaleX = -1)' }
+  };
+  return map[clock] || map[6];
+}
+
+function getActiveCharList() {
+  if (state.scene === 'courtyard') return state.courtyard.slots;
+  if (state.scene === 'cellar') return state.cellar.councilSeats;
+  if (state.mode === 'society') return state.societySlots;
+  return state.guildSlots;
+}
+
+function getAllTaproomCharSlots() {
+  return [...state.guildSlots, ...state.societySlots];
+}
+
+function resolveEffectiveClock(slot) {
+  if (state.scene === 'taproom') {
+    if (state.stageActive && slot.lookMode === 'stage_when_active') {
+      return getClockFromPoints(slot.x, slot.y, state.stage.x, state.stage.y);
+    }
+    if (slot.lookMode === 'center') {
+      return getClockFromPoints(slot.x, slot.y, state.center.x, state.center.y);
+    }
+    if (slot.lookMode === 'partner' && slot.partnerId) {
+      const partner = getAllTaproomCharSlots().find(s => s.id === slot.partnerId);
+      if (partner && partner.occupied !== false) {
+        return getClockFromPoints(slot.x, slot.y, partner.x, partner.y);
+      }
+      return getClockFromPoints(slot.x, slot.y, state.center.x, state.center.y);
+    }
+  }
+  return slot.clock || 6;
+}
+
+function drawDirectionalSprite(ctx, x, y, clock, color, label, isSelected, isSociety, isSeated, animPhase = 0, isWalking = false) {
+  const spec = clockToSpriteSpec(clock);
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Clock Vision Cone
+  if (state.vis.cones) {
+    const rad = (spec.deg - 90) * (Math.PI / 180);
+    ctx.save();
+    ctx.fillStyle = isSelected ? 'rgba(92, 230, 230, 0.34)' : 'rgba(245, 198, 81, 0.15)';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, 25, rad - 0.34, rad + 0.34);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = isSelected ? '#5ce6e6' : '#f5c651';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(rad) * 22, Math.sin(rad) * 22);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Ground Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.beginPath();
+  ctx.ellipse(0, 2, 10, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Horizontal Mirroring for Clock 7:00 - 11:00
+  ctx.scale(spec.flip, 1);
+
+  // If a real 5-row x 4-col sprite sheet is loaded, slice and render it!
+  if (loadedCharSheet && !label.startsWith('HORSE')) {
+    const cellW = Math.floor(loadedCharSheet.width / 4);
+    const cellH = Math.floor(loadedCharSheet.height / 5);
+    let col = 0;
+    if (isWalking) {
+      const beat = Math.floor(animPhase * 6) % 4;
+      col = [0, 2, 0, 3][beat]; // Col1 -> Col3 -> Col1 -> Col4 stride
+    } else {
+      col = (Math.sin(animPhase * 2 + x) > 0.82) ? 1 : 0; // Subtle Col1 <-> Col2 breathe/blink
+    }
+    const drawW = 40, drawH = 54;
+    const yDraw = isSeated ? -drawH + 12 : -drawH + 2;
+    ctx.drawImage(loadedCharSheet, col * cellW, spec.row * cellH, cellW, cellH, -drawW / 2, yDraw, drawW, drawH);
+  } else {
+    // Crisp Procedural 5-Angle + Mirror Sprite
+    const breathe = (!isWalking && Math.sin(animPhase * 2.3 + x) > 0.8) ? 1 : 0;
+    const hOff = (isSeated ? -6 : -12) + breathe;
+
+    ctx.fillStyle = '#0c0604';
+    ctx.fillRect(-8, hOff - 12, 16, isSeated ? 16 : 22);
+    ctx.fillStyle = color;
+    ctx.fillRect(-7, hOff - 11, 14, isSeated ? 14 : 20);
+    ctx.fillStyle = isSociety ? '#ffdf6b' : '#d4af37';
+    ctx.fillRect(-7, hOff - 1, 14, 2);
+
+    ctx.fillStyle = '#0c0604';
+    ctx.fillRect(-6, hOff - 22, 12, 11);
+    ctx.fillStyle = '#eab896';
+    ctx.fillRect(-5, hOff - 21, 10, 9);
+
+    if (spec.baseAngle === 'BACK') {
+      ctx.fillStyle = isSociety ? '#5e111e' : '#1f140e';
+      ctx.fillRect(-6, hOff - 22, 12, 10);
+      ctx.fillStyle = '#180d09';
+      ctx.fillRect(-6, hOff - 10, 12, 14);
+    } else if (spec.baseAngle === 'BACK_DIAG') {
+      ctx.fillStyle = isSociety ? '#5e111e' : '#1f140e';
+      ctx.fillRect(-6, hOff - 22, 9, 10);
+      ctx.fillStyle = '#120805';
+      ctx.fillRect(3, hOff - 18, 2, 2);
+    } else if (spec.baseAngle === 'PROFILE') {
+      ctx.fillStyle = isSociety ? '#5e111e' : '#261710';
+      ctx.fillRect(-6, hOff - 22, 8, 9);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(2, hOff - 18, 3, 3);
+      ctx.fillStyle = '#120805';
+      ctx.fillRect(4, hOff - 18, 1, 3);
+    } else if (spec.baseAngle === 'FRONT_DIAG') {
+      ctx.fillStyle = isSociety ? '#7a1626' : '#261710';
+      ctx.fillRect(-6, hOff - 22, 12, 4);
+      ctx.fillStyle = '#120805';
+      ctx.fillRect(-1, hOff - 18, 2, 3 - breathe);
+      ctx.fillRect(3, hOff - 18, 2, 3 - breathe);
+    } else {
+      ctx.fillStyle = isSociety ? '#7a1626' : '#261710';
+      ctx.fillRect(-6, hOff - 22, 12, 4);
+      ctx.fillStyle = '#120805';
+      ctx.fillRect(-3, hOff - 18, 2, 3 - breathe);
+      ctx.fillRect(2, hOff - 18, 2, 3 - breathe);
+    }
+  }
+  ctx.restore();
+
+  // Compact ID + Clock Badge
+  ctx.save();
+  ctx.font = 'bold 9px Courier New';
+  ctx.textAlign = 'center';
+  const tag = `${label}(${clock}h)`;
+  const tw = ctx.measureText(tag).width + 6;
+  ctx.fillStyle = isSelected ? '#5ce6e6' : 'rgba(12, 6, 4, 0.86)';
+  ctx.fillRect(x - tw / 2, y + 4, tw, 11);
+  ctx.fillStyle = isSelected ? '#0b0604' : '#f7ebd2';
+  ctx.fillText(tag, x, y + 12.5);
+  ctx.restore();
+}
+
+// ============================================================================
+// 4. PROCEDURAL FALLBACK ROOM ART (WHEN IMAGES ARE NOT UPLOADED YET)
+// ============================================================================
+function drawFallbackTaproomBase(ctx) {
+  ctx.fillStyle = '#1d100a'; ctx.fillRect(0, 0, 960, 155);
+  ctx.fillStyle = '#2b170e'; ctx.fillRect(210, 42, 520, 48);
+  ctx.strokeStyle = '#8c5832'; ctx.strokeRect(210, 42, 520, 48);
+  for (let s = 0; s < 7; s++) {
+    ctx.fillStyle = s % 2 === 0 ? '#3b2114' : '#2e190f';
+    ctx.fillRect(195 + s * 6, 90 + s * 11, 52, 11);
+  }
+  for (let y = 155; y < 450; y += 18) {
+    ctx.fillStyle = (y / 18) % 2 === 0 ? '#2b1810' : '#331c12';
+    ctx.fillRect(0, y, 960, 17);
+    ctx.fillStyle = '#140b07'; ctx.fillRect(0, y + 17, 960, 1);
+  }
+  ctx.fillStyle = '#3b332e'; ctx.fillRect(22, 195, 58, 135);
+  ctx.fillStyle = '#ea580c'; ctx.fillRect(36, 235, 34, 55);
+  ctx.fillStyle = 'rgba(10, 5, 3, 0.78)'; ctx.fillRect(765, 138, 175, 82);
+  ctx.strokeStyle = '#5e3a24'; ctx.strokeRect(765, 138, 175, 82);
+  ctx.fillStyle = '#474039'; ctx.fillRect(415, 432, 100, 18);
+}
+
+function drawFallbackRailing(ctx) {
+  for (let rx = 216; rx <= 724; rx += 14) {
+    ctx.fillStyle = '#472717'; ctx.fillRect(rx, 72, 4, 18);
+  }
+  ctx.fillStyle = '#c99738'; ctx.fillRect(210, 70, 520, 4);
+}
+
+function drawFallbackStage(ctx) {
+  ctx.fillStyle = state.taproomLevel >= 4 ? '#5c1628' : '#4a2a18';
+  ctx.fillRect(795, 248, 145, 135);
+  ctx.strokeStyle = '#f5c651'; ctx.strokeRect(795, 248, 145, 135);
+  ctx.fillStyle = '#ffdf6b'; ctx.font = 'bold 9.5px Courier New';
+  ctx.fillText('🎭 STAGE (' + state.taproomLevel + 'b)', 815, 265);
+}
+
+function drawFallbackChairs(ctx) {
+  state.seats.forEach(s => {
+    if (s.minLv > state.taproomLevel) return;
+    ctx.fillStyle = s.type === 'stool' ? '#704022' : '#59331b';
+    ctx.beginPath(); ctx.arc(s.seatX, s.seatY, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#140b07'; ctx.lineWidth = 1.5; ctx.stroke();
+  });
+}
+
+function drawFallbackBar(ctx) {
+  const w = state.taproomLevel === 5 ? 355 : 275;
+  ctx.fillStyle = '#3d2113'; ctx.fillRect(345, 135, w, 40);
+  ctx.strokeStyle = '#c99738'; ctx.strokeRect(345, 135, w, 40);
+  ctx.fillStyle = '#f5c651'; ctx.font = 'bold 9.5px Courier New';
+  ctx.fillText(state.taproomLevel === 5 ? '🍺 LV.5 BAR (6-STOOL)' : '🍺 LV.1–4 BAR (4-STOOL)', 365, 158);
+}
+
+function drawFallbackTables(ctx) {
+  [{ x: 255, y: 315, l: 'T1' }, { x: 430, y: 315, l: 'T2' }, { x: 615, y: 315, l: 'T3' }, { x: 845, y: 185, l: 'BOOTH' }].forEach(t => {
+    const rx = t.l === 'BOOTH' ? 28 : 40, ry = t.l === 'BOOTH' ? 18 : 24;
+    ctx.fillStyle = '#6e3f23';
+    ctx.beginPath(); ctx.ellipse(t.x, t.y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#f5c651'; ctx.stroke();
+  });
+}
+
+function drawFallbackCourtyard(ctx) {
+  ctx.fillStyle = '#0c1324'; ctx.fillRect(0, 0, 960, 145);
+  ctx.fillStyle = '#1e2e1e'; ctx.fillRect(0, 145, 960, 305);
+  ctx.fillStyle = '#3a2416'; ctx.fillRect(40, 140, 165, 175); // Tavern Rear
+  ctx.strokeStyle = '#c99738'; ctx.strokeRect(40, 140, 165, 175);
+  ctx.fillStyle = '#3b332e'; ctx.fillRect(420, 180, 160, 110); // Forge Pad
+  ctx.fillStyle = '#ea580c'; ctx.fillRect(470, 210, 45, 35);
+  ctx.fillStyle = '#472a16'; ctx.fillRect(675, 175, 240, 125); // Stables Pad
+  ctx.strokeStyle = '#8c5832'; ctx.strokeRect(675, 175, 240, 125);
+  ctx.fillStyle = '#2d4722'; ctx.fillRect(190, 350, 200, 65);  // Herb Planters
+  ctx.fillStyle = '#ffdf9e'; ctx.font = 'bold 10px Courier New';
+  ctx.fillText('TAVERN REAR', 72, 165);
+  ctx.fillText('BLACKSMITH FORGE', 445, 200);
+  ctx.fillText('WARHORSE STABLES (6 SLOTS)', 705, 195);
+  ctx.fillText('HERB GARDEN (3 SLOTS)', 215, 368);
+}
+
+function drawFallbackCellar(ctx) {
+  ctx.fillStyle = '#140f16'; ctx.fillRect(0, 0, 960, 450);
+  ctx.fillStyle = '#2a222e'; ctx.fillRect(215, 95, 530, 42); // Bench of the Fallen
+  ctx.strokeStyle = '#735d7d'; ctx.strokeRect(215, 95, 530, 42);
+  ctx.fillStyle = '#c9b3d4'; ctx.font = 'bold 10px Courier New';
+  ctx.fillText('🕯️ STONE BENCH OF THE FALLEN (10 MEMORIAL CANDLE ANCHORS)', 295, 110);
+  ctx.fillStyle = '#3d1c2a';
+  ctx.beginPath(); ctx.ellipse(480, 270, 95, 52, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#5ce6e6'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#ffdf9e'; ctx.fillText('🌹 PETAL & THORN WAR TABLE', 398, 273);
+}
+
+// ============================================================================
+// 5. LAYER TRANSPARENCY FIXER & ERASER TOOLS
+// ============================================================================
+function updateMagentaTolerance(val) {
+  state.magentaTolerance = Number(val);
+  document.getElementById('mag-tol-val').textContent = val;
+  rebuildAllKeyedLayers();
+  persistState();
+}
+
+function updateSortLine(which, val) {
+  if (which === 'bar') { state.barSortY = Number(val); document.getElementById('barsort-val').textContent = val; }
+  else { state.tablesSortY = Number(val); document.getElementById('tabsort-val').textContent = val; }
+  persistState();
+}
+
+function setFixerTool(t) {
+  state.fixerTool = t;
+  document.getElementById('fix-tool-picker').classList.toggle('active', t === 'picker');
+  document.getElementById('fix-tool-eraser').classList.toggle('active', t === 'eraser');
+}
+
+function saveUndo(key) {
+  const c = keyedCanvases[key];
+  if (!c) return;
+  if (!layerHistory[key]) layerHistory[key] = [];
+  layerHistory[key].push(c.getContext('2d').getImageData(0, 0, c.width, c.height));
+  if (layerHistory[key].length > 8) layerHistory[key].shift();
+}
+
+function undoLayerEdit() {
+  const key = document.getElementById('fixer-layer-select').value;
+  if (!keyedCanvases[key] || !layerHistory[key] || !layerHistory[key].length) return;
+  keyedCanvases[key].getContext('2d').putImageData(layerHistory[key].pop(), 0, 0);
+  setStatus(`Undid edit on '${key}'.`);
+}
+
+function eraseColorOnLayer(key, cx, cy) {
+  const c = keyedCanvases[key];
+  if (!c) { setStatus(`Upload '${key}' layer first.`); return; }
+  saveUndo(key);
+  const octx = c.getContext('2d');
+  const imgData = octx.getImageData(0, 0, 960, 450);
+  const d = imgData.data;
+  const idx = (cy * 960 + cx) * 4;
+  if (d[idx + 3] === 0) return;
+  const tr = d[idx], tg = d[idx + 1], tb = d[idx + 2];
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] === 0) continue;
+    if (Math.abs(d[i] - tr) + Math.abs(d[i + 1] - tg) + Math.abs(d[i + 2] - tb) <= 62) d[i + 3] = 0;
+  }
+  octx.putImageData(imgData, 0, 0);
+  setStatus(`Erased matching background color on '${key}'.`);
+}
+
+function autoStripCheckerboard() {
+  const key = document.getElementById('fixer-layer-select').value;
+  const c = keyedCanvases[key];
+  if (!c) { setStatus(`Upload '${key}' layer first.`); return; }
+  saveUndo(key);
+  const octx = c.getContext('2d');
+  const imgData = octx.getImageData(0, 0, 960, 450);
+  const d = imgData.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    const sat = Math.max(r, g, b) - Math.min(r, g, b);
+    if (sat <= 16 && Math.min(r, g, b) >= 42) d[i + 3] = 0;
+  }
+  octx.putImageData(imgData, 0, 0);
+  setStatus(`Stripped gray/white checkerboard pixels on '${key}'.`);
+}
+
+function downloadCleanedLayer() {
+  const key = document.getElementById('fixer-layer-select').value;
+  const c = keyedCanvases[key];
+  if (!c) return;
+  const a = document.createElement('a');
+  a.download = `${key}_clean.png`;
+  a.href = c.toDataURL('image/png');
+  a.click();
+}
+
+// ============================================================================
+// 6. CROP PICKER FOR PROPS_TAPS_MEMORIALS & 32-ICON ITEMS_UI GRID
+// ============================================================================
+function selectCropSheet(val) {
+  state.crops.activeSheet = val;
+  state.crops.selectedCropId = null;
+  buildCropListUI();
+}
+
+function loadCropSheetFile(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const key = 'crop_' + state.crops.activeSheet;
+  readImageFile(file, img => {
+    rawImages[key] = img;
+    keyedCanvases[key] = buildChromaKeyedCanvas(img, img.width, img.height, true);
+    setStatus(`Loaded '${file.name.toLowerCase()}' (${img.width}×${img.height}) into Crop Picker.`);
+  });
+}
+
+const ITEM_UI_32_NAMES = [
+  'cobalt_ale', 'whispering_woods_ale', 'brambleberry_cider', 'spiced_amber_reserve', 'moonwine', 'house_swill', 'gold_coin', 'whispered_intel',
+  'herb_flatbread', 'glazed_berry_tart', 'spiced_pastry', 'berry_pie', 'ing_hops', 'ing_forest_herbs', 'ing_wild_berries', 'ing_rare_spice',
+  'ing_nightshade_honey', 'trait_stealth', 'trait_strength', 'trait_survival', 'trait_charisma', 'trait_education', 'badge_blacksmith', 'badge_warhorse_star',
+  'react_cheap', 'react_fair', 'react_pricey', 'react_outrageous', 'badge_suspicion', 'badge_injured', 'emblem_petal_thorn', 'badge_tactical_boost'
+];
+
+function autoGrid32Icons() {
+  const key = 'crop_' + state.crops.activeSheet;
+  const img = keyedCanvases[key];
+  const sw = img ? img.width : 960;
+  const sh = img ? img.height : 450;
+  const cw = Math.floor(sw / 8), ch = Math.floor(sh / 4);
+  const arr = [];
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 8; c++) {
+      const idx = r * 8 + c;
+      arr.push({ id: ITEM_UI_32_NAMES[idx] || `icon_${idx + 1}`, x: c * cw, y: r * ch, w: cw, h: ch });
+    }
+  }
+  state.crops[state.crops.activeSheet] = arr;
+  state.crops.selectedCropId = arr[0].id;
+  buildCropListUI();
+  persistState();
+  setStatus(`Generated 8×4 (32-icon) crop grid (${cw}×${ch} per cell). Drag any box to refine!`);
+}
+
+function buildCropListUI() {
+  const box = document.getElementById('crop-list');
+  if (!box) return;
+  box.innerHTML = '';
+  const list = state.crops[state.crops.activeSheet] || [];
+  list.forEach(cr => {
+    const d = document.createElement('div');
+    d.className = 'slot-item' + (cr.id === state.crops.selectedCropId ? ' selected' : '');
+    d.onclick = () => {
+      state.crops.selectedCropId = cr.id;
+      document.getElementById('crop-label-input').value = cr.id;
+      buildCropListUI();
+    };
+    d.innerHTML = `<span>${cr.id}</span><span class="badge">${cr.w}×${cr.h}</span>`;
+    box.appendChild(d);
+  });
+  refreshJSONBox();
+}
+
+function renameSelectedCrop(newName) {
+  const list = state.crops[state.crops.activeSheet] || [];
+  const item = list.find(c => c.id === state.crops.selectedCropId);
+  if (item && newName.trim()) {
+    item.id = newName.trim();
+    state.crops.selectedCropId = item.id;
+    buildCropListUI();
+    persistState();
+  }
+}
+
+function deleteSelectedCrop() {
+  const s = state.crops.activeSheet;
+  state.crops[s] = (state.crops[s] || []).filter(c => c.id !== state.crops.selectedCropId);
+  state.crops.selectedCropId = state.crops[s][0] ? state.crops[s][0].id : null;
+  buildCropListUI();
+  persistState();
+}
+
+// ============================================================================
+// 7. SHORTEST-PATH ROUTING & LIVE PATRON / SOLDIER WALK TEST
+// ============================================================================
+let testPatrons = [];
+
+function getActiveGraph() {
+  if (state.scene === 'courtyard') {
+    return { doorKey: 'CY_DOOR', door: state.courtyard.door, waypoints: state.courtyard.waypoints, edges: state.courtyard.edges };
+  }
+  return { doorKey: 'DOOR', door: state.door, waypoints: state.waypoints, edges: state.edges };
+}
+
+function getNodeCoords(id) {
+  const g = getActiveGraph();
+  if (id === g.doorKey) return g.door;
+  const wp = g.waypoints.find(w => w.id === id);
+  return wp ? { x: wp.x, y: wp.y } : null;
+}
+
+function findWaypointPath(startId, goalId) {
+  if (startId === goalId) return [startId];
+  const g = getActiveGraph();
+  const queue = [[startId]];
+  const visited = new Set([startId]);
+  while (queue.length > 0) {
+    const path = queue.shift();
+    const curr = path[path.length - 1];
+    const neighbors = [];
+    g.edges.forEach(([a, b]) => {
+      if (a === curr) neighbors.push(b);
+      else if (b === curr) neighbors.push(a);
+    });
+    for (const next of neighbors) {
+      if (next === goalId) return [...path, next];
+      if (!visited.has(next)) { visited.add(next); queue.push([...path, next]); }
+    }
+  }
+  return [startId, goalId];
+}
+
+function spawnTestPatron(specificSeat, isSoldier) {
+  if (state.scene !== 'taproom') { setScene('taproom'); }
+  const availSeats = state.seats.filter(s => s.minLv <= state.taproomLevel);
+  if (!availSeats.length) return;
+  const freeSeats = availSeats.filter(s => !testPatrons.some(p => p.seatId === s.id));
+  const seat = specificSeat || freeSeats[Math.floor(Math.random() * freeSeats.length)] || availSeats[0];
+
+  let nearWp = null, bestD = Infinity;
+  state.waypoints.forEach(w => {
+    const d = Math.hypot(w.x - seat.approachX, w.y - seat.approachY);
+    if (d < bestD) { bestD = d; nearWp = w; }
+  });
+  const nodeIds = nearWp ? findWaypointPath('DOOR', nearWp.id) : ['DOOR'];
+  const pts = nodeIds.map(id => getNodeCoords(id)).filter(Boolean);
+  pts.push({ x: seat.approachX, y: seat.approachY });
+  pts.push({ x: seat.seatX, y: seat.seatY - state.hipOffset });
+
+  const palette = ['#3b73b8', '#2b804a', '#9466db', '#d49b35', '#32aba4'];
+  testPatrons.push({
+    seatId: seat.id,
+    seatRef: seat,
+    x: state.door.x,
+    y: state.door.y,
+    route: pts.slice(1),
+    seated: false,
+    clock: 12,
+    color: isSoldier ? '#b81d24' : palette[testPatrons.length % palette.length],
+    tag: isSoldier ? `SOL_${seat.id}` : seat.id
+  });
+}
+
+function fillAllSeatsTest() {
+  testPatrons = [];
+  state.seats.filter(s => s.minLv <= state.taproomLevel).forEach((s, idx) => spawnTestPatron(s, idx % 5 === 0));
+  setStatus(`Routed patrons & Regime Soldiers into active Level ${state.taproomLevel} seats.`);
+}
+function clearTestPatrons() { testPatrons = []; }
+function toggleStageBand() {
+  state.stageActive = !state.stageActive;
+  const btn = document.getElementById('btn-stage-band');
+  btn.textContent = state.stageActive ? '🎸 Band Playing: ON' : '🎸 Band Playing: OFF';
+  btn.classList.toggle('active', state.stageActive);
+}
+
+// ============================================================================
+// 8. CANVAS INTERACTION (CLICK, DRAG, COMPASS AIM, CROP DRAW & RIGHT-CLICK DELETE)
+// ============================================================================
+const canvas = document.getElementById('cal-canvas');
+const ctx = canvas.getContext('2d');
+let dragTarget = null;
+let aimingSlot = null;
+let isErasing = false;
+let cropDragStart = null;
+
+function getCropScale() {
+  const key = 'crop_' + state.crops.activeSheet;
+  const img = keyedCanvases[key];
+  if (!img) return { sx: 1, sy: 1, dw: 960, dh: 450 };
+  const scale = Math.min(960 / img.width, 450 / img.height);
+  return { scale, dw: img.width * scale, dh: img.height * scale, imgW: img.width, imgH: img.height };
+}
+
+function getCanvasMouse(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: Math.max(0, Math.min(959, Math.round((e.clientX - rect.left) * (canvas.width / rect.width)))),
+    y: Math.max(0, Math.min(449, Math.round((e.clientY - rect.top) * (canvas.height / rect.height))))
+  };
+}
+
+canvas.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  const m = getCanvasMouse(e);
+  if (state.scene === 'crops') return;
+
+  const g = getActiveGraph();
+  const wp = g.waypoints.find(w => Math.hypot(w.x - m.x, w.y - m.y) < 13);
+  if (wp) {
+    g.waypoints.splice(g.waypoints.indexOf(wp), 1);
+    for (let i = g.edges.length - 1; i >= 0; i--) {
+      if (g.edges[i][0] === wp.id || g.edges[i][1] === wp.id) g.edges.splice(i, 1);
+    }
+    refreshAllLists(); persistState(); return;
+  }
+  if (state.scene === 'taproom') {
+    const seat = state.seats.find(s => Math.hypot(s.seatX - m.x, s.seatY - m.y) < 11 || Math.hypot(s.approachX - m.x, s.approachY - m.y) < 9);
+    if (seat) { state.seats = state.seats.filter(s => s.id !== seat.id); refreshAllLists(); persistState(); return; }
+  }
+  const list = getActiveCharList();
+  const hit = list.find(s => Math.hypot(s.x - m.x, s.y - m.y) < 15);
+  if (hit) {
+    list.splice(list.indexOf(hit), 1);
+    refreshAllLists(); persistState();
+  }
+});
+
+canvas.addEventListener('mousedown', e => {
+  if (e.button === 2) return;
+  const m = getCanvasMouse(e);
+
+  // SCENE 4: CROP PICKER
+  if (state.scene === 'crops') {
+    const cs = getCropScale();
+    const ix = Math.round(m.x / (cs.scale || 1));
+    const iy = Math.round(m.y / (cs.scale || 1));
+    const list = state.crops[state.crops.activeSheet] || [];
+    const hit = list.find(c => ix >= c.x && ix <= c.x + c.w && iy >= c.y && iy <= c.y + c.h);
+    if (hit && !e.shiftKey) {
+      state.crops.selectedCropId = hit.id;
+      document.getElementById('crop-label-input').value = hit.id;
+      dragTarget = { type: 'crop_move', ref: hit, ox: ix - hit.x, oy: iy - hit.y, scale: cs.scale || 1 };
+      buildCropListUI();
+      return;
+    }
+    cropDragStart = { ix, iy, scale: cs.scale || 1 };
+    return;
+  }
+
+  // CHROMA-KEY & LAYER ERASER
+  if (state.mode === 'fixer') {
+    const key = document.getElementById('fixer-layer-select').value;
+    if (state.fixerTool === 'picker') eraseColorOnLayer(key, m.x, m.y);
+    else {
+      saveUndo(key);
+      isErasing = true;
+      if (keyedCanvases[key]) keyedCanvases[key].getContext('2d').clearRect(m.x - 10, m.y - 10, 20, 20);
+    }
+    return;
+  }
+
+  // SPECIAL ANCHOR PLACEMENT
+  if (state.specialTarget) {
+    const t = state.specialTarget;
+    if (t === 'DOOR') state.door = { x: m.x, y: m.y };
+    if (t === 'STAGE') state.stage = { x: m.x, y: m.y };
+    if (t === 'CENTER') state.center = { x: m.x, y: m.y };
+    if (t === 'BARKEEP') { state.barkeep.x = m.x; state.barkeep.y = m.y; }
+    if (t === 'BAR_TAP') state.barTap = { x: m.x, y: m.y };
+    if (t === 'CY_DOOR') state.courtyard.door = { x: m.x, y: m.y };
+    if (t === 'VESPERA_STATUE') state.courtyard.vesperaStatue = { x: m.x, y: m.y };
+    setStatus(`Set ${t} to (${m.x}, ${m.y}).`);
+    state.specialTarget = null;
+    persistState(); refreshJSONBox();
+    return;
+  }
+
+  // CELLAR FALLEN CANDLES
+  if (state.scene === 'cellar' && state.mode === 'cel_candles') {
+    const hitC = state.cellar.fallenCandles.find(c => Math.hypot(c.x - m.x, c.y - m.y) < 12);
+    if (hitC) { selectedCandleId = hitC.id; dragTarget = { type: 'pt', ref: hitC }; refreshAllLists(); return; }
+    const activeC = state.cellar.fallenCandles.find(c => c.id === selectedCandleId);
+    if (activeC) { activeC.x = m.x; activeC.y = m.y; dragTarget = { type: 'pt', ref: activeC }; persistState(); refreshAllLists(); }
+    return;
+  }
+
+  // ROUTING MODES (TAPROOM OR COURTYARD)
+  if (state.mode === 'route' || state.mode === 'cy_route') {
+    const g = getActiveGraph();
+    if (Math.hypot(m.x - g.door.x, m.y - g.door.y) < 13) { dragTarget = { type: 'pt', ref: g.door }; return; }
+    if (state.scene === 'taproom') {
+      if (Math.hypot(m.x - state.stage.x, m.y - state.stage.y) < 13) { dragTarget = { type: 'pt', ref: state.stage }; return; }
+      if (Math.hypot(m.x - state.center.x, m.y - state.center.y) < 13) { dragTarget = { type: 'pt', ref: state.center }; return; }
+      if (Math.hypot(m.x - state.barkeep.x, m.y - state.barkeep.y) < 14) { dragTarget = { type: 'pt', ref: state.barkeep }; return; }
+      if (Math.hypot(m.x - state.barTap.x, m.y - state.barTap.y) < 12) { dragTarget = { type: 'pt', ref: state.barTap }; return; }
+      const bandHit = state.bandSlots.find(b => Math.hypot(b.x - m.x, b.y - m.y) < 13);
+      if (bandHit) { dragTarget = { type: 'pt', ref: bandHit }; return; }
+    } else if (state.scene === 'courtyard') {
+      if (Math.hypot(m.x - state.courtyard.vesperaStatue.x, m.y - state.courtyard.vesperaStatue.y) < 13) {
+        dragTarget = { type: 'pt', ref: state.courtyard.vesperaStatue }; return;
+      }
+    }
+
+    const hitWp = g.waypoints.find(w => Math.hypot(w.x - m.x, w.y - m.y) < 13);
+    if (hitWp) {
+      if (e.shiftKey && state.selectedWaypoint && state.selectedWaypoint !== hitWp.id) {
+        const idx = g.edges.findIndex(([u, v]) => (u === state.selectedWaypoint && v === hitWp.id) || (u === hitWp.id && v === state.selectedWaypoint));
+        if (idx >= 0) g.edges.splice(idx, 1);
+        else g.edges.push([state.selectedWaypoint, hitWp.id]);
+      } else {
+        state.selectedWaypoint = hitWp.id;
+        dragTarget = { type: 'pt', ref: hitWp };
+      }
+      refreshAllLists(); persistState(); return;
+    }
+
+    const prefix = state.scene === 'courtyard' ? 'CY_N' : 'N';
+    let n = g.waypoints.length + 1;
+    while (g.waypoints.some(w => w.id === prefix + n)) n++;
+    const nw = { id: prefix + n, x: m.x, y: m.y };
+    g.waypoints.push(nw);
+    if (state.selectedWaypoint) g.edges.push([state.selectedWaypoint, nw.id]);
+    state.selectedWaypoint = nw.id;
+    dragTarget = { type: 'pt', ref: nw };
+    refreshAllLists(); persistState();
+    return;
+  }
+
+  // CUSTOMER SEATS MODE
+  if (state.mode === 'seats') {
+    for (const s of state.seats) {
+      if (Math.hypot(s.seatX - m.x, s.seatY - m.y) < 10) { state.selectedSeatId = s.id; dragTarget = { type: 'seat', ref: s }; refreshAllLists(); return; }
+      if (Math.hypot(s.approachX - m.x, s.approachY - m.y) < 9) { state.selectedSeatId = s.id; dragTarget = { type: 'approach', ref: s }; refreshAllLists(); return; }
+    }
+    const seat = state.seats.find(s => s.id === state.selectedSeatId);
+    if (!seat) return;
+    if (state.seatClickStep === 1) { seat.seatX = m.x; seat.seatY = m.y; state.seatClickStep = 2; }
+    else { seat.approachX = m.x; seat.approachY = m.y; state.seatClickStep = 1; }
+    updateSeatStepLabel(); refreshAllLists(); persistState();
+    return;
+  }
+
+  // CLOCK-ANGLED CHARACTER SLOTS (GUILD / SOCIETY / COURTYARD / CELLAR COUNCIL)
+  const list = getActiveCharList();
+  const hitSlot = list.find(s => Math.hypot(s.x - m.x, s.y - m.y) < 15);
+  if (hitSlot) {
+    state.selectedSlotId = hitSlot.id;
+    refreshAllLists();
+    if (e.shiftKey) aimingSlot = hitSlot;
+    else dragTarget = { type: 'pt', ref: hitSlot };
+    return;
+  }
+  let active = list.find(s => s.id === state.selectedSlotId);
+  if (!active) active = addNewCharSlot(m.x, m.y);
+  else { active.x = m.x; active.y = m.y; }
+  aimingSlot = active;
+  refreshAllLists(); persistState();
+});
+
+canvas.addEventListener('mousemove', e => {
+  const m = getCanvasMouse(e);
+  document.getElementById('coord-live').textContent = `X: ${m.x}, Y: ${m.y}`;
+
+  if (isErasing && state.mode === 'fixer') {
+    const key = document.getElementById('fixer-layer-select').value;
+    if (keyedCanvases[key]) keyedCanvases[key].getContext('2d').clearRect(m.x - 10, m.y - 10, 20, 20);
+    return;
+  }
+
+  if (cropDragStart && state.scene === 'crops') {
+    const ix = Math.round(m.x / cropDragStart.scale);
+    const iy = Math.round(m.y / cropDragStart.scale);
+    cropDragStart.curX = ix; cropDragStart.curY = iy;
+    return;
+  }
+
+  if (aimingSlot) {
+    if (Math.hypot(m.x - aimingSlot.x, m.y - aimingSlot.y) > 10) {
+      aimingSlot.clock = getClockFromPoints(aimingSlot.x, aimingSlot.y, m.x, m.y);
+      refreshAllLists();
+    }
+    return;
+  }
+
+  if (!dragTarget) return;
+  if (dragTarget.type === 'pt') { dragTarget.ref.x = m.x; dragTarget.ref.y = m.y; }
+  else if (dragTarget.type === 'seat') { dragTarget.ref.seatX = m.x; dragTarget.ref.seatY = m.y; }
+  else if (dragTarget.type === 'approach') { dragTarget.ref.approachX = m.x; dragTarget.ref.approachY = m.y; }
+  else if (dragTarget.type === 'crop_move') {
+    dragTarget.ref.x = Math.max(0, Math.round(m.x / dragTarget.scale) - dragTarget.ox);
+    dragTarget.ref.y = Math.max(0, Math.round(m.y / dragTarget.scale) - dragTarget.oy);
+  }
+  refreshJSONBox();
+});
+
+window.addEventListener('mouseup', () => {
+  if (cropDragStart && cropDragStart.curX !== undefined) {
+    const x = Math.min(cropDragStart.ix, cropDragStart.curX);
+    const y = Math.min(cropDragStart.iy, cropDragStart.curY);
+    const w = Math.abs(cropDragStart.curX - cropDragStart.ix);
+    const h = Math.abs(cropDragStart.curY - cropDragStart.iy);
+    if (w >= 6 && h >= 6) {
+      const s = state.crops.activeSheet;
+      if (!state.crops[s]) state.crops[s] = [];
+      const id = `${s}_${state.crops[s].length + 1}`;
+      state.crops[s].push({ id, x, y, w, h });
+      state.crops.selectedCropId = id;
+      document.getElementById('crop-label-input').value = id;
+      buildCropListUI();
+    }
+  }
+  cropDragStart = null;
+  dragTarget = null;
+  aimingSlot = null;
+  isErasing = false;
+  persistState();
+});
+
+// ============================================================================
+// 9. UI SCENE & PANEL MANAGEMENT
+// ============================================================================
+function setScene(sc) {
+  state.scene = sc;
+  ['taproom', 'courtyard', 'cellar', 'crops'].forEach(k => {
+    document.getElementById('scene-' + k).classList.toggle('active', k === sc);
+  });
+  document.getElementById('tabs-taproom').style.display = sc === 'taproom' ? 'grid' : 'none';
+  document.getElementById('tabs-courtyard').style.display = sc === 'courtyard' ? 'grid' : 'none';
+  document.getElementById('tabs-cellar').style.display = sc === 'cellar' ? 'grid' : 'none';
+  document.getElementById('tabs-crops').style.display = sc === 'crops' ? 'block' : 'none';
+  document.getElementById('taproom-tier-controls').style.display = sc === 'taproom' ? 'flex' : 'none';
+
+  if (sc === 'taproom') setMode('route');
+  if (sc === 'courtyard') setMode('cy_route');
+  if (sc === 'cellar') setMode('cel_council');
+  if (sc === 'crops') {
+    ['panel-route', 'panel-seats', 'panel-slots', 'panel-fixer'].forEach(id => document.getElementById(id).style.display = 'none');
+    document.getElementById('mode-instructions').innerHTML =
+      '<b>Crop Picker:</b> Hold <b>Shift + Drag</b> (or drag empty space) to draw a crop box `(x, y, w, h)` over your uploaded sheet, or click <b>Auto-Slice 8×4</b> for `items_ui.jfif`.';
+    buildCropListUI();
+  }
+  persistState();
+}
+
+function setMode(m) {
+  state.mode = m;
+  ['route', 'seats', 'guild', 'society', 'fixer', 'cy_route', 'cy_slots', 'cel_council', 'cel_candles'].forEach(k => {
+    const el = document.getElementById('mode-' + k);
+    if (el) el.classList.toggle('active', k === m);
+  });
+
+  const isRoute = m === 'route' || m === 'cy_route' || m === 'cel_candles';
+  const isSeats = m === 'seats';
+  const isSlots = m === 'guild' || m === 'society' || m === 'cy_slots' || m === 'cel_council';
+
+  document.getElementById('panel-route').style.display = isRoute ? 'block' : 'none';
+  document.getElementById('panel-seats').style.display = isSeats ? 'block' : 'none';
+  document.getElementById('panel-slots').style.display = isSlots ? 'block' : 'none';
+  document.getElementById('panel-fixer').style.display = m === 'fixer' ? 'block' : 'none';
+
+  document.getElementById('special-anchors-taproom').style.display = m === 'route' ? 'flex' : 'none';
+  document.getElementById('special-anchors-courtyard').style.display = m === 'cy_route' ? 'flex' : 'none';
+
+  const help = {
+    route: '<b>Taproom Routing & Anchors:</b> Click floor to add Waypoint (`N#`). <b>Shift+Click</b> to link/unlink paths. Drag `DOOR`, `STAGE`, `CENTER`, `BARKEEP`, `BAR_TAP`, or `BAND_1..3`.',
+    seats: '<b>18 Customer Seats:</b> Select a seat below. Click 1 sets Cushion (`seatX,Y`); Click 2 sets Aisle Approach (`approachX,Y`). `S5–S6` default to `Lv5`.',
+    guild: '<b>20 Guild Floor Slots (`G_01–G_20`):</b> Click & drag outward to place and aim Clock `1:00–12:00` (5 angles + mirror). Right-click to delete.',
+    society: '<b>5 Upstairs Slots (`SS_01–SS_05`):</b> Rendered behind `railing.png`! Click & drag outward along the upstairs balcony to place & set Clock.',
+    fixer: '<b>Chroma-Key & Layer Tuning:</b> Adjust `#FF00FF` tolerance for `.jfif`/`.jpeg` cutouts, tune Y-sort lines for Bar/Tables, or erase leftover checkers.',
+    cy_route: '<b>Courtyard Routing & Statue:</b> Place `CY_DOOR`, `VESPERA_STATUE` (Lv.4–5), and Courtyard pathing nodes.',
+    cy_slots: '<b>Courtyard Stations & 6 Horses:</b> Place & clock-aim `HERB_1..3`, `FORGE_1`, `STABLE_1..2`, and `HORSE_1..6`.',
+    cel_council: '<b>5 Inner Circle Council Seats:</b> Place & clock-aim `COUNCIL_1..5` around the *Petal and Thorn* war table.',
+    cel_candles: '<b>10 Bench of the Fallen Candles:</b> Select or drag `CANDLE_01..10` along the cellar stone memorial bench.'
+  };
+  document.getElementById('mode-instructions').innerHTML = help[m] || '';
+
+  if (isSlots) {
+    const list = getActiveCharList();
+    if (list[0] && !list.some(s => s.id === state.selectedSlotId)) state.selectedSlotId = list[0].id;
+  }
+  refreshAllLists();
+}
+
+function refreshAllLists() {
+  document.getElementById('cnt-seats').textContent = state.seats.length;
+  document.getElementById('cnt-guild').textContent = state.guildSlots.length;
+  document.getElementById('cnt-soc').textContent = state.societySlots.length;
+  document.getElementById('cnt-cy').textContent = state.courtyard.slots.length;
+
+  // Waypoints or Fallen Candles list
+  const wpBox = document.getElementById('waypoint-list');
+  if (wpBox) {
+    wpBox.innerHTML = '';
+    if (state.mode === 'cel_candles') {
+      state.cellar.fallenCandles.forEach(c => {
+        const d = document.createElement('div');
+        d.className = 'slot-item' + (c.id === selectedCandleId ? ' selected' : '');
+        d.onclick = () => { selectedCandleId = c.id; refreshAllLists(); };
+        d.innerHTML = `<span>${c.id}</span><span class="badge">${c.x},${c.y}</span>`;
+        wpBox.appendChild(d);
+      });
+    } else {
+      const g = getActiveGraph();
+      g.waypoints.forEach(w => {
+        const d = document.createElement('div');
+        d.className = 'slot-item' + (w.id === state.selectedWaypoint ? ' selected' : '');
+        d.onclick = () => { state.selectedWaypoint = w.id; refreshAllLists(); };
+        d.innerHTML = `<span>${w.id}</span><span class="badge">${w.x},${w.y}</span>`;
+        wpBox.appendChild(d);
+      });
+    }
+  }
+
+  // Seats list
+  const sBox = document.getElementById('seat-list');
+  if (sBox) {
+    sBox.innerHTML = '';
+    state.seats.forEach(s => {
+      const d = document.createElement('div');
+      d.className = 'slot-item' + (s.id === state.selectedSeatId ? ' selected' : '');
+      d.onclick = () => { state.selectedSeatId = s.id; state.seatClickStep = 1; updateSeatStepLabel(); refreshAllLists(); };
+      d.innerHTML = `<span>${s.id}${s.minLv === 5 ? '*' : ''}</span><span class="badge">${s.seatX},${s.seatY}</span>`;
+      sBox.appendChild(d);
+    });
+    const activeSeat = state.seats.find(s => s.id === state.selectedSeatId);
+    const clkSel = document.getElementById('seat-clock-sel');
+    if (clkSel && activeSeat) {
+      clkSel.innerHTML = '';
+      for (let c = 1; c <= 12; c++) {
+        const o = document.createElement('option');
+        o.value = c; o.textContent = `${c}:00`;
+        if (activeSeat.clock === c) o.selected = true;
+        clkSel.appendChild(o);
+      }
+      document.getElementById('seat-minlv-sel').value = activeSeat.minLv || 1;
+    }
+  }
+
+  // Character Slots list
+  const cBox = document.getElementById('char-slot-list');
+  if (cBox) {
+    cBox.innerHTML = '';
+    const list = getActiveCharList();
+    list.forEach(s => {
+      const d = document.createElement('div');
+      d.className = 'slot-item' + (s.id === state.selectedSlotId ? ' selected' : '');
+      d.onclick = () => { state.selectedSlotId = s.id; refreshAllLists(); };
+      d.innerHTML = `<span>${s.id}</span><span class="badge">${s.clock}:00</span>`;
+      cBox.appendChild(d);
+    });
+    const active = list.find(s => s.id === state.selectedSlotId);
+    if (active) {
+      const spec = clockToSpriteSpec(active.clock);
+      document.getElementById('active-slot-badge').textContent = `${active.id}`;
+      document.getElementById('sprite-row-readout').textContent = spec.desc;
+      document.getElementById('slot-look-mode').value = active.lookMode || 'fixed';
+      document.getElementById('slot-occupied').checked = active.occupied !== false;
+
+      const pSel = document.getElementById('slot-partner');
+      pSel.innerHTML = '<option value="">None</option>';
+      list.forEach(other => {
+        if (other.id !== active.id) {
+          const opt = document.createElement('option');
+          opt.value = other.id; opt.textContent = other.id;
+          if (active.partnerId === other.id) opt.selected = true;
+          pSel.appendChild(opt);
+        }
+      });
+    }
+    const clkBox = document.getElementById('clock-buttons');
+    clkBox.innerHTML = '';
+    for (let c = 1; c <= 12; c++) {
+      const b = document.createElement('button');
+      b.className = 'clock-btn' + (active && active.clock === c ? ' active' : '');
+      b.textContent = `${c}:00`;
+      b.onclick = () => { if (active) { active.clock = c; persistState(); refreshAllLists(); } };
+      clkBox.appendChild(b);
+    }
+  }
+  refreshJSONBox();
+}
+
+function selectSpecialNode(t) { state.specialTarget = t; setStatus(`Click on the canvas to place ${t}.`); }
+function toggleSeatStep() { state.seatClickStep = state.seatClickStep === 1 ? 2 : 1; updateSeatStepLabel(); }
+function updateSeatStepLabel() {
+  document.getElementById('seat-step-label').textContent =
+    state.seatClickStep === 1 ? '1. Cushion (seatX,Y)' : '2. Aisle (approachX,Y)';
+}
+function updateHipOffset(v) { state.hipOffset = Number(v); document.getElementById('hip-val').textContent = `+${v}px`; persistState(); refreshJSONBox(); }
+function updateSeatMeta() {
+  const s = state.seats.find(x => x.id === state.selectedSeatId);
+  if (!s) return;
+  s.clock = Number(document.getElementById('seat-clock-sel').value);
+  s.minLv = Number(document.getElementById('seat-minlv-sel').value);
+  persistState(); refreshAllLists();
+}
+function updateSlotMeta() {
+  const active = getActiveCharList().find(s => s.id === state.selectedSlotId);
+  if (!active) return;
+  active.lookMode = document.getElementById('slot-look-mode').value;
+  active.partnerId = document.getElementById('slot-partner').value;
+  active.occupied = document.getElementById('slot-occupied').checked;
+  persistState(); refreshJSONBox();
+}
+function addNewSeat(type) {
+  const prefix = type === 'stool' ? 'S' : 'C';
+  let n = state.seats.length + 1;
+  while (state.seats.some(s => s.id === prefix + n)) n++;
+  const ns = { id: prefix + n, type, minLv: 1, seatX: 480, seatY: 280, approachX: 480, approachY: 308, clock: 12 };
+  state.seats.push(ns);
+  state.selectedSeatId = ns.id;
+  refreshAllLists(); persistState();
+}
+function addNewCharSlot(atX = 480, atY = 260) {
+  const list = getActiveCharList();
+  const prefix = state.scene === 'courtyard' ? 'CY_' : state.scene === 'cellar' ? 'COUNCIL_' : state.mode === 'society' ? 'SS_' : 'G_';
+  let n = list.length + 1;
+  const fmt = k => prefix + String(k).padStart(2, '0');
+  while (list.some(s => s.id === fmt(n))) n++;
+  const ns = {
+    id: fmt(n), zone: state.scene, x: atX, y: state.mode === 'society' ? Math.min(115, atY) : atY,
+    clock: 6, lookMode: 'fixed', partnerId: '', occupied: true,
+    color: state.mode === 'society' || state.scene === 'cellar' ? '#9e2033' : '#2b804a'
+  };
+  list.push(ns);
+  state.selectedSlotId = ns.id;
+  refreshAllLists(); persistState();
+  return ns;
+}
+function deleteActiveItem() {
+  if (state.mode === 'route' || state.mode === 'cy_route') {
+    const g = getActiveGraph();
+    const id = state.selectedWaypoint;
+    const idx = g.waypoints.findIndex(w => w.id === id);
+    if (idx >= 0) g.waypoints.splice(idx, 1);
+    for (let i = g.edges.length - 1; i >= 0; i--) {
+      if (g.edges[i][0] === id || g.edges[i][1] === id) g.edges.splice(i, 1);
+    }
+    state.selectedWaypoint = g.waypoints[0] ? g.waypoints[0].id : null;
+  } else if (state.mode === 'seats') {
+    state.seats = state.seats.filter(s => s.id !== state.selectedSeatId);
+    state.selectedSeatId = state.seats[0] ? state.seats[0].id : null;
+  } else {
+    const list = getActiveCharList();
+    const idx = list.findIndex(s => s.id === state.selectedSlotId);
+    if (idx >= 0) list.splice(idx, 1);
+    state.selectedSlotId = list[0] ? list[0].id : null;
+  }
+  refreshAllLists(); persistState();
+}
+function clearCurrentMode() {
+  if (state.mode === 'route' || state.mode === 'cy_route') {
+    const g = getActiveGraph(); g.waypoints.length = 0; g.edges.length = 0;
+  } else if (state.mode === 'seats') state.seats = [];
+  else getActiveCharList().length = 0;
+  refreshAllLists(); persistState();
+}
+function toggleVis(k) { state.vis[k] = !state.vis[k]; document.getElementById('vis-' + k).classList.toggle('active', state.vis[k]); }
+function setStatus(msg) { document.getElementById('status-bar').textContent = msg; }
+
+window.addEventListener('keydown', e => {
+  if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteActiveItem(); }
+});
+
+// ============================================================================
+// 10. MASTER JSON EXPORT / IMPORT (LOWERCASE 71-ASSET MANIFEST READY)
+// ============================================================================
+function getExportObject() {
+  return {
+    meta: {
+      game: 'The Guild: The Cobalt Chicken',
+      canvas: { width: 960, height: 450, seatedHipOffset: state.hipOffset },
+      chromaKey: { hex: '#FF00FF', tolerance: state.magentaTolerance },
+      lowercaseExtensionsEnforced: true
+    },
+    taproom: {
+      sortThresholds: { barCounterY: state.barSortY, tablesY: state.tablesSortY },
+      anchors: {
+        door: state.door,
+        stageCenter: state.stage,
+        roomCenter: state.center,
+        masterBarkeep: state.barkeep,
+        barTap: state.barTap,
+        bandPerformers: state.bandSlots
+      },
+      routingGraph: { waypoints: state.waypoints, edges: state.edges },
+      customerSeats: state.seats,
+      guildFloorSlots: state.guildSlots.map(({ id, zone, x, y, clock, lookMode, partnerId }) => ({ id, zone, x, y, clock, lookMode, partnerId })),
+      upstairsSocietySlots: state.societySlots.map(({ id, zone, x, y, clock, lookMode, partnerId }) => ({
+        id, zone, x, y, clock, lookMode, partnerId, behindRailing: true
+      }))
+    },
+    courtyard: state.courtyard,
+    secretSocietyCellar: state.cellar,
+    sheetCrops: {
+      items_ui_jfif: state.crops.items_ui,
+      props_taps_memorials_jfif: state.crops.props_taps,
+      horses_jfif: state.crops.horses,
+      stage_band_jfif: state.crops.stage_band
+    }
+  };
+}
+
+function refreshJSONBox() {
+  const box = document.getElementById('json-box');
+  if (box && box.readOnly) box.value = JSON.stringify(getExportObject(), null, 2);
+}
+
+function copyJSON() {
+  const json = JSON.stringify(getExportObject(), null, 2);
+  document.getElementById('json-box').value = json;
+  navigator.clipboard.writeText(json);
+  setStatus('Copied complete Master JSON (Taproom + Courtyard + Cellar + Sheet Crops) to clipboard!');
+}
+
+function downloadJSON() {
+  const blob = new Blob([JSON.stringify(getExportObject(), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.download = 'cobalt_chicken_coordinates.json';
+  a.href = URL.createObjectURL(blob);
+  a.click();
+}
+
+function toggleEditableJSON() {
+  const box = document.getElementById('json-box');
+  box.readOnly = !box.readOnly;
+  setStatus(box.readOnly ? 'JSON box locked.' : 'JSON box unlocked — paste JSON and click Load Pasted JSON.');
+}
+
+function importJSON() {
+  try {
+    const d = JSON.parse(document.getElementById('json-box').value);
+    if (d.taproom) {
+      if (d.taproom.anchors) {
+        state.door = d.taproom.anchors.door || state.door;
+        state.stage = d.taproom.anchors.stageCenter || state.stage;
+        state.center = d.taproom.anchors.roomCenter || state.center;
+        state.barkeep = d.taproom.anchors.masterBarkeep || state.barkeep;
+        state.barTap = d.taproom.anchors.barTap || state.barTap;
+        state.bandSlots = d.taproom.anchors.bandPerformers || state.bandSlots;
+      }
+      if (d.taproom.routingGraph) {
+        state.waypoints = d.taproom.routingGraph.waypoints || [];
+        state.edges = d.taproom.routingGraph.edges || [];
+      }
+      if (d.taproom.customerSeats) state.seats = d.taproom.customerSeats;
+      if (d.taproom.guildFloorSlots) state.guildSlots = d.taproom.guildFloorSlots.map(s => ({ occupied: true, color: '#2b804a', ...s }));
+      if (d.taproom.upstairsSocietySlots) state.societySlots = d.taproom.upstairsSocietySlots.map(s => ({ occupied: true, color: '#9e2033', ...s }));
+    }
+    if (d.courtyard) state.courtyard = d.courtyard;
+    if (d.secretSocietyCellar) state.cellar = d.secretSocietyCellar;
+    persistState(); refreshAllLists();
+    setStatus('Successfully imported Master JSON!');
+  } catch (e) { setStatus('Invalid JSON format.'); }
+}
+
+function resetFactoryDefaults() {
+  localStorage.removeItem('cobalt_chicken_mapper_v3');
+  state = createDefaultState();
+  setScene('taproom');
+  setStatus('Reset all coordinates to factory defaults.');
+}
+
+// ============================================================================
+// 11. 60 FPS RENDER & PAINTER'S ALGORITHM Y-SORT LOOP
+// ============================================================================
+let lastTime = performance.now();
+
+function renderLoop(now) {
+  const dt = Math.min(0.1, (now - lastTime) / 1000);
+  lastTime = now;
+  const sec = now / 1000;
+
+  // Update Walking Patrons / Soldiers
+  testPatrons.forEach(p => {
+    if (p.route.length > 0) {
+      const target = p.route[0];
+      const dx = target.x - p.x, dy = target.y - p.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 3) {
+        p.x = target.x; p.y = target.y; p.route.shift();
+        if (p.route.length === 0) { p.seated = true; p.clock = p.seatRef.clock || 6; }
+      } else {
+        p.clock = getClockFromPoints(p.x, p.y, target.x, target.y);
+        p.x += (dx / dist) * 125 * dt; p.y += (dy / dist) * 125 * dt;
+      }
+    }
+  });
+
+  ctx.clearRect(0, 0, 960, 450);
+
+  // ---------------- SCENE 4: COMPOSITE CROP PICKER ----------------
+  if (state.scene === 'crops') {
+    ctx.fillStyle = '#180c1c';
+    ctx.fillRect(0, 0, 960, 450);
+    const key = 'crop_' + state.crops.activeSheet;
+    const img = keyedCanvases[key];
+    const cs = getCropScale();
+    if (img) {
+      ctx.drawImage(img, 0, 0, cs.dw, cs.dh);
+    } else {
+      ctx.fillStyle = '#ffdf9e'; ctx.font = 'bold 13px Courier New';
+      ctx.fillText(`Upload '${state.crops.activeSheet}.jfif' on the left (or load your Art Folder) to calibrate crop rectangles.`, 85, 220);
+    }
+    const list = state.crops[state.crops.activeSheet] || [];
+    const sc = cs.scale || 1;
+    list.forEach(c => {
+      const sel = c.id === state.crops.selectedCropId;
+      ctx.strokeStyle = sel ? '#5ce6e6' : '#f5c651';
+      ctx.lineWidth = sel ? 2 : 1;
+      ctx.strokeRect(c.x * sc, c.y * sc, c.w * sc, c.h * sc);
+      if (sel) {
+        ctx.fillStyle = 'rgba(92,230,230,0.2)';
+        ctx.fillRect(c.x * sc, c.y * sc, c.w * sc, c.h * sc);
+      }
+    });
+    if (cropDragStart && cropDragStart.curX !== undefined) {
+      const rx = Math.min(cropDragStart.ix, cropDragStart.curX) * sc;
+      const ry = Math.min(cropDragStart.iy, cropDragStart.curY) * sc;
+      const rw = Math.abs(cropDragStart.curX - cropDragStart.ix) * sc;
+      const rh = Math.abs(cropDragStart.curY - cropDragStart.iy) * sc;
+      ctx.strokeStyle = '#8affa8'; ctx.strokeRect(rx, ry, rw, rh);
+    }
+    requestAnimationFrame(renderLoop);
+    return;
+  }
+
+  // ---------------- SCENE 2: OUTDOOR COURTYARD ----------------
+  if (state.scene === 'courtyard') {
+    if (keyedCanvases.courtyard) ctx.drawImage(keyedCanvases.courtyard, 0, 0);
+    else drawFallbackCourtyard(ctx);
+
+    const cyQueue = state.courtyard.slots.map(s => ({
+      footY: s.y,
+      draw: () => drawDirectionalSprite(ctx, s.x, s.y, s.clock, s.color || '#2b804a', s.id, state.selectedSlotId === s.id, false, false, sec, false)
+    }));
+    cyQueue.sort((a, b) => a.footY - b.footY).forEach(r => r.draw());
+
+    if (state.vis.routes) {
+      drawRoutingOverlay(ctx, state.courtyard.waypoints, state.courtyard.edges, [
+        { key: 'CY_DOOR', pt: state.courtyard.door, col: '#45b86b' },
+        { key: 'VESPERA_STATUE', pt: state.courtyard.vesperaStatue, col: '#b87aff' }
+      ]);
+    }
+    requestAnimationFrame(renderLoop);
+    return;
+  }
+
+  // ---------------- SCENE 3: SECRET SOCIETY CELLAR ----------------
+  if (state.scene === 'cellar') {
+    if (keyedCanvases.cellar) ctx.drawImage(keyedCanvases.cellar, 0, 0);
+    else drawFallbackCellar(ctx);
+
+    // 10 Memorial Candles on the Bench of the Fallen
+    state.cellar.fallenCandles.forEach(c => {
+      const sel = c.id === selectedCandleId && state.mode === 'cel_candles';
+      ctx.fillStyle = '#f5e6c8'; ctx.fillRect(c.x - 3, c.y - 8, 6, 9);
+      ctx.fillStyle = '#ff9d00'; ctx.beginPath(); ctx.arc(c.x, c.y - 11, 3 + Math.sin(sec * 8 + c.x) * 0.7, 0, Math.PI * 2); ctx.fill();
+      if (sel) { ctx.strokeStyle = '#5ce6e6'; ctx.strokeRect(c.x - 7, c.y - 16, 14, 20); }
+      ctx.fillStyle = '#ffdf9e'; ctx.font = '8.5px Courier New'; ctx.fillText(c.id.replace('CANDLE_', 'C'), c.x - 7, c.y + 10);
+    });
+
+    state.cellar.councilSeats
+      .slice()
+      .sort((a, b) => a.y - b.y)
+      .forEach(s => {
+        drawDirectionalSprite(ctx, s.x, s.y, s.clock, '#9e2033', s.id, state.selectedSlotId === s.id, true, true, sec, false);
+      });
+
+    requestAnimationFrame(renderLoop);
+    return;
+  }
+
+  // ---------------- SCENE 1: TAPROOM (FULL 6-LAYER COMPOSITING) ----------------
+  // 1. Base Taproom Diorama
+  if (keyedCanvases.bg) ctx.drawImage(keyedCanvases.bg, 0, 0);
+  else drawFallbackTaproomBase(ctx);
+
+  // 2. Live Music Stage Overlay (1b–5b) + Band Performers
+  if (state.stageBuilt) {
+    if (keyedCanvases.stage) ctx.drawImage(keyedCanvases.stage, 0, 0);
+    else drawFallbackStage(ctx);
+    if (state.stageActive) {
+      state.bandSlots.forEach(b => {
+        drawDirectionalSprite(ctx, b.x, b.y, b.clock, '#7c3aed', b.id, false, false, false, sec, false);
+      });
+    }
+  }
+
+  // 3. Upstairs Secret Society Slots (SS_01–SS_05) — Drawn BEHIND Railing.png!
+  if (state.vis.society) {
+    state.societySlots.forEach(s => {
+      if (s.occupied === false) return;
+      const effClock = resolveEffectiveClock(s);
+      const isSel = state.mode === 'society' && state.selectedSlotId === s.id;
+      drawDirectionalSprite(ctx, s.x, s.y, effClock, s.color || '#9e2033', s.id, isSel, true, false, sec, false);
+    });
+  }
+
+  // 4. Upstairs Stair Railing Overlay (railing.png) — Cleanly covers SS_01–SS_05 shins!
+  if (state.vis.railing) {
+    if (keyedCanvases.railing) ctx.drawImage(keyedCanvases.railing, 0, 0);
+    else drawFallbackRailing(ctx);
+  }
+
+  // 5. Middle Layer: Barstools & Behind-Table Chairs
+  if (keyedCanvases.chairs) ctx.drawImage(keyedCanvases.chairs, 0, 0);
+  else drawFallbackChairs(ctx);
+
+  // 6. Y-Sorted Main Floor Queue (Barkeep, Bar Counter, Guild Slots, Patrons, Foreground Tables)
+  const renderQueue = [];
+
+  // Master Barkeep behind the Bar Counter
+  renderQueue.push({
+    footY: state.barkeep.y,
+    draw: () => drawDirectionalSprite(ctx, state.barkeep.x, state.barkeep.y, state.barkeep.clock || 6, '#8c4a27', 'BARKEEP', false, false, false, sec, false)
+  });
+
+  // Front Oak Bar Counter + Bar Tap Anchor
+  renderQueue.push({
+    footY: state.barSortY,
+    draw: () => {
+      if (keyedCanvases.bar) ctx.drawImage(keyedCanvases.bar, 0, 0);
+      else drawFallbackBar(ctx);
+      ctx.fillStyle = '#f5c651';
+      ctx.fillRect(state.barTap.x - 4, state.barTap.y - 8, 8, 10);
+    }
+  });
+
+  // 20 Guild Floor Slots
+  if (state.vis.guild) {
+    state.guildSlots.forEach(s => {
+      if (s.occupied === false) return;
+      const effClock = resolveEffectiveClock(s);
+      const isSel = state.mode === 'guild' && state.selectedSlotId === s.id;
+      renderQueue.push({
+        footY: s.y,
+        draw: () => drawDirectionalSprite(ctx, s.x, s.y, effClock, s.color || '#2b804a', s.id, isSel, false, false, sec, false)
+      });
+    });
+  }
+
+  // Walking & Seated Patrons (Sorted by approachY when seated so aisle walkers sort accurately!)
+  testPatrons.forEach(p => {
+    const sortY = p.seated ? p.seatRef.approachY : p.y;
+    renderQueue.push({
+      footY: sortY,
+      draw: () => drawDirectionalSprite(ctx, p.x, p.y, p.clock, p.color, p.tag, false, false, p.seated, sec, !p.seated)
+    });
+  });
+
+  // Foreground Tables & Front Chairs Layer
+  renderQueue.push({
+    footY: state.tablesSortY,
+    draw: () => {
+      if (keyedCanvases.tables) ctx.drawImage(keyedCanvases.tables, 0, 0);
+      else drawFallbackTables(ctx);
+    }
+  });
+
+  renderQueue.sort((a, b) => a.footY - b.footY).forEach(r => r.draw());
+
+  // 7. Editor Overlays (Routes, Anchors & Customer Seat Nodes)
+  if (state.vis.routes) {
+    drawRoutingOverlay(ctx, state.waypoints, state.edges, [
+      { key: 'DOOR', pt: state.door, col: '#45b86b' },
+      { key: 'STAGE', pt: state.stage, col: '#b87aff' },
+      { key: 'CENTER', pt: state.center, col: '#f5c651' },
+      { key: 'TAP', pt: state.barTap, col: '#5ce6e6' }
+    ]);
+  }
+
+  if (state.vis.seats) {
+    state.seats.forEach(s => {
+      const dim = s.minLv > state.taproomLevel;
+      const sel = state.mode === 'seats' && state.selectedSeatId === s.id;
+      ctx.globalAlpha = dim ? 0.35 : 1.0;
+      ctx.strokeStyle = sel ? '#fff' : '#f5c651';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(s.approachX, s.approachY); ctx.lineTo(s.seatX, s.seatY); ctx.stroke();
+
+      ctx.fillStyle = '#45b86b';
+      ctx.fillRect(s.approachX - 3, s.approachY - 3, 6, 6);
+
+      ctx.fillStyle = sel ? '#5ce6e6' : '#f5c651';
+      ctx.beginPath(); ctx.arc(s.seatX, s.seatY, sel ? 6 : 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffdf9e'; ctx.font = '9px Courier New';
+      ctx.fillText(s.id, s.seatX - 10, s.seatY - 7);
+      ctx.globalAlpha = 1.0;
+    });
+  }
+
+  requestAnimationFrame(renderLoop);
+}
+
+function drawRoutingOverlay(ctx, waypoints, edges, specials) {
+  ctx.strokeStyle = '#5ce6e6'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+  edges.forEach(([a, b]) => {
+    const na = getNodeCoords(a), nb = getNodeCoords(b);
+    if (na && nb) { ctx.beginPath(); ctx.moveTo(na.x, na.y); ctx.lineTo(nb.x, nb.y); ctx.stroke(); }
+  });
+  ctx.setLineDash([]);
+
+  waypoints.forEach(w => {
+    const sel = state.selectedWaypoint === w.id;
+    ctx.fillStyle = sel ? '#fff' : '#5ce6e6';
+    ctx.beginPath(); ctx.arc(w.x, w.y, sel ? 7 : 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#5ce6e6'; ctx.font = 'bold 9.5px Courier New';
+    ctx.fillText(w.id, w.x + 8, w.y + 3);
+  });
+
+  specials.forEach(sp => {
+    ctx.fillStyle = sp.col; ctx.fillRect(sp.pt.x - 5, sp.pt.y - 5, 10, 10);
+    ctx.strokeStyle = '#000'; ctx.strokeRect(sp.pt.x - 5, sp.pt.y - 5, 10, 10);
+    ctx.font = 'bold 9px Courier New'; ctx.fillText(sp.key, sp.pt.x + 7, sp.pt.y + 3);
+  });
+}
+
+// Drag-and-drop folder/files anywhere onto the window
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => {
+  e.preventDefault();
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+    handleBulkFiles(e.dataTransfer.files);
+  }
+});
+
+document.getElementById('taproom-level-sel').value = state.taproomLevel;
+setScene(state.scene || 'taproom');
+requestAnimationFrame(renderLoop);
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Exclude large local backups, raw chunks, and design docs from GitHub Pages deploy
+Archive/
+Band_Sheets/v6_backup/
+Index-Chunk 1/
+Index-Chunk 2/
+Index-Chunk-3/
+android-app/node_modules/
+android-app/www/
+android-app/android/
+# Exclude unused legacy UI sheets from GitHub Pages deploy (local copies kept safely on disk)
+ui_hud.png
+ui_menus.png
+ui_buttons.png
+src/ui/title_panel_frame.png
+src/ui/hud_room_bar.png
+*.docx
+*.zip
+_tmp_*.html
+.DS_Store
+Thumbs.db

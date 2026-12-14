@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Cobalt Chicken — Living Courtyard Road Traffic Preview</title>
+<style>
+  :root {
+    --bg: #120d09;
+    --panel: #1d150f;
+    --gold: #f0c96a;
+    --gold-dim: #a67c33;
+    --text: #f3e8d2;
+    --muted: #bba98a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    background: radial-gradient(circle at top, #241910 0%, var(--bg) 70%);
+    color: var(--text);
+    font-family: Georgia, "Times New Roman", serif;
+    display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+  }
+  .wrap { width: 100%; max-width: 1020px; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 8px; margin-bottom: 10px;
+  }
+  h1 { margin: 0; font-size: 1.35rem; color: var(--gold); letter-spacing: 0.03em; }
+  .sub { font-size: 0.86rem; color: var(--muted); font-family: system-ui, sans-serif; }
+  .stage {
+    position: relative;
+    border: 2px solid var(--gold-dim);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.65);
+    background: #0b0806;
+  }
+  canvas {
+    display: block; width: 100%; height: auto;
+    image-rendering: auto;
+  }
+  .controls {
+    margin-top: 12px;
+    background: var(--panel);
+    border: 1px solid #3c2c1d;
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    font-family: system-ui, sans-serif;
+  }
+  .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .group-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-right: 4px; font-weight: 700; }
+  button {
+    background: linear-gradient(180deg, #3c2a1b 0%, #261910 100%);
+    color: #f6e7c8;
+    border: 1px solid #755632;
+    border-radius: 5px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  button:hover { border-color: var(--gold); background: linear-gradient(180deg, #4f3722 0%, #312115 100%); }
+  button:active { transform: translateY(1px); }
+  button.active {
+    background: linear-gradient(180deg, #a6782a 0%, #6d4b16 100%);
+    border-color: #ffe28c; color: #fff8e2;
+  }
+  .status {
+    margin-top: 8px; font-size: 12px; color: var(--muted);
+    font-family: system-ui, sans-serif; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🐎 The Cobalt Chicken — Living Courtyard Road Traffic</h1>
+    <div class="sub">Dual-Axle Curved Road Pitch · 6-Frame Trotting Horse · Zero-Slip Spoked Wheels · Bush Occlusion</div>
+  </header>
+
+  <div class="stage">
+    <canvas id="preview" width="960" height="450"></canvas>
+  </div>
+
+  <div class="controls">
+    <div class="group">
+      <span class="group-label">Traffic</span>
+      <button id="btn-carriage">🎩 Carriage (L → R)</button>
+      <button id="btn-wagon">📦 Cargo Wagon (R → L)</button>
+      <button id="btn-pass" class="active">✨ Dual-Lane Pass</button>
+      <button id="btn-walker">🚶 Add Traveler</button>
+    </div>
+    <div class="group">
+      <span class="group-label">Time</span>
+      <button data-tod="morning" class="active">🌤️ Morning</button>
+      <button data-tod="golden">🌇 Golden</button>
+      <button data-tod="dusk">🌆 Dusk</button>
+      <button data-tod="night">🌙 Night</button>
+    </div>
+    <div class="group">
+      <span class="group-label">Season</span>
+      <button data-season="spring">🌸 Spring</button>
+      <button data-season="summer" class="active">☀️ Summer</button>
+      <button data-season="autumn">🍂 Autumn</button>
+      <button data-season="winter">❄️ Winter</button>
+    </div>
+    <div class="group">
+      <button id="btn-spline">📐 Show Road Spline</button>
+    </div>
+  </div>
+
+  <div class="status">
+    <span id="stats">Loading road &amp; courtyard sprites…</span>
+    <span><a href="index.html">Open PC Game</a> · <a href="mobile.html">Open Mobile Landscape</a></span>
+  </div>
+</div>
+
+<script src="src/js/01-manifest-and-coords.js"></script>
+<script src="src/js/04b-env-and-variants.js"></script>
+<script>
+if (typeof LOADED_ASSETS === "undefined") window.LOADED_ASSETS = {};
+if (typeof SPRITE_RENDER_CFG === "undefined") window.SPRITE_RENDER_CFG = { reducedEffects: false };
+if (typeof S === "undefined") window.S = { week: 15, phase: "prep" };
+if (typeof ensureAssetLoaded === "undefined") {
+  window.ensureAssetLoaded = function(k) {
+    if (LOADED_ASSETS[k] || LOADED_ASSETS["__req_" + k]) return;
+    const meta = ASSET_MANIFEST[k];
+    if (!meta) return;
+    LOADED_ASSETS["__req_" + k] = true;
+    const img = new Image();
+    img.onload = () => { LOADED_ASSETS[k] = img; };
+    img.src = meta.file;
+  };
+}
+
+// Match the real in-game 5-row sprite sheet renderer for walking/pausing road travelers
+function drawCharacterSprite(ctx, assetKey, x, y, clk, pose, seed, scale = 1) {
+  const img = LOADED_ASSETS[assetKey];
+  if (!img) return;
+  const meta = ASSET_MANIFEST[assetKey] || {};
+  const preset = SHEET_PRESETS[meta.layout] || SHEET_PRESETS.patron_5x6;
+  const cw = (img.width || img.naturalWidth) / preset.cols;
+  const ch = (img.height || img.naturalHeight) / preset.rows;
+  let row = 2, flip = false;
+  if (clk === 12) { row = 0; flip = false; }
+  else if (clk === 3) { row = 2; flip = false; }
+  else if (clk === 9) { row = 2; flip = true; }
+  else { row = Math.min(4, preset.rows - 1); }
+  const now = performance.now() * 0.001;
+  const colsArr = (pose === "walking") ? (preset.walk || [2, 3]) : (preset.idle || [0, 1]);
+  const col = colsArr[Math.floor((now * (pose === "walking" ? 6.5 : 1.4) + seed) % colsArr.length)];
+  const dh = 62 * scale;
+  const dw = dh * (cw / ch);
+  ctx.save();
+  ctx.fillStyle = "rgba(18, 12, 6, 0.36)";
+  ctx.beginPath();
+  ctx.ellipse(x, y - 1, 10 * scale, 3.6 * scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.translate(Math.round(x), Math.round(y));
+  if (flip) ctx.scale(-1, 1);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, col * cw + 1, row * ch + 1, cw - 2, ch - 2, Math.round(-dw * 0.5), Math.round(-dh * 0.92), Math.round(dw), Math.round(dh));
+  ctx.restore();
+}
+
+const PRELOAD_KEYS = [
+  "Courtyard_BS0-S0", "Courtyard_RoadFoliage",
+  "Road_Carriage", "Road_Carriage_Wheel",
+  "Road_CargoWagon", "Road_CargoWagon_Wheel",
+  "Road_DraftHorse",
+  "Patron_1_Male", "Patron_1_Female", "Patron_2_Male", "Patron_2_Female",
+  "Patron_3_Male", "Patron_3_Female", "Fighter_Male", "Archer_Female"
+];
+
+let activeTod = "morning";
+let activeSeason = "summer";
+let showSpline = false;
+let ready = false;
+
+Promise.all(PRELOAD_KEYS.map(k => new Promise(res => {
+  const img = new Image();
+  img.onload = () => { LOADED_ASSETS[k] = img; res(); };
+  img.onerror = () => res();
+  img.src = (ASSET_MANIFEST[k] && ASSET_MANIFEST[k].file) || (k + ".png");
+}))).then(() => {
+  ready = true;
+  ROAD_TRAFFIC.vehicles = [];
+  spawnRoadVehicle("carriage", 1, 120);
+  spawnRoadVehicle("wagon", -1, 840);
+  ROAD_TRAFFIC.nextVehicleTimer = 26;
+  spawnRoadTraveler(1, 280);
+  spawnRoadTraveler(-1, 690);
+  document.getElementById("stats").textContent = "Live 60 FPS engine running — vehicles follow the curved Courtyard road spline automatically.";
+});
+
+function triggerDualPass() {
+  ROAD_TRAFFIC.vehicles = [];
+  spawnRoadVehicle("carriage", 1, -70);
+  spawnRoadVehicle("wagon", -1, 1030);
+  ROAD_TRAFFIC.nextVehicleTimer = 26;
+}
+
+document.getElementById("btn-carriage").onclick = () => {
+  ROAD_TRAFFIC.vehicles = ROAD_TRAFFIC.vehicles.filter(v => v.dir !== 1);
+  spawnRoadVehicle("carriage", 1, -110);
+};
+document.getElementById("btn-wagon").onclick = () => {
+  ROAD_TRAFFIC.vehicles = ROAD_TRAFFIC.vehicles.filter(v => v.dir !== -1);
+  spawnRoadVehicle("wagon", -1, 1070);
+};
+document.getElementById("btn-pass").onclick = triggerDualPass;
+document.getElementById("btn-walker").onclick = () => {
+  if (ROAD_TRAFFIC.travelers.length >= 3) ROAD_TRAFFIC.travelers.shift();
+  spawnRoadTraveler();
+};
+document.getElementById("btn-spline").onclick = (e) => {
+  showSpline = !showSpline;
+  e.target.classList.toggle("active", showSpline);
+};
+document.querySelectorAll("[data-tod]").forEach(btn => {
+  btn.onclick = () => {
+    activeTod = btn.dataset.tod;
+    document.querySelectorAll("[data-tod]").forEach(b => b.classList.toggle("active", b === btn));
+  };
+});
+document.querySelectorAll("[data-season]").forEach(btn => {
+  btn.onclick = () => {
+    activeSeason = btn.dataset.season;
+    document.querySelectorAll("[data-season]").forEach(b => b.classList.toggle("active", b === btn));
+  };
+});
+
+const canvas = document.getElementById("preview");
+const ctx = canvas.getContext("2d");
+let lastTs = performance.now();
+
+function frame(ts) {
+  const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+  lastTs = ts;
+  const now = ts * 0.001;
+
+  if (ready) {
+    const bg = LOADED_ASSETS["Courtyard_BS0-S0"];
+    if (typeof drawExteriorEnvironment === "function" && bg) {
+      drawExteriorEnvironment(ctx, bg, "Courtyard_BS0-S0", activeSeason, activeTod, now, dt, false);
+    } else if (bg) {
+      ctx.drawImage(bg, 0, 0, 960, 450);
+    }
+
+    if (showSpline) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 232, 92, 0.85)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      for (let x = 0; x <= 960; x += 6) {
+        const y = getCourtyardRoadY(x);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    stepAndDrawCourtyardTraffic(ctx, dt, now, false, activeTod);
+
+    // Keep preview lively: if road empties for more than 4s, queue next vehicle
+    if (ROAD_TRAFFIC.vehicles.length === 0 && ROAD_TRAFFIC.nextVehicleTimer > 4.5) {
+      ROAD_TRAFFIC.nextVehicleTimer = 4.0;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

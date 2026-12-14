@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Cobalt Chicken — Seasons &amp; Time-of-Day Previewer</title>
+<style>
+  :root {
+    --bg: #110a06; --panel: #1f120b; --border: #7a5228;
+    --gold: #f5cd5e; --cyan: #6bd4ff; --lav: #c295f5; --ink: #f7ead4; --muted: #b89d7c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: radial-gradient(circle at top, #27150b 0%, #110a06 62%);
+    color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif; min-height: 100vh;
+  }
+  .shell { max-width: 1120px; margin: 0 auto; padding: 16px 20px 36px; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 13px 18px; background: linear-gradient(180deg, #2b180e 0%, #1c1009 100%);
+    border: 2px solid var(--border); border-radius: 10px; margin-bottom: 14px;
+  }
+  h1 { margin: 0; font-size: 19px; color: var(--gold); font-family: Georgia, serif; letter-spacing: 0.7px; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .btn {
+    background: linear-gradient(180deg, #472816 0%, #2c170c 100%);
+    color: var(--ink); border: 1.5px solid #9e6b32; border-radius: 6px;
+    padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover { border-color: var(--gold); filter: brightness(1.12); }
+  .btn.active { border-color: var(--gold); background: linear-gradient(180deg, #6e3e1b 0%, #44230e 100%); color: #fff5d6; }
+  .btn.cyan { border-color: #3d98c4; color: #d8f4ff; }
+  .btn.green { border-color: #3b9c5a; color: #dcffe6; background: linear-gradient(180deg, #214e31 0%, #132f1d 100%); }
+  .stage-card {
+    background: #1a0f08; border: 2px solid var(--gold); border-radius: 10px; padding: 12px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.65);
+  }
+  canvas { display: block; width: 100%; height: auto; border-radius: 6px; border: 1.5px solid #5e3c1c; image-rendering: pixelated; }
+  .ctrl-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-top: 12px;
+  }
+  .grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-right: 2px; }
+  .status-strip {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 8px; padding: 6px 10px; background: rgba(12,6,3,0.65);
+    border: 1px solid #4d3017; border-radius: 6px; font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div>
+      <h1>THE COBALT CHICKEN — DYNAMIC SEASONS &amp; TIME-OF-DAY VIEWER</h1>
+      <div class="sub">Live rotation across all 4 Seasons (Spring, Summer, Autumn, Winter) × 6 Times of Day using your existing Courtyard &amp; Title artwork</div>
+    </div>
+    <div class="grp">
+      <a href="BandGallery.html" class="btn">🎸 Band Gallery</a>
+      <a href="SpriteViewer.html" class="btn">🧍 Sprite Viewer</a>
+      <a href="index.html" class="btn cyan">← Back to Game</a>
+    </div>
+  </header>
+
+  <div class="stage-card">
+    <div class="status-strip">
+      <div><b style="color:var(--gold);" id="lbl-combo">🌸 Spring · 🌅 Dawn (6:00 AM)</b> — <span id="lbl-desc" style="color:var(--muted);"></span></div>
+      <div style="font-size:11.5px;color:var(--cyan);" id="lbl-scene">Scene: Title Screen / Starter Courtyard</div>
+    </div>
+    <canvas id="cvs" width="960" height="450"></canvas>
+
+    <div class="ctrl-row">
+      <div class="grp" id="season-btns"><span class="lbl">Season:</span></div>
+      <div class="grp">
+        <button class="btn green active" id="btn-auto">🔄 Auto-Rotate: ON</button>
+        <label style="font-size:11.5px;color:var(--muted);">Speed:
+          <input type="range" id="rng-spd" min="0.8" max="4" step="0.2" value="1.8" style="width:74px;vertical-align:middle;">
+          <span id="lbl-spd">1.8s</span>
+        </label>
+      </div>
+    </div>
+    <div class="ctrl-row" style="margin-top:8px;">
+      <div class="grp" id="tod-btns"><span class="lbl">Time:</span></div>
+      <div class="grp" id="bg-btns">
+        <span class="lbl">Backdrop:</span>
+        <button class="btn active" data-bg="intro_backdrop.png">Title / Starter</button>
+        <button class="btn" data-bg="Courtyard_BS3-S2-5.png">Maxed Lv.5 Courtyard</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="src/js/01-manifest-and-coords.js"></script>
+<script src="src/js/04b-env-and-variants.js"></script>
+<script>
+(function() {
+  let seasonIdx = 0, todIdx = 0, autoRotate = true, stepSec = 1.8, accum = 0;
+  let activeFile = "intro_backdrop.png";
+  const imgCache = {};
+  const loadBg = (f) => {
+    if (!imgCache[f]) { const im = new Image(); im.src = f; imgCache[f] = im; }
+    return imgCache[f];
+  };
+  loadBg("intro_backdrop.png");
+  loadBg("Courtyard_BS3-S2-5.png");
+
+  const sWrap = document.getElementById("season-btns");
+  SEASONS.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "btn" + (i === 0 ? " active" : "");
+    b.textContent = `${s.icon} ${s.name}`;
+    b.onclick = () => { seasonIdx = i; autoRotate = false; syncUI(); };
+    sWrap.appendChild(b);
+  });
+
+  const tWrap = document.getElementById("tod-btns");
+  TIMES_OF_DAY.forEach((t, i) => {
+    const b = document.createElement("button");
+    b.className = "btn" + (i === 0 ? " active" : "");
+    b.textContent = `${t.icon} ${t.name}`;
+    b.onclick = () => { todIdx = i; autoRotate = false; syncUI(); };
+    tWrap.appendChild(b);
+  });
+
+  document.querySelectorAll("#bg-btns .btn").forEach(b => {
+    b.onclick = () => {
+      activeFile = b.dataset.bg;
+      document.querySelectorAll("#bg-btns .btn").forEach(x => x.classList.toggle("active", x === b));
+      document.getElementById("lbl-scene").textContent = `Scene: ${b.textContent}`;
+    };
+  });
+
+  document.getElementById("btn-auto").onclick = () => { autoRotate = !autoRotate; syncUI(); };
+  document.getElementById("rng-spd").oninput = e => {
+    stepSec = parseFloat(e.target.value);
+    document.getElementById("lbl-spd").textContent = `${stepSec.toFixed(1)}s`;
+  };
+
+  function syncUI() {
+    const s = SEASONS[seasonIdx], t = TIMES_OF_DAY[todIdx];
+    document.getElementById("lbl-combo").textContent = `${s.icon} ${s.name} (${s.weeks}) · ${t.icon} ${t.name} (${t.hrLabel})`;
+    document.getElementById("lbl-desc").textContent = s.desc;
+    sWrap.querySelectorAll(".btn").forEach((b, i) => b.classList.toggle("active", i === seasonIdx));
+    tWrap.querySelectorAll(".btn").forEach((b, i) => b.classList.toggle("active", i === todIdx));
+    const ab = document.getElementById("btn-auto");
+    ab.textContent = autoRotate ? "🔄 Auto-Rotate: ON" : "▶ Resume Auto-Rotate";
+    ab.classList.toggle("active", autoRotate);
+  }
+  syncUI();
+
+  const ctx = document.getElementById("cvs").getContext("2d");
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (autoRotate) {
+      accum += dt;
+      if (accum >= stepSec) {
+        accum -= stepSec;
+        todIdx++;
+        if (todIdx >= TIMES_OF_DAY.length) { todIdx = 0; seasonIdx = (seasonIdx + 1) % SEASONS.length; }
+        syncUI();
+      }
+    }
+    ctx.clearRect(0, 0, 960, 450);
+    const im = loadBg(activeFile);
+    if (im.complete && im.naturalWidth) {
+      drawExteriorEnvironment(ctx, im, activeFile, SEASONS[seasonIdx].id, TIMES_OF_DAY[todIdx].id, now * 0.001, dt, activeFile === "intro_backdrop.png");
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

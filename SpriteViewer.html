@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Cobalt Chicken — HD-2D Character Sprite Viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bitter:wght@600;700;800&family=Cinzel:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0604;
+    --panel: #190e09;
+    --panel-deep: #110805;
+    --border: #6b4326;
+    --brass: #d4a644;
+    --gold: #f8d264;
+    --cyan: #5cc7f2;
+    --green: #48cf70;
+    --text: #f5ebd8;
+    --muted: #bfa78d;
+  }
+  * { box-sizing: border-box; font-variant-numeric: tabular-nums; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(115, 58, 22, 0.25), #090503 70%);
+    color: var(--text);
+    font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif;
+    min-height: 100vh;
+  }
+  .shell {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: linear-gradient(180deg, #27150c, #160b06);
+    border: 2px solid var(--brass);
+    border-radius: 8px;
+    padding: 10px 16px;
+    box-shadow: 0 8px 26px rgba(0,0,0,0.8);
+  }
+  header h1 {
+    margin: 0;
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 20px;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    text-shadow: 0 2px 3px #000;
+  }
+  header .sub { font-size: 12px; color: var(--muted); }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    background: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 12px;
+  }
+  .toolbar label { font-size: 11.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+  select, input[type="range"], input[type="file"] {
+    background: #0e0704; color: var(--text); border: 1px solid var(--border);
+    border-radius: 4px; padding: 4px 8px; font-family: inherit; font-size: 12px;
+  }
+  .btn {
+    background: linear-gradient(180deg, #3c2315, #22120a);
+    border: 1.5px solid var(--brass);
+    color: #fffaf0;
+    border-radius: 5px;
+    padding: 5px 11px;
+    font-family: 'Bitter', Georgia, serif;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    text-shadow: 0 1px 2px #000;
+    transition: filter 0.12s ease, transform 0.06s ease;
+  }
+  .btn:hover { filter: brightness(1.18); }
+  .btn:active { transform: translateY(1px); }
+  .btn.active {
+    background: linear-gradient(180deg, #7a5218, #4a300b);
+    border-color: #ffe28a;
+    box-shadow: 0 0 10px rgba(248,210,100,0.35);
+  }
+  .btn.cyan { background: linear-gradient(180deg, #25465e, #152a3a); border-color: var(--cyan); }
+  .btn.green { background: linear-gradient(180deg, #28693a, #173f22); border-color: var(--green); }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 960px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: linear-gradient(180deg, #21120a, #130905);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+  }
+  .panel h2 {
+    margin: 0 0 10px 0;
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 14px;
+    color: var(--gold);
+    border-bottom: 1px solid rgba(212,166,68,0.3);
+    padding-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Spotlight stage */
+  .stage-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  canvas.pixel {
+    image-rendering: pixelated;
+    background: #0d0704;
+    border: 2px solid #593620;
+    border-radius: 6px;
+    display: block;
+  }
+
+  /* 8-Direction Turntable Grid */
+  .turntable-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 680px) { .turntable-grid { grid-template-columns: repeat(2, 1fr); } }
+  .dir-card {
+    background: #100805;
+    border: 1.5px solid #452918;
+    border-radius: 6px;
+    padding: 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background 0.12s ease;
+  }
+  .dir-card:hover { border-color: var(--brass); }
+  .dir-card.selected {
+    border-color: var(--gold);
+    background: #23140b;
+    box-shadow: 0 0 12px rgba(248,210,100,0.2);
+  }
+  .dir-card .dir-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .dir-card .dir-sub {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .dir-card canvas { margin: 0 auto; width: 100%; max-width: 140px; height: auto; aspect-ratio: 1 / 1; }
+
+  /* All-states strip */
+  .states-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .state-card {
+    background: #100805;
+    border: 1px solid #452918;
+    border-radius: 6px;
+    padding: 5px 4px;
+    text-align: center;
+  }
+  .state-card b { display: block; font-size: 10.5px; color: var(--cyan); margin-bottom: 3px; }
+  .state-card canvas { margin: 0 auto; width: 100%; max-width: 74px; height: auto; aspect-ratio: 1 / 1; }
+
+  /* Sheet Inspector */
+  .sheet-wrap {
+    overflow: auto;
+    max-height: 440px;
+    background:
+      linear-gradient(45deg, #1b1410 25%, transparent 25%),
+      linear-gradient(-45deg, #1b1410 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1b1410 75%),
+      linear-gradient(-45deg, transparent 75%, #1b1410 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-color: #120c09;
+    border: 1.5px solid #4d2e1c;
+    border-radius: 6px;
+    padding: 8px;
+    text-align: center;
+  }
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .meta-strip b { color: var(--gold); }
+  .compare-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+  .compare-box {
+    text-align: center;
+    background: #0f0704;
+    border: 1px solid #4a2d1b;
+    border-radius: 6px;
+    padding: 6px;
+  }
+  .compare-box b { display: block; font-size: 11px; margin-bottom: 4px; color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div>
+      <h1>THE COBALT CHICKEN — CHARACTER SPRITE VIEWER</h1>
+      <div class="sub">Inspect all 8 clock angles, Idle, Walking, Action &amp; Sitting poses + live Back-Booth &amp; Barstool previews</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <a href="SeasonWeatherViewer.html" class="btn" style="text-decoration:none;border-color:#5ba36d;">🌸 Seasons</a>
+      <a href="BandGallery.html" class="btn" style="text-decoration:none;border-color:#9e6b32;">🎸 Band Gallery</a>
+      <a href="index.html" class="btn cyan" style="text-decoration:none;">← Back to Game</a>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <label>Character:
+      <select id="sel-char" style="min-width:210px;"></select>
+    </label>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;" id="state-btns">
+      <button class="btn active" data-state="idle">🧍 Idle</button>
+      <button class="btn" data-state="walking">🚶 Walking</button>
+      <button class="btn" data-state="seated">🪑 Sitting</button>
+      <button class="btn" data-state="action">✨ Action / Drink</button>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;" id="bg-btns">
+      <button class="btn active" data-bg="studio">Studio</button>
+      <button class="btn" data-bg="booth">🪑 Booth Bench</button>
+      <button class="btn" data-bg="stool">🍺 Barstool</button>
+      <button class="btn" data-bg="chair">🪑 Table Chair</button>
+    </div>
+    <label>FPS: <input type="range" id="rng-fps" min="1" max="12" value="5" style="width:76px;"><span id="lbl-fps">5</span></label>
+    <label>Zoom: <input type="range" id="rng-zoom" min="1" max="4" step="0.5" value="2.5" style="width:70px;"><span id="lbl-zoom">2.5×</span></label>
+    <button class="btn" id="btn-pause">⏸ Pause</button>
+    <button class="btn" id="btn-step">⏭ Step</button>
+    <button class="btn green" id="btn-compare" style="display:none;">⚖️ Compare v1 vs New</button>
+    <label class="btn" style="cursor:pointer;">📂 Load Custom PNG<input type="file" id="inp-custom" accept="image/*" style="display:none;"></label>
+  </div>
+
+  <div class="toolbar" id="bespoke-bar" style="margin-top:-4px;background:linear-gradient(180deg,#1d140f,#120b08);border-color:#5a3e24;">
+    <span style="color:var(--gold);font-weight:700;font-size:12px;">✨ 3 Bespoke Hero Looks:</span>
+    <div id="bespoke-look-btns" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
+    <button class="btn cyan" id="btn-rand-hero" style="margin-left:auto;">🎲 Random Bespoke Hero</button>
+  </div>
+
+  <div class="main-grid">
+    <!-- LEFT: LARGE HERO SPOTLIGHT + IN-GAME SCENE PREVIEW -->
+    <div class="panel">
+      <h2>
+        <span id="spot-title">Spotlight — 6:00 Front</span>
+        <span id="spot-frame-info" style="font-size:11px;color:var(--cyan);font-family:monospace;">r4 c0</span>
+      </h2>
+      <div class="stage-wrap">
+        <div id="single-spot-wrap">
+          <canvas id="cvs-spot" class="pixel" width="320" height="300"></canvas>
+        </div>
+        <div id="compare-spot-wrap" class="compare-row" style="display:none;">
+          <div class="compare-box">
+            <b style="color:#bfa78d;">Previous (v1)</b>
+            <canvas id="cvs-cmp-old" class="pixel" width="150" height="220" style="margin:0 auto;"></canvas>
+          </div>
+          <div class="compare-box" style="border-color:var(--gold);">
+            <b style="color:var(--gold);">32-Bit Hi-Bit Remaster (New)</b>
+            <canvas id="cvs-cmp-new" class="pixel" width="150" height="220" style="margin:0 auto;"></canvas>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);text-align:center;">
+          Click any direction card on the right to focus it here.<br>
+          In <b>🪑 Booth Bench</b>, pick <b>4:30</b> / <b>6:00</b> / <b>7:30</b> to test Left, Back, and Right booth benches!
+        </div>
+      </div>
+
+      <h2 style="margin-top:14px;">
+        <span>All 4 States (Selected Angle)</span>
+      </h2>
+      <div class="states-grid" id="states-grid">
+        <div class="state-card"><b>Idle</b><canvas class="pixel" data-st="idle" width="112" height="112"></canvas></div>
+        <div class="state-card"><b>Walking</b><canvas class="pixel" data-st="walking" width="112" height="112"></canvas></div>
+        <div class="state-card"><b>Sitting</b><canvas class="pixel" data-st="seated" width="112" height="112"></canvas></div>
+        <div class="state-card"><b>Action</b><canvas class="pixel" data-st="action" width="112" height="112"></canvas></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: ALL 8 DIRECTIONS TURNTABLE + FULL SHEET GRID INSPECTOR -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="panel">
+        <h2>
+          <span>All 8 Directions — Live Turntable</span>
+          <span style="font-size:11px;color:var(--muted);font-family:sans-serif;font-weight:400;">Rows 0–4 native • 7:30–10:30 auto-mirrored</span>
+        </h2>
+        <div class="turntable-grid" id="turntable-grid"></div>
+      </div>
+
+      <div class="panel">
+        <h2>
+          <span>Full Sprite Sheet &amp; Cell Grid Inspector</span>
+          <label style="font-size:11px;font-family:sans-serif;font-weight:400;color:var(--muted);cursor:pointer;">
+            <input type="checkbox" id="chk-grid" checked> Show Row/Col Grid &amp; Active Cell
+          </label>
+        </h2>
+        <div class="meta-strip" id="sheet-meta">Loading manifest...</div>
+        <div class="sheet-wrap">
+          <canvas id="cvs-sheet" class="pixel" width="640" height="480"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Load the game's canonical manifest & Option B variant engine directly so Viewer and Game ALWAYS stay 100% in sync! -->
+<script src="src/js/01-manifest-and-coords.js"></script>
+<script src="src/js/04b-env-and-variants.js"></script>
+<script>
+(function() {
+  const DIRECTIONS = [
+    { clock: 12, label: "12:00 Back",       row: 0, flip: false },
+    { clock: 1,  label: "1:30 Back-Right",  row: 1, flip: false },
+    { clock: 3,  label: "3:00 Right",       row: 2, flip: false },
+    { clock: 4,  label: "4:30 Front-Right", row: 3, flip: false },
+    { clock: 6,  label: "6:00 Front",       row: 4, flip: false },
+    { clock: 7,  label: "7:30 Front-Left",  row: 3, flip: true  },
+    { clock: 9,  label: "9:00 Left",        row: 2, flip: true  },
+    { clock: 10, label: "10:30 Back-Left",  row: 1, flip: true  }
+  ];
+
+  let activeKey = "Vespera_Botanist";
+  let activeState = "idle";
+  let activeBg = "studio";
+  let activeSkin = "fair";
+  let activeHair = "default";
+  let activeDye = "default";
+  let selectedDirIdx = 4; // 6:00 Front
+  let fps = 5;
+  let zoom = 2.5;
+  let paused = false;
+  let manualTick = 0;
+  let animTime = 0;
+  let compareMode = false;
+
+  const imgCache = {};
+  let customImg = null;
+  let oldV1Img = null;
+  const taproomBg = new Image(); taproomBg.src = "Taproom_Level_1.jfif";
+  const taproomTables = new Image(); taproomTables.src = "Level_1-2_Tables.png";
+  const taproomBar = new Image(); taproomBar.src = "Level_1-2_Bar.png";
+  const taproomChairs = new Image(); taproomChairs.src = "Level_1-2_Chairs.png";
+
+  function getCharKeys() {
+    const keys = Object.keys(ASSET_MANIFEST).filter(k => ["char","hero","hero_alt","patron","regime"].includes(ASSET_MANIFEST[k].category));
+    // Put Vespera_Botanist and Master_Barkeep right at the top!
+    keys.sort((a, b) => {
+      if (a === "Vespera_Botanist") return -1;
+      if (b === "Vespera_Botanist") return 1;
+      if (a === "Master_Barkeep") return -1;
+      if (b === "Master_Barkeep") return 1;
+      return a.localeCompare(b);
+    });
+    return keys;
+  }
+
+  function getLayout(key) {
+    const entry = ASSET_MANIFEST[key];
+    return (entry && entry.layout && SHEET_PRESETS[entry.layout]) ? SHEET_PRESETS[entry.layout] : SHEET_PRESETS.hero_5x4;
+  }
+
+  // Original v1 layouts so Compare v1 vs New slices every backed-up sheet accurately
+  const OLD_V1_LAYOUTS = {
+    Vespera_Botanist: "vespera_5x5",
+    Assassin_Male: "hero_5x5", Assassin_Female: "hero_5x6",
+    Cavalier_Male: "hero_5x8", Cavalier_Female: "hero_5x8",
+    Nightwatch_Male: "nightwatch_5x8", Nightwatch_Female: "nightwatch_5x8",
+    Patron_1_Male: "patron_5x6", Patron_1_Female: "patron_5x10",
+    Patron_2_Male: "patron_5x10", Patron_2_Female: "patron_5x8",
+    Patron_3_Male: "patron3m_5x10", Patron_3_Female: "patron_5x8",
+    Patron_4_Male: "patron_4x8", Patron_4_Female: "patron_5x8",
+    Patron_5_Male: "patron_5x8", Patron_5_Female: "patron_5x9",
+    Regime_Officer_Male: "officer_m_custom", Regime_Officer_Female: "patron_5x9",
+    Regime_Soldier_Male: "patron_5x8", Regime_Soldier_Female: "patron_5x8"
+  };
+
+  function getOldV1Layout(key) {
+    const id = OLD_V1_LAYOUTS[key] || "hero_5x4";
+    return SHEET_PRESETS[id] || SHEET_PRESETS.hero_5x4;
+  }
+
+  function loadCharImage(key) {
+    customImg = null;
+    oldV1Img = null;
+    compareMode = false;
+    document.getElementById("btn-compare").classList.remove("active");
+    document.getElementById("btn-compare").style.display = "none";
+    document.getElementById("single-spot-wrap").style.display = "block";
+    document.getElementById("compare-spot-wrap").style.display = "none";
+
+    // Probe Archive/Backup_PreRepair/${key}_v1.png first, then Archive/Backup_PreRepair/chars_v1/${key}.png
+    const tryV1 = (srcList, idx = 0) => {
+      if (idx >= srcList.length) return;
+      const probe = new Image();
+      probe.onload = () => {
+        if (activeKey !== key) return;
+        oldV1Img = probe;
+        document.getElementById("btn-compare").style.display = "inline-block";
+      };
+      probe.onerror = () => tryV1(srcList, idx + 1);
+      probe.src = srcList[idx];
+    };
+    const ts = Date.now();
+    tryV1([
+      `Archive/Backup_PreRepair/${key}_v1.png?t=${ts}`,
+      `Archive/Backup_PreRepair/chars_v1/${key}.png?t=${ts}`
+    ]);
+
+    if (imgCache[key]) return;
+    const def = ASSET_MANIFEST[key];
+    if (!def) return;
+    const img = new Image();
+    img.onload = () => { imgCache[key] = img; updateMeta(); };
+    img.src = `${def.file}?t=${ts}`;
+  }
+
+  function getActiveImage() {
+    return customImg || imgCache[activeKey] || null;
+  }
+
+  function renderBespokeLookBtns() {
+    const wrap = document.getElementById("bespoke-look-btns");
+    if (!wrap || typeof HERO_BESPOKE_VARIANTS === "undefined") return;
+    const baseK = activeKey.replace(/_(Alt|V2|V3)$/, "");
+    const list = HERO_BESPOKE_VARIANTS[baseK];
+    if (!list) {
+      wrap.innerHTML = `<span style="font-size:11px;color:var(--muted);">Select any Guild Hero class (Knight, Fighter, Archer, Bard, Alchemist, Assassin, Cavalier, Nightwatch, Professor, Smith) to toggle its 3 bespoke outfits &amp; heritages.</span>`;
+      return;
+    }
+    wrap.innerHTML = list.map((v, i) => `
+      <button class="btn ${v.key === activeKey ? "active" : ""}" data-vkey="${v.key}">Look ${i + 1}: ${v.label}</button>
+    `).join("");
+    wrap.querySelectorAll("button").forEach(b => {
+      b.addEventListener("click", () => {
+        activeKey = b.getAttribute("data-vkey");
+        sel.value = activeKey;
+        loadCharImage(activeKey);
+        renderBespokeLookBtns();
+        updateMeta();
+      });
+    });
+  }
+
+  function getFrameRect(img, layout, row, state, tick) {
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
+    if (layout.customRowY) {
+      const cfg = layout.customRowY[Math.max(0, Math.min(4, row))] || layout.customRowY[4];
+      const cellW = iw / layout.cols;
+      let col = cfg.idleCols[0];
+      if (state === "walking") col = cfg.walkCols[tick % cfg.walkCols.length];
+      else if (state === "seated") col = cfg.waitCol;
+      else if (state === "action") col = cfg.drinkCol;
+      else col = cfg.idleCols[tick % cfg.idleCols.length];
+      return { sx: col * cellW + 2, sy: cfg.y * ih, sw: cellW - 4, sh: cfg.h * ih, col, mappedRow: row };
+    }
+    const cellW = iw / layout.cols;
+    const cellH = ih / layout.rows;
+    let arr = layout.idle || [0];
+    if (state === "walking") arr = layout.walk || [2, 3];
+    else if (state === "seated") arr = layout.seated || [0];
+    else if (state === "action") arr = layout.action || [1];
+    const col = Math.max(0, Math.min(layout.cols - 1, arr[tick % arr.length]));
+    const mappedRow = layout.rowMap ? layout.rowMap[Math.max(0, Math.min(4, row))] : row;
+    const rClamped = Math.max(0, Math.min(layout.rows - 1, mappedRow));
+    return {
+      sx: col * cellW + 1, sy: rClamped * cellH + 1,
+      sw: Math.max(1, cellW - 2), sh: Math.max(1, cellH - 2),
+      col, mappedRow: rClamped
+    };
+  }
+
+  function drawSpriteCell(ctx, img, layout, row, flip, state, tick, cx, footY, targetH, showShadow = true) {
+    if (!img) return null;
+    const f = getFrameRect(img, layout, row, state, tick);
+    const dw = targetH * (f.sw / f.sh);
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.translate(Math.round(cx), Math.round(footY));
+    if (showShadow) {
+      ctx.fillStyle = "rgba(0,0,0,0.48)";
+      ctx.beginPath();
+      ctx.ellipse(0, -2, Math.max(10, dw * 0.26), Math.max(4, targetH * 0.065), 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (flip) ctx.scale(-1, 1);
+    ctx.drawImage(img, f.sx, f.sy, f.sw, f.sh, Math.round(-dw / 2), Math.round(-targetH), Math.round(dw), Math.round(targetH));
+    ctx.restore();
+    return f;
+  }
+
+  function buildTurntableDOM() {
+    const grid = document.getElementById("turntable-grid");
+    grid.innerHTML = DIRECTIONS.map((d, i) => `
+      <div class="dir-card ${i === selectedDirIdx ? "selected" : ""}" data-dir="${i}">
+        <div class="dir-lbl">${d.label}</div>
+        <canvas class="pixel" id="cvs-dir-${i}" width="136" height="136"></canvas>
+        <div class="dir-sub">Row ${d.row}${d.flip ? " (Mirror)" : ""}</div>
+      </div>`).join("");
+    grid.querySelectorAll(".dir-card").forEach(el => {
+      el.addEventListener("click", () => {
+        selectedDirIdx = parseInt(el.getAttribute("data-dir"), 10);
+        grid.querySelectorAll(".dir-card").forEach((c, idx) => c.classList.toggle("selected", idx === selectedDirIdx));
+      });
+    });
+  }
+
+  function updateMeta() {
+    const el = document.getElementById("sheet-meta");
+    const img = getActiveImage();
+    const lay = getLayout(activeKey);
+    const def = ASSET_MANIFEST[activeKey];
+    if (!img) { el.innerHTML = `Loading <b>${activeKey}</b>...`; return; }
+    const iw = img.naturalWidth || img.width || 1;
+    const ih = img.naturalHeight || img.height || 1;
+    el.innerHTML = `
+      <span>Asset: <b>${customImg ? "Custom Upload" : def.file}</b></span>
+      <span>Size: <b>${iw}×${ih}px</b></span>
+      <span>Grid: <b>${lay.rows} rows × ${lay.cols} cols</b> (${Math.round(iw/lay.cols)}×${Math.round(ih/lay.rows)}px/cell)</span>
+      <span>Preset: <b>${def.layout || "hero_5x4"}</b></span>
+      <span>Cols: Idle [${(lay.idle||[0]).join(",")}] · Walk [${(lay.walk||[2,3]).join(",")}] · Seated [${(lay.seated||[0]).join(",")}]</span>
+    `;
+  }
+
+  function renderFrame() {
+    const img = getActiveImage();
+    const layout = getLayout(activeKey);
+    const tick = paused ? manualTick : Math.floor(animTime * fps);
+    const idleTick = paused ? manualTick : Math.floor(animTime * Math.max(1, fps * 0.35));
+    const activeTick = activeState === "idle" ? idleTick : tick;
+    const dir = DIRECTIONS[selectedDirIdx];
+
+    // 1. Render 8-direction turntable
+    DIRECTIONS.forEach((d, i) => {
+      const c = document.getElementById(`cvs-dir-${i}`);
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      // Subtle floor tile line
+      ctx.fillStyle = "#170d08";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = "rgba(212,166,68,0.16)";
+      ctx.beginPath(); ctx.moveTo(14, 114); ctx.lineTo(122, 114); ctx.stroke();
+      drawSpriteCell(ctx, img, layout, d.row, d.flip, activeState, activeTick, 68, 114, 96, true);
+    });
+
+    // 2. Render 4-state comparison strip for selected direction
+    document.querySelectorAll("#states-grid canvas").forEach(c => {
+      const st = c.getAttribute("data-st");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#160c07"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = "rgba(92,199,242,0.18)";
+      ctx.beginPath(); ctx.moveTo(10, 96); ctx.lineTo(102, 96); ctx.stroke();
+      drawSpriteCell(ctx, img, layout, dir.row, dir.flip, st, st === "idle" ? idleTick : tick, 56, 96, 80, true);
+    });
+
+    // 3. Render Large Hero Spotlight (or Compare v1 vs New)
+    const spotTitle = document.getElementById("spot-title");
+    if (spotTitle) spotTitle.textContent = `Spotlight — ${dir.label} (${activeState})`;
+
+    if (compareMode && oldV1Img) {
+      const cOld = document.getElementById("cvs-cmp-old");
+      const cNew = document.getElementById("cvs-cmp-new");
+      const oldLay = getOldV1Layout(activeKey);
+      [ [cOld, oldV1Img, oldLay], [cNew, img, layout] ].forEach(([c, im, lay]) => {
+        const ctx = c.getContext("2d");
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.fillStyle = "#160c07"; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.strokeStyle = "rgba(212,166,68,0.22)";
+        ctx.beginPath(); ctx.moveTo(10, 192); ctx.lineTo(140, 192); ctx.stroke();
+        drawSpriteCell(ctx, im, lay, dir.row, dir.flip, activeState, activeTick, 75, 192, 68 * Math.min(2.4, zoom), true);
+      });
+    } else {
+      const c = document.getElementById("cvs-spot");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.imageSmoothingEnabled = false;
+
+      if (activeBg === "booth" && taproomBg.complete && taproomBg.naturalWidth) {
+        // Real 2x zoomed crop of the Back-Right Guild Booth in Taproom_Level_1!
+        const cropX = 720, cropY = 128, cropW = 192, cropH = 180;
+        const scaleX = c.width / cropW, scaleY = c.height / cropH;
+        const iw = taproomBg.naturalWidth, ih = taproomBg.naturalHeight;
+        ctx.drawImage(taproomBg, (cropX/960)*iw, (cropY/450)*ih, (cropW/960)*iw, (cropH/450)*ih, 0, 0, c.width, c.height);
+        // Smart Bench Picker: 4:30 -> Left Side Bench (G_02), 7:30/9:00 -> Right Side Bench (G_03), else Back Bench (G_01)!
+        let bx = 822, by = 232, benchName = "Back Bench (G_01)";
+        if (dir.clock === 3 || dir.clock === 4) { bx = 784; by = 241; benchName = "Left Side Bench (G_02)"; }
+        else if (dir.clock === 7 || dir.clock === 9) { bx = 856; by = 241; benchName = "Right Side Bench (G_03)"; }
+        const vx = (bx - cropX) * scaleX;
+        const vy = (by - cropY) * scaleY;
+        const targetH = 68 * 0.92 * scaleY;
+        const f = drawSpriteCell(ctx, img, layout, dir.row, dir.flip, activeState, activeTick, vx, vy, targetH, false);
+        // Draw real Booth Tabletop IN FRONT of seated heroes (exact TABLE_SLICES[0]!)
+        if (taproomTables.complete && taproomTables.naturalWidth) {
+          const tb = TABLE_SLICES[0];
+          const tw = taproomTables.naturalWidth, th = taproomTables.naturalHeight;
+          ctx.drawImage(taproomTables, (tb.x/960)*tw, (tb.y/450)*th, (tb.w/960)*tw, (tb.h/450)*th,
+            (tb.x - cropX)*scaleX, (tb.y - cropY)*scaleY, tb.w*scaleX, tb.h*scaleY);
+        }
+        if (f) document.getElementById("spot-frame-info").textContent = `Row ${f.mappedRow} Col ${f.col} (${benchName})`;
+      } else if (activeBg === "stool" && taproomBg.complete && taproomBg.naturalWidth) {
+        // Real 2x zoomed crop of Barstool S2 with Bar BEHIND Chairs!
+        const cropX = 415, cropY = 148, cropW = 192, cropH = 180;
+        const scaleX = c.width / cropW, scaleY = c.height / cropH;
+        const drawCrop = (im) => {
+          if (!im.complete || !im.naturalWidth) return;
+          const iw = im.naturalWidth, ih = im.naturalHeight;
+          ctx.drawImage(im, (cropX/960)*iw, (cropY/450)*ih, (cropW/960)*iw, (cropH/450)*ih, 0, 0, c.width, c.height);
+        };
+        drawCrop(taproomBg);
+        drawCrop(taproomBar);
+        drawCrop(taproomChairs);
+        const sx = (507 - cropX) * scaleX;
+        const sy = (262 + 9 - cropY) * scaleY;
+        const f = drawSpriteCell(ctx, img, layout, dir.row, dir.flip, activeState, activeTick, sx, sy, 68 * 0.96 * scaleY, false);
+        if (f) document.getElementById("spot-frame-info").textContent = `Row ${f.mappedRow} Col ${f.col} (Barstool S2)`;
+      } else if (activeBg === "chair" && taproomBg.complete && taproomBg.naturalWidth) {
+        // Real 2x zoomed crop of Table T3 with Chair BEHIND patron and Tabletop IN FRONT!
+        const cropX = 365, cropY = 240, cropW = 192, cropH = 180;
+        const scaleX = c.width / cropW, scaleY = c.height / cropH;
+        const drawCrop = (im) => {
+          if (!im.complete || !im.naturalWidth) return;
+          const iw = im.naturalWidth, ih = im.naturalHeight;
+          ctx.drawImage(im, (cropX/960)*iw, (cropY/450)*ih, (cropW/960)*iw, (cropH/450)*ih, 0, 0, c.width, c.height);
+        };
+        drawCrop(taproomBg);
+        drawCrop(taproomChairs);
+        // Smart Chair Picker: 4:30 -> T3_TL, 7:30 -> T3_TR, 1:30 -> T3_BL, 10:30 -> T3_BR
+        let cx = 427, cy = 332, inFrontOfTable = false, chairName = "T3 Upper-Left";
+        if (dir.clock === 7 || dir.clock === 9) { cx = 491; cy = 331; chairName = "T3 Upper-Right"; }
+        else if (dir.clock === 1 || dir.clock === 3) { cx = 425; cy = 362; inFrontOfTable = true; chairName = "T3 Lower-Left"; }
+        else if (dir.clock === 10 || dir.clock === 12) { cx = 518; cy = 360; inFrontOfTable = true; chairName = "T3 Lower-Right"; }
+        const drawTableT3 = () => {
+          if (!taproomTables.complete || !taproomTables.naturalWidth) return;
+          const tb = TABLE_SLICES[2];
+          const tw = taproomTables.naturalWidth, th = taproomTables.naturalHeight;
+          ctx.drawImage(taproomTables, (tb.x/960)*tw, (tb.y/450)*th, (tb.w/960)*tw, (tb.h/450)*th,
+            (tb.x - cropX)*scaleX, (tb.y - cropY)*scaleY, tb.w*scaleX, tb.h*scaleY);
+        };
+        if (inFrontOfTable) drawTableT3();
+        const f = drawSpriteCell(ctx, img, layout, dir.row, dir.flip, activeState, activeTick,
+          (cx - cropX) * scaleX, (cy + 6 - cropY) * scaleY, 68 * 0.96 * scaleY, false);
+        if (!inFrontOfTable) drawTableT3();
+        if (f) document.getElementById("spot-frame-info").textContent = `Row ${f.mappedRow} Col ${f.col} (${chairName})`;
+      } else {
+        // Dark Studio Backdrop with alignment crosshair & ground ruler
+        ctx.fillStyle = "#140b07";
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.strokeStyle = "rgba(212,166,68,0.12)";
+        for (let gx = 0; gx < c.width; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, c.height); ctx.stroke(); }
+        for (let gy = 0; gy < c.height; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(c.width, gy); ctx.stroke(); }
+        ctx.strokeStyle = "rgba(92,199,242,0.4)";
+        ctx.beginPath(); ctx.moveTo(20, 260); ctx.lineTo(300, 260); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(160, 248); ctx.lineTo(160, 272); ctx.stroke();
+        const f = drawSpriteCell(ctx, img, layout, dir.row, dir.flip, activeState, activeTick, 160, 260, 68 * zoom, true);
+        if (f) document.getElementById("spot-frame-info").textContent = `Row ${f.mappedRow} Col ${f.col}`;
+      }
+    }
+
+    // 4. Full Sprite Sheet Grid Inspector
+    const sc = document.getElementById("cvs-sheet");
+    if (sc && img) {
+      const iw = img.naturalWidth || img.width || 1;
+      const ih = img.naturalHeight || img.height || 1;
+      const maxW = 760;
+      const scale = Math.min(1, maxW / iw);
+      const dw = Math.round(iw * scale);
+      const dh = Math.round(ih * scale);
+      if (sc.width !== dw || sc.height !== dh) { sc.width = dw; sc.height = dh; }
+      const sctx = sc.getContext("2d");
+      sctx.clearRect(0, 0, dw, dh);
+      sctx.imageSmoothingEnabled = false;
+      sctx.drawImage(img, 0, 0, dw, dh);
+
+      if (document.getElementById("chk-grid").checked) {
+        const cw = dw / layout.cols;
+        const ch = dh / layout.rows;
+        sctx.strokeStyle = "rgba(92, 199, 242, 0.5)";
+        sctx.lineWidth = 1;
+        for (let c = 1; c < layout.cols; c++) { sctx.beginPath(); sctx.moveTo(c * cw, 0); sctx.lineTo(c * cw, dh); sctx.stroke(); }
+        for (let r = 1; r < layout.rows; r++) { sctx.beginPath(); sctx.moveTo(0, r * ch); sctx.lineTo(dw, r * ch); sctx.stroke(); }
+        const f = getFrameRect(img, layout, dir.row, activeState, activeTick);
+        sctx.strokeStyle = "#f8d264";
+        sctx.lineWidth = 2.5;
+        sctx.strokeRect(f.col * cw + 1, f.mappedRow * ch + 1, cw - 2, ch - 2);
+      }
+    }
+  }
+
+  // Populate selector & wire events
+  const sel = document.getElementById("sel-char");
+  getCharKeys().forEach(k => {
+    const opt = document.createElement("option");
+    opt.value = k;
+    const vLbl = (typeof getHeroVariantLabel === "function") ? getHeroVariantLabel(k) : "";
+    const tag = vLbl ? ` — ${vLbl}` : "";
+    opt.textContent = `${k}${tag} (${ASSET_MANIFEST[k].layout || "hero_5x4"})`;
+    sel.appendChild(opt);
+  });
+  sel.value = activeKey;
+  sel.addEventListener("change", () => { activeKey = sel.value; loadCharImage(activeKey); renderBespokeLookBtns(); updateMeta(); });
+
+  const randHeroBtn = document.getElementById("btn-rand-hero");
+  if (randHeroBtn && typeof HERO_BESPOKE_VARIANTS !== "undefined") {
+    randHeroBtn.addEventListener("click", () => {
+      const allV = Object.values(HERO_BESPOKE_VARIANTS).flat();
+      const pick = allV[Math.floor(Math.random() * allV.length)];
+      if (!pick) return;
+      activeKey = pick.key;
+      sel.value = activeKey;
+      loadCharImage(activeKey);
+      renderBespokeLookBtns();
+      updateMeta();
+    });
+  }
+  renderBespokeLookBtns();
+
+  document.querySelectorAll("#state-btns .btn").forEach(b => {
+    b.addEventListener("click", () => {
+      activeState = b.getAttribute("data-state");
+      document.querySelectorAll("#state-btns .btn").forEach(x => x.classList.toggle("active", x === b));
+    });
+  });
+  document.querySelectorAll("#bg-btns .btn").forEach(b => {
+    b.addEventListener("click", () => {
+      activeBg = b.getAttribute("data-bg");
+      document.querySelectorAll("#bg-btns .btn").forEach(x => x.classList.toggle("active", x === b));
+    });
+  });
+  document.getElementById("rng-fps").addEventListener("input", e => {
+    fps = +e.target.value;
+    document.getElementById("lbl-fps").textContent = String(fps);
+  });
+  document.getElementById("rng-zoom").addEventListener("input", e => {
+    zoom = +e.target.value;
+    document.getElementById("lbl-zoom").textContent = `${zoom}×`;
+  });
+  document.getElementById("btn-pause").addEventListener("click", e => {
+    paused = !paused;
+    if (paused) manualTick = Math.floor(animTime * fps);
+    e.target.textContent = paused ? "▶ Play" : "⏸ Pause";
+  });
+  document.getElementById("btn-step").addEventListener("click", () => {
+    paused = true;
+    document.getElementById("btn-pause").textContent = "▶ Play";
+    manualTick++;
+  });
+  document.getElementById("btn-compare").addEventListener("click", e => {
+    compareMode = !compareMode;
+    e.target.classList.toggle("active", compareMode);
+    document.getElementById("single-spot-wrap").style.display = compareMode ? "none" : "block";
+    document.getElementById("compare-spot-wrap").style.display = compareMode ? "grid" : "none";
+  });
+  document.getElementById("inp-custom").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const im = new Image();
+    im.onload = () => { customImg = im; updateMeta(); };
+    im.src = URL.createObjectURL(file);
+  });
+
+  buildTurntableDOM();
+  loadCharImage(activeKey);
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (!paused) animTime += dt;
+    renderFrame();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

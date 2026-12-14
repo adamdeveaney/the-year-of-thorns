@@ -1,0 +1,17 @@
+{
+  "name": "the-year-of-thorns-android",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Native offline Android APK wrapper for The Year of Thorns",
+  "scripts": {
+    "prepare-www": "node prepare-www.mjs",
+    "configure-android": "node configure-android.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

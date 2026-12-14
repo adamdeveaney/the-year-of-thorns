@@ -1,0 +1,27 @@
+{
+  "name": "The Year of Thorns",
+  "short_name": "Year of Thorns",
+  "description": "Medieval tavern management & covert resistance RPG. Run The Cobalt Chicken and lead the Thornbound of Petal and Thorn.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "landscape",
+  "background_color": "#080403",
+  "theme_color": "#1a0e09",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "src/ui/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "src/ui/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

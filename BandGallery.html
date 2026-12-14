@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Cobalt Chicken — Weekend Band Stage Theater &amp; Concept Gallery</title>
+<style>
+  :root {
+    --bg: #110a06;
+    --panel: #1f120b;
+    --border: #7a5228;
+    --gold: #f5cd5e;
+    --cyan: #6bd4ff;
+    --lavender: #c295f5;
+    --green: #69e28c;
+    --ink: #f7ead4;
+    --muted: #b89d7c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top, #27150b 0%, #110a06 62%);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+  }
+  .shell { max-width: 1460px; margin: 0 auto; padding: 16px 22px 44px; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 13px 18px;
+    background: linear-gradient(180deg, #2b180e 0%, #1c1009 100%);
+    border: 2px solid var(--border); border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    margin-bottom: 16px;
+  }
+  h1 {
+    margin: 0; font-size: 20px; letter-spacing: 0.8px; color: var(--gold);
+    font-family: Georgia, "Times New Roman", serif;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+  }
+  .sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .nav-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    background: linear-gradient(180deg, #472816 0%, #2c170c 100%);
+    color: var(--ink); border: 1.5px solid #9e6b32; border-radius: 6px;
+    padding: 7px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    transition: transform .12s, border-color .12s, filter .12s;
+  }
+  .btn:hover { border-color: var(--gold); filter: brightness(1.12); transform: translateY(-1px); }
+  .btn.active { border-color: var(--gold); background: linear-gradient(180deg, #6e3e1b 0%, #44230e 100%); color: #fff5d6; }
+  .btn.cyan { border-color: #3d98c4; color: #d8f4ff; }
+  .btn.lav { border-color: #8f63c7; color: #eeddff; }
+  .btn.green { border-color: #3b9c5a; color: #dcffe6; background: linear-gradient(180deg, #214e31 0%, #132f1d 100%); }
+  .btn.sm { padding: 5px 10px; font-size: 11.5px; }
+
+  /* LIVE STAGE THEATER */
+  .theater {
+    display: grid;
+    grid-template-columns: 520px 1fr;
+    gap: 16px;
+    padding: 16px;
+    margin-bottom: 20px;
+    background: linear-gradient(180deg, #25150c 0%, #170d07 100%);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+  }
+  @media (max-width: 1080px) { .theater { grid-template-columns: 1fr; } }
+  .stage-box {
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .stage-canvas-wrap {
+    position: relative; border-radius: 8px; overflow: hidden;
+    border: 2px solid #7a5228; background: #0d0704;
+  }
+  canvas.pixel { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+  .stage-controls {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  }
+  .theater-info { display: flex; flex-direction: column; gap: 10px; }
+  .theater-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .theater-title { margin: 0; font-size: 22px; color: var(--gold); font-family: Georgia, serif; }
+  .song-pill {
+    font-size: 12px; color: #ffe7a3; background: rgba(245,205,94,0.12);
+    border: 1px solid rgba(245,205,94,0.4); border-radius: 999px;
+    padding: 4px 11px; font-weight: 700;
+  }
+  .phrase-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  }
+  .phrase-seg {
+    padding: 6px 8px; border-radius: 6px; text-align: center; font-size: 11.5px; font-weight: 700;
+    background: rgba(12,6,3,0.6); border: 1px solid #4e3118; color: var(--muted);
+    transition: all .15s;
+  }
+  .phrase-seg.on {
+    border-color: var(--gold); color: var(--gold); background: rgba(245,205,94,0.14);
+    box-shadow: 0 0 12px rgba(245,205,94,0.18);
+  }
+  .sheet-preview {
+    background: #120905; border: 1.5px solid #5a381a; border-radius: 8px;
+    padding: 8px; overflow: hidden;
+  }
+  .sheet-preview-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; color: var(--muted); margin-bottom: 6px;
+  }
+
+  /* BAND CARDS GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: linear-gradient(180deg, #24140c 0%, #190e08 100%);
+    border: 2px solid #5e3c1c; border-radius: 10px;
+    overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.5);
+    transition: border-color .15s, transform .15s;
+  }
+  .card:hover { border-color: #c89643; transform: translateY(-2px); }
+  .card.selected { border-color: var(--gold); box-shadow: 0 0 22px rgba(245,205,94,0.22); }
+  .art-wrap {
+    position: relative; background: #0d0704; aspect-ratio: 4 / 3;
+    overflow: hidden; cursor: zoom-in; border-bottom: 1.5px solid #5e3c1c;
+  }
+  .art-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; image-rendering: pixelated; }
+  .badge-num {
+    position: absolute; top: 9px; left: 9px;
+    background: rgba(17, 10, 6, 0.88); border: 1.5px solid var(--gold);
+    color: var(--gold); font-weight: 800; font-size: 12px; padding: 3px 9px; border-radius: 999px;
+  }
+  .badge-fee {
+    position: absolute; top: 9px; right: 9px;
+    background: rgba(17, 10, 6, 0.88); border: 1.5px solid #c9973b;
+    color: #ffe28a; font-weight: 800; font-size: 12px; padding: 3px 9px; border-radius: 999px;
+  }
+  .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+  .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .band-name { margin: 0; font-size: 16.5px; color: var(--gold); font-family: Georgia, serif; }
+  .band-tag {
+    font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--cyan); background: rgba(107,212,255,0.12);
+    border: 1px solid rgba(107,212,255,0.32); padding: 2px 7px; border-radius: 4px; white-space: nowrap;
+  }
+  .band-tag.covert { color: var(--lavender); background: rgba(194,149,245,0.14); border-color: rgba(194,149,245,0.38); }
+  .desc { margin: 0; font-size: 12px; color: #e8d8be; line-height: 1.42; }
+  .card-actions { display: flex; gap: 7px; margin-top: auto; padding-top: 6px; }
+
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(6, 3, 2, 0.92);
+    display: none; align-items: center; justify-content: center; flex-direction: column;
+    z-index: 999; padding: 20px; cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 92vw; max-height: 80vh; border: 2px solid var(--gold);
+    border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,0.8); image-rendering: pixelated;
+  }
+  .lightbox-cap { margin-top: 12px; text-align: center; color: var(--gold); font-family: Georgia, serif; font-size: 18px; }
+  .lightbox-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div>
+      <h1>THE COBALT CHICKEN — LIVE BAND STAGE THEATER &amp; GALLERY</h1>
+      <div class="sub">Audition all 10 animated 3×12 band sprite sheets (8:00 Front-Left, smooth 12-frame 6–8s choreography) + 10 original medieval tavern compositions</div>
+    </div>
+    <div class="nav-btns">
+      <a href="SeasonWeatherViewer.html" class="btn" style="border-color:#5ba36d;">🌸 Seasons</a>
+      <a href="SpriteViewer.html" class="btn lav">🧍 Sprite Viewer</a>
+      <a href="index.html" class="btn cyan">← Back to Game</a>
+    </div>
+  </header>
+
+  <!-- LIVE ANIMATED STAGE + AUDIO THEATER -->
+  <section class="theater">
+    <div class="stage-box">
+      <div class="stage-canvas-wrap">
+        <canvas id="cvs-stage" class="pixel" width="520" height="340"></canvas>
+      </div>
+      <div class="stage-controls">
+        <button class="btn green" id="btn-play-music">🔊 Play Band Song</button>
+        <button class="btn" id="btn-pause-anim">⏸ Pause Anim</button>
+        <button class="btn active" id="btn-stg-5">Lv.5 Velvet Stage</button>
+        <button class="btn" id="btn-stg-1">Lv.1 Wood Stage</button>
+        <button class="btn active" id="btn-scale-ref">👤 Hero Scale Ref</button>
+      </div>
+    </div>
+
+    <div class="theater-info">
+      <div class="theater-top">
+        <h2 class="theater-title" id="th-name">Caitlin and the Loud Sounds</h2>
+        <span class="song-pill" id="th-song">♪ "Raise Your Mugs High" · 136 BPM · 7.0s phrase</span>
+      </div>
+      <p class="desc" id="th-desc"></p>
+      <div class="phrase-bar" id="phrase-bar">
+        <div class="phrase-seg" data-bar="0">Bar 1 · Verse Groove</div>
+        <div class="phrase-seg" data-bar="1">Bar 2 · Chorus Build</div>
+        <div class="phrase-seg" data-bar="2">Bar 3 · Solo &amp; Flourish</div>
+        <div class="phrase-seg" data-bar="3">Bar 4 · Smooth Outro</div>
+      </div>
+      <div class="sheet-preview">
+        <div class="sheet-preview-hdr">
+          <span id="th-sheet-label">3×12 Stage Animation Sheet (3072×768 · 8:00 Front-Left)</span>
+          <span id="th-step-label" style="color:var(--cyan);font-family:monospace;">Frame 01/64</span>
+        </div>
+        <canvas id="cvs-sheet" class="pixel" width="768" height="220"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALL 10 BAND CARDS -->
+  <div class="grid" id="band-grid"></div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <img id="lb-img" src="" alt="">
+  <div class="lightbox-cap" id="lb-title"></div>
+  <div class="lightbox-sub" id="lb-sub"></div>
+</div>
+
+<!-- Stubs so 03-storage-assets-audio.js loads cleanly standalone for SoundEngine + BAND_SONGS! -->
+<script>
+  let S = null;
+  function isTitleHidden() { return false; }
+  function isSimulationPaused() { return true; }
+  function isWeekendBandActive() { return false; }
+</script>
+<script src="src/js/01-manifest-and-coords.js"></script>
+<script src="src/js/02-game-data.js"></script>
+<script src="src/js/03-storage-assets-audio.js"></script>
+<script>
+(function() {
+  const META = {
+    caitlin:     { img: "Band_Concepts/01_caitlin.jpg",     sheet: "Band_Sheets/Band_01_caitlin.png" },
+    velvet:      { img: "Band_Concepts/02_velvet.jpg",      sheet: "Band_Sheets/Band_02_velvet.png", covert: true },
+    crows:       { img: "Band_Concepts/03_crows.jpg",       sheet: "Band_Sheets/Band_03_crows.png" },
+    lateshift:   { img: "Band_Concepts/04_lateshift.jpg",   sheet: "Band_Sheets/Band_04_lateshift.png" },
+    lowtide:     { img: "Band_Concepts/05_lowtide.jpg",     sheet: "Band_Sheets/Band_05_lowtide.png", covert: true },
+    heavyhearts: { img: "Band_Concepts/06_heavyhearts.jpg", sheet: "Band_Sheets/Band_06_heavyhearts.png" },
+    coldfront:   { img: "Band_Concepts/07_coldfront.jpg",   sheet: "Band_Sheets/Band_07_coldfront.png" },
+    highwater:   { img: "Band_Concepts/08_highwater.jpg",   sheet: "Band_Sheets/Band_08_highwater.png" },
+    glassharbor: { img: "Band_Concepts/09_glassharbor.jpg", sheet: "Band_Sheets/Band_09_glassharbor.png" },
+    silverline:  { img: "Band_Concepts/10_silverline.jpg",  sheet: "Band_Sheets/Band_10_silverline.png" }
+  };
+
+  // Same exact 64-substep (~6.1s to 8.6s) smooth ±1 adjacent-frame 12-frame choreography used in live game!
+  const PHRASES_12 = [
+    [0,1,2,3,2,1,0,1, 2,3,4,3,2,1,2,3, 4,5,6,7,6,5,6,7, 8,7,6,7,8,9,8,7, 8,9,10,11,10,9,10,11, 10,9,8,9,10,11,0,1, 2,3,2,1,0,11,10,11, 0,1,2,1,0,1,0,0],
+    [0,1,2,1,0,1,2,3, 2,1,2,3,4,3,2,1, 2,3,4,5,4,3,4,5, 6,7,6,5,6,7,8,7, 8,9,10,11,10,9,8,9, 10,11,10,9,8,7,6,5, 4,3,2,1,2,3,2,1, 0,1,2,1,0,11,0,0],
+    [0,1,2,1,0,1,2,3, 2,1,0,1,2,3,4,3, 4,5,6,7,6,5,4,5, 6,7,8,7,6,5,6,7, 8,9,10,11,10,9,8,9, 10,11,0,11,10,9,8,7, 6,5,4,3,2,1,0,1, 2,1,0,1,0,1,0,0]
+  ];
+
+  const bg1 = new Image(); bg1.src = "Taproom_Level_1.jfif";
+  const stg1 = new Image(); stg1.src = "Level_1-3_Stage.png";
+  const bg5 = new Image(); bg5.src = "Taproom_Level_5.jfif";
+  const stg5 = new Image(); stg5.src = "Level_4-5_Stage.png";
+  const refHero = new Image(); refHero.src = "Knight_Male.png";
+  const sheetCache = {};
+  const ts = Date.now();
+  Object.keys(META).forEach(id => {
+    const im = new Image();
+    im.src = `${META[id].sheet}?t=${ts}`;
+    sheetCache[id] = im;
+  });
+
+  let activeBandId = "caitlin";
+  let stageLv = 5;
+  let showScaleRef = true;
+  let playingMusic = false;
+  let animPaused = false;
+  let subCounter = 0;
+  let stepAccum = 0;
+  let bandAudio = null;
+  let bandAudioId = null;
+  let bandAudioOk = false;
+
+  function syncBandAudio() {
+    if (!playingMusic) {
+      if (bandAudio) { bandAudio.pause(); bandAudio.currentTime = 0; }
+      return;
+    }
+    if (bandAudio && bandAudioId === activeBandId) {
+      if (bandAudio.paused) bandAudio.play().catch(() => {});
+      return;
+    }
+    if (bandAudio) { bandAudio.pause(); bandAudio = null; }
+    bandAudioId = activeBandId;
+    bandAudioOk = true;
+    const a = new Audio(`Audio/band_${activeBandId}.mp3`);
+    a.loop = true;
+    a.volume = 0.65;
+    a.addEventListener("error", () => { bandAudioOk = false; });
+    bandAudio = a;
+    a.play().catch(() => { bandAudioOk = false; });
+  }
+
+  function selectBand(id, startMusic = false) {
+    activeBandId = id;
+    subCounter = 0;
+    stepAccum = 0;
+    const b = BANDS.find(x => x.id === id) || BANDS[0];
+    const song = BAND_SONGS[id] || BAND_SONGS.caitlin;
+    document.getElementById("th-name").textContent = b.name;
+    document.getElementById("th-song").textContent = `♪ "${song.title}" · ${song.bpm} BPM · Acoustic SoundFont Mastered`;
+    document.getElementById("th-desc").textContent = `${b.desc} (${b.fee}g / weekend · ${b.tag})`;
+    document.getElementById("th-sheet-label").textContent = `${META[id].sheet} (3072×768 · 3×12 · 8:00 Front-Left)`;
+    document.querySelectorAll(".card").forEach(el => el.classList.toggle("selected", el.dataset.id === id));
+    if (startMusic) {
+      playingMusic = true;
+      SoundEngine.muted = false;
+      SoundEngine.resume();
+      updateMusicBtn();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    syncBandAudio();
+  }
+
+  function updateMusicBtn() {
+    const btn = document.getElementById("btn-play-music");
+    btn.textContent = playingMusic ? "⏹ Stop Band Song" : "🔊 Play Band Song";
+    btn.classList.toggle("active", playingMusic);
+  }
+
+  document.getElementById("btn-play-music").addEventListener("click", () => {
+    playingMusic = !playingMusic;
+    if (playingMusic) { SoundEngine.muted = false; SoundEngine.resume(); }
+    syncBandAudio();
+    updateMusicBtn();
+  });
+  document.getElementById("btn-pause-anim").addEventListener("click", e => {
+    animPaused = !animPaused;
+    e.target.textContent = animPaused ? "▶ Resume Anim" : "⏸ Pause Anim";
+  });
+  document.getElementById("btn-stg-5").addEventListener("click", () => {
+    stageLv = 5;
+    document.getElementById("btn-stg-5").classList.add("active");
+    document.getElementById("btn-stg-1").classList.remove("active");
+  });
+  document.getElementById("btn-stg-1").addEventListener("click", () => {
+    stageLv = 1;
+    document.getElementById("btn-stg-1").classList.add("active");
+    document.getElementById("btn-stg-5").classList.remove("active");
+  });
+  document.getElementById("btn-scale-ref").addEventListener("click", e => {
+    showScaleRef = !showScaleRef;
+    e.target.classList.toggle("active", showScaleRef);
+  });
+
+  // Build 10 Band Cards
+  const grid = document.getElementById("band-grid");
+  const lb = document.getElementById("lightbox");
+  BANDS.forEach((b, i) => {
+    const meta = META[b.id];
+    const song = BAND_SONGS[b.id];
+    const src = `${meta.img}?t=${ts}`;
+    const card = document.createElement("div");
+    card.className = "card";
+    card.dataset.id = b.id;
+    card.innerHTML = `
+      <div class="art-wrap">
+        <img src="${src}" alt="${b.name}">
+        <span class="badge-num">#${i + 1}</span>
+        <span class="badge-fee">${b.fee}g / wknd</span>
+      </div>
+      <div class="body">
+        <div class="title-row">
+          <h2 class="band-name">${b.name}</h2>
+          <span class="band-tag ${meta.covert ? "covert" : ""}">${b.tag}</span>
+        </div>
+        <div style="font-size:11.5px;color:#ffe49c;font-weight:600;">♪ "${song.title}" · ${song.bpm} BPM (${(song.stepSec * 32).toFixed(1)}s loop)</div>
+        <p class="desc">${b.desc}</p>
+        <div class="card-actions">
+          <button class="btn sm active" data-watch="${b.id}">🎬 Watch on Stage</button>
+          <button class="btn sm green" data-play="${b.id}">🔊 Stage + Music</button>
+        </div>
+      </div>
+    `;
+    card.querySelector(".art-wrap").addEventListener("click", () => {
+      document.getElementById("lb-img").src = src;
+      document.getElementById("lb-title").textContent = `#${i + 1} — ${b.name} (${b.fee}g · ${b.tag})`;
+      document.getElementById("lb-sub").textContent = `♪ "${song.title}" (${song.bpm} BPM) — ${b.desc}`;
+      lb.classList.add("open");
+    });
+    card.querySelector("[data-watch]").addEventListener("click", () => {
+      selectBand(b.id, false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    card.querySelector("[data-play]").addEventListener("click", () => selectBand(b.id, true));
+    grid.appendChild(card);
+  });
+  lb.addEventListener("click", () => lb.classList.remove("open"));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") lb.classList.remove("open"); });
+
+  selectBand("caitlin", false);
+
+  let lastT = performance.now();
+  function render(now) {
+    const dt = Math.min(0.1, (now - lastT) / 1000);
+    lastT = now;
+    const song = BAND_SONGS[activeBandId] || BAND_SONGS.caitlin;
+    const subSec = song.stepSec * 0.5;
+
+    if (!animPaused) {
+      stepAccum += dt;
+      if (stepAccum >= subSec) {
+        stepAccum -= subSec;
+        subCounter = (subCounter + 1) % 64;
+        if (playingMusic && !bandAudioOk && subCounter % 2 === 0) {
+          SoundEngine.playBandStep(activeBandId, Math.floor(subCounter / 2));
+        }
+      }
+    }
+
+    const barIdx = Math.floor(subCounter / 16);
+    document.querySelectorAll("#phrase-bar .phrase-seg").forEach((el, idx) => el.classList.toggle("on", idx === barIdx));
+    document.getElementById("th-step-label").textContent = `Frame ${String(subCounter + 1).padStart(2, "0")}/64 · 12-Frame Smooth`;
+
+    // 1. Render zoomed real Tavern Stage with all 3 full-scale animated band members!
+    const sc = document.getElementById("cvs-stage");
+    const ctx = sc.getContext("2d");
+    ctx.clearRect(0, 0, sc.width, sc.height);
+    ctx.imageSmoothingEnabled = false;
+
+    const cropX = 680, cropY = 218, cropW = 280, cropH = 200;
+    const sx = sc.width / cropW, sy = sc.height / cropH;
+    const bgIm = stageLv === 5 ? bg5 : bg1;
+    const stgIm = stageLv === 5 ? stg5 : stg1;
+    const drawCrop = (im) => {
+      if (!im.complete || !im.naturalWidth) return;
+      const iw = im.naturalWidth, ih = im.naturalHeight;
+      ctx.drawImage(im, (cropX/960)*iw, (cropY/450)*ih, (cropW/960)*iw, (cropH/450)*ih, 0, 0, sc.width, sc.height);
+    };
+    drawCrop(bgIm);
+    drawCrop(stgIm);
+
+    // Optional Knight Hero standing on the floor right beside the stage for instant visual scale check!
+    if (showScaleRef && refHero.complete && refHero.naturalWidth) {
+      const hx = (714 - cropX) * sx, hy = (376 - cropY) * sy;
+      const hdh = 68 * 0.94 * sy;
+      ctx.fillStyle = "rgba(0,0,0,0.42)";
+      ctx.beginPath(); ctx.ellipse(hx, hy - 2, 13 * sx, 4.5 * sy, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.drawImage(refHero, 1, 2 * 256 + 1, 254, 254, Math.round(hx - hdh / 2), Math.round(hy - hdh), Math.round(hdh), Math.round(hdh));
+    }
+
+    const sheet = sheetCache[activeBandId];
+    if (sheet && sheet.complete && sheet.naturalWidth) {
+      const cols = sheet.naturalWidth > sheet.naturalHeight * 3.2 ? 12 : 6;
+      const cw = sheet.naturalWidth / cols, ch = sheet.naturalHeight / 3;
+      const posList = DEFAULT_MAP_COORDS.bandPerformers.map((pos, rIdx) => ({ pos, rIdx })).sort((a, b) => a.pos.y - b.pos.y);
+      posList.forEach(({ pos, rIdx }) => {
+        const f12 = PHRASES_12[rIdx][subCounter];
+        const col = cols === 12 ? f12 : Math.floor(f12 / 2);
+        const px = (pos.x - cropX) * sx;
+        const py = (pos.y - cropY) * sy;
+        const dh = 78 * sy;
+        const dw = dh * (cw / ch);
+        ctx.fillStyle = "rgba(0,0,0,0.34)";
+        ctx.beginPath();
+        ctx.ellipse(px, py + 2, 15 * sx, 5 * sy, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.drawImage(sheet, col * cw + 1, rIdx * ch + 1, cw - 2, ch - 2, Math.round(px - dw / 2), Math.round(py - dh + 4 * sy), Math.round(dw), Math.round(dh));
+      });
+    }
+
+    // Floating musical notes
+    const tSec = now * 0.001;
+    ctx.fillStyle = "#ffe58f";
+    ctx.font = "bold 20px sans-serif";
+    ctx.textAlign = "center";
+    const ny = 92 - ((tSec * 24) % 36);
+    ctx.globalAlpha = 1 - ((tSec * 24) % 36) / 36;
+    ctx.fillText(Math.floor(subCounter / 2) % 2 === 0 ? "♪" : "♫", 230 + Math.sin(tSec * 3.5) * 14, ny);
+    ctx.fillText(Math.floor(subCounter / 2) % 2 === 1 ? "♪" : "♬", 360 + Math.cos(tSec * 2.8) * 14, ny + 16);
+    ctx.globalAlpha = 1;
+
+    // 2. Render live 3x12 Sprite Sheet with active highlight boxes for each row!
+    const shc = document.getElementById("cvs-sheet");
+    const sctx = shc.getContext("2d");
+    sctx.clearRect(0, 0, shc.width, shc.height);
+    sctx.fillStyle = "#160c07";
+    sctx.fillRect(0, 0, shc.width, shc.height);
+    if (sheet && sheet.complete && sheet.naturalWidth) {
+      const cols = sheet.naturalWidth > sheet.naturalHeight * 3.2 ? 12 : 6;
+      sctx.imageSmoothingEnabled = false;
+      sctx.drawImage(sheet, 0, 0, shc.width, shc.height);
+      const cw = shc.width / cols, ch = shc.height / 3;
+      sctx.strokeStyle = "rgba(107,212,255,0.22)";
+      sctx.lineWidth = 1;
+      for (let c = 1; c < cols; c++) { sctx.beginPath(); sctx.moveTo(c*cw, 0); sctx.lineTo(c*cw, shc.height); sctx.stroke(); }
+      for (let r = 1; r < 3; r++) { sctx.beginPath(); sctx.moveTo(0, r*ch); sctx.lineTo(shc.width, r*ch); sctx.stroke(); }
+      sctx.strokeStyle = "#f5cd5e";
+      sctx.lineWidth = 2.5;
+      for (let r = 0; r < 3; r++) {
+        const f12 = PHRASES_12[r][subCounter];
+        const col = cols === 12 ? f12 : Math.floor(f12 / 2);
+        sctx.strokeRect(col * cw + 1, r * ch + 1, cw - 2, ch - 2);
+      }
+    }
+
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "name": "The Year of Thorns (Mobile)",
+  "short_name": "Year of Thorns",
+  "description": "Zero-scroll landscape mobile edition of The Year of Thorns.",
+  "start_url": "./mobile.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "landscape",
+  "background_color": "#060302",
+  "theme_color": "#1a0e09",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "src/ui/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "src/ui/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

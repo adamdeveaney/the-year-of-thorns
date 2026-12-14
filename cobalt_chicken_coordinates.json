@@ -1,0 +1,883 @@
+{
+  "meta": {
+    "game": "The Guild: The Cobalt Chicken",
+    "canvas": {
+      "width": 960,
+      "height": 450,
+      "seatedHipOffset": 10
+    },
+    "chromaKey": {
+      "hex": "#FF00FF",
+      "tolerance": 52
+    },
+    "lowercaseExtensionsEnforced": true
+  },
+  "taproom": {
+    "sortThresholds": {
+      "barCounterY": 180,
+      "tablesY": 318
+    },
+    "anchors": {
+      "door": {
+        "x": 374,
+        "y": 441
+      },
+      "stageCenter": {
+        "x": 865,
+        "y": 315
+      },
+      "roomCenter": {
+        "x": 480,
+        "y": 285
+      },
+      "masterBarkeep": {
+        "x": 536,
+        "y": 252,
+        "clock": 6
+      },
+      "barTap": {
+        "x": 565,
+        "y": 237
+      },
+      "bandPerformers": [
+        {
+          "id": "BAND_1",
+          "x": 855,
+          "y": 295,
+          "clock": 8
+        },
+        {
+          "id": "BAND_2",
+          "x": 895,
+          "y": 280,
+          "clock": 7
+        },
+        {
+          "id": "BAND_3",
+          "x": 895,
+          "y": 330,
+          "clock": 9
+        }
+      ]
+    },
+    "routingGraph": {
+      "waypoints": [
+        {
+          "id": "N1",
+          "x": 376,
+          "y": 441
+        },
+        {
+          "id": "N2",
+          "x": 351,
+          "y": 371
+        },
+        {
+          "id": "N4",
+          "x": 271,
+          "y": 410
+        },
+        {
+          "id": "N5",
+          "x": 172,
+          "y": 397
+        },
+        {
+          "id": "N6",
+          "x": 298,
+          "y": 339
+        },
+        {
+          "id": "N7",
+          "x": 210,
+          "y": 324
+        },
+        {
+          "id": "N12",
+          "x": 404,
+          "y": 297
+        },
+        {
+          "id": "N17",
+          "x": 426,
+          "y": 391
+        },
+        {
+          "id": "N18",
+          "x": 520,
+          "y": 388
+        },
+        {
+          "id": "N11",
+          "x": 743,
+          "y": 296
+        },
+        {
+          "id": "N13",
+          "x": 575,
+          "y": 396
+        },
+        {
+          "id": "N14",
+          "x": 374,
+          "y": 441
+        }
+      ],
+      "edges": [
+        [
+          "N1",
+          "N1"
+        ],
+        [
+          "N1",
+          "N2"
+        ],
+        [
+          "N2",
+          "N4"
+        ],
+        [
+          "N4",
+          "N5"
+        ],
+        [
+          "N2",
+          "N6"
+        ],
+        [
+          "N6",
+          "N7"
+        ],
+        [
+          "N2",
+          "N12"
+        ],
+        [
+          "N1",
+          "N17"
+        ],
+        [
+          "N1",
+          "N18"
+        ],
+        [
+          "N11",
+          "N11"
+        ],
+        [
+          "N11",
+          "N13"
+        ],
+        [
+          "N13",
+          "N14"
+        ]
+      ]
+    },
+    "customerSeats": [
+      {
+        "id": "S1",
+        "type": "stool",
+        "minLv": 1,
+        "seatX": 445,
+        "seatY": 256,
+        "approachX": 403,
+        "approachY": 299,
+        "clock": 12
+      },
+      {
+        "id": "S2",
+        "type": "stool",
+        "minLv": 1,
+        "seatX": 507,
+        "seatY": 259,
+        "approachX": 573,
+        "approachY": 395,
+        "clock": 12
+      },
+      {
+        "id": "S3",
+        "type": "stool",
+        "minLv": 1,
+        "seatX": 566,
+        "seatY": 277,
+        "approachX": 574,
+        "approachY": 394,
+        "clock": 12
+      },
+      {
+        "id": "S4",
+        "type": "stool",
+        "minLv": 1,
+        "seatX": 625,
+        "seatY": 269,
+        "approachX": 573,
+        "approachY": 394,
+        "clock": 12
+      },
+      {
+        "id": "S6",
+        "type": "stool",
+        "minLv": 5,
+        "seatX": 720,
+        "seatY": 245,
+        "approachX": 743,
+        "approachY": 297,
+        "clock": 9
+      },
+      {
+        "id": "T1_TL",
+        "type": "chair",
+        "minLv": 1,
+        "seatX": 184,
+        "seatY": 351,
+        "approachX": 209,
+        "approachY": 324,
+        "clock": 4
+      },
+      {
+        "id": "T1_TR",
+        "type": "chair",
+        "minLv": 1,
+        "seatX": 255,
+        "seatY": 345,
+        "approachX": 298,
+        "approachY": 337,
+        "clock": 8
+      },
+      {
+        "id": "T1_BR",
+        "type": "chair",
+        "minLv": 1,
+        "seatX": 263,
+        "seatY": 366,
+        "approachX": 350,
+        "approachY": 370,
+        "clock": 10
+      },
+      {
+        "id": "T2_TL",
+        "type": "chair",
+        "minLv": 1,
+        "seatX": 283,
+        "seatY": 288,
+        "approachX": 297,
+        "approachY": 337,
+        "clock": 4
+      },
+      {
+        "id": "T2_TR",
+        "type": "chair",
+        "minLv": 1,
+        "seatX": 344,
+        "seatY": 286,
+        "approachX": 406,
+        "approachY": 296,
+        "clock": 8
+      },
+      {
+        "id": "T2_BR",
+        "type": "chair",
+        "minLv": 1,
+        "seatX": 362,
+        "seatY": 307,
+        "approachX": 349,
+        "approachY": 371,
+        "clock": 10
+      },
+      {
+        "id": "T3_TL",
+        "type": "chair",
+        "minLv": 1,
+        "seatX": 427,
+        "seatY": 332,
+        "approachX": 353,
+        "approachY": 370,
+        "clock": 4
+      },
+      {
+        "id": "T3_TR",
+        "type": "chair",
+        "minLv": 1,
+        "seatX": 491,
+        "seatY": 331,
+        "approachX": 575,
+        "approachY": 395,
+        "clock": 8
+      },
+      {
+        "id": "T3_BL",
+        "type": "chair",
+        "minLv": 1,
+        "seatX": 425,
+        "seatY": 362,
+        "approachX": 426,
+        "approachY": 391,
+        "clock": 2
+      },
+      {
+        "id": "T3_BR",
+        "type": "chair",
+        "minLv": 1,
+        "seatX": 518,
+        "seatY": 360,
+        "approachX": 519,
+        "approachY": 389,
+        "clock": 10
+      },
+      {
+        "id": "C17",
+        "type": "chair",
+        "minLv": 1,
+        "seatX": 174,
+        "seatY": 371,
+        "approachX": 173,
+        "approachY": 394,
+        "clock": 12
+      },
+      {
+        "id": "S17",
+        "type": "stool",
+        "minLv": 1,
+        "seatX": 707,
+        "seatY": 261,
+        "approachX": 743,
+        "approachY": 296,
+        "clock": 9
+      }
+    ],
+    "guildFloorSlots": [
+      {
+        "id": "G_01",
+        "zone": "Guild Booth (Vespera)",
+        "x": 80,
+        "y": 370,
+        "clock": 3,
+        "lookMode": "fixed",
+        "partnerId": "G_02"
+      },
+      {
+        "id": "G_02",
+        "zone": "Guild Booth",
+        "x": 787,
+        "y": 240,
+        "clock": 9,
+        "lookMode": "partner",
+        "partnerId": "G_03"
+      },
+      {
+        "id": "G_03",
+        "zone": "Guild Booth",
+        "x": 869,
+        "y": 260,
+        "clock": 3,
+        "lookMode": "partner",
+        "partnerId": "G_02"
+      },
+      {
+        "id": "G_04",
+        "zone": "Booth Lookout",
+        "x": 838,
+        "y": 262,
+        "clock": 9,
+        "lookMode": "stage_when_active",
+        "partnerId": ""
+      },
+      {
+        "id": "G_05",
+        "zone": "Hearth Upper",
+        "x": 247,
+        "y": 204,
+        "clock": 4,
+        "lookMode": "fixed",
+        "partnerId": ""
+      },
+      {
+        "id": "G_06",
+        "zone": "Hearth Mantle",
+        "x": 289,
+        "y": 204,
+        "clock": 5,
+        "lookMode": "partner",
+        "partnerId": "G_07"
+      },
+      {
+        "id": "G_07",
+        "zone": "Hearth Rug",
+        "x": 224,
+        "y": 312,
+        "clock": 8,
+        "lookMode": "partner",
+        "partnerId": "G_06"
+      },
+      {
+        "id": "G_08",
+        "zone": "Hearth South L",
+        "x": 192,
+        "y": 317,
+        "clock": 2,
+        "lookMode": "partner",
+        "partnerId": "G_09"
+      },
+      {
+        "id": "G_09",
+        "zone": "Hearth South R",
+        "x": 133,
+        "y": 358,
+        "clock": 2,
+        "lookMode": "partner",
+        "partnerId": "G_08"
+      },
+      {
+        "id": "G_10",
+        "zone": "Stage North",
+        "x": 148,
+        "y": 342,
+        "clock": 7,
+        "lookMode": "stage_when_active",
+        "partnerId": "G_11"
+      },
+      {
+        "id": "G_11",
+        "zone": "Stage Front L",
+        "x": 628,
+        "y": 418,
+        "clock": 2,
+        "lookMode": "stage_when_active",
+        "partnerId": "G_10"
+      },
+      {
+        "id": "G_12",
+        "zone": "Stage Front R",
+        "x": 687,
+        "y": 422,
+        "clock": 2,
+        "lookMode": "stage_when_active",
+        "partnerId": "G_13"
+      },
+      {
+        "id": "G_13",
+        "zone": "Stage South",
+        "x": 685,
+        "y": 335,
+        "clock": 3,
+        "lookMode": "stage_when_active",
+        "partnerId": "G_12"
+      },
+      {
+        "id": "G_14",
+        "zone": "Stairs Base L",
+        "x": 701,
+        "y": 315,
+        "clock": 4,
+        "lookMode": "center",
+        "partnerId": "G_15"
+      },
+      {
+        "id": "G_15",
+        "zone": "Stairs Base R",
+        "x": 802,
+        "y": 292,
+        "clock": 5,
+        "lookMode": "partner",
+        "partnerId": "G_14"
+      },
+      {
+        "id": "G_16",
+        "zone": "Bar Corner Post",
+        "x": 771,
+        "y": 306,
+        "clock": 5,
+        "lookMode": "stage_when_active",
+        "partnerId": ""
+      },
+      {
+        "id": "G_17",
+        "zone": "Door Bouncer L",
+        "x": 732,
+        "y": 352,
+        "clock": 3,
+        "lookMode": "center",
+        "partnerId": ""
+      },
+      {
+        "id": "G_18",
+        "zone": "Door Bouncer R",
+        "x": 749,
+        "y": 379,
+        "clock": 2,
+        "lookMode": "center",
+        "partnerId": ""
+      },
+      {
+        "id": "G_19",
+        "zone": "Lower Left Alcove",
+        "x": 799,
+        "y": 425,
+        "clock": 12,
+        "lookMode": "stage_when_active",
+        "partnerId": ""
+      },
+      {
+        "id": "G_20",
+        "zone": "Lower Right Alcove",
+        "x": 851,
+        "y": 423,
+        "clock": 12,
+        "lookMode": "stage_when_active",
+        "partnerId": ""
+      }
+    ],
+    "upstairsSocietySlots": [
+      {
+        "id": "SS_01",
+        "zone": "Upstairs Landing L",
+        "x": 459,
+        "y": 107,
+        "clock": 5,
+        "lookMode": "center",
+        "partnerId": "SS_02",
+        "behindRailing": true
+      },
+      {
+        "id": "SS_02",
+        "zone": "Upstairs Landing ML",
+        "x": 508,
+        "y": 114,
+        "clock": 5,
+        "lookMode": "stage_when_active",
+        "partnerId": "SS_01",
+        "behindRailing": true
+      },
+      {
+        "id": "SS_03",
+        "zone": "Upstairs Landing C",
+        "x": 548,
+        "y": 115,
+        "clock": 6,
+        "lookMode": "center",
+        "partnerId": "",
+        "behindRailing": true
+      },
+      {
+        "id": "SS_04",
+        "zone": "Upstairs Landing MR",
+        "x": 614,
+        "y": 118,
+        "clock": 6,
+        "lookMode": "stage_when_active",
+        "partnerId": "SS_05",
+        "behindRailing": true
+      },
+      {
+        "id": "SS_05",
+        "zone": "Upstairs Landing R",
+        "x": 674,
+        "y": 123,
+        "clock": 7,
+        "lookMode": "center",
+        "partnerId": "SS_04",
+        "behindRailing": true
+      }
+    ]
+  },
+  "courtyard": {
+    "door": {
+      "x": 418,
+      "y": 299
+    },
+    "vesperaStatue": {
+      "x": 588,
+      "y": 320
+    },
+    "waypoints": [],
+    "edges": [],
+    "slots": [
+      {
+        "id": "HERB_1",
+        "zone": "Herb Garden 1",
+        "x": 65,
+        "y": 260,
+        "clock": 10,
+        "lookMode": "fixed",
+        "partnerId": "",
+        "occupied": true,
+        "color": "#2b804a"
+      },
+      {
+        "id": "HERB_2",
+        "zone": "Herb Garden 2",
+        "x": 209,
+        "y": 317,
+        "clock": 12,
+        "lookMode": "fixed",
+        "partnerId": "",
+        "occupied": true,
+        "color": "#2b804a"
+      },
+      {
+        "id": "HERB_3",
+        "zone": "Herb Garden 3",
+        "x": 300,
+        "y": 320,
+        "clock": 5,
+        "lookMode": "fixed",
+        "partnerId": "",
+        "occupied": true,
+        "color": "#2b804a"
+      },
+      {
+        "id": "FORGE_1",
+        "zone": "Blacksmith Anvil",
+        "x": 190,
+        "y": 296,
+        "clock": 2,
+        "lookMode": "fixed",
+        "partnerId": "",
+        "occupied": true,
+        "color": "#d4712f"
+      },
+      {
+        "id": "STABLE_1",
+        "zone": "Stablehand 1 (Lv2+)",
+        "x": 695,
+        "y": 295,
+        "clock": 2,
+        "lookMode": "fixed",
+        "partnerId": "",
+        "occupied": true,
+        "color": "#b08016"
+      },
+      {
+        "id": "STABLE_2",
+        "zone": "Stablehand 2 (Lv4+)",
+        "x": 765,
+        "y": 315,
+        "clock": 10,
+        "lookMode": "fixed",
+        "partnerId": "",
+        "occupied": true,
+        "color": "#b08016"
+      },
+      {
+        "id": "HORSE_1",
+        "zone": "Stall 1",
+        "x": 711,
+        "y": 279,
+        "clock": 7,
+        "lookMode": "fixed",
+        "partnerId": "",
+        "occupied": true,
+        "color": "#7a4b2a"
+      },
+      {
+        "id": "HORSE_2",
+        "zone": "Stall 2",
+        "x": 808,
+        "y": 333,
+        "clock": 7,
+        "lookMode": "fixed",
+        "partnerId": "",
+        "occupied": true,
+        "color": "#59371e"
+      },
+      {
+        "id": "HORSE_3",
+        "zone": "Stall 3",
+        "x": 847,
+        "y": 330,
+        "clock": 7,
+        "lookMode": "fixed",
+        "partnerId": "",
+        "occupied": true,
+        "color": "#9c6b3e"
+      },
+      {
+        "id": "HORSE_4",
+        "zone": "Paddock 4",
+        "x": 634,
+        "y": 351,
+        "clock": 9,
+        "lookMode": "fixed",
+        "partnerId": "",
+        "occupied": true,
+        "color": "#8a5a36"
+      },
+      {
+        "id": "HORSE_5",
+        "zone": "Paddock 5",
+        "x": 490,
+        "y": 337,
+        "clock": 10,
+        "lookMode": "fixed",
+        "partnerId": "",
+        "occupied": true,
+        "color": "#4a3222"
+      },
+      {
+        "id": "HORSE_6",
+        "zone": "Paddock 6",
+        "x": 869,
+        "y": 371,
+        "clock": 9,
+        "lookMode": "fixed",
+        "partnerId": "",
+        "occupied": true,
+        "color": "#d4af37"
+      }
+    ]
+  },
+  "secretSocietyCellar": {
+    "councilSeats": [
+      {
+        "id": "COUNCIL_1",
+        "zone": "Head Chair (N)",
+        "x": 485,
+        "y": 276,
+        "clock": 6,
+        "lookMode": "fixed",
+        "partnerId": "",
+        "occupied": true,
+        "color": "#9e2033"
+      },
+      {
+        "id": "COUNCIL_2",
+        "zone": "Council Upper L",
+        "x": 351,
+        "y": 296,
+        "clock": 4,
+        "lookMode": "fixed",
+        "partnerId": "",
+        "occupied": true,
+        "color": "#9e2033"
+      },
+      {
+        "id": "COUNCIL_3",
+        "zone": "Council Upper R",
+        "x": 611,
+        "y": 284,
+        "clock": 4,
+        "lookMode": "fixed",
+        "partnerId": "",
+        "occupied": true,
+        "color": "#9e2033"
+      },
+      {
+        "id": "COUNCIL_4",
+        "zone": "Council Lower L",
+        "x": 336,
+        "y": 367,
+        "clock": 2,
+        "lookMode": "fixed",
+        "partnerId": "",
+        "occupied": true,
+        "color": "#9e2033"
+      },
+      {
+        "id": "COUNCIL_5",
+        "zone": "Council Lower R",
+        "x": 617,
+        "y": 367,
+        "clock": 10,
+        "lookMode": "fixed",
+        "partnerId": "",
+        "occupied": true,
+        "color": "#9e2033"
+      }
+    ],
+    "fallenCandles": [
+      {
+        "id": "CANDLE_01",
+        "x": 678,
+        "y": 240
+      },
+      {
+        "id": "CANDLE_02",
+        "x": 711,
+        "y": 240
+      },
+      {
+        "id": "CANDLE_03",
+        "x": 696,
+        "y": 248
+      },
+      {
+        "id": "CANDLE_04",
+        "x": 721,
+        "y": 248
+      },
+      {
+        "id": "CANDLE_05",
+        "x": 742,
+        "y": 246
+      },
+      {
+        "id": "CANDLE_06",
+        "x": 753,
+        "y": 256
+      },
+      {
+        "id": "CANDLE_07",
+        "x": 766,
+        "y": 256
+      },
+      {
+        "id": "CANDLE_08",
+        "x": 739,
+        "y": 258
+      },
+      {
+        "id": "CANDLE_09",
+        "x": 774,
+        "y": 262
+      },
+      {
+        "id": "CANDLE_10",
+        "x": 726,
+        "y": 253
+      }
+    ]
+  },
+  "sheetCrops": {
+    "items_ui_jfif": [],
+    "props_taps_memorials_jfif": [
+      {
+        "id": "tap_tier_1",
+        "x": 20,
+        "y": 20,
+        "w": 64,
+        "h": 64
+      },
+      {
+        "id": "tap_tier_2",
+        "x": 100,
+        "y": 20,
+        "w": 64,
+        "h": 64
+      },
+      {
+        "id": "tap_tier_3",
+        "x": 180,
+        "y": 20,
+        "w": 64,
+        "h": 64
+      },
+      {
+        "id": "vespera_statue",
+        "x": 260,
+        "y": 20,
+        "w": 96,
+        "h": 128
+      },
+      {
+        "id": "memorial_candle_1",
+        "x": 380,
+        "y": 20,
+        "w": 32,
+        "h": 48
+      }
+    ],
+    "horses_jfif": [],
+    "stage_band_jfif": []
+  }
+}
