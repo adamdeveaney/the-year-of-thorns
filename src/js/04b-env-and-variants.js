@@ -6,10 +6,10 @@
    ============================================================================ */
 
 const SEASONS = [
-  { id: "spring", name: "Spring", icon: "🌸", weeks: "Wks 1–13",  desc: "Fresh emerald leaves & drifting orchard blossoms" },
-  { id: "summer", name: "Summer", icon: "☀️", weeks: "Wks 14–26", desc: "Lush golden-green canopy, sunbeams & dusk fireflies" },
-  { id: "autumn", name: "Autumn", icon: "🍂", weeks: "Wks 27–39", desc: "Burnt amber, crimson & russet foliage with falling leaves" },
-  { id: "winter", name: "Winter", icon: "❄️", weeks: "Wks 40–52", desc: "Frosted pines, snow-dusted turf & drifting snowflakes" }
+  { id: "spring", name: "Spring", icon: "🌸", weeks: "Wks 1–3",  desc: "Fresh emerald leaves & drifting orchard blossoms" },
+  { id: "summer", name: "Summer", icon: "☀️", weeks: "Wks 4–6",  desc: "Lush golden-green canopy, sunbeams & dusk fireflies" },
+  { id: "autumn", name: "Autumn", icon: "🍂", weeks: "Wks 7–9",  desc: "Burnt amber, crimson & russet foliage with falling leaves" },
+  { id: "winter", name: "Winter", icon: "❄️", weeks: "Wks 10–12",desc: "Frosted pines, snow-dusted turf & drifting snowflakes" }
 ];
 
 const TIMES_OF_DAY = [
@@ -112,10 +112,10 @@ function hslToRgb(h, s, l) {
 }
 
 function getGameSeasonId(weekNum) {
-  const w = Math.max(1, Number(weekNum) || 1);
-  if (w <= 13) return "spring";
-  if (w <= 26) return "summer";
-  if (w <= 39) return "autumn";
+  const w = (((Math.max(1, Number(weekNum) || 1) - 1) % 12) + 1);
+  if (w <= 3) return "spring";
+  if (w <= 6) return "summer";
+  if (w <= 9) return "autumn";
   return "winter";
 }
 

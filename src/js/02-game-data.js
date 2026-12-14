@@ -4,32 +4,32 @@
 
 const DIFFICULTIES = {
   easy: {
-    id: "easy", name: "Easy", subtitle: "Quiet Trade Road", startGold: 150, payoutMult: 1.25, costMult: 0.80,
-    ingCosts: [5, 10, 15, 20, 25], fairTolUp: 0.15, patienceMult: 1.20,
-    msnMod: 10, msnCap: 99, casMult: 0.40, hirePerLv: 32, pourNarrow: 1.0,
-    stipendGold: 15, nonActiveGold: 8, boardingPerStar: 2, realLifeRules: false,
-    desc: "150g start, +25% payouts, -20% build costs, +10% mission odds, 0.4x casualty risk (50/50 injury split)."
+    id: "easy", name: "Easy", subtitle: "Quiet Trade Road", startGold: 180, payoutMult: 1.35, costMult: 0.75,
+    ingCosts: [5, 10, 14, 18, 22], fairTolUp: 0.16, patienceMult: 1.25,
+    msnMod: 14, msnCap: 99, casMult: 0.30, hirePerLv: 24, pourNarrow: 1.0,
+    stipendGold: 20, nonActiveGold: 10, boardingPerStar: 3, realLifeRules: false,
+    desc: "180g start, +35% payouts, -25% build costs, +14% mission odds, 0.3x casualty risk (relaxed 12-week campaign)."
   },
   normal: {
-    id: "normal", name: "Normal", subtitle: "Under the Red Banner", startGold: 75, payoutMult: 1.00, costMult: 1.00,
-    ingCosts: [8, 16, 24, 32, 40], fairTolUp: 0.08, patienceMult: 1.00,
-    msnMod: 0, msnCap: 96, casMult: 0.90, hirePerLv: 40, pourNarrow: 1.0,
-    stipendGold: 15, nonActiveGold: 8, boardingPerStar: 2, realLifeRules: false,
-    desc: "75g start, standard payouts & costs, ±8% Fair pricing window, balanced Cover & Coup challenge."
+    id: "normal", name: "Normal", subtitle: "Under the Red Banner", startGold: 100, payoutMult: 1.10, costMult: 0.90,
+    ingCosts: [7, 14, 21, 28, 35], fairTolUp: 0.10, patienceMult: 1.08,
+    msnMod: 5, msnCap: 97, casMult: 0.65, hirePerLv: 30, pourNarrow: 1.0,
+    stipendGold: 18, nonActiveGold: 10, boardingPerStar: 2.5, realLifeRules: false,
+    desc: "100g start, +10% payouts, -10% build costs, +5% mission odds, lightened casualties (crisp ~1-hour campaign)."
   },
   hard: {
-    id: "hard", name: "Hard", subtitle: "The Iron Tithe", startGold: 40, payoutMult: 0.85, costMult: 1.25,
-    ingCosts: [11, 22, 33, 44, 55], fairTolUp: 0.00, patienceMult: 0.85,
-    msnMod: -6, msnCap: 94, casMult: 1.20, hirePerLv: 48, pourNarrow: 0.88,
+    id: "hard", name: "Hard", subtitle: "The Iron Tithe", startGold: 55, payoutMult: 0.90, costMult: 1.15,
+    ingCosts: [10, 18, 28, 38, 48], fairTolUp: 0.00, patienceMult: 0.88,
+    msnMod: -4, msnCap: 94, casMult: 1.10, hirePerLv: 40, pourNarrow: 0.88,
     stipendGold: 15, nonActiveGold: 8, boardingPerStar: 2, realLifeRules: false,
-    desc: "40g start, -15% payouts, +25% build costs, -6% mission odds, 1.2x fatal casualties. Clearing Hard unlocks Real Life."
+    desc: "55g start, -10% payouts, +15% build costs, -4% mission odds, 1.1x fatal casualties. Clearing Hard unlocks Real Life."
   },
   reallife: {
-    id: "reallife", name: "Real Life", subtitle: "Varek's Reign", startGold: 20, payoutMult: 0.72, costMult: 1.40,
-    ingCosts: [12, 20, 34, 48, 64], fairTolUp: 0.00, patienceMult: 0.75,
-    msnMod: -10, msnCap: 95, casMult: 1.40, hirePerLv: 54, pourNarrow: 0.68,
+    id: "reallife", name: "Real Life", subtitle: "Varek's Reign", startGold: 25, payoutMult: 0.75, costMult: 1.35,
+    ingCosts: [12, 20, 32, 44, 58], fairTolUp: 0.00, patienceMult: 0.78,
+    msnMod: -10, msnCap: 95, casMult: 1.40, hirePerLv: 48, pourNarrow: 0.68,
     stipendGold: 0, nonActiveGold: 6, boardingPerStar: 0, realLifeRules: true,
-    desc: "Brutal Pure RNG (No Caveats): 20g start, -28% payouts, +40% costs, 0% mission floor, 100% fatal casualties, random Regime crackdowns, no tap safety floors/briefings/stipends/auto-wins."
+    desc: "Brutal Pure RNG (No Caveats): 25g start, -25% payouts, +35% costs, 0% mission floor, 100% fatal casualties, random Regime crackdowns, no safety floors or stipends."
   }
 };
 
@@ -75,7 +75,7 @@ const STORY_DISPATCHES = {
     paragraphs: [
       "With The Cobalt Chicken thriving and the upstairs rafters fortified, Vespera asks you to bolt the front door after hours and follow her up the stairs. Behind a false timber panel lies a candlelit war room centered around an heirloom oak table inlaid with a cobalt rose.",
       "\"You've earned the whole truth,\" Vespera says quietly, unfurling a marked map of the capital garrison. \"The Adventurers Guild was never just about bounties and foraging. It has been a front from the very first day—a cover to gather coin, test loyalties, and train an elite secret society capable of overthrowing High Marshal Varek's regime.\"",
-      "Tonight, Petal and Thorn is officially founded. Any Guild operative who proves themselves by reaching Level 7 may now be sworn in as one of the 5 Thornbound (max 1 initiation per week). Prepare your Thornbound carefully—they alone will have the nerve to infiltrate the capital and lead the uprising in Weeks 51 and 52."
+      "Tonight, Petal and Thorn is officially founded. Any Guild operative who proves themselves by reaching Level 7 may now be sworn in as one of the 5 Thornbound (up to 2 initiations per week). Prepare your Thornbound carefully—they alone will have the nerve to infiltrate the capital and lead the uprising in Week 12."
     ],
     deadVariant: {
       kicker: "TAPROOM LEVEL 3 · BEHIND LOCKED DOORS · VESPERA'S FINAL PLANS",
@@ -84,60 +84,60 @@ const STORY_DISPATCHES = {
       paragraphs: [
         "With The Cobalt Chicken thriving and the upstairs rafters fortified, you bolt the front door after hours and climb the stairs alone—carrying the brass key found tucked among Vespera's belongings after she fell. Behind a false timber panel lies a quiet, candlelit war room centered around an heirloom oak table inlaid with a cobalt rose.",
         "Spread across the table is a marked map of the capital garrison alongside a letter sealed in lavender wax—written in Vespera's hand in case she did not live to see this night. Her notes reveal the whole truth: these were her plans from the very first day. The Adventurers Guild was never just about bounties and foraging; it was a cover she built to gather coin, test loyalties, and train an elite secret society capable of overthrowing High Marshal Varek's regime.",
-        "Tonight, in honor of Vespera's sacrifice, you found Petal and Thorn in her stead. Any Guild operative who proves themselves by reaching Level 7 may now be sworn in as one of the 5 Thornbound (max 1 initiation per week). Carry her blueprint through to the end—your Thornbound alone will have the nerve to infiltrate the capital and lead the uprising in Weeks 51 and 52."
+        "Tonight, in honor of Vespera's sacrifice, you found Petal and Thorn in her stead. Any Guild operative who proves themselves by reaching Level 7 may now be sworn in as one of the 5 Thornbound (up to 2 initiations per week). Carry her blueprint through to the end—your Thornbound alone will have the nerve to infiltrate the capital and lead the uprising in Week 12."
       ]
     },
     tiles: [
-      { ico: "society",   title: "Swear In Thornbound",    desc: "Initiate up to 5 Lv.7+ operatives into Petal & Thorn (1/week)" },
-      { ico: "intel",     title: "Gather Intel for Recon", desc: "Save Whispered Intel for Week 30 & Week 40 Capital Recon" },
+      { ico: "society",   title: "Swear In Thornbound",    desc: "Initiate up to 5 Lv.7+ operatives into Petal & Thorn (2/week)" },
+      { ico: "intel",     title: "Gather Intel for Recon", desc: "Save Whispered Intel for Week 7 & Week 9 Capital Recon" },
       { ico: "briefing",  title: "Unlock Upstairs Sanctum", desc: "Switch to Room 3 [Sanctum] to inspect your Thornbound" },
-      { ico: "Strength",  title: "Weeks 51–52 Uprising",   desc: "Push Overthrow Probability to 85%+ to topple High Marshal Varek" }
+      { ico: "Strength",  title: "Week 12 Uprising",       desc: "Push Overthrow Probability to 85%+ to topple High Marshal Varek" }
     ]
   },
   week30_recon: {
-    kicker: "WEEK 30 · CAPITAL INTELLIGENCE DISPATCH",
+    kicker: "WEEK 7 · CAPITAL INTELLIGENCE DISPATCH",
     title: "A Crack in the Marshal's Armor",
     cta: "Review Mission Board →",
     paragraphs: [
       "Smugglers riding in from the capital gate report that High Marshal Varek's garrison rotations have grown predictable. A one-shot Reconnaissance Milestone is now live on your Weekly Mission Board (6 Whispered Intel).",
-      "Complete it to uncover the Key Finale Strength Trait—a decisive +15% advantage across every single Coup Operation in Weeks 51 and 52."
+      "Complete it to uncover the Key Finale Strength Trait—a decisive +15% advantage across every single Coup Operation in Week 12."
     ],
     deadVariant: {
       paragraphs: [
         "Smugglers riding in from the capital gate report that High Marshal Varek's garrison rotations match the exact schedule Vespera once mapped in her upstairs ledgers. A one-shot Reconnaissance Milestone is now live on your Weekly Mission Board (6 Whispered Intel).",
-        "Follow her plans and complete it to uncover the Key Finale Strength Trait—a decisive +15% advantage across every single Coup Operation in Weeks 51 and 52."
+        "Follow her plans and complete it to uncover the Key Finale Strength Trait—a decisive +15% advantage across every single Coup Operation in Week 12."
       ]
     },
     tiles: null
   },
   week40_recon: {
-    kicker: "WEEK 40 · URGENT COUNTER-INTELLIGENCE",
+    kicker: "WEEK 9 · URGENT COUNTER-INTELLIGENCE",
     title: "The Marshal's Countermeasures",
     cta: "Prepare the Thornbound →",
     paragraphs: [
-      "Ten weeks remain before the uprising. Varek's secret police have begun laying traps for dissidents throughout the palace district. A second one-shot Reconnaissance Milestone (6 Whispered Intel) has appeared on your Weekly Board.",
+      "Three weeks remain before the uprising. Varek's secret police have begun laying traps for dissidents throughout the palace district. A second one-shot Reconnaissance Milestone (6 Whispered Intel) has appeared on your Weekly Board.",
       "Infiltrate the Marshal's files to reveal the Regime's Finale Hazard Weakness—so you can ensure your 5 Thornbound operatives never walk blindly into a fatal ambush."
     ],
     deadVariant: {
       paragraphs: [
-        "Ten weeks remain before the uprising Vespera planned. Just as her margin warnings predicted, Varek's secret police have begun laying traps for dissidents throughout the palace district. A second one-shot Reconnaissance Milestone (6 Whispered Intel) has appeared on your Weekly Board.",
+        "Three weeks remain before the uprising Vespera planned. Just as her margin warnings predicted, Varek's secret police have begun laying traps for dissidents throughout the palace district. A second one-shot Reconnaissance Milestone (6 Whispered Intel) has appeared on your Weekly Board.",
         "Infiltrate the Marshal's files to reveal the Regime's Finale Hazard Weakness—so you can ensure your 5 Thornbound operatives never walk blindly into the fatal ambush she feared."
       ]
     },
     tiles: null
   },
   week51_finale: {
-    kicker: "WEEK 51 · THE FINAL FORTNIGHT",
+    kicker: "WEEK 12 · THE FINAL WEEK",
     title: "The Night of the Cobalt Rose",
     cta: "Command the Uprising →",
     paragraphs: [
-      "You bar the heavy oak doors of The Cobalt Chicken and snuff the taproom lamps. Fifty weeks of poured ale, quiet coins, forged steel, and whispered secrets have led to this moment.",
-      "High Marshal Varek's grip on the capital is stretched thin. Over the next 14 days, your Thornbound will execute 28 covert Coup Operations—2 each day, with a mandatory 1-day rest cooldown between strikes. Push Overthrow Probability to 85% or higher to topple the tyrant decisively and free the kingdom."
+      "You bar the heavy oak doors of The Cobalt Chicken and snuff the taproom lamps. Eleven relentless weeks of poured ale, quiet coins, forged steel, and whispered secrets have led to this moment.",
+      "High Marshal Varek's grip on the capital is stretched thin. Over the next 7 days, your Thornbound will execute 14 decisive Coup Operations—2 each day, with a mandatory 1-day rest cooldown between strikes. Push Overthrow Probability to 85% or higher to topple the tyrant decisively and free the kingdom."
     ],
     deadVariant: {
       paragraphs: [
-        "You bar the heavy oak doors of The Cobalt Chicken, light a vigil candle beside Vespera's memorial, and snuff the taproom lamps. Fifty weeks of poured ale, quiet coins, forged steel, and the covert plans she left behind have led to this moment.",
-        "High Marshal Varek's grip on the capital is stretched thin. Over the next 14 days, your Thornbound will execute Vespera's endgame—28 covert Coup Operations, 2 each day, with a mandatory 1-day rest cooldown between strikes. Push Overthrow Probability to 85% or higher to topple the tyrant decisively and finish what she began."
+        "You bar the heavy oak doors of The Cobalt Chicken, light a vigil candle beside Vespera's memorial, and snuff the taproom lamps. Eleven relentless weeks of poured ale, quiet coins, forged steel, and the covert plans she left behind have led to this moment.",
+        "High Marshal Varek's grip on the capital is stretched thin. Over the next 7 days, your Thornbound will execute Vespera's endgame—14 decisive Coup Operations, 2 each day, with a mandatory 1-day rest cooldown between strikes. Push Overthrow Probability to 85% or higher to topple the tyrant decisively and finish what she began."
       ]
     },
     tiles: null
@@ -147,10 +147,10 @@ const STORY_DISPATCHES = {
 const TAPROOM_TIERS = [
   null,
   { lv: 1, cost: 0,     guildCap: 3,  drinkSlots: 1, foodSlots: 0, dailies: 2, weeklies: 1, gardenSlots: 1, stableSlots: 0 },
-  { lv: 2, cost: 600,   guildCap: 5,  drinkSlots: 2, foodSlots: 1, dailies: 3, weeklies: 2, gardenSlots: 1, stableSlots: 1 },
-  { lv: 3, cost: 2400,  guildCap: 10, drinkSlots: 2, foodSlots: 2, dailies: 5, weeklies: 3, gardenSlots: 2, stableSlots: 1 },
-  { lv: 4, cost: 6800,  guildCap: 15, drinkSlots: 2, foodSlots: 2, dailies: 6, weeklies: 4, gardenSlots: 2, stableSlots: 2 },
-  { lv: 5, cost: 16000, guildCap: 20, drinkSlots: 2, foodSlots: 2, dailies: 8, weeklies: 5, gardenSlots: 3, stableSlots: 2 }
+  { lv: 2, cost: 320,   guildCap: 5,  drinkSlots: 2, foodSlots: 1, dailies: 3, weeklies: 2, gardenSlots: 1, stableSlots: 1 },
+  { lv: 3, cost: 950,   guildCap: 10, drinkSlots: 2, foodSlots: 2, dailies: 5, weeklies: 3, gardenSlots: 2, stableSlots: 1 },
+  { lv: 4, cost: 2200,  guildCap: 15, drinkSlots: 2, foodSlots: 2, dailies: 6, weeklies: 4, gardenSlots: 2, stableSlots: 2 },
+  { lv: 5, cost: 4400,  guildCap: 20, drinkSlots: 2, foodSlots: 2, dailies: 8, weeklies: 5, gardenSlots: 3, stableSlots: 2 }
 ];
 
 // iconIdx matches exact 4x8 grid in Items_UI.png (row * 8 + col)
@@ -210,7 +210,7 @@ const CLASSES = [
   { id: "Professor",  name: "Professor",  traits: ["Charisma", "Education"], reqTapLv: 3, reqAddon: "blacksmith", stations: ["forge","garden","floor"] }
 ];
 
-const XP_THRESHOLDS = [0, 0, 100, 250, 450, 700, 1025, 1450, 1925, 2475, 3100];
+const XP_THRESHOLDS = [0, 0, 40, 95, 175, 280, 410, 565, 745, 950, 1180];
 
 const BANDS = [
   { id: "caitlin",    name: "Caitlin and the Loud Sounds", fee: 35, tag: "Crowd Favorites", desc: "Maximizes Tip Frequency across all satisfied patrons." },
@@ -763,12 +763,12 @@ const KINGDOM_DISTRICTS = [
   {
     id: "millbrook", name: "Millbrook Crossroads", x: 236, y: 190,
     desc: "Farming hamlets crushed by grain levies. Guild deeds & Taproom Lv.2+ turn quiet fear into readiness to rise.",
-    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.taproomLv >= 3 || s.week >= 12) ? "ready" : ((s.guildUnlocked || s.taproomLv >= 2) ? "stirring" : "fear"))
+    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.taproomLv >= 3 || s.week >= 4) ? "ready" : ((s.guildUnlocked || s.taproomLv >= 2) ? "stirring" : "fear"))
   },
   {
     id: "whisper_ridge", name: "Whisper Ridge Watch", x: 316, y: 122,
-    desc: "Northern hill country held in fear by patrol towers. Week 30 Recon & Forge/Stables prep the hillfolk to rise up.",
-    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.endgame && s.endgame.recon30Done) ? "ready" : ((s.week >= 20 || s.blacksmithLv >= 1 || s.stablesBuilt) ? "stirring" : "fear"))
+    desc: "Northern hill country held in fear by patrol towers. Week 7 Recon & Forge/Stables prep the hillfolk to rise up.",
+    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.endgame && s.endgame.recon30Done) ? "ready" : ((s.week >= 5 || s.blacksmithLv >= 1 || s.stablesBuilt) ? "stirring" : "fear"))
   },
   {
     id: "harbor", name: "Harbor Customhouse", x: 397, y: 255,
@@ -777,17 +777,17 @@ const KINGDOM_DISTRICTS = [
   },
   {
     id: "garrison", name: "Garrison Quarter", x: 456, y: 184,
-    desc: "Barracks ringing the inner walls under Varek's iron grip. Week 40 Capitol Recon & an active Council sow silent mutiny.",
-    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.endgame && s.endgame.recon40Done && s.society && s.society.active.length >= 4) ? "ready" : (((s.endgame && s.endgame.recon30Done) || s.week >= 35 || (s.society && s.society.active.length >= 3)) ? "stirring" : "fear"))
+    desc: "Barracks ringing the inner walls under Varek's iron grip. Week 9 Capitol Recon & an active Council sow silent mutiny.",
+    statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.endgame && s.endgame.recon40Done && s.society && s.society.active.length >= 4) ? "ready" : (((s.endgame && s.endgame.recon30Done) || s.week >= 8 || (s.society && s.society.active.length >= 3)) ? "stirring" : "fear"))
   },
   {
     id: "citadel", name: "Citadel of Varek", x: 536, y: 109,
-    desc: "The usurper's seat of fear. Stays locked in iron control until your uprising momentum peaks in Weeks 51–52!",
+    desc: "The usurper's seat of fear. Stays locked in iron control until your uprising momentum peaks in Week 12!",
     statusFn: (s) => {
       if (s.phase === "victory" || s.endlessMode) return "free";
       const prob = (s.endgame && typeof s.endgame.overthrowProb === "number") ? s.endgame.overthrowProb : 0;
-      if (s.week >= 51 && prob >= 75) return "ready";
-      if (s.week >= 51 || (s.endgame && s.endgame.recon30Done && s.endgame.recon40Done)) return "stirring";
+      if (s.week >= 12 && prob >= 75) return "ready";
+      if (s.week >= 12 || (s.endgame && s.endgame.recon30Done && s.endgame.recon40Done)) return "stirring";
       return "fear";
     }
   }
@@ -795,7 +795,7 @@ const KINGDOM_DISTRICTS = [
 
 /* --- 14 PERMANENT TAVERN MEDALLION ACHIEVEMENTS (PERSIST IN META) --- */
 const ACHIEVEMENTS = [
-  { id: "first_shift",   ico: "🍺", name: "Open for Business",    desc: "Complete your very first 90-second service shift." },
+  { id: "first_shift",   ico: "🍺", name: "Open for Business",    desc: "Complete your very first 30-second service shift." },
   { id: "streak_5",      ico: "🔥", name: "Steady Hand",          desc: "Chain a 5× Good/Perfect pour streak in one shift." },
   { id: "streak_10",     ico: "⚡", name: "Not a Drop Spilled",   desc: "Chain a blazing 10× pour streak in a single shift." },
   { id: "gold_1000",     ico: "💰", name: "Prosperous Innkeep",   desc: "Earn 1,000 lifetime gold across a campaign." },
@@ -807,8 +807,8 @@ const ACHIEVEMENTS = [
   { id: "horse_gen2",    ico: "🐎", name: "Pedigree Breeder",     desc: "Breed a Generation 2 or higher warhorse at the Stables." },
   { id: "sanctum_open",  ico: "🌹", name: "Lavender Council",     desc: "Unbolt the upstairs Secret Society Sanctum (Taproom Lv.3)." },
   { id: "royal_tavern",  ico: "👑", name: "Crown of the Outskirts",desc: "Upgrade The Cobalt Chicken all the way to Taproom Lv.5." },
-  { id: "ghost_cover",   ico: "🕵️", name: "Ghost of the Outskirts",desc: "Reach Week 20 without ever exceeding 3 Suspicion." },
-  { id: "liberator",     ico: "🏆", name: "Liberator of the Realm",desc: "Topple Varek and win the Week 52 Coup Finale!" }
+  { id: "ghost_cover",   ico: "🕵️", name: "Ghost of the Outskirts",desc: "Reach Week 6 without ever exceeding 3 Suspicion." },
+  { id: "liberator",     ico: "🏆", name: "Liberator of the Realm",desc: "Topple Varek and win the Week 12 Coup Finale!" }
 ];
 
 /* --- PROCEDURAL MISSION BOARD GRAMMAR, HOT LEADS, CHAIN OPS & FIELD DEBRIEFS --- */

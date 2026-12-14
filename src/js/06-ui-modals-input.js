@@ -162,11 +162,11 @@ const TUTORIAL_POPUPS = {
   pantry_brewing: {
     kicker: "DAY 1 · PANTRY & BREWING",
     title: "Making & Buying Food & Drink",
-    caption: "Live Demo: Buy raw ingredients, brew +4 ready batches, toggle Auto-Brew, and never run dry into Swill!",
+    caption: "Live Demo: Buy raw ingredients, brew +8 ready batches, toggle Auto-Brew, and never run dry into Swill!",
     body: "Each recipe uses raw Pantry ingredients (<b>Hops</b>, <b>Herbs</b>, <b>Berries</b>, <b>Spice</b>, or <b>Honey</b>) to brew or prep ready-to-serve mugs and plates.",
     steps: [
-      "Inside <b>🍺 Chalkboard [M]</b>, each item shows your raw ingredient count, ready servings, and yield (e.g., <b>+4 per Hops</b>).",
-      "Use inline <b>Buy +1 / +5</b> buttons to stock ingredients, then tap <b>Brew +4</b> / <b>Prep +4</b> (once priced!) to fill your kegs and kitchen.",
+      "Inside <b>🍺 Chalkboard [M]</b>, each item shows your raw ingredient count, ready servings, and yield (e.g., <b>+8 per Hops</b>).",
+      "Use inline <b>Buy +1 / +5</b> buttons to stock ingredients, then tap <b>Brew +8</b> / <b>Prep +8</b> (once priced!) to fill your kegs and kitchen.",
       "Check <b>Auto-Brew on Empty</b> to automatically brew a fresh batch mid-shift whenever you still have raw ingredients on hand."
     ],
     tip: "<b>Warning:</b> If you run out of both ready stock and ingredients, the bar flashes red and serves <b>⚠️ Swill (1g, no tips)</b> — buy stock or lower demand fast!"
@@ -253,7 +253,7 @@ const TUTORIAL_POPUPS = {
       "<b>Stage 2 (+10%) &amp; Stage 3 (+15%):</b> Unlock higher Forge tiers by completing special <b>Forge Unlock Contracts</b> on your Weekly Mission Board at Taproom Lv.3 and Lv.5.",
       "Assign an idle hero (especially a <b>Smith</b>) to the <b>Forge Station</b> for extra gold and XP while watching sparks fly in the Courtyard!"
     ],
-    tip: "<b>Pro Tip:</b> Reaching Forge Lv.3 (+15% to all ops) is one of the strongest late-game multipliers for the Weeks 51–52 Coup Finale."
+    tip: "<b>Pro Tip:</b> Reaching Forge Lv.3 (+15% to all ops) is one of the strongest late-game multipliers for the Week 12 Coup Finale."
   },
   stables_breeding: {
     kicker: "WARHORSE STABLES BUILT",
@@ -274,21 +274,21 @@ const TUTORIAL_POPUPS = {
     body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must swear in 5 elite <b>Thornbound</b> and stir the realm toward revolution.",
     deadVesperaBody: "Following the hidden key and sealed plans Vespera left behind, you have unbolted the upstairs war room. Swear in 5 elite <b>Thornbound</b> and stir the realm to finish what she began.",
     steps: [
-      "Switch to <b>Sanctum [3]</b> or open <b>☰ Menu → Society [S]</b> to swear <b>Lv.7+ operatives</b> in as <b>Thornbound</b> (5 seats, max 1 initiation per week).",
+      "Switch to <b>Sanctum [3]</b> or open <b>☰ Menu → Society [S]</b> to swear <b>Lv.7+ operatives</b> in as <b>Thornbound</b> (5 seats, up to 2 initiations per week).",
       "Open the <b>Kingdom Map [K]</b> to track regional sentiment — shifting districts from <b>🚩 Regime Fear</b> → <b>🔥 Restless Whispers</b> → <b>🌹 Ready to Rise</b> directly raises your Coup Probability!",
-      "Save <b>Whispered Intel</b> for <b>Week 30</b> &amp; <b>Week 40</b> Capital Recon milestones before the Week 51 uprising."
+      "Save <b>Whispered Intel</b> for <b>Week 7</b> &amp; <b>Week 9</b> Capital Recon milestones before the Week 12 uprising."
     ],
     tip: "<b>Note:</b> Fallen Thornbound are honored with clickable memorial candles along the Sanctum bench."
   },
   recon_finale: {
-    kicker: "ENDGAME · RECON & WEEKS 51–52 COUP",
+    kicker: "ENDGAME · RECON & WEEK 12 COUP",
     title: "Capital Recon & Coup Finale",
-    caption: "Live Demo: Complete Week 30 & Week 40 Recon (6 Intel each) to expose the Regime, then push Coup Odds to 85%+!",
-    body: "The final stretch of your 52-week campaign is decided by intelligence, preparation, and your 5 sworn <b>Thornbound</b> during the <b>Night of the Cobalt Rose</b>.",
+    caption: "Live Demo: Complete Week 7 & Week 9 Recon (6 Intel each) to expose the Regime, then push Coup Odds to 85%+!",
+    body: "The final stretch of your 12-week campaign is decided by intelligence, preparation, and your 5 sworn <b>Thornbound</b> during the <b>Night of the Cobalt Rose</b>.",
     steps: [
-      "<b>Week 30 Recon (6 Intel):</b> Reveals the Regime's <b>Key Strength Trait</b> (+15% odds across all Finale Coup Ops).",
-      "<b>Week 40 Recon (6 Intel):</b> Exposes the Regime's <b>Finale Hazard Weakness</b> so your operatives never walk blindly into a fatal trap.",
-      "<b>Weeks 51–52 Finale:</b> The taproom bars its doors for 14 days of <b>28 Coup Ops</b> (2 per day, 1-day rest cooldown per hero). Push <b>Overthrow Probability to 85%+</b> to topple Varek decisively!"
+      "<b>Week 7 Recon (6 Intel):</b> Reveals the Regime's <b>Key Strength Trait</b> (+15% odds across all Finale Coup Ops).",
+      "<b>Week 9 Recon (6 Intel):</b> Exposes the Regime's <b>Finale Hazard Weakness</b> so your operatives never walk blindly into a fatal trap.",
+      "<b>Week 12 Finale:</b> The taproom bars its doors for 7 days of <b>14 Coup Ops</b> (2 per day, 1-day rest cooldown per hero). Push <b>Overthrow Probability to 85%+</b> to topple Varek decisively!"
     ],
     tip: "<b>Pro Tip:</b> Keep at least 5 healthy Thornbound rotating so no operative is forced to sit out key strikes."
   },
@@ -805,7 +805,7 @@ function showGameOverModal(won, title, detail) {
           : "HIGH MARSHAL VAREK OVERTHROWN — ALL SIX DISTRICTS REJOICE!"));
     const subhead = goldenDawn
       ? "Noble houses rally peacefully beneath the lavender banner; bells ring from Millbrook to the Harbor."
-      : `After 52 weeks of quiet poured tankards and midnight dispatches, The Cobalt Chicken (Lv.${S.taproomLv}) lit the spark that freed the realm.`;
+      : `After 12 relentless weeks of quiet poured tankards and midnight dispatches, The Cobalt Chicken (Lv.${S.taproomLv}) lit the spark that freed the realm.`;
     const lastBand = (S.bookedBand && typeof BANDS !== "undefined") ? BANDS.find(x => x.id === S.bookedBand) : null;
     const relicStrip = claimedDefs.length
       ? `<div class="herald-relics">${claimedDefs.map(q => `<span class="herald-relic-chip">${getRelicIconHTML(q.relicIdx, q.artifactIcon, 18)} <b>${q.artifactName}</b></span>`).join("")}</div>`
@@ -823,7 +823,7 @@ function showGameOverModal(won, title, detail) {
         <div class="herald-headline">${headline}</div>
         <div class="herald-subhead">${subhead}</div>
         <div class="herald-cols">
-          <p><span class="herald-dropcap">B</span>y dawn of Week 52, crimson banners lay trampled along the Citadel stairs as citizens toasted <b>The Cobalt Chicken</b> — the unassuming outskirts alehouse that sheltered <b>Petal &amp; Thorn</b> under High Marshal Varek's very nose.</p>
+          <p><span class="herald-dropcap">B</span>y dawn of Week 12, crimson banners lay trampled along the Citadel stairs as citizens toasted <b>The Cobalt Chicken</b> — the unassuming outskirts alehouse that sheltered <b>Petal &amp; Thorn</b> under High Marshal Varek's very nose.</p>
           <p>Witnesses credited Thornbound heroes <b>${survivorNames}</b> with turning the tide after <b>${st.missionsWon}</b> covert operations. Across the year, the inn poured <b>${st.totalServed.toLocaleString()}</b> tankards (<b>${st.totalPerfects}</b> flawless, peak streak <b>×${st.bestStreak}</b>) while peaking at only <b>${S.peakSuspicion || 0}/10</b> Regime Suspicion${lastBand ? ` — with victory celebrations headlined by <b>${lastBand.name}</b>` : ""}.</p>
         </div>
         ${relicStrip}
@@ -1005,7 +1005,7 @@ function renderOnboardingBanner() {
   let stepMsg = "";
   if (!S.guildUnlocked) {
     if (S.phase === "setup") {
-      stepMsg = `<b>Day 1 Guide:</b> Check your <b>🍺 Chalkboard [M]</b> to set ale prices and keep Hops stocked, then click <b>🚪 Open Tavern</b> for your first 90s shift!`;
+      stepMsg = `<b>Day 1 Guide:</b> Check your <b>🍺 Chalkboard [M]</b> to set ale prices and keep Hops stocked, then click <b>🚪 Open Tavern</b> for your first 30s shift!`;
     } else if (S.phase === "service") {
       stepMsg = `<b>Hold-to-Serve:</b> Hold <b>SPACE</b>, the gold Serve button, or click a seated patron—release inside <b>Green (GOOD)</b> or <b>Gold (PERFECT)</b> for tips & 🕵️ Intel!`;
     } else {
@@ -1022,7 +1022,7 @@ function renderOnboardingBanner() {
         ? `<b>Dispatch Operatives:</b> Open <b>📜 Missions [G]</b> to send your Guild recruits foraging for free ingredients & gold, then click <b>Open Tavern</b>!`
         : `<b>Dispatch Operatives:</b> Open <b>📜 Missions [G]</b> to send Vespera or your new recruit foraging for free ingredients & gold, then click <b>Open Tavern</b>!`;
     } else if (S.phase === "setup") {
-      stepMsg = `<b>Guild Ready:</b> Operative dispatched! Click <b>🚪 Open Tavern (90s Shift)</b> to open Monday service.`;
+      stepMsg = `<b>Guild Ready:</b> Operative dispatched! Click <b>🚪 Open Tavern (30s Shift)</b> to open Monday service.`;
     } else {
       el.classList.add("hidden");
       return;
@@ -1090,7 +1090,7 @@ function formatShiftClock() {
   if (S.phase === "setup") return (typeof isFinaleMode === "function" && isFinaleMode()) ? "12:00 PM (Briefing)" : "12:00 PM (Setup)";
   if (S.phase === "eod") return "12:00 AM (Midnight)";
   if (S.phase === "ops") return `Coup Ops (${Math.max(0, Math.ceil(OPS_DURATION - S.shiftElapsed))}s)`;
-  const hrsElapsed = Math.min(12, Math.floor(S.shiftElapsed / 7.5));
+  const hrsElapsed = Math.min(12, Math.floor((S.shiftElapsed / Math.max(1, SHIFT_DURATION)) * 12));
   const h24 = 12 + hrsElapsed;
   const suffix = h24 >= 24 ? "AM" : "PM";
   const h12 = h24 === 12 || h24 === 24 ? 12 : (h24 - 12);
@@ -1259,10 +1259,10 @@ function renderHUD(force = false) {
   const ovPill = document.getElementById("hud-overthrow-pill");
   const ovTxt = document.getElementById("hud-overthrow");
 
-  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= 51 && !S.endlessMode);
+  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= FINALE_WEEK && !S.endlessMode);
   if (cal) cal.textContent = S.endlessMode
     ? `👑 FREEPLAY Wk ${S.week} • ${DAYS_OF_WEEK[S.dayIdx]}`
-    : (finMode ? `⚔️ FINALE Wk ${S.week}/52 • ${DAYS_OF_WEEK[S.dayIdx]}` : `Wk ${S.week}/52 • ${DAYS_OF_WEEK[S.dayIdx]}`);
+    : (finMode ? `⚔️ FINALE Wk ${S.week}/${CAMPAIGN_WEEKS} • ${DAYS_OF_WEEK[S.dayIdx]}` : `Wk ${S.week}/${CAMPAIGN_WEEKS} • ${DAYS_OF_WEEK[S.dayIdx]}`);
   if (clk) clk.textContent = clkStr;
   if (_displayedGold === null) _displayedGold = S.gold;
   if (gld) gld.textContent = `${Math.round(_displayedGold)}g`;
@@ -1391,7 +1391,7 @@ function renderHUD(force = false) {
         btnPhase.className = "btn warn";
       }
     } else if (S.phase === "setup") {
-      btnPhase.innerHTML = `${pxIco("door")}${isMob ? "Open Bar" : "Open Tavern (90s Shift)"}`;
+      btnPhase.innerHTML = `${pxIco("door")}${isMob ? "Open Bar" : "Open Tavern (30s Shift)"}`;
       btnPhase.className = "btn primary";
     } else {
       btnPhase.textContent = isMob ? `🔔 End Shift` : `🔔 End Shift Early (12:00 AM)`;
@@ -1463,7 +1463,7 @@ function renderHUD(force = false) {
   const stTxt = document.getElementById("serve-status-text");
   if (stTxt && !holdState.latched) {
     if (finMode) {
-      stTxt.innerHTML = `<b style="color:#ff9ebb;">Weeks 51–52 Coup Finale:</b> Bar closed. Open <b>🌹 Society [S]</b> to assign 2 active operatives daily!`;
+      stTxt.innerHTML = `<b style="color:#ff9ebb;">Week 12 Coup Finale:</b> Bar closed. Open <b>🌹 Society [S]</b> to assign 2 active operatives daily!`;
     } else if (swillSt.servingSwillNow) {
       stTxt.innerHTML = `<b style="color:#ff8a6b;">⚠️ ${swillSt.shortMsg}</b>`;
     } else if (S.phase === "setup") {
@@ -1511,7 +1511,7 @@ function getMenuUnitPlural(m) {
 }
 function getMenuYieldLabel(m) {
   const ingText = m.ing.map(id => ING_SHORT_NAMES[id] || id).join("+");
-  return `+4 per ${ingText}`;
+  return `+${BREW_BATCH_SIZE} per ${ingText}`;
 }
 
 function renderDeck() {
@@ -1519,7 +1519,7 @@ function renderDeck() {
   const diffBadge = document.getElementById("diff-badge");
   if (diffBadge) diffBadge.textContent = getDiff().name;
   const ledgerTitle = document.getElementById("deck-ledger-title");
-  if (ledgerTitle) ledgerTitle.textContent = (S.taproomLv >= 3 || S.week >= 51) ? "📖 Taproom & Conspiracy Ledger" : "📖 Taproom Ledger";
+  if (ledgerTitle) ledgerTitle.textContent = (S.taproomLv >= 3 || S.week >= FINALE_WEEK) ? "📖 Taproom & Conspiracy Ledger" : "📖 Taproom Ledger";
 
   const chkAuto = document.getElementById("chk-autostock");
   if (chkAuto) chkAuto.checked = !!S.autoStock;
@@ -1549,7 +1549,7 @@ function renderDeck() {
             <span style="color:${stocked ? "var(--gold)" : "#ff8a8a"};font-weight:700;">${rem} ${getMenuUnitPlural(m)}</span>
             <span style="color:var(--muted);font-size:10.5px;">(${getMenuYieldLabel(m)} · ${priceTxt})</span>
           </span>
-          <button class="btn sm" data-action="prep-batch" data-item="${m.id}" ${canPrep ? "" : "disabled"}>${priced ? `${verb} +4` : "🔒 Set Price"}</button>
+          <button class="btn sm" data-action="prep-batch" data-item="${m.id}" ${canPrep ? "" : "disabled"}>${priced ? `${verb} +${BREW_BATCH_SIZE}` : "🔒 Set Price"}</button>
         </div>`;
     }).join("");
   }
@@ -1569,7 +1569,7 @@ function renderDeck() {
         <div class="pantry-row">
           <span style="display:inline-flex;align-items:center;gap:5px;">
             ${getIconHTML(g.iconIdx, g.emoji, 18)} ${g.name}: <b class="brew-count-num ${qty <= 0 ? "empty" : ""}">${qty}</b>
-            <span style="color:var(--muted);font-size:10.5px;">(makes 4/ea)</span>
+            <span style="color:var(--muted);font-size:10.5px;">(makes ${BREW_BATCH_SIZE}/ea)</span>
           </span>
           <div style="display:flex;gap:4px;">
             <button class="btn sm" data-action="buy-ing" data-ing="${g.id}" data-qty="1" ${S.gold < cost ? "disabled" : ""}>Buy +1 (${cost}g)</button>
@@ -1714,7 +1714,7 @@ function renderMenuModal() {
           <span class="brew-yield-tag">${yieldLabel}</span>
         </span>
         <span class="brew-stock-btns">
-          <button class="btn ${priced ? "primary" : ""} sm" data-action="prep-batch" data-item="${m.id}" ${canPrep ? "" : "disabled"} title="${priced ? "" : "Set an initial price before creating stock"}">${priced ? `${verbIcon} ${verbWord} +4` : "🔒 Locked"}</button>
+          <button class="btn ${priced ? "primary" : ""} sm" data-action="prep-batch" data-item="${m.id}" ${canPrep ? "" : "disabled"} title="${priced ? "" : "Set an initial price before creating stock"}">${priced ? `${verbIcon} ${verbWord} +${BREW_BATCH_SIZE}` : "🔒 Locked"}</button>
         </span>
       </div>`;
 
@@ -1797,7 +1797,7 @@ function renderUpgradeModal() {
   }
 
   if (S.tapTier === 1) {
-    const cost = getUpgradePrice(150);
+    const cost = getUpgradePrice(120);
     const prereq = S.taproomLv < 2 ? "Pressurized Brass Tap requires Taproom Level 2" : "";
     pushCard(`
         <div class="upg-thumb-row">
@@ -1811,7 +1811,7 @@ function renderUpgradeModal() {
   }
 
   if (S.tapTier < 3 && !rl) {
-    const cost = getUpgradePrice(1400);
+    const cost = getUpgradePrice(800);
     const missing = [];
     if (S.tapTier < 2) missing.push("Pressurized Brass Tap");
     if (S.taproomLv < 3) missing.push("Taproom Level 3");
@@ -1828,7 +1828,7 @@ function renderUpgradeModal() {
   }
 
   if (!S.stageBuilt) {
-    const cost = getUpgradePrice(300);
+    const cost = getUpgradePrice(200);
     const prereq = S.week < 2 ? "Live Music Stage requires Week 2" : "";
     pushCard(`
         <div class="upg-thumb-row">
@@ -1842,7 +1842,7 @@ function renderUpgradeModal() {
   }
 
   if (!S.stablesBuilt) {
-    const cost = getUpgradePrice(500);
+    const cost = getUpgradePrice(320);
     const prereq = S.taproomLv < 2 ? "Warhorse Stables requires Taproom Level 2" : "";
     pushCard(`
         <div class="upg-thumb-row">
@@ -1856,7 +1856,7 @@ function renderUpgradeModal() {
   }
 
   if (S.blacksmithLv === 0) {
-    const cost = getUpgradePrice(400);
+    const cost = getUpgradePrice(260);
     pushCard(`
         <div class="upg-thumb-row">
           <img class="upg-thumb" src="Courtyard_BS1-S0.png" alt="Blacksmith Forge" style="object-fit:cover;">
@@ -1867,7 +1867,7 @@ function renderUpgradeModal() {
         </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="bs_1" ${(locked || S.gold < cost) ? "disabled" : ""}>Build Blacksmith (${cost}g)</button>`);
   } else if (S.blacksmithLv === 1) {
-    const cost = getUpgradePrice(1800);
+    const cost = getUpgradePrice(900);
     const missing = [];
     if (S.taproomLv < 3) missing.push("Taproom Level 3");
     if (!S.bsUnlock1Done) missing.push("'Forge Blueprint' Weekly Mission");
@@ -1882,7 +1882,7 @@ function renderUpgradeModal() {
         </div>
         <button class="btn primary" data-action="buy-upgrade" data-upg="bs_2" ${(locked || !!prereq || S.gold < cost) ? "disabled" : ""}>Upgrade Forge (${cost}g)</button>`, prereq);
   } else if (S.blacksmithLv === 2) {
-    const cost = getUpgradePrice(rl ? 4500 : 3000);
+    const cost = getUpgradePrice(rl ? 2200 : 1600);
     const missing = [];
     if (S.taproomLv < 5) missing.push("Taproom Level 5");
     if (!S.bsUnlock2B) missing.push(`Foundry Weekly Contracts (${S.bsUnlock2A ? "1/2" : "0/2"} done)`);
@@ -1988,18 +1988,18 @@ function renderStablesModal() {
             </div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:10px;color:${h.breeding ? "var(--cyan)" : "var(--green)"};">${h.breeding ? "🔒 Breeding (7d lock)" : "✓ Ready"}</span>
+            <span style="font-size:10px;color:${h.breeding ? "var(--cyan)" : "var(--green)"};">${h.breeding ? "🔒 Breeding (3d lock)" : "✓ Ready"}</span>
             <button class="btn warn sm" data-action="sell-horse" data-id="${h.id}" ${h.breeding ? "disabled" : ""}>Sell (+${h.sellPrice}g)</button>
           </div>
         </div>`;
       }).join("") || `<div class="menu-card">No horses stabled yet — purchase a Stallion and Mare below!</div>`}
     </div>
     <div class="menu-card" style="margin-bottom:10px;">
-      <b>🧬 7-Day Selective Breeding (3-Gen Anti-Inbreeding Checked):</b>
+      <b>🧬 3-Day Selective Breeding (3-Gen Anti-Inbreeding Checked):</b>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;">
         <select id="breed-sire-select"><option value="">-- Stallion (♂) --</option>${stallions.map(s => `<option value="${s.id}">${s.name} (${s.stars.toFixed(1)}★)</option>`).join("")}</select>
         <select id="breed-dam-select"><option value="">-- Mare (♀) --</option>${mares.map(m => `<option value="${m.id}">${m.name} (${m.stars.toFixed(1)}★)</option>`).join("")}</select>
-        <button class="btn primary" data-action="breed-horses" ${(stallions.length && mares.length && stallUsed < 6 && S.breedingPairs.length < 2) ? "" : "disabled"}>Breed Pair (7d)</button>
+        <button class="btn primary" data-action="breed-horses" ${(stallions.length && mares.length && stallUsed < 6 && S.breedingPairs.length < 2) ? "" : "disabled"}>Breed Pair (3d)</button>
       </div>
       ${S.breedingPairs.length ? `<div style="margin-top:6px;color:var(--cyan);">${S.breedingPairs.map(bp => {
         const sr = S.horses.find(x => x.id === bp.sireId), dm = S.horses.find(x => x.id === bp.damId);
@@ -2041,7 +2041,7 @@ function renderGuildModal() {
 
   if (activeGuildTab === "roster") {
     body.innerHTML = `
-      <div style="margin-bottom:8px;font-size:12px;"><b>Active Guild Roster:</b> ${S.guild.length}/${cap} Operatives ${S.taproomLv >= 3 ? `• <span style="color:#ff9ebb;">Lv.7+ operatives can join 🌹 Petal & Thorn (1/week).</span>` : ""}</div>
+      <div style="margin-bottom:8px;font-size:12px;"><b>Active Guild Roster:</b> ${S.guild.length}/${cap} Operatives ${S.taproomLv >= 3 ? `• <span style="color:#ff9ebb;">Lv.7+ operatives can join 🌹 Petal & Thorn (up to 2/week).</span>` : ""}</div>
       <div class="menu-grid">
         ${S.guild.map(h => {
           const nextXP = h.lv < 10 ? XP_THRESHOLDS[h.lv + 1] : XP_THRESHOLDS[10];
@@ -2098,7 +2098,7 @@ function renderGuildModal() {
       </div>`;
   } else if (activeGuildTab === "stations") {
     body.innerHTML = `
-      <div style="margin-bottom:8px;font-size:12px;"><b>Bar Campus Idle Stations</b> (Resolved nightly at 12:00 AM Midnight for +12 XP + Gold/Stock):</div>
+      <div style="margin-bottom:8px;font-size:12px;"><b>Bar Campus Idle Stations</b> (Resolved nightly at 12:00 AM Midnight for +18 XP + Gold/Stock):</div>
       <div class="menu-grid">
         ${stations.map(st => {
           const assigned = S.guild.filter(h => !h.missionId && h.station === st.id);
@@ -2422,26 +2422,26 @@ function renderSocietyModal() {
   const reconBox = `
     <div class="menu-grid" style="margin-bottom:10px;">
       <div class="menu-card society-card">
-        <b>🎯 Week 30 Recon — Key Finale Strength</b>
+        <b>🎯 Week 7 Recon — Key Finale Strength</b>
         <div style="margin-top:4px;color:${S.endgame.recon30Revealed ? "var(--green)" : "var(--muted)"};">
-          ${S.endgame.recon30Revealed ? `REVEALED: <b>${TRAIT_ICONS[S.endgame.strengthTrait]} ${S.endgame.strengthTrait}</b> (+15% on 100% of Finale Ops!)` : `Unrevealed (6 Intel Milestone appears Week 30)`}
+          ${S.endgame.recon30Revealed ? `REVEALED: <b>${TRAIT_ICONS[S.endgame.strengthTrait]} ${S.endgame.strengthTrait}</b> (+15% on 100% of Finale Ops!)` : `Unrevealed (6 Intel Milestone appears Week 7)`}
         </div>
       </div>
       <div class="menu-card society-card">
-        <b>🎯 Week 40 Recon — Common Regime Hazard</b>
+        <b>🎯 Week 9 Recon — Common Regime Hazard</b>
         <div style="margin-top:4px;color:${S.endgame.recon40Revealed ? "#ff9ebb" : "var(--muted)"};">
-          ${S.endgame.recon40Revealed ? `REVEALED: <b>${TRAIT_ICONS[S.endgame.hazardWeakness]} ${S.endgame.hazardWeakness}</b> (-25% clash & 65% casualty risk!)` : `Unrevealed (6 Intel Milestone appears Week 40)`}
+          ${S.endgame.recon40Revealed ? `REVEALED: <b>${TRAIT_ICONS[S.endgame.hazardWeakness]} ${S.endgame.hazardWeakness}</b> (-25% clash & 65% casualty risk!)` : `Unrevealed (6 Intel Milestone appears Week 9)`}
         </div>
       </div>
     </div>`;
 
   let finaleSection = "";
-  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= 51 && !S.endlessMode);
+  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= FINALE_WEEK && !S.endlessMode);
   if (finMode) {
     finaleSection = `
       <div class="menu-card society-card" style="border-color:var(--gold);margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
-          <b style="font-size:14px;color:var(--gold);">⚔️ WEEKS 51–52 COUP FINALE — Overthrow Probability: ${S.endgame.overthrowProb}%</b>
+          <b style="font-size:14px;color:var(--gold);">⚔️ WEEK 12 COUP FINALE — Overthrow Probability: ${S.endgame.overthrowProb}%</b>
           <span class="badge soc">${diff.realLifeRules ? "Real Life: Pure RNG — Always Rolls 1–100 (No Caveats)" : "85%+ = Automatic Decisive Victory!"}</span>
         </div>
         <div style="color:var(--muted);margin:4px 0 8px 0;">Assign 2 Active Petal & Thorn operatives daily. Dispatched operatives take a mandatory <b>1-Day Rest Cooldown</b> tomorrow.</div>
@@ -2475,7 +2475,7 @@ function renderSocietyModal() {
     ${finaleSection}${reconBox}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
       <b>🌹 Active Thornbound (${S.society.active.length}/5 Exclusive Finale Squad)</b>
-      <span style="font-size:11px;color:var(--muted);">Initiation this week: ${S.society.initiatedThisWeek ? "Used (1/1)" : "Open (0/1)"}</span>
+      <span style="font-size:11px;color:var(--muted);">Initiations this week: ${S.society.initiatedCountThisWeek || (S.society.initiatedThisWeek ? 1 : 0)}/2</span>
     </div>
     <div class="stat-mini-bar" style="height:8px;margin-bottom:10px;" title="Thornbound Coup Readiness"><div class="stat-mini-fill" style="width:${Math.round((S.society.active.length / 5) * 100)}%;background:linear-gradient(90deg,#9c2858,#ff8ac0);"></div></div>
     <div class="menu-grid" style="margin-bottom:10px;">
@@ -2498,7 +2498,7 @@ function renderSocietyModal() {
       <div class="menu-card" style="margin-bottom:10px;">
         <b>⚔️ Eligible Lv.7+ Operatives Ready to Become Thornbound:</b>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
-          ${eligibleGuild.map(h => `<button class="btn society" data-action="initiate-soc" data-id="${h.id}" ${(S.society.initiatedThisWeek || S.society.active.length >= 5) ? "disabled" : ""}>🌹 Swear In Lv.${h.lv} ${h.name} (${h.traits.join("+")}, Weak:${h.weakness})</button>`).join("")}
+          ${eligibleGuild.map(h => `<button class="btn society" data-action="initiate-soc" data-id="${h.id}" ${((S.society.initiatedCountThisWeek || (S.society.initiatedThisWeek ? 1 : 0)) >= 2 || S.society.active.length >= 5) ? "disabled" : ""}>🌹 Swear In Lv.${h.lv} ${h.name} (${h.traits.join("+")}, Weak:${h.weakness})</button>`).join("")}
         </div>
       </div>` : ""}
     <div class="menu-grid">
@@ -2597,7 +2597,7 @@ function renderEODModal() {
     ${stipendHTML}
     <div style="display:flex;justify-content:flex-end;">
       <button class="btn primary" style="padding:8px 16px;font-size:13px;" data-action="next-morning">
-        ${!S.endlessMode && S.week === 52 && S.dayIdx === 6 ? "⚔️ Resolve Final Week 52 Coup!" : "☀️ Advance to 12:00 PM Setup"}
+        ${!S.endlessMode && S.week === FINALE_WEEK && S.dayIdx === 6 ? "⚔️ Resolve Final Week 12 Coup!" : "☀️ Advance to 12:00 PM Setup"}
       </button>
     </div>`;
 }
@@ -2627,7 +2627,7 @@ function renderKingdomMapModal(selId) {
     ? `<b style="color:#1b6b36;">👑 Realm Freed (100%)</b>`
     : (finMode
       ? `<b style="color:#8b1e28;">⚔️ Live Coup Odds: ${inf.coupOdds}%</b>`
-      : `<b style="color:#1c4791;">🌹 Projected Wk 51 Coup Odds: ${inf.coupOdds}%</b> <span style="color:#5c3a1a;">(+${inf.mapBonus}% from Map)</span>`);
+      : `<b style="color:#1c4791;">🌹 Projected Wk 12 Coup Odds: ${inf.coupOdds}%</b> <span style="color:#5c3a1a;">(+${inf.mapBonus}% from Map)</span>`);
   const summaryCounts = S.endlessMode
     ? `<b>${inf.total}/${inf.total} Provinces Free</b>`
     : `<b>${inf.readyCnt}/${inf.total} Ready to Rise</b> · ${inf.stirCnt} Stirring · ${inf.fearCnt} In Fear`;
@@ -2675,20 +2675,20 @@ function renderCompendiumModal() {
     `<button class="btn gold sm" data-action="open-story" data-story="prologue">📜 Prologue: Shadow Over the Kingdom</button>`,
     seen.vespera_arrives || (S && S.guildUnlocked) ? `<button class="btn cyan sm" data-action="open-story" data-story="vespera_arrives">🛡️ Day 2: Vespera &amp; The Guild</button>` : "",
     seen.society_founded || (S && S.taproomLv >= 3) ? `<button class="btn society sm" data-action="open-story" data-story="society_founded">🌹 The True Purpose: Petal &amp; Thorn</button>` : "",
-    seen.week30_recon || (S && S.week >= 30) ? `<button class="btn cyan sm" data-action="open-story" data-story="week30_recon">🕵️ Wk 30 Recon Dispatch</button>` : "",
-    seen.week40_recon || (S && S.week >= 40) ? `<button class="btn cyan sm" data-action="open-story" data-story="week40_recon">🕵️ Wk 40 Recon Dispatch</button>` : "",
-    seen.week51_finale || (S && S.week >= 51) ? `<button class="btn society sm" data-action="open-story" data-story="week51_finale">⚔️ Wk 51 Night of the Cobalt Rose</button>` : ""
+    seen.week30_recon || (S && S.week >= 7) ? `<button class="btn cyan sm" data-action="open-story" data-story="week30_recon">🕵️ Wk 7 Recon Dispatch</button>` : "",
+    seen.week40_recon || (S && S.week >= 9) ? `<button class="btn cyan sm" data-action="open-story" data-story="week40_recon">🕵️ Wk 9 Recon Dispatch</button>` : "",
+    seen.week51_finale || (S && S.week >= FINALE_WEEK) ? `<button class="btn society sm" data-action="open-story" data-story="week51_finale">⚔️ Wk 12 Night of the Cobalt Rose</button>` : ""
   ].filter(Boolean).join("");
 
   body.innerHTML = `
     <div class="menu-card" style="margin-bottom:10px;">
       <b class="p-gold">🏆 Permanent Legendary Artifact Vault (${Object.keys(META.artifacts || {}).filter(k => k !== "first_cobalt_rose").length}/10 Class Relics${META.artifacts && META.artifacts.first_cobalt_rose ? " + 🌹 Secret" : ""})</b>
-      <div class="p-muted" style="margin:3px 0 6px 0;">Ultra-rare 5-part quests (≤20% chance per campaign, max 1 relic per run; uncapped in Liberated Endless Mode) appear Weeks 22–44 for clean-trait veteran Lv.6+ operatives. Collect all 10 across runs to unlock the <b>Master of Relics</b> crest!</div>
+      <div class="p-muted" style="margin:3px 0 6px 0;">Ultra-rare 5-part quests (≤20% chance per campaign, max 1 relic per run; uncapped in Liberated Endless Mode) appear Weeks 5–10 for clean-trait veteran Lv.6+ operatives. Collect all 10 across runs to unlock the <b>Master of Relics</b> crest!</div>
       <div class="relic-vault-grid">
         ${(typeof LEGENDARY_QUESTS !== "undefined" ? LEGENDARY_QUESTS : []).map(q => {
           const got = META.artifacts && META.artifacts[q.artifactId];
           if (q.secret && !got) {
-            return `<div class="relic-tile locked"><div class="relic-ico">❓</div><div><b>??? (Hidden Relic)</b><div class="p-muted">Keep Vespera alive &amp; thriving at Lv.9+ with clean cover into Week 40…</div></div></div>`;
+            return `<div class="relic-tile locked"><div class="relic-ico">❓</div><div><b>??? (Hidden Relic)</b><div class="p-muted">Keep Vespera alive &amp; thriving at Lv.8+ with clean cover into Week 9…</div></div></div>`;
           }
           return `<div class="relic-tile ${got ? "unlocked" : "locked"}" style="${got ? `border-color:${q.artifactColor};` : ""}">
             <div class="relic-ico">${got ? getRelicIconHTML(q.relicIdx, q.artifactIcon, 28) : "🔒"}</div>
@@ -2723,7 +2723,7 @@ function renderCompendiumModal() {
     </div>
     <div class="menu-grid" style="margin-bottom:10px;">
       <div class="menu-card">
-        <b class="p-gold">🍺 Tavern &amp; 90s Service Rules</b>
+        <b class="p-gold">🍺 Tavern &amp; 30s Service Rules</b>
         <div class="p-muted" style="margin-top:4px;line-height:1.45;">
           • New recipes arrive <b>unpriced (??g)</b> — set an initial price in <b>Chalkboard [M]</b> to unlock brewing &amp; adjust prices live mid-shift anytime! Watch reactions: 🤩 Cheap, 😊 Fair (Sweet Spot), 😒 Pricey, 😡 Outrageous.<br>
           • <b>Suspicion</b> unlocks at <b>Taproom Lv.2</b> and uniformed <b>Regime Soldiers</b> begin patrolling at <b>Taproom Lv.3</b> (serve them first — walkouts add +1 Suspicion!).<br>
@@ -3414,9 +3414,9 @@ function bindAllEvents() {
         if (!S) createNewCampaignState("normal");
         if (!S.guildUnlocked) unlockVesperaAndGuild(false);
         const targetWk = parseInt(btn.getAttribute("data-week"), 10) || 2;
-        S.week = targetWk; S.dayIdx = targetWk === 46 ? 6 : 0; S.phase = "setup"; S.patrons = [];
-        if (targetWk >= 30 && S.taproomLv < 3) S.taproomLv = 3;
-        if (targetWk >= 51) {
+        S.week = targetWk; S.dayIdx = targetWk === 10 ? 6 : 0; S.phase = "setup"; S.patrons = [];
+        if (targetWk >= 7 && S.taproomLv < 3) S.taproomLv = 3;
+        if (targetWk >= FINALE_WEEK) {
           while (S.society.active.length < 5) S.society.active.push(rollHero(CLASSES[S.society.active.length % 4].id, 9, false));
           S.room = "sanctum";
           generateFinaleDayMissions();
@@ -3505,7 +3505,7 @@ function bindAllEvents() {
         renderHUD(true);
         return;
       }
-      if (hit && hit.kind === "fallen" && S.room === "sanctum" && S.week >= 50 && !S.endlessMode && S.secrets && !S.secrets.candleVowUsed) {
+      if (hit && hit.kind === "fallen" && S.room === "sanctum" && S.week >= 11 && !S.endlessMode && S.secrets && !S.secrets.candleVowUsed) {
         S.secrets.candleVowUsed = true;
         if (isFinaleMode()) S.endgame.overthrowProb = Math.min(100, S.endgame.overthrowProb + 4);
         addLog(`🕯️ IN THEIR MEMORY: You lit a silent vow at ${hit.data ? hit.data.name : "the fallen operative"}'s candle. (+4% Coup Morale!)`, "#ffe58f");
@@ -3586,12 +3586,12 @@ function bindAllEvents() {
     const k = e.key.toLowerCase();
     if (k === "1") { S.room = "taproom"; inspectedEntity = null; renderAllUI(); }
     else if (k === "2" && (S.guildUnlocked || S.blacksmithLv > 0 || S.stablesBuilt)) { S.room = "courtyard"; inspectedEntity = null; renderAllUI(); }
-    else if (k === "3" && (S.taproomLv >= 3 || S.week >= 51)) { S.room = "sanctum"; inspectedEntity = null; renderAllUI(); }
+    else if (k === "3" && (S.taproomLv >= 3 || S.week >= FINALE_WEEK)) { S.room = "sanctum"; inspectedEntity = null; renderAllUI(); }
     else if (k === "m") openModal("modal-menu");
     else if (k === "k" && S.guildUnlocked) openModal("modal-map");
     else if (k === "g" && S.guildUnlocked) { activeGuildTab = "roster"; openModal("modal-guild"); }
     else if (k === "u" && (S.week >= 2 || S.taproomLv >= 2 || S.gold >= 180 || S.blacksmithLv > 0 || S.stageBuilt || S.stablesBuilt)) openModal("modal-upgrade");
-    else if (k === "s" && (S.taproomLv >= 3 || S.week >= 51)) openModal("modal-society");
+    else if (k === "s" && (S.taproomLv >= 3 || S.week >= FINALE_WEEK)) openModal("modal-society");
     else if (k === "h" && S.stablesBuilt) openModal("modal-stables");
     else if (k === "p") { manualPaused = !manualPaused; renderHUD(true); }
   });

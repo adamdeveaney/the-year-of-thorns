@@ -2,10 +2,13 @@
    MODULE 1: 76-FILE ASSET MANIFEST, VERIFIED SPRITE GRIDS, CROP BOXES & COORDS
    ============================================================================ */
 
-const SHIFT_DURATION = 90;       // 90s active shift (12:00 PM - 12:00 AM; 7.5s = 1 hr)
-const SPAWN_CUTOFF_SEC = 84;     // Stop walk-ins at 84s so final guests can be served
-const SPAWN_RATE_SCALE = 0.75;   // +33.3% spawn rate (interval * 0.75) matching 120s baseline
-const OPS_DURATION = 30;         // 30s Operations Days during Weeks 51-52 Coup Finale
+const CAMPAIGN_WEEKS = 12;       // 12-week (~1 hour) campaign (3 wks/season, Wk 12 Coup Finale)
+const FINALE_WEEK = 12;          // Week 12 = 7-day / 14-op Coup Finale
+const SHIFT_DURATION = 30;       // 30s active shift (12:00 PM - 12:00 AM; 2.5s = 1 hr)
+const SPAWN_CUTOFF_SEC = 27;     // Stop walk-ins at 27s so final guests can be served
+const SPAWN_RATE_SCALE = 0.78;   // Crisp 30s shift guest throughput
+const BREW_BATCH_SIZE = 8;       // 8 ready servings per brewed/prepped ingredient
+const OPS_DURATION = 12;         // 12s Operations Days during Week 12 Coup Finale
 const DAYS_OF_WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 // Verified exact grid profiles measured directly from all 36 repaired PNG sheets

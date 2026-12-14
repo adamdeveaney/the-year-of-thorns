@@ -39,7 +39,7 @@
         </div>
         <div class="title-menu-stack" id="title-main-buttons">
           <button class="btn gold" id="btn-continue-run" data-action="continue-run">▶ Continue Campaign</button>
-          <button class="btn primary" data-action="toggle-new-run">⚔️ New 52-Week Campaign</button>
+          <button class="btn primary" data-action="toggle-new-run">⚔️ New 12-Week Campaign</button>
           <button class="btn cyan" data-action="open-modal" data-modal="modal-compendium">📖 Compendium & Settings</button>
           <div style="display:flex;gap:5px;" id="title-mobile-row">
             <button class="btn sm" id="btn-title-fullscreen" data-action="toggle-fullscreen" style="flex:1;">⛶ Fullscreen</button>
@@ -97,7 +97,7 @@
     <div class="hud-group hud-row-status">
       <button class="btn sm" data-action="return-title" title="Save & Return to Title Screen">☰ Title</button>
       <button class="btn gold sm" id="btn-mob-chalkboard" data-action="open-modal" data-modal="modal-menu" title="Chalkboard, Brewing & Pantry [M]" style="display:none;"><span class="px-ico" data-px="mug"></span>Chalkboard</button>
-      <div class="stat-pill"><span class="px-ico" data-px="cal"></span><span id="hud-calendar">Wk 1/52 • Sun</span></div>
+      <div class="stat-pill"><span class="px-ico" data-px="cal"></span><span id="hud-calendar">Wk 1/12 • Sun</span></div>
       <div class="stat-pill"><span class="px-ico" data-px="clk"></span><span id="hud-clock">12:00 PM (Setup)</span></div>
       <div class="stat-pill gold-pill"><span id="hud-gold-ico"></span> <span id="hud-gold">75g</span></div>
       <div class="stat-pill intel-pill" id="hud-intel-pill" style="display:none;" title="Whispered Intel"><span id="hud-intel-ico"></span> <span id="hud-intel">0</span></div>
@@ -122,7 +122,7 @@
       <button class="btn sm" id="btn-mobile-deck" data-action="toggle-mobile-deck" title="Toggle Pantry, Guild & Ledger Deck"><span class="px-ico" data-px="ledger"></span>Deck</button>
       <button class="btn sm" id="btn-fullscreen" data-action="toggle-fullscreen" title="Toggle Fullscreen">⛶ Full</button>
       <button class="btn sm" id="btn-settings" data-action="open-modal" data-modal="modal-compendium" title="Compendium, Settings & Tools"><span class="px-ico" data-px="gear"></span>Settings</button>
-      <button class="btn primary" id="btn-phase" data-action="phase-btn">🚪 Open Tavern (90s Shift)</button>
+      <button class="btn primary" id="btn-phase" data-action="phase-btn">🚪 Open Tavern (30s Shift)</button>
       <button class="btn gold sm" id="btn-mobile-more" data-action="toggle-mobile-more" title="Tavern Menu">☰ Menu</button>
     </div>
   </div>
@@ -154,7 +154,7 @@
         <span id="stage-band-badge" style="font-size:11px;color:var(--gold);margin-left:4px;"></span>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
-        <button class="btn sm" id="btn-speed" data-action="cycle-speed" title="Toggle Shift Speed (1x / 1.5x / 2x)" style="display:none;">⏩ 1×</button>
+        <button class="btn sm" id="btn-speed" data-action="cycle-speed" title="Toggle Shift Speed (1x / 2x / 3x)" style="display:none;">⏩ 1×</button>
       </div>
     </div>
 
@@ -403,15 +403,15 @@
       </div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
         <button class="btn" data-action="dev-jump" data-week="2">Jump Wk 2 (Stage)</button>
-        <button class="btn cyan" data-action="dev-jump" data-week="30">Jump Wk 30 (Recon #1)</button>
-        <button class="btn cyan" data-action="dev-jump" data-week="40">Jump Wk 40 (Recon #2)</button>
-        <button class="btn society" data-action="dev-jump" data-week="46">Jump Wk 46 (Warning)</button>
-        <button class="btn society" data-action="dev-jump" data-week="51">Jump Wk 51 (Coup Finale)</button>
+        <button class="btn cyan" data-action="dev-jump" data-week="7">Jump Wk 7 (Recon #1)</button>
+        <button class="btn cyan" data-action="dev-jump" data-week="9">Jump Wk 9 (Recon #2)</button>
+        <button class="btn society" data-action="dev-jump" data-week="10">Jump Wk 10 (Warning)</button>
+        <button class="btn society" data-action="dev-jump" data-week="12">Jump Wk 12 (Coup Finale)</button>
       </div>
     </div>
 
     <div style="background:#120906;border:1px solid #3b2316;padding:8px;border-radius:4px;margin-bottom:10px;font-size:11px;">
-      <b style="color:var(--gold);">📊 Built-In 400-Run Balance Simulator (Weeks 1–52 Full Campaign Math):</b>
+      <b style="color:var(--gold);">📊 Built-In 400-Run Balance Simulator (Weeks 1–12 Full Campaign Math):</b>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;">
         <select id="sim-diff-select">
           <option value="ALL">All 4 Difficulties (4 × 100 = 400 Runs)</option>
