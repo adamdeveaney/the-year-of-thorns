@@ -160,16 +160,16 @@ const TUTORIAL_POPUPS = {
     tip: "<b>Pro Tip:</b> Every price you test is pinned automatically on the recipe's <b>Price Discovery Bar</b> so you never lose track."
   },
   pantry_brewing: {
-    kicker: "DAY 1 · PANTRY & BREWING",
-    title: "Making & Buying Food & Drink",
-    caption: "Live Demo: Buy raw ingredients, brew +8 ready batches, toggle Auto-Brew, and never run dry into Swill!",
-    body: "Each recipe uses raw Pantry ingredients (<b>Hops</b>, <b>Herbs</b>, <b>Berries</b>, <b>Spice</b>, or <b>Honey</b>) to brew or prep ready-to-serve mugs and plates. Watch the seasons too — <b>Autumn cuts ingredient costs by 20%</b>!",
+    kicker: "DAY 1 · REGIME TRADE EMBARGO & BREWING",
+    title: "Foraging & Brewing Under the Embargo",
+    caption: "Live Demo: Gather ingredients via Missions & Herb Garden, brew +8 ready batches, toggle Auto-Brew & avoid Swill!",
+    body: "Under High Marshal Varek's <b>Regime Trade Embargo</b>, wholesale ingredient wagons are banned — you <b>cannot buy ingredients with gold</b>. Keep your pantry stocked through <b>Forage Missions</b>, <b>Supply Raids</b>, and your <b>Herb Garden</b>! Both <b>🌸 Spring</b> &amp; <b>🍂 Autumn</b> add <b>+1 Forage Yield</b>.",
     steps: [
-      "Inside <b>🍺 Chalkboard [M]</b>, each item shows your raw ingredient count, ready servings, and yield (e.g., <b>+8 per Hops</b>).",
-      "Use inline <b>Buy +1 / +5</b> buttons to stock ingredients, then tap <b>Brew +8</b> / <b>Prep +8</b> (once priced!) to fill your kegs and kitchen.",
-      "Check <b>Auto-Brew on Empty</b> to automatically brew a fresh batch mid-shift whenever you still have raw ingredients on hand."
+      "Inside <b>🍺 Chalkboard [M]</b>, each recipe shows your raw Pantry count, ready servings, and yield (e.g., <b>+8 per Hops</b>).",
+      "Once the Guild opens on Day 2, send heroes on <b>Forage Contracts</b> (<b>1–3+ units</b> by Trait Match), <b>Risky Dailies (+1)</b>, and <b>Weekly Expeditions (+3–4)</b>, or station a hero in the <b>Herb Garden</b>!",
+      "Tap <b>Brew +8</b> / <b>Prep +8</b> (once priced!) or check <b>Auto-Brew on Empty</b> to auto-brew mid-shift whenever raw ingredients are on hand."
     ],
-    tip: "<b>Warning:</b> If you run out of both ready stock and ingredients, the bar flashes red and serves <b>⚠️ Swill (1g, no tips)</b> — buy stock or lower demand fast!"
+    tip: "<b>Warning:</b> If you run out of both ready stock and Pantry ingredients, the bar flashes red and serves <b>⚠️ Swill (1g, 0 tips)</b> — send Foragers every morning!"
   },
   pouring_streaks: {
     kicker: "LIVE SERVICE · POURING & STREAKS",
@@ -1664,24 +1664,24 @@ function renderDeck() {
   const pantryEl = document.getElementById("pantry-list");
   if (pantryEl) {
     const unlockedIngs = INGREDIENTS.filter(g => g.reqTapLv <= S.taproomLv);
-    const plan = typeof getLowPantryRestockPlan === "function" ? getLowPantryRestockPlan(5) : { items: [], totalCost: 0 };
-    const restockBtn = plan.items.length
-      ? `<div style="margin-bottom:5px;"><button class="btn primary sm" style="width:100%;" data-action="restock-low" ${S.gold < (plan.items[0].unitCost || 1) ? "disabled" : ""}>📦 Restock Low Pantry to 5 (${plan.totalCost}g)</button></div>`
-      : "";
-    pantryEl.innerHTML = restockBtn + unlockedIngs.map(g => {
-      const idx = INGREDIENTS.findIndex(x => x.id === g.id);
-      const cost = (typeof getEffectiveIngredientCost === "function") ? getEffectiveIngredientCost(idx) : getDiff().ingCosts[idx];
+    const embargoNote = `<div style="margin-bottom:5px;padding:4px 7px;border-radius:5px;background:rgba(72,20,16,0.62);border:1px solid rgba(224,104,76,0.45);font-size:10.5px;color:#ffd0b8;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <span>🚫 <b>Regime Embargo:</b> Forage, Raid &amp; Garden only</span>
+      ${S.guildUnlocked ? `<button class="btn cyan sm" data-action="open-guild" data-tab="missions" style="padding:1px 6px;min-height:22px;font-size:10px;">🗡️ Missions</button>` : ""}
+    </div>`;
+    pantryEl.innerHTML = embargoNote + unlockedIngs.map(g => {
       const qty = S.pantry[g.id] || 0;
+      const rightCtrl = S.guildUnlocked
+        ? (qty <= 2
+            ? `<button class="btn cyan sm" data-action="open-guild" data-tab="missions">🗡️ Forage</button>`
+            : `<span class="badge" style="color:var(--green);border-color:rgba(102,214,132,0.45);">✓ Stocked</span>`)
+        : `<span class="badge" style="color:#ffbfa0;border-color:rgba(224,104,76,0.4);">Cellar Reserve</span>`;
       return `
         <div class="pantry-row">
           <span style="display:inline-flex;align-items:center;gap:5px;">
             ${getIconHTML(g.iconIdx, g.emoji, 18)} ${g.name}: <b class="brew-count-num ${qty <= 0 ? "empty" : ""}">${qty}</b>
             <span style="color:var(--muted);font-size:10.5px;">(makes ${BREW_BATCH_SIZE}/ea)</span>
           </span>
-          <div style="display:flex;gap:4px;">
-            <button class="btn sm" data-action="buy-ing" data-ing="${g.id}" data-qty="1" ${S.gold < cost ? "disabled" : ""}>Buy +1 (${cost}g)</button>
-            <button class="btn sm" data-action="buy-ing" data-ing="${g.id}" data-qty="5" ${S.gold < cost * 5 ? "disabled" : ""}>+5</button>
-          </div>
+          <div style="display:flex;gap:4px;">${rightCtrl}</div>
         </div>`;
     }).join("");
   }
@@ -1739,17 +1739,15 @@ function renderMenuModal() {
   const locked = S.phase !== "setup";
   if (lockBanner) {
     lockBanner.innerHTML = locked
-      ? `<span style="color:var(--gold);">🔔 Doors are open — Chalkboard menu items are locked until tomorrow, but you can buy ingredients, brew/prep stock &amp; adjust prices live anytime (shift pauses while open).</span>`
-      : `Curate up to <b>${getChalkSlotCaps().drinks} Drink(s)</b> and <b>${getChalkSlotCaps().foods} Food(s)</b>. Buy ingredients &amp; brew or prep batches directly below.`;
+      ? `<span style="color:var(--gold);">🔔 Doors are open — Menu slots are locked until tomorrow, but you can brew/prep stocked ingredients &amp; adjust prices live (shift pauses while open).</span>`
+      : `Curate up to <b>${getChalkSlotCaps().drinks} Drink(s)</b> and <b>${getChalkSlotCaps().foods} Food(s)</b>. <span style="color:#ffbfa0;"><b>🚫 Regime Embargo:</b> Wholesale buying is banned — gather Pantry stock via Forage Missions, Supply Raids &amp; the Herb Garden.</span>`;
   }
   const slotsBox = document.getElementById("chalkboard-slots-box");
   if (slotsBox) {
     const active = S.chalkboard.filter(Boolean).map(id => MENU_ITEMS.find(m => m.id === id)).filter(Boolean);
-    const plan = typeof getLowPantryRestockPlan === "function" ? getLowPantryRestockPlan(5) : { items: [], totalCost: 0 };
-    const minUnitCost = plan.items.length ? Math.min(...plan.items.map(x => x.unitCost || 1)) : 1;
-    const rBtn = plan.items.length
-      ? `<button class="btn primary sm" data-action="restock-low" ${S.gold < minUnitCost ? "disabled" : ""}>📦 Restock All to 5 (${plan.totalCost}g)</button>`
-      : `<span class="badge" style="color:var(--green);border-color:var(--green);">✓ Pantry Stocked (5+)</span>`;
+    const forageBtn = S.guildUnlocked
+      ? `<button class="btn cyan sm" data-action="open-guild" data-tab="missions">🗡️ Send Foragers</button>`
+      : `<span class="badge" style="color:#ffbfa0;border-color:rgba(224,104,76,0.5);">🚫 Regime Trade Embargo</span>`;
     const autoChk = `<label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--green);cursor:pointer;padding:3px 7px;border-radius:5px;background:rgba(16,42,24,0.65);border:1px solid rgba(102,214,132,0.4);">` +
       `<input type="checkbox" id="chk-autostock-modal" ${S.autoStock ? "checked" : ""} style="margin:0;"> Auto-Brew on Empty</label>`;
     slotsBox.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">` +
@@ -1759,7 +1757,7 @@ function renderMenuModal() {
         const bCol = isItemPriced(m.id) ? "var(--gold)" : "#ff9b4a";
         return `<span class="badge" style="border-color:${bCol};color:${bCol};padding:4px 8px;display:inline-flex;align-items:center;gap:4px;">${m.relicIdx !== undefined ? getRelicIconHTML(m.relicIdx, m.emoji, 16) : getIconHTML(m.iconIdx, m.emoji, 15)} ${m.name} (${pLbl})</span>`;
       }).join("") +
-      `</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${autoChk}${rBtn}</div></div>`;
+      `</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${autoChk}${forageBtn}</div></div>`;
   }
   const grid = document.getElementById("recipe-ledger-grid");
   if (!grid) return;
@@ -1767,10 +1765,6 @@ function renderMenuModal() {
     const onBoard = S.chalkboard.includes(m.id);
     const priced = isItemPriced(m.id);
     const price = priced ? S.prices[m.id] : null;
-    const batchCost = m.ing.reduce((sum, id) => {
-      const ii = INGREDIENTS.findIndex(x => x.id === id);
-      return sum + (typeof getEffectiveIngredientCost === "function" ? getEffectiveIngredientCost(ii) : getDiff().ingCosts[ii]);
-    }, 0);
     const kr = S.knownReactions[m.id] || {};
     const histEntries = Object.entries(kr.history || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
     const hasCheap  = histEntries.some(([, em]) => em === "🤩");
@@ -1799,8 +1793,12 @@ function renderMenuModal() {
     const ingRowsHtml = m.ing.map(ingId => {
       const idx = INGREDIENTS.findIndex(x => x.id === ingId);
       const ingObj = INGREDIENTS[idx];
-      const cost = (typeof getEffectiveIngredientCost === "function") ? getEffectiveIngredientCost(idx) : getDiff().ingCosts[idx];
       const haveQty = S.pantry[ingId] || 0;
+      const actionCtrl = S.guildUnlocked
+        ? (haveQty <= 2
+            ? `<button class="btn cyan sm" data-action="open-guild" data-tab="missions">🗡️ Forage</button>`
+            : `<span class="badge" style="color:var(--green);border-color:rgba(102,214,132,0.45);">✓ Stocked</span>`)
+        : `<span class="badge" style="color:#ffbfa0;border-color:rgba(224,104,76,0.4);">🚫 Embargo</span>`;
       return `
         <div class="brew-stock-row">
           <span class="brew-stock-info">
@@ -1808,10 +1806,7 @@ function renderMenuModal() {
             <b>${ingObj.name}:</b>
             <span class="brew-count-num ${haveQty <= 0 ? "empty" : ""}">${haveQty}</span>
           </span>
-          <span class="brew-stock-btns">
-            <button class="btn sm" data-action="buy-ing" data-ing="${ingId}" data-qty="1" ${S.gold < cost ? "disabled" : ""}>Buy +1 (${cost}g)</button>
-            <button class="btn sm" data-action="buy-ing" data-ing="${ingId}" data-qty="5" ${S.gold < cost * 5 ? "disabled" : ""}>+5</button>
-          </span>
+          <span class="brew-stock-btns">${actionCtrl}</span>
         </div>`;
     }).join("");
 
@@ -1844,7 +1839,7 @@ function renderMenuModal() {
           ${readyRowHtml}
         </div>
         <div class="price-meter-wrap">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;">${sweetBadge}<span style="color:var(--muted);">Cost: ${(batchCost / BREW_BATCH_SIZE).toFixed(2)}g/ea</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;">${sweetBadge}<span style="color:#d9b898;">🌿 Foraged / Smuggled</span></div>
           <div class="price-meter-track">
             <div class="pm-seg cheap ${hasCheap ? "lit" : ""}"></div>
             <div class="pm-seg fair ${hasFair ? "lit" : ""}"></div>
@@ -2374,20 +2369,33 @@ function renderGuildModal() {
     const idleSoc = S.society.active.filter(h => !h.missionId && h.injuredDays === 0);
     const diff = getDiff();
 
-    const buildRewardPills = (m) => {
+    const buildRewardPills = (m, chosenOdds = null) => {
       const pills = [];
+      const qmAdd = (S.originId === "quartermaster") ? 1 : 0;
       if (m.kind === "forage") {
         const ingObj = INGREDIENTS.find(g => g.id === m.ingReward);
-        pills.push(`<span class="msn-pill good">🌿 +1–2 ${ingObj ? ingObj.name : m.ingReward}</span>`);
+        const yMin = (typeof getForageYield === "function") ? getForageYield(0) : 2;
+        const yMax = (typeof getForageYield === "function") ? getForageYield(2) : 4;
+        const yExact = (chosenOdds && typeof getForageYield === "function") ? getForageYield(chosenOdds.matches) : null;
+        const yTxt = yExact !== null ? `+${yExact}` : `+${yMin}–${yMax}`;
+        pills.push(`<span class="msn-pill good">🌿 ${yTxt} ${ingObj ? ingObj.name : m.ingReward}</span>`);
       } else {
         if (m.goldReward > 0) pills.push(`<span class="msn-pill gold">💰 +${Math.round(m.goldReward * diff.payoutMult)}g</span>`);
-        if (m.intelReward > 0 || m.kind === "risky_daily") pills.push(`<span class="msn-pill cyan">🕵️ +1 Intel</span>`);
+        if (m.intelReward > 0 || m.kind === "risky_daily") {
+          pills.push(`<span class="msn-pill cyan">🕵️ +1 Intel</span>`);
+          pills.push(`<span class="msn-pill good">📦 +${1 + qmAdd} Pantry</span>`);
+        }
         if (m.suspClear > 0 || m.kind === "daily_cover" || m.kind === "counter_weekly") {
           const clr = m.suspClear || (m.kind === "daily_cover" ? 1 : (diff.id === "easy" ? 4 : (diff.realLifeRules ? 2 : 3)));
           pills.push(`<span class="msn-pill good">🛡️ -${clr} Susp</span>`);
         }
         if (m.kind === "std_weekly") {
-          pills.push(`<span class="msn-pill good">📦 +2–3 Pantry</span>`);
+          const lo = (S.taproomLv >= 2 ? 3 : 2) + qmAdd;
+          const hi = lo + 1;
+          pills.push(`<span class="msn-pill good">📦 +${lo}–${hi} Pantry</span>`);
+        }
+        if (m.kind === "society_weekly") {
+          pills.push(`<span class="msn-pill good">📦 +${2 + qmAdd}–${3 + qmAdd} Pantry</span>`);
         }
         if (m.kind === "bs_unlock_1" || m.kind === "bs_unlock_2a" || m.kind === "bs_unlock_2b") {
           pills.push(`<span class="msn-pill gold">⚒️ Forge Unlock</span>`);
@@ -2444,7 +2452,7 @@ function renderGuildModal() {
               <span class="msn-title">${m.societyOnly ? "🌹 " : ""}${m.title}</span>
               ${dayTag}
             </div>
-            <div class="msn-pills">${buildRewardPills(m)}</div>
+            <div class="msn-pills">${buildRewardPills(m, odds)}</div>
           </div>
           <div class="msn-pills msn-line2">${traitPills} ${hazPill}</div>
           ${chosen ? `
@@ -3142,12 +3150,17 @@ function renderPrepChecklist() {
     });
     const totalServings = activeMenu.reduce((acc, m) => acc + ((S.servings && S.servings[m.id]) || 0), 0);
     if (outItems.length > 0) {
+      const missingAnyIng = outItems.some(m => !m.ing.every(id => (S.pantry[id] || 0) >= 1));
       items.push({
         done: false,
         urgent: true,
-        label: `Prep Food & Drink`,
-        sub: `Out: ${outItems.slice(0, 2).map(m => m.name.split(" ").slice(-1)[0]).join(", ")}`,
-        attrs: `data-action="open-modal" data-modal="modal-menu"`
+        label: (missingAnyIng && S.guildUnlocked) ? `Forage Missing Stock!` : `Prep Food & Drink`,
+        sub: (missingAnyIng && S.guildUnlocked)
+          ? `0 stock: ${outItems.slice(0, 2).map(m => m.name.split(" ").slice(-1)[0]).join(", ")} (Embargo)`
+          : `Out: ${outItems.slice(0, 2).map(m => m.name.split(" ").slice(-1)[0]).join(", ")}`,
+        attrs: (missingAnyIng && S.guildUnlocked)
+          ? `data-action="open-guild" data-tab="missions"`
+          : `data-action="open-modal" data-modal="modal-menu"`
       });
     } else if (lowItems.length > 0) {
       items.push({
@@ -3464,11 +3477,6 @@ function bindAllEvents() {
         else if (S.phase === "eod") openModal("modal-eod");
         renderAllUI();
         break;
-      case "buy-ing":
-        buyIngredient(btn.getAttribute("data-ing"), parseInt(btn.getAttribute("data-qty"), 10) || 1);
-        if (document.getElementById("modal-menu").classList.contains("open")) renderMenuModal();
-        renderAllUI();
-        break;
       case "price-adj":
         setMenuPrice(btn.getAttribute("data-item"), parseInt(btn.getAttribute("data-delta"), 10) || 0);
         renderMenuModal(); renderDeck(); renderHUD(true);
@@ -3677,11 +3685,6 @@ function bindAllEvents() {
         if (dg) dg.classList.toggle("mobile-deck-open");
         break;
       }
-      case "restock-low":
-        restockLowPantry(5);
-        if (document.getElementById("modal-menu").classList.contains("open")) renderMenuModal();
-        renderAllUI();
-        break;
       case "event-choice":
         resolveTavernEventChoice(parseInt(btn.getAttribute("data-idx"), 10));
         break;

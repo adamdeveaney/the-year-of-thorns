@@ -4462,32 +4462,32 @@ const DEFAULT_MAP_COORDS = {
 
 const DIFFICULTIES = {
   easy: {
-    id: "easy", name: "Easy", subtitle: "Quiet Trade Road", startGold: 180, payoutMult: 1.35, costMult: 0.75,
+    id: "easy", name: "Easy", subtitle: "Quiet Trade Road", startGold: 160, payoutMult: 1.15, costMult: 0.85,
     ingCosts: [5, 8, 11, 14, 18], fairTolUp: 0.16, patienceMult: 1.25,
     msnMod: 14, msnCap: 99, casMult: 0.30, hirePerLv: 24, pourNarrow: 1.0,
-    stipendGold: 20, nonActiveGold: 10, realLifeRules: false,
-    desc: "180g start, +35% payouts, -25% build costs, +14% mission odds, 0.3x casualty risk (relaxed 12-week campaign)."
+    stipendGold: 16, nonActiveGold: 10, realLifeRules: false,
+    desc: "160g start, +15% payouts, -15% build costs, +14% mission odds, 0.3x casualty risk (relaxed 12-week campaign)."
   },
   normal: {
-    id: "normal", name: "Normal", subtitle: "Under the Red Banner", startGold: 100, payoutMult: 1.10, costMult: 0.90,
+    id: "normal", name: "Normal", subtitle: "Under the Red Banner", startGold: 95, payoutMult: 0.95, costMult: 1.00,
     ingCosts: [7, 11, 15, 20, 25], fairTolUp: 0.10, patienceMult: 1.08,
     msnMod: 5, msnCap: 97, casMult: 0.65, hirePerLv: 30, pourNarrow: 1.0,
-    stipendGold: 18, nonActiveGold: 10, realLifeRules: false,
-    desc: "100g start, +10% payouts, -10% build costs, +5% mission odds, lightened casualties (crisp ~1-hour campaign)."
+    stipendGold: 14, nonActiveGold: 10, realLifeRules: false,
+    desc: "95g start, balanced payouts & build costs, +5% mission odds, lightened casualties (crisp ~1-hour campaign)."
   },
   hard: {
-    id: "hard", name: "Hard", subtitle: "The Iron Tithe", startGold: 55, payoutMult: 0.90, costMult: 1.15,
+    id: "hard", name: "Hard", subtitle: "The Iron Tithe", startGold: 55, payoutMult: 0.88, costMult: 1.10,
     ingCosts: [9, 14, 20, 26, 32], fairTolUp: 0.00, patienceMult: 0.88,
     msnMod: -4, msnCap: 94, casMult: 1.10, hirePerLv: 40, pourNarrow: 0.88,
-    stipendGold: 15, nonActiveGold: 8, realLifeRules: false,
-    desc: "55g start, -10% payouts, +15% build costs, -4% mission odds, 1.1x fatal casualties. Clearing Hard unlocks Real Life."
+    stipendGold: 12, nonActiveGold: 8, realLifeRules: false,
+    desc: "55g start, -12% payouts, +10% build costs, -4% mission odds, 1.1x fatal casualties. Clearing Hard unlocks Real Life."
   },
   reallife: {
-    id: "reallife", name: "Real Life", subtitle: "Varek's Reign", startGold: 25, payoutMult: 0.75, costMult: 1.35,
+    id: "reallife", name: "Real Life", subtitle: "Varek's Reign", startGold: 30, payoutMult: 0.78, costMult: 1.25,
     ingCosts: [11, 16, 23, 30, 38], fairTolUp: 0.00, patienceMult: 0.78,
     msnMod: -10, msnCap: 95, casMult: 1.40, hirePerLv: 48, pourNarrow: 0.68,
     stipendGold: 0, nonActiveGold: 6, realLifeRules: true,
-    desc: "Brutal Pure RNG (No Caveats): 25g start, -25% payouts, +35% costs, 0% mission floor, 100% fatal casualties, random Regime crackdowns, no safety floors or stipends."
+    desc: "Brutal Pure RNG (No Caveats): 30g start, -22% payouts, +25% costs, 0% mission floor, 100% fatal casualties, random Regime crackdowns, no safety floors or stipends."
   }
 };
 
@@ -4498,9 +4498,9 @@ const STORY_DISPATCHES = {
     title: "The Shadow Over the Kingdom",
     cta: "Open Your Tavern →",
     paragraphs: [
-      "An angry, iron-fisted warlord—High Marshal Varek—has raised an army and seized the kingdom by force. Since the Red Banner rose above the capital spires, the realm has been run into the ground. Royal granaries are stripped bare to pay his garrisons, guilds have been outlawed, and ordinary citizens starve in fearful silence behind locked shutters.",
-      "Out here along the misty forest trade road, your tavern—The Cobalt Chicken—has not yet felt the full weight of Varek's boot. The hearth still burns warm, woodsmen and couriers still trade honest coin for ale, and the deep pines keep the capital's chaos at arm's length.",
-      "Yet every week, Red Banner patrols march closer down the road. You know it is only a matter of time before the tax collectors—or the torches—reach your door. For months you have wished there were something you could do to save your kingdom. For now, keep the lamps lit, pour every mug true, and listen carefully to whoever wanders in from the road."
+      "An angry, iron-fisted warlord—High Marshal Varek—has raised an army and seized the kingdom by force. Since the Red Banner rose above the capital spires, the realm has been run into the ground. Royal granaries are stripped bare to pay his garrisons, guilds have been outlawed, and a strict Regime Trade Embargo chokes off wholesale ingredient deliveries to the outskirts.",
+      "Out here along the misty forest trade road, your tavern—The Cobalt Chicken—still holds a small cellar reserve of hops. The hearth burns warm, woodsmen and couriers still trade honest coin for ale, and the deep pines keep the capital's chaos at arm's length.",
+      "Yet every week, Red Banner patrols march closer down the road—and once your cellar runs dry, no merchant wagon will dare sell you fresh supplies. For now, keep the lamps lit, pour every mug true, and listen carefully to whoever wanders in from the road."
     ],
     tiles: [
       { ico: "gold",      title: "Pour & Profit",      desc: "Hold SPACE or click patrons to nail Good & Perfect pours" },
@@ -4516,7 +4516,7 @@ const STORY_DISPATCHES = {
     ctaAction: "open-guild-recruits",
     paragraphs: [
       "Before you even unbar the shutters on Monday morning, a hooded botanist in a weathered lavender cloak slips quietly into your back-right booth with a woven herb basket and leather satchel. She introduces herself as Vespera—and tells you she has spent weeks scouting the trade roads for a discreet, welcoming tavern.",
-      "With High Marshal Varek outlawing the city guilds, skilled scouts, fighters, and alchemists are scattered across the outskirts with nowhere to gather or take work. \"The Cobalt Chicken is the perfect location to establish an Adventurers Guild,\" Vespera says, laying a charter on the oak table. \"Let us post contracts from your back booth. We'll gather fresh herbs for your pantry, earn honest gold, and keep troublemakers off your porch.\"",
+      "With High Marshal Varek outlawing the city guilds and enforcing a brutal Trade Embargo on the outskirts, skilled scouts, fighters, and alchemists have nowhere to gather—and taverns have no merchants left to buy ingredients from. \"The Cobalt Chicken is the perfect headquarters for an Adventurers Guild,\" Vespera says, laying a charter on the oak table. \"Send us out on foraging runs and supply raids. We'll keep your pantry overflowing past Varek's blockade, earn honest gold, and keep troublemakers off your porch.\"",
       "Vespera has already signed on as your first operative, and five wandering adventurers are waiting outside to be interviewed. Use your new Guild Hall to hire recruits, dispatch daily contracts, and assign idle operatives to campus stations."
     ],
     tiles: [
@@ -5006,17 +5006,17 @@ const INGREDIENTS = [
 ];
 
 const MENU_ITEMS = [
-  { id: "cobalt_ale",    name: "Cobalt Ale",           cat: "drink", reqTapLv: 1, sweet: 6,  ing: ["hops"],            iconIdx: 0,  emoji: "🍺" },
-  { id: "flatbread",     name: "Herb Flatbread",       cat: "food",  reqTapLv: 2, sweet: 8,  ing: ["herbs"],           iconIdx: 8,  emoji: "🥖" },
-  { id: "woods_ale",     name: "Whispering Woods Ale", cat: "drink", reqTapLv: 2, sweet: 10, ing: ["hops","herbs"],    iconIdx: 1,  emoji: "🍵" },
-  { id: "berry_tart",    name: "Glazed Berry Tart",    cat: "food",  reqTapLv: 3, sweet: 12, ing: ["hops","berries"],  iconIdx: 9,  emoji: "🥧" },
-  { id: "cider",         name: "Brambleberry Cider",   cat: "drink", reqTapLv: 3, sweet: 14, ing: ["herbs","berries"], iconIdx: 2,  emoji: "🍷" },
-  { id: "spiced_pastry", name: "Spiced Pastry",        cat: "food",  reqTapLv: 4, sweet: 16, ing: ["herbs","spice"],   iconIdx: 10, emoji: "🥟" },
-  { id: "amber_reserve", name: "Spiced Amber Reserve", cat: "drink", reqTapLv: 4, sweet: 18, ing: ["berries","spice"], iconIdx: 3,  emoji: "🥃" },
-  { id: "berry_pie",          name: "Berry Pie",                cat: "food",  reqTapLv: 5, sweet: 20, ing: ["berries","honey"], iconIdx: 11, emoji: "🍰" },
-  { id: "moonwine",           name: "Moonwine",                 cat: "drink", reqTapLv: 5, sweet: 24, ing: ["spice","honey"],   iconIdx: 4,  emoji: "🍾" },
-  { id: "hearthfire_reserve", name: "Hearthfire Mulled Reserve",cat: "drink", reqTapLv: 3, sweet: 19, ing: ["herbs","berries"], iconIdx: 2,  relicIdx: 12, emoji: "🔥", secret: true, secretHint: "Serve 10 Perfect Brambleberry Ciders in Winter" },
-  { id: "cobalt_nightcap",    name: "Cobalt Nightcap",          cat: "drink", reqTapLv: 3, sweet: 18, ing: ["herbs","berries"], iconIdx: 4,  relicIdx: 13, emoji: "💙", secret: true, secretHint: "Station a Lv.5+ Alchemist in the Herb Garden during Autumn" }
+  { id: "cobalt_ale",    name: "Cobalt Ale",           cat: "drink", reqTapLv: 1, sweet: 5,  ing: ["hops"],            iconIdx: 0,  emoji: "🍺" },
+  { id: "flatbread",     name: "Herb Flatbread",       cat: "food",  reqTapLv: 2, sweet: 7,  ing: ["herbs"],           iconIdx: 8,  emoji: "🥖" },
+  { id: "woods_ale",     name: "Whispering Woods Ale", cat: "drink", reqTapLv: 2, sweet: 8,  ing: ["hops","herbs"],    iconIdx: 1,  emoji: "🍵" },
+  { id: "berry_tart",    name: "Glazed Berry Tart",    cat: "food",  reqTapLv: 3, sweet: 10, ing: ["hops","berries"],  iconIdx: 9,  emoji: "🥧" },
+  { id: "cider",         name: "Brambleberry Cider",   cat: "drink", reqTapLv: 3, sweet: 12, ing: ["herbs","berries"], iconIdx: 2,  emoji: "🍷" },
+  { id: "spiced_pastry", name: "Spiced Pastry",        cat: "food",  reqTapLv: 4, sweet: 14, ing: ["herbs","spice"],   iconIdx: 10, emoji: "🥟" },
+  { id: "amber_reserve", name: "Spiced Amber Reserve", cat: "drink", reqTapLv: 4, sweet: 15, ing: ["berries","spice"], iconIdx: 3,  emoji: "🥃" },
+  { id: "berry_pie",          name: "Berry Pie",                cat: "food",  reqTapLv: 5, sweet: 17, ing: ["berries","honey"], iconIdx: 11, emoji: "🍰" },
+  { id: "moonwine",           name: "Moonwine",                 cat: "drink", reqTapLv: 5, sweet: 20, ing: ["spice","honey"],   iconIdx: 4,  emoji: "🍾" },
+  { id: "hearthfire_reserve", name: "Hearthfire Mulled Reserve",cat: "drink", reqTapLv: 3, sweet: 16, ing: ["herbs","berries"], iconIdx: 2,  relicIdx: 12, emoji: "🔥", secret: true, secretHint: "Serve 10 Perfect Brambleberry Ciders in Winter" },
+  { id: "cobalt_nightcap",    name: "Cobalt Nightcap",          cat: "drink", reqTapLv: 3, sweet: 15, ing: ["herbs","berries"], iconIdx: 4,  relicIdx: 13, emoji: "💙", secret: true, secretHint: "Station a Lv.5+ Alchemist in the Herb Garden during Autumn" }
 ];
 
 // Extra icon indices from Items_UI.png for HUD, traits, reactions & UI badges
@@ -6023,9 +6023,9 @@ const SEASON_MODIFIERS = {
   },
   autumn: {
     id: "autumn", icon: "🍂", name: "Autumn Harvest",
-    shortDesc: "-20% Pantry Costs · +20% Drink Tips",
-    ingCostMult: 0.80, drinkTipMult: 1.20, foodTipMult: 1.0, allTipMult: 1.0,
-    vipChanceMult: 1.0, bandFeeMult: 1.0, xpMult: 1.0, forageBonus: 0, missionGoldMult: 1.0, soldierMult: 1.0
+    shortDesc: "+1 Forage Yield · +20% Drink Tips",
+    drinkTipMult: 1.20, foodTipMult: 1.0, allTipMult: 1.0,
+    vipChanceMult: 1.0, bandFeeMult: 1.0, xpMult: 1.0, forageBonus: 1, missionGoldMult: 1.0, soldierMult: 1.0
   },
   winter: {
     id: "winter", icon: "❄️", name: "Winter Siege",
@@ -6070,10 +6070,10 @@ const BARKEEP_ORIGINS = [
     desc: "Classic start: +25g bonus coin & +3 extra Hops stocked in the cellar."
   },
   {
-    id: "quartermaster", icon: "📦", name: "Former Quartermaster", short: "-15% Pantry · +4 Hops",
-    perks: "-15% Pantry ingredient costs all campaign (stacks with Autumn's -20%!) · +4 starting Hops.",
+    id: "quartermaster", icon: "📦", name: "Former Quartermaster", short: "+1 Forage/Smuggle · +4 Hops",
+    perks: "+1 bonus ingredient on every Forage & Smuggling mission all campaign · +4 extra starting Hops.",
     tradeoff: "-15g starting gold on Day 1.",
-    desc: "Supply-line savvy: -15% ingredient prices all run & +4 starting Hops (-15g start)."
+    desc: "Embargo runner: +1 ingredient on every Forage & Smuggling op & +4 starting Hops (-15g start)."
   },
   {
     id: "alchemist", icon: "⚗️", name: "Exiled Alchemist", short: "+3 Intel · +10% Intel Rate",
@@ -8643,7 +8643,7 @@ function buildDefaultCampaignState(diffId) {
     servings[m.id] = 0;
     knownReactions[m.id] = { minFair: null, maxFair: null, lastReaction: null, history: {} };
   });
-  const pantry = { hops: 3, herbs: 0, berries: 0, spice: 0, honey: 0 };
+  const pantry = { hops: 4, herbs: 0, berries: 0, spice: 0, honey: 0 };
 
   return {
     version: 5,
@@ -9154,20 +9154,20 @@ function getSwillStockStatus() {
   } else if (servingSwillNow) {
     if (missingIngs.length) {
       const ingStr = missingIngs.slice(0, 2).join(" & ");
-      headline = `⚠️ OUT OF ${ingStr.toUpperCase()} — SERVING 1g SWILL! Tap to Buy & Brew`;
-      shortMsg = `Out of ${ingStr}! Serving 1g Swill — tap Chalkboard to buy & brew!`;
+      headline = `⚠️ OUT OF ${ingStr.toUpperCase()} — SERVING 1g SWILL! Send Foragers`;
+      shortMsg = `Out of ${ingStr} (Embargo)! Serving 1g Swill — dispatch Forage missions!`;
     } else if (blockedByAutoOff) {
       headline = `⚠️ TAPS DRY (Auto-Brew OFF) — SERVING 1g SWILL! Tap to Brew +${BREW_BATCH_SIZE}`;
       shortMsg = `Taps dry (Auto-Brew OFF)! Serving 1g Swill — tap Chalkboard to brew!`;
     } else {
-      headline = `⚠️ OUT OF STOCK — SERVING 1g SWILL! Tap Chalkboard to Restock`;
-      shortMsg = `Out of stock! Serving 1g Swill — tap Chalkboard to restock!`;
+      headline = `⚠️ OUT OF STOCK — SERVING 1g SWILL! Forage or Brew Stock`;
+      shortMsg = `Out of stock! Serving 1g Swill — send Forage ops or brew in Chalkboard!`;
     }
   } else {
     const itemName = outItems[0] ? outItems[0].name : "Menu Item";
     if (missingIngs.length) {
-      headline = `⚠️ OUT OF ${itemName.toUpperCase()} (0 ${missingIngs[0]}) — Tap to Restock`;
-      shortMsg = `${itemName} is out (0 ${missingIngs[0]}) — tap Chalkboard to restock.`;
+      headline = `⚠️ OUT OF ${itemName.toUpperCase()} (0 ${missingIngs[0]}) — Send Foragers!`;
+      shortMsg = `${itemName} is out (0 ${missingIngs[0]}) — dispatch a Forage mission!`;
     } else {
       headline = `⚠️ ${itemName.toUpperCase()} EMPTY (Auto-Brew OFF) — Tap to Brew +${BREW_BATCH_SIZE}`;
       shortMsg = `${itemName} is empty (Auto-Brew OFF) — tap Chalkboard to brew.`;
@@ -9322,11 +9322,11 @@ function rollDailyShiftMod() {
   addLog(`${pick.icon} TODAY'S SHIFT: ${pick.name} (${pick.shortDesc})!`, "#ffe58f");
   return pick;
 }
-function getEffectiveIngredientCost(idx) {
-  const base = (getDiff().ingCosts && getDiff().ingCosts[idx]) || 10;
-  const sMod = getCurrentSeasonMod();
-  const originMult = (S && S.originId === "quartermaster") ? 0.85 : 1.0;
-  return Math.max(1, Math.round(base * (sMod.ingCostMult || 1.0) * originMult));
+function getForageYield(matches = 0) {
+  const base = matches >= 2 ? 3 : (matches >= 1 ? 2 : 1);
+  const seasonBonus = (getCurrentSeasonMod().forageBonus || 0);
+  const qmBonus = (S && S.originId === "quartermaster") ? 1 : 0;
+  return base + seasonBonus + qmBonus;
 }
 function getHeroDisplayTitle(hero) {
   if (!hero) return "";
@@ -9368,22 +9368,6 @@ function getHeroSynergyBreakdown(hero, msn) {
     bonus += 3; notes.push("🕯️ For the Fallen +3%");
   }
   return { bonus, notes };
-}
-function buyIngredient(ingId, qty = 1) {
-  if (!S) return;
-  const idx = INGREDIENTS.findIndex(g => g.id === ingId);
-  if (idx < 0 || INGREDIENTS[idx].reqTapLv > S.taproomLv) return;
-  const unitCost = getEffectiveIngredientCost(idx);
-  const totalCost = unitCost * qty;
-  if (S.gold < totalCost) {
-    addLog(`Need ${totalCost}g to buy ${qty}× ${INGREDIENTS[idx].name}.`, "#ff9494");
-    return;
-  }
-  S.gold -= totalCost;
-  S.pantry[ingId] = (S.pantry[ingId] || 0) + qty;
-  refreshWaitingSwillPatrons();
-  SoundEngine.playSFX("coin");
-  saveActiveRun();
 }
 
 /* --- SUSPICION & PATRON SPAWNING / PATHING / POURING --- */
@@ -9780,7 +9764,13 @@ function buyRenovation(renId) {
   if (newLv > prevLv) {
     const tDef = TAPROOM_TIERS[newLv];
     const newItems = MENU_ITEMS.filter(m => !m.secret && m.reqTapLv === newLv).map(m => m.name).join(" & ");
-    addLog(`🏆 TAVERN RENOWN TIER ${newLv} (${tDef.title})! Guild expanded to ${tDef.guildCap} slots${newItems ? `, unlocked ${newItems}` : ""}!`, "#ffe58f");
+    const newIng = INGREDIENTS.find(g => g.reqTapLv === newLv);
+    let crateNote = "";
+    if (newIng) {
+      S.pantry[newIng.id] = (S.pantry[newIng.id] || 0) + 2;
+      crateNote = ` · 📦 Smugglers gifted +2 ${newIng.name}!`;
+    }
+    addLog(`🏆 TAVERN RENOWN TIER ${newLv} (${tDef.title})! Guild expanded to ${tDef.guildCap} slots${newItems ? `, unlocked ${newItems}` : ""}${crateNote}`, "#ffe58f");
     generateDailyBoard();
     generateWeeklyBoard();
     if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
@@ -10857,7 +10847,7 @@ function generateDailyBoard() {
     board.push(m);
   }
 
-  const riskyGold = [0, 20, 30, 40, 50, 60][S.taproomLv] || 20;
+  const riskyGold = [0, 25, 36, 48, 60, 75][S.taproomLv] || 25;
   const riskyCount = S.taproomLv >= 5 ? 2 : 1;
   for (let r = 0; r < riskyCount && board.length < total; r++) {
     const [t1, t2] = rollTwoDistinctTraits();
@@ -10891,7 +10881,7 @@ function generateDailyBoard() {
 function generateWeeklyBoard() {
   if (!S || isFinaleMode()) { if (S) S.weeklyBoard = []; return; }
   const count = TAPROOM_TIERS[S.taproomLv].weeklies;
-  const stdGold = [0, 140, 180, 220, 270, 320][S.taproomLv] || 140;
+  const stdGold = [0, 165, 210, 260, 320, 380][S.taproomLv] || 165;
   const rl = getDiff().realLifeRules;
   const board = [];
   const usedTitles = new Set();
@@ -11295,17 +11285,23 @@ function resolveCompletedMissions(summaryLines) {
       }
       let rewardTxt = "";
       if (m.kind === "forage") {
-        const springBonus = (getCurrentSeasonMod().forageBonus || 0);
-        const qty = (odds.matches >= 2 ? 2 : 1) + springBonus;
+        const sMod = getCurrentSeasonMod();
+        const seasonBonus = (sMod.forageBonus || 0);
+        const qty = getForageYield(odds.matches);
         S.pantry[m.ingReward] = (S.pantry[m.ingReward] || 0) + qty;
         const ingObj = INGREDIENTS.find(g => g.id === m.ingReward);
-        rewardTxt = `+${qty} ${ingObj ? ingObj.name : m.ingReward}${springBonus ? " (🌸 Spring!)" : ""}`;
+        const tagNote = seasonBonus ? ` (${sMod.icon} ${sMod.name}!)` : "";
+        rewardTxt = `+${qty} ${ingObj ? ingObj.name : m.ingReward}${tagNote}`;
         if (odds.matches >= 2) {
-          const bonusG = Math.round(10 * diff.payoutMult);
+          const bonusG = Math.round(12 * diff.payoutMult);
           S.gold += bonusG; rewardTxt += `, +${bonusG}g`;
           if (typeof recordMetaStat === "function") recordMetaStat("totalGoldEarned", bonusG);
         }
       } else {
+        const qmExtra = (S.originId === "quartermaster") ? 1 : 0;
+        const unlocked = INGREDIENTS.filter(x => x.reqTapLv <= S.taproomLv);
+        const topIng = unlocked[unlocked.length - 1] || INGREDIENTS[0];
+        const secIng = unlocked.length > 1 ? unlocked[unlocked.length - 2] : null;
         const g = Math.round((m.goldReward || 0) * diff.payoutMult * (getCurrentSeasonMod().missionGoldMult || 1.0) * (hasMutator("shadow_ops") ? 1.25 : 1.0));
         if (g > 0) {
           S.gold += g; rewardTxt += `+${g}g `;
@@ -11314,6 +11310,10 @@ function resolveCompletedMissions(summaryLines) {
         if (m.kind === "risky_daily") {
           S.intel += 1; rewardTxt += `+1 🕵️ Intel `;
           if (typeof recordMetaStat === "function") recordMetaStat("totalIntelEarned", 1);
+          const smgQty = 1 + qmExtra;
+          const smgIng = (secIng && Math.random() < 0.45) ? secIng : topIng;
+          S.pantry[smgIng.id] = (S.pantry[smgIng.id] || 0) + smgQty;
+          rewardTxt += `+${smgQty} ${smgIng.name} `;
         }
         if (m.kind === "daily_cover") { adjustSuspicion(-1, `${hero.name} completed Daily Cover`); rewardTxt += `-1 Suspicion `; }
         if (m.kind === "counter_weekly") {
@@ -11322,11 +11322,18 @@ function resolveCompletedMissions(summaryLines) {
           rewardTxt += `${clr} Suspicion `;
         }
         if (m.kind === "std_weekly") {
-          const unlocked = INGREDIENTS.filter(x => x.reqTapLv <= S.taproomLv);
-          const topIng = unlocked[unlocked.length - 1];
-          const rQty = 2 + (Math.random() < 0.5 ? 1 : 0);
+          const rQty = 2 + (Math.random() < 0.5 ? 1 : 0) + qmExtra;
           S.pantry[topIng.id] = (S.pantry[topIng.id] || 0) + rQty;
           rewardTxt += `+${rQty} ${topIng.name} `;
+          if (secIng) {
+            S.pantry[secIng.id] = (S.pantry[secIng.id] || 0) + 1;
+            rewardTxt += `+1 ${secIng.name} `;
+          }
+        }
+        if (m.kind === "society_weekly") {
+          const sQty = 2 + (Math.random() < 0.5 ? 1 : 0) + qmExtra;
+          S.pantry[topIng.id] = (S.pantry[topIng.id] || 0) + sQty;
+          rewardTxt += `+${sQty} ${topIng.name} `;
         }
         if (m.kind === "bs_unlock_1") { S.bsUnlock1Done = true; rewardTxt += `(Reinforced Forge Unlocked!) `; }
         if (m.kind === "bs_unlock_2a") { S.bsUnlock2A = true; rewardTxt += `(Foundry Part 1 Complete!) `; }
@@ -11649,12 +11656,22 @@ function endShiftAt8PM() {
       grantHeroXP(h, Math.round(18 * choirMult));
       const st = h.station || "floor";
       if (st === "garden") {
-        const pick = unlockedIngs[Math.floor(Math.random() * unlockedIngs.length)] || unlockedIngs[0];
-        S.pantry[pick.id] = (S.pantry[pick.id] || 0) + 1;
+        // Smart Embargo Garden: prioritize ingredients needed by active Chalkboard (or lowest-stock unlocked!)
+        const activeNeedIds = new Set();
+        (S.chalkboard || []).filter(Boolean).forEach(mid => {
+          const mi = MENU_ITEMS.find(x => x.id === mid);
+          if (mi && Array.isArray(mi.ing)) mi.ing.forEach(iid => activeNeedIds.add(iid));
+        });
+        const needPool = unlockedIngs.filter(u => activeNeedIds.has(u.id));
+        const pool = needPool.length ? needPool : unlockedIngs;
+        pool.sort((a, b) => (S.pantry[a.id] || 0) - (S.pantry[b.id] || 0));
+        const pick = pool[0] || unlockedIngs[0];
         const aligned = h.traits.includes("Survival") || h.traits.includes("Education");
-        const g = aligned ? Math.round(2 * diff.payoutMult) : 0;
+        const gQty = (aligned && h.lv >= 5) ? 2 : 1;
+        S.pantry[pick.id] = (S.pantry[pick.id] || 0) + gQty;
+        const g = aligned ? Math.round(3 * diff.payoutMult) : 0;
         campusGold += g;
-        lines.push(`🌱 ${h.name} harvested +1 ${pick.name}${g ? ` (+${g}g)` : ""}.`);
+        lines.push(`🌱 ${h.name} harvested +${gQty} ${pick.name}${g ? ` (+${g}g)` : ""}.`);
         // SECRET RECIPE #2: Alchemist Lv.5+ tending Herb Garden during Autumn discovers Cobalt Nightcap!
         if (h.clsId === "Alchemist" && h.lv >= 5 && typeof getGameSeasonId === "function" && getGameSeasonId(S.week) === "autumn") {
           unlockSecretRecipe("cobalt_nightcap", `${h.name} distilled autumn moon-herbs into a calming Cobalt Nightcap (Perfect pours to Regime Soldiers cool -1 Suspicion)!`);
@@ -12023,70 +12040,17 @@ function advanceToNextMorning() {
   }
 }
 
-function getLowPantryRestockPlan(targetUnits = 5) {
-  if (!S) return { items: [], totalCost: 0 };
-  const needed = new Set();
-  (S.chalkboard || []).filter(Boolean).forEach(id => {
-    const it = MENU_ITEMS.find(m => m.id === id);
-    if (it && Array.isArray(it.ing)) it.ing.forEach(ingId => needed.add(ingId));
-  });
-  const items = [];
-  let totalCost = 0;
-  const costs = getDiff().ingCosts || [8, 16, 24, 32, 40];
-  needed.forEach(ingId => {
-    const idx = INGREDIENTS.findIndex(x => x.id === ingId);
-    if (idx < 0) return;
-    const cur = S.pantry[ingId] || 0;
-    const buyQty = Math.max(0, targetUnits - cur);
-    if (buyQty > 0) {
-      const unitCost = getEffectiveIngredientCost(idx);
-      items.push({ ingId, name: INGREDIENTS[idx].name, qty: buyQty, unitCost, cost: buyQty * unitCost });
-      totalCost += buyQty * unitCost;
-    }
-  });
-  return { items, totalCost };
-}
-
-function restockLowPantry(targetUnits = 5) {
-  if (!S) return;
-  const plan = getLowPantryRestockPlan(targetUnits);
-  if (!plan.items.length) {
-    addLog("All active Chalkboard ingredients are already stocked to 5+!", "#72e698");
-    return;
-  }
-  let boughtAny = false;
-  let spent = 0;
-  const boughtNames = [];
-  plan.items.forEach(it => {
-    const affordable = Math.min(it.qty, Math.floor(S.gold / Math.max(1, it.unitCost)));
-    if (affordable > 0) {
-      S.gold -= affordable * it.unitCost;
-      S.pantry[it.ingId] = (S.pantry[it.ingId] || 0) + affordable;
-      spent += affordable * it.unitCost;
-      boughtNames.push(`+${affordable} ${it.name}`);
-      boughtAny = true;
-    }
-  });
-  if (boughtAny) {
-    refreshWaitingSwillPatrons();
-    SoundEngine.playSFX("coin");
-    addLog(`📦 Restocked Pantry (${boughtNames.join(", ")}) for ${spent}g.`, "#72e698");
-    saveActiveRun();
-  } else {
-    addLog("Not enough Gold to restock ingredients.", "#ff9494");
-  }
-}
-
 function getShiftSpeed() { return 1; }
 
 /* ============================================================================
-   BUILT-IN 400-RUN CAMPAIGN BALANCE SIMULATOR (12-WEEK / 30s SHIFT MATH)
+   BUILT-IN 400-RUN CAMPAIGN BALANCE SIMULATOR (12-WEEK / REGIME EMBARGO MATH)
    ============================================================================ */
 function simulateSingleCampaign(diffId, skillRate = 0.82) {
   const diff = DIFFICULTIES[diffId];
   const rl = diff.realLifeRules;
   let gold = diff.startGold, intel = 0, susp = 0, tapLv = 1, tapTier = 1, barStaff = false;
   let stage = false, bsLv = 0, stables = false, lv3Week = 0, lv5Week = 0;
+  let pantryUnits = 4.0, swillDays = 0;
   const simRens = [];
   const simSanctum = [];
   const simExt = [];
@@ -12099,9 +12063,8 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
   let relicSpawned = false, relicWon = false, vesperaRelic = false, strangerBonus = 0;
   let hasWardens = false, hasAegis = false, hasBow = false, hasCodex = false, aegisUsed = false;
 
-  const avgOrderByLv = [0, 6.0, 9.0, 13.0, 17.0, 22.0];
-  const avgIngShareByLv = [0, 0.20, 0.24, 0.26, 0.27, 0.28];
-  const ingScale = diff.ingCosts[0] / 7.0;
+  const avgOrderByLv = [0, 5.0, 7.5, 11.0, 14.5, 18.5];
+  const avgIngsPerBatch = [0, 1.0, 1.4, 2.0, 2.0, 2.0];
   let wk2Lv = 1, wk6Lv = 1, wk2NightGold = 0, wk6NightGold = 0, wk10NightGold = 0;
 
   for (let wk = 1; wk <= 11; wk++) {
@@ -12130,7 +12093,12 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       if (nextRen && tryBuy(nextRen.cost, () => {
         simRens.push(nextRen.id);
         const nl = computeRenownLevelFromRenovations(simRens);
-        if (nl > tapLv) { tapLv = nl; if (tapLv >= 3 && !lv3Week) lv3Week = wk; if (tapLv >= 5 && !lv5Week) lv5Week = wk; }
+        if (nl > tapLv) {
+          tapLv = nl;
+          pantryUnits += 2.0; // Smuggler milestone crate on Renown tier-up
+          if (tapLv >= 3 && !lv3Week) lv3Week = wk;
+          if (tapLv >= 5 && !lv5Week) lv5Week = wk;
+        }
       })) { /* bought piece */ } else break;
     }
     if (tapTier === 1 && tapLv >= 2) tryBuy(220, () => { tapTier = 2; });
@@ -12199,6 +12167,7 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       else if (!rl && (diffId === "easy" || Math.random() * 100 >= 28 * diff.casMult)) { recon40 = true; susp += 2; }
     }
 
+    const isHarvestSeason = (wk <= 3) || (wk >= 7 && wk <= 9); // Spring & Autumn +1 Forage
     for (let d = 0; d < 7; d++) {
       const baseByLv = [0, 2.85, 2.45, 2.15, 1.85, 1.60][tapLv];
       const staffMult = barStaff ? 0.78 : 1.0;
@@ -12208,21 +12177,62 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
         return acc + (rr ? rr.tipPct : 0);
       }, 0);
       const avgP = avgOrderByLv[tapLv];
-      const ingPerSrv = avgP * avgIngShareByLv[tapLv] * ingScale * (Math.random() < skillRate ? 0.78 : 1.0);
+      const unitsNeeded = (customers / BREW_BATCH_SIZE) * avgIngsPerBatch[tapLv];
+
+      // Embargo Supply Loop: dispatch Foragers + Herb Garden + Smuggling Weeklies (no buying!)
+      const guildActiveToday = !(wk === 1 && d === 0);
+      let foragersSent = 0;
+      let idleHeroes = guildActiveToday ? guild.length : 0;
+      if (guildActiveToday) {
+        // Dispatch foragers when pantry is below comfortable 2.5-day buffer (scaled by player skill!)
+        const targetBuf = unitsNeeded * (1.2 + skillRate * 1.1);
+        const maxForageBoard = tapLv;
+        const wantForage = pantryUnits < targetBuf
+          ? Math.min(maxForageBoard, Math.max(1, Math.ceil((targetBuf - pantryUnits) / 2.2)))
+          : (Math.random() < skillRate * 0.25 ? 1 : 0);
+        foragersSent = Math.min(idleHeroes, wantForage);
+        // Struggling players occasionally forget to dispatch enough foragers
+        if (Math.random() > (0.40 + skillRate * 0.55)) foragersSent = Math.max(0, foragersSent - 1);
+        idleHeroes -= foragersSent;
+        for (let fi = 0; fi < foragersSent; fi++) {
+          const avgYield = (Math.random() < skillRate * 0.70 ? 2.6 : 1.7) + (isHarvestSeason ? 1 : 0);
+          pantryUnits += avgYield;
+        }
+        // 1 idle hero tends the Herb Garden if available (+1 to +1.3/night)
+        if (idleHeroes > 0) {
+          pantryUnits += (tapLv >= 4 ? 1.3 : 1.0);
+          idleHeroes -= 1;
+        }
+        // Weekly smuggling / risky daily supply drops (~1x per 3 days when player runs ops)
+        if (d === 2 || d === 5) {
+          if (Math.random() < skillRate * 0.75) {
+            pantryUnits += (tapLv >= 2 ? 3.2 : 1.8);
+            gold += Math.round([0, 75, 105, 135, 170, 200][tapLv] * diff.payoutMult);
+          }
+        }
+      }
+
+      // Serve real menu orders up to available pantry stock; overflow falls back to 1g Swill (0 tips!)
+      const servedRatio = unitsNeeded > 0 ? Math.min(1.0, pantryUnits / unitsNeeded) : 1.0;
+      pantryUnits = Math.max(0, pantryUnits - unitsNeeded);
+      if (servedRatio < 0.85) swillDays++;
+      const realCustomers = Math.round(customers * servedRatio);
+      const swillCustomers = Math.max(0, customers - realCustomers);
+
       const sRatio = tapLv < 3 ? 0 : (susp >= 7 ? 0.65 : (susp >= 4 ? 0.40 : (susp >= 2 ? 0.18 : 0)));
-      const civs = Math.round(customers * (1 - sRatio));
+      const civs = Math.round(realCustomers * (1 - sRatio));
       const tipProb = Math.min(0.92, 0.42 + tapLv * 0.04 + (stage ? 0.06 + tapLv * 0.025 + (d >= 4 ? 0.08 : 0) : 0));
       const baseTipPct = (tapTier >= 3 ? (0.16 + skillRate * 0.16) : (tapTier === 2 ? (0.12 + skillRate * 0.15) : (skillRate * 0.22))) + (skillRate >= 0.8 ? 0.12 : 0.05);
       const stageAdd = stage ? (0.04 + tapLv * 0.018 + (d >= 4 ? 0.08 : 0)) : 0;
       const totalTipPct = Math.min(1.00, baseTipPct + stageAdd + renTipSum);
-      const dailySales = Math.round(customers * Math.max(1, avgP * diff.payoutMult - ingPerSrv));
+      const dailySales = Math.round(realCustomers * avgP * diff.payoutMult) + swillCustomers;
       const dailyTips = Math.round(civs * tipProb * avgP * totalTipPct * diff.payoutMult);
       const dayNet = dailySales + dailyTips;
       if (wk === 2 && d === 3) wk2NightGold = dayNet;
       if (wk === 6 && d === 3) wk6NightGold = dayNet;
       if (wk === 10 && d === 3) wk10NightGold = dayNet;
       gold += dayNet;
-      gold += Math.round(guild.length * 12 * diff.payoutMult) + ((!rl && tapLv >= 2) ? diff.stipendGold : 0);
+      gold += Math.round(idleHeroes * 12 * diff.payoutMult) + ((!rl && tapLv >= 2) ? diff.stipendGold : 0);
       if (stage && d >= 4) gold -= Math.round(30 * diff.costMult / 3);
 
       if (wk >= 2 && Math.random() < 0.28 * skillRate) {
@@ -12329,7 +12339,7 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
   if (!rl && prob >= 85) won = true;
   else if (!rl && prob < 25) won = false;
   else won = Math.random() * 100 < prob;
-  return { won, raided: false, startProb, endProb: prob, gold, lv3Week, lv5Week, wk2Lv, wk6Lv, wk2NightGold, wk6NightGold, wk10NightGold, renCount: simRens.length, relicSpawned, relics: relicWon ? 1 : 0 };
+  return { won, raided: false, startProb, endProb: prob, gold, lv3Week, lv5Week, wk2Lv, wk6Lv, wk2NightGold, wk6NightGold, wk10NightGold, renCount: simRens.length, swillDays, relicSpawned, relics: relicWon ? 1 : 0 };
 }
 
 function runCampaignSimulation() {
@@ -15144,15 +15154,14 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     ctx.fillText("Cobalt Ale", 242, 36);
     drawDemoPill(ctx, 412, 34, "+8 per Hops", "rgba(26,56,36,0.95)", "#57d982", "#b8ffd0", 8.8);
 
-    // Ingredient row
+    // Ingredient row (Regime Embargo — Forage instead of Buying!)
     ctx.fillStyle = "rgba(38, 22, 12, 0.92)";
     ctx.fillRect(214, 56, 244, 34);
     ctx.strokeStyle = "#7a5429"; ctx.lineWidth = 1;
     ctx.strokeRect(214, 56, 244, 34);
     ctx.fillStyle = "#f5e3be"; ctx.font = "700 10.5px 'Segoe UI', sans-serif";
     ctx.fillText(`🌿 Hops: ${hopsCnt}`, 222, 77);
-    drawDemoUiButton(ctx, "oak", 316, 61, 64, 24, "Buy +1", false, 9.2);
-    drawDemoUiButton(ctx, "emerald", 385, 61, 68, 24, "Buy +5", step === 0, 9.2);
+    drawDemoUiButton(ctx, "cyan", 342, 61, 110, 24, "🗡️ Forage (+3)", step === 0, 9.2);
 
     // Ready stock + Brew +8 row
     ctx.fillStyle = "rgba(38, 22, 12, 0.92)";
@@ -15165,7 +15174,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 
     // Auto-brew toggle
     ctx.fillStyle = "#ffe58f"; ctx.font = "700 10px 'Segoe UI', sans-serif";
-    ctx.fillText("☑ Auto-Brew on Empty (keeps kegs flowing!)", 218, 155);
+    ctx.fillText("☑ Auto-Brew on Empty · 🚫 No Buying (Embargo)", 218, 155);
 
     // Swill alert preview at bottom
     const pulse = 0.65 + 0.35 * Math.sin(safeT * 8);
@@ -15179,12 +15188,12 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     ctx.fillText("⚠️ OUT OF STOCK → SERVING SWILL!", 336, 196);
     ctx.fillStyle = "#ffd1d1"; ctx.font = "600 9.5px 'Segoe UI', sans-serif";
     ctx.fillText("Swill pays only 1g with 0 tips & 0 Intel.", 336, 214);
-    ctx.fillText("Buy ingredients & brew before running dry!", 336, 230);
+    ctx.fillText("Send Foragers & Raiders to beat the Embargo!", 336, 230);
     ctx.restore();
 
     if (step === 0) {
-      drawDemoPointer(ctx, 419, 73, true);
-      drawDemoPill(ctx, 102, 232, "1. BUY INGREDIENTS (+1 / +5)", "rgba(24,58,34,0.96)", "#57d982", "#e8ffef", 9.0);
+      drawDemoPointer(ctx, 397, 73, true);
+      drawDemoPill(ctx, 102, 232, "1. FORAGE & RAID (EMBARGO)", "rgba(20,52,66,0.96)", "#6bd4ff", "#e8f9ff", 8.8);
     } else if (step === 1) {
       drawDemoPointer(ctx, 405, 116, true);
       drawDemoPill(ctx, 102, 232, "2. BREW +8 READY MUGS!", "rgba(74,48,12,0.96)", "#ffe58f", "#fff6d6", 9.0);
@@ -15875,16 +15884,16 @@ const TUTORIAL_POPUPS = {
     tip: "<b>Pro Tip:</b> Every price you test is pinned automatically on the recipe's <b>Price Discovery Bar</b> so you never lose track."
   },
   pantry_brewing: {
-    kicker: "DAY 1 · PANTRY & BREWING",
-    title: "Making & Buying Food & Drink",
-    caption: "Live Demo: Buy raw ingredients, brew +8 ready batches, toggle Auto-Brew, and never run dry into Swill!",
-    body: "Each recipe uses raw Pantry ingredients (<b>Hops</b>, <b>Herbs</b>, <b>Berries</b>, <b>Spice</b>, or <b>Honey</b>) to brew or prep ready-to-serve mugs and plates. Watch the seasons too — <b>Autumn cuts ingredient costs by 20%</b>!",
+    kicker: "DAY 1 · REGIME TRADE EMBARGO & BREWING",
+    title: "Foraging & Brewing Under the Embargo",
+    caption: "Live Demo: Gather ingredients via Missions & Herb Garden, brew +8 ready batches, toggle Auto-Brew & avoid Swill!",
+    body: "Under High Marshal Varek's <b>Regime Trade Embargo</b>, wholesale ingredient wagons are banned — you <b>cannot buy ingredients with gold</b>. Keep your pantry stocked through <b>Forage Missions</b>, <b>Supply Raids</b>, and your <b>Herb Garden</b>! Both <b>🌸 Spring</b> &amp; <b>🍂 Autumn</b> add <b>+1 Forage Yield</b>.",
     steps: [
-      "Inside <b>🍺 Chalkboard [M]</b>, each item shows your raw ingredient count, ready servings, and yield (e.g., <b>+8 per Hops</b>).",
-      "Use inline <b>Buy +1 / +5</b> buttons to stock ingredients, then tap <b>Brew +8</b> / <b>Prep +8</b> (once priced!) to fill your kegs and kitchen.",
-      "Check <b>Auto-Brew on Empty</b> to automatically brew a fresh batch mid-shift whenever you still have raw ingredients on hand."
+      "Inside <b>🍺 Chalkboard [M]</b>, each recipe shows your raw Pantry count, ready servings, and yield (e.g., <b>+8 per Hops</b>).",
+      "Once the Guild opens on Day 2, send heroes on <b>Forage Contracts</b> (<b>1–3+ units</b> by Trait Match), <b>Risky Dailies (+1)</b>, and <b>Weekly Expeditions (+3–4)</b>, or station a hero in the <b>Herb Garden</b>!",
+      "Tap <b>Brew +8</b> / <b>Prep +8</b> (once priced!) or check <b>Auto-Brew on Empty</b> to auto-brew mid-shift whenever raw ingredients are on hand."
     ],
-    tip: "<b>Warning:</b> If you run out of both ready stock and ingredients, the bar flashes red and serves <b>⚠️ Swill (1g, no tips)</b> — buy stock or lower demand fast!"
+    tip: "<b>Warning:</b> If you run out of both ready stock and Pantry ingredients, the bar flashes red and serves <b>⚠️ Swill (1g, 0 tips)</b> — send Foragers every morning!"
   },
   pouring_streaks: {
     kicker: "LIVE SERVICE · POURING & STREAKS",
@@ -17379,24 +17388,24 @@ function renderDeck() {
   const pantryEl = document.getElementById("pantry-list");
   if (pantryEl) {
     const unlockedIngs = INGREDIENTS.filter(g => g.reqTapLv <= S.taproomLv);
-    const plan = typeof getLowPantryRestockPlan === "function" ? getLowPantryRestockPlan(5) : { items: [], totalCost: 0 };
-    const restockBtn = plan.items.length
-      ? `<div style="margin-bottom:5px;"><button class="btn primary sm" style="width:100%;" data-action="restock-low" ${S.gold < (plan.items[0].unitCost || 1) ? "disabled" : ""}>📦 Restock Low Pantry to 5 (${plan.totalCost}g)</button></div>`
-      : "";
-    pantryEl.innerHTML = restockBtn + unlockedIngs.map(g => {
-      const idx = INGREDIENTS.findIndex(x => x.id === g.id);
-      const cost = (typeof getEffectiveIngredientCost === "function") ? getEffectiveIngredientCost(idx) : getDiff().ingCosts[idx];
+    const embargoNote = `<div style="margin-bottom:5px;padding:4px 7px;border-radius:5px;background:rgba(72,20,16,0.62);border:1px solid rgba(224,104,76,0.45);font-size:10.5px;color:#ffd0b8;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <span>🚫 <b>Regime Embargo:</b> Forage, Raid &amp; Garden only</span>
+      ${S.guildUnlocked ? `<button class="btn cyan sm" data-action="open-guild" data-tab="missions" style="padding:1px 6px;min-height:22px;font-size:10px;">🗡️ Missions</button>` : ""}
+    </div>`;
+    pantryEl.innerHTML = embargoNote + unlockedIngs.map(g => {
       const qty = S.pantry[g.id] || 0;
+      const rightCtrl = S.guildUnlocked
+        ? (qty <= 2
+            ? `<button class="btn cyan sm" data-action="open-guild" data-tab="missions">🗡️ Forage</button>`
+            : `<span class="badge" style="color:var(--green);border-color:rgba(102,214,132,0.45);">✓ Stocked</span>`)
+        : `<span class="badge" style="color:#ffbfa0;border-color:rgba(224,104,76,0.4);">Cellar Reserve</span>`;
       return `
         <div class="pantry-row">
           <span style="display:inline-flex;align-items:center;gap:5px;">
             ${getIconHTML(g.iconIdx, g.emoji, 18)} ${g.name}: <b class="brew-count-num ${qty <= 0 ? "empty" : ""}">${qty}</b>
             <span style="color:var(--muted);font-size:10.5px;">(makes ${BREW_BATCH_SIZE}/ea)</span>
           </span>
-          <div style="display:flex;gap:4px;">
-            <button class="btn sm" data-action="buy-ing" data-ing="${g.id}" data-qty="1" ${S.gold < cost ? "disabled" : ""}>Buy +1 (${cost}g)</button>
-            <button class="btn sm" data-action="buy-ing" data-ing="${g.id}" data-qty="5" ${S.gold < cost * 5 ? "disabled" : ""}>+5</button>
-          </div>
+          <div style="display:flex;gap:4px;">${rightCtrl}</div>
         </div>`;
     }).join("");
   }
@@ -17454,17 +17463,15 @@ function renderMenuModal() {
   const locked = S.phase !== "setup";
   if (lockBanner) {
     lockBanner.innerHTML = locked
-      ? `<span style="color:var(--gold);">🔔 Doors are open — Chalkboard menu items are locked until tomorrow, but you can buy ingredients, brew/prep stock &amp; adjust prices live anytime (shift pauses while open).</span>`
-      : `Curate up to <b>${getChalkSlotCaps().drinks} Drink(s)</b> and <b>${getChalkSlotCaps().foods} Food(s)</b>. Buy ingredients &amp; brew or prep batches directly below.`;
+      ? `<span style="color:var(--gold);">🔔 Doors are open — Menu slots are locked until tomorrow, but you can brew/prep stocked ingredients &amp; adjust prices live (shift pauses while open).</span>`
+      : `Curate up to <b>${getChalkSlotCaps().drinks} Drink(s)</b> and <b>${getChalkSlotCaps().foods} Food(s)</b>. <span style="color:#ffbfa0;"><b>🚫 Regime Embargo:</b> Wholesale buying is banned — gather Pantry stock via Forage Missions, Supply Raids &amp; the Herb Garden.</span>`;
   }
   const slotsBox = document.getElementById("chalkboard-slots-box");
   if (slotsBox) {
     const active = S.chalkboard.filter(Boolean).map(id => MENU_ITEMS.find(m => m.id === id)).filter(Boolean);
-    const plan = typeof getLowPantryRestockPlan === "function" ? getLowPantryRestockPlan(5) : { items: [], totalCost: 0 };
-    const minUnitCost = plan.items.length ? Math.min(...plan.items.map(x => x.unitCost || 1)) : 1;
-    const rBtn = plan.items.length
-      ? `<button class="btn primary sm" data-action="restock-low" ${S.gold < minUnitCost ? "disabled" : ""}>📦 Restock All to 5 (${plan.totalCost}g)</button>`
-      : `<span class="badge" style="color:var(--green);border-color:var(--green);">✓ Pantry Stocked (5+)</span>`;
+    const forageBtn = S.guildUnlocked
+      ? `<button class="btn cyan sm" data-action="open-guild" data-tab="missions">🗡️ Send Foragers</button>`
+      : `<span class="badge" style="color:#ffbfa0;border-color:rgba(224,104,76,0.5);">🚫 Regime Trade Embargo</span>`;
     const autoChk = `<label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--green);cursor:pointer;padding:3px 7px;border-radius:5px;background:rgba(16,42,24,0.65);border:1px solid rgba(102,214,132,0.4);">` +
       `<input type="checkbox" id="chk-autostock-modal" ${S.autoStock ? "checked" : ""} style="margin:0;"> Auto-Brew on Empty</label>`;
     slotsBox.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">` +
@@ -17474,7 +17481,7 @@ function renderMenuModal() {
         const bCol = isItemPriced(m.id) ? "var(--gold)" : "#ff9b4a";
         return `<span class="badge" style="border-color:${bCol};color:${bCol};padding:4px 8px;display:inline-flex;align-items:center;gap:4px;">${m.relicIdx !== undefined ? getRelicIconHTML(m.relicIdx, m.emoji, 16) : getIconHTML(m.iconIdx, m.emoji, 15)} ${m.name} (${pLbl})</span>`;
       }).join("") +
-      `</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${autoChk}${rBtn}</div></div>`;
+      `</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${autoChk}${forageBtn}</div></div>`;
   }
   const grid = document.getElementById("recipe-ledger-grid");
   if (!grid) return;
@@ -17482,10 +17489,6 @@ function renderMenuModal() {
     const onBoard = S.chalkboard.includes(m.id);
     const priced = isItemPriced(m.id);
     const price = priced ? S.prices[m.id] : null;
-    const batchCost = m.ing.reduce((sum, id) => {
-      const ii = INGREDIENTS.findIndex(x => x.id === id);
-      return sum + (typeof getEffectiveIngredientCost === "function" ? getEffectiveIngredientCost(ii) : getDiff().ingCosts[ii]);
-    }, 0);
     const kr = S.knownReactions[m.id] || {};
     const histEntries = Object.entries(kr.history || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
     const hasCheap  = histEntries.some(([, em]) => em === "🤩");
@@ -17514,8 +17517,12 @@ function renderMenuModal() {
     const ingRowsHtml = m.ing.map(ingId => {
       const idx = INGREDIENTS.findIndex(x => x.id === ingId);
       const ingObj = INGREDIENTS[idx];
-      const cost = (typeof getEffectiveIngredientCost === "function") ? getEffectiveIngredientCost(idx) : getDiff().ingCosts[idx];
       const haveQty = S.pantry[ingId] || 0;
+      const actionCtrl = S.guildUnlocked
+        ? (haveQty <= 2
+            ? `<button class="btn cyan sm" data-action="open-guild" data-tab="missions">🗡️ Forage</button>`
+            : `<span class="badge" style="color:var(--green);border-color:rgba(102,214,132,0.45);">✓ Stocked</span>`)
+        : `<span class="badge" style="color:#ffbfa0;border-color:rgba(224,104,76,0.4);">🚫 Embargo</span>`;
       return `
         <div class="brew-stock-row">
           <span class="brew-stock-info">
@@ -17523,10 +17530,7 @@ function renderMenuModal() {
             <b>${ingObj.name}:</b>
             <span class="brew-count-num ${haveQty <= 0 ? "empty" : ""}">${haveQty}</span>
           </span>
-          <span class="brew-stock-btns">
-            <button class="btn sm" data-action="buy-ing" data-ing="${ingId}" data-qty="1" ${S.gold < cost ? "disabled" : ""}>Buy +1 (${cost}g)</button>
-            <button class="btn sm" data-action="buy-ing" data-ing="${ingId}" data-qty="5" ${S.gold < cost * 5 ? "disabled" : ""}>+5</button>
-          </span>
+          <span class="brew-stock-btns">${actionCtrl}</span>
         </div>`;
     }).join("");
 
@@ -17559,7 +17563,7 @@ function renderMenuModal() {
           ${readyRowHtml}
         </div>
         <div class="price-meter-wrap">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;">${sweetBadge}<span style="color:var(--muted);">Cost: ${(batchCost / BREW_BATCH_SIZE).toFixed(2)}g/ea</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;">${sweetBadge}<span style="color:#d9b898;">🌿 Foraged / Smuggled</span></div>
           <div class="price-meter-track">
             <div class="pm-seg cheap ${hasCheap ? "lit" : ""}"></div>
             <div class="pm-seg fair ${hasFair ? "lit" : ""}"></div>
@@ -18089,20 +18093,33 @@ function renderGuildModal() {
     const idleSoc = S.society.active.filter(h => !h.missionId && h.injuredDays === 0);
     const diff = getDiff();
 
-    const buildRewardPills = (m) => {
+    const buildRewardPills = (m, chosenOdds = null) => {
       const pills = [];
+      const qmAdd = (S.originId === "quartermaster") ? 1 : 0;
       if (m.kind === "forage") {
         const ingObj = INGREDIENTS.find(g => g.id === m.ingReward);
-        pills.push(`<span class="msn-pill good">🌿 +1–2 ${ingObj ? ingObj.name : m.ingReward}</span>`);
+        const yMin = (typeof getForageYield === "function") ? getForageYield(0) : 2;
+        const yMax = (typeof getForageYield === "function") ? getForageYield(2) : 4;
+        const yExact = (chosenOdds && typeof getForageYield === "function") ? getForageYield(chosenOdds.matches) : null;
+        const yTxt = yExact !== null ? `+${yExact}` : `+${yMin}–${yMax}`;
+        pills.push(`<span class="msn-pill good">🌿 ${yTxt} ${ingObj ? ingObj.name : m.ingReward}</span>`);
       } else {
         if (m.goldReward > 0) pills.push(`<span class="msn-pill gold">💰 +${Math.round(m.goldReward * diff.payoutMult)}g</span>`);
-        if (m.intelReward > 0 || m.kind === "risky_daily") pills.push(`<span class="msn-pill cyan">🕵️ +1 Intel</span>`);
+        if (m.intelReward > 0 || m.kind === "risky_daily") {
+          pills.push(`<span class="msn-pill cyan">🕵️ +1 Intel</span>`);
+          pills.push(`<span class="msn-pill good">📦 +${1 + qmAdd} Pantry</span>`);
+        }
         if (m.suspClear > 0 || m.kind === "daily_cover" || m.kind === "counter_weekly") {
           const clr = m.suspClear || (m.kind === "daily_cover" ? 1 : (diff.id === "easy" ? 4 : (diff.realLifeRules ? 2 : 3)));
           pills.push(`<span class="msn-pill good">🛡️ -${clr} Susp</span>`);
         }
         if (m.kind === "std_weekly") {
-          pills.push(`<span class="msn-pill good">📦 +2–3 Pantry</span>`);
+          const lo = (S.taproomLv >= 2 ? 3 : 2) + qmAdd;
+          const hi = lo + 1;
+          pills.push(`<span class="msn-pill good">📦 +${lo}–${hi} Pantry</span>`);
+        }
+        if (m.kind === "society_weekly") {
+          pills.push(`<span class="msn-pill good">📦 +${2 + qmAdd}–${3 + qmAdd} Pantry</span>`);
         }
         if (m.kind === "bs_unlock_1" || m.kind === "bs_unlock_2a" || m.kind === "bs_unlock_2b") {
           pills.push(`<span class="msn-pill gold">⚒️ Forge Unlock</span>`);
@@ -18159,7 +18176,7 @@ function renderGuildModal() {
               <span class="msn-title">${m.societyOnly ? "🌹 " : ""}${m.title}</span>
               ${dayTag}
             </div>
-            <div class="msn-pills">${buildRewardPills(m)}</div>
+            <div class="msn-pills">${buildRewardPills(m, odds)}</div>
           </div>
           <div class="msn-pills msn-line2">${traitPills} ${hazPill}</div>
           ${chosen ? `
@@ -18857,12 +18874,17 @@ function renderPrepChecklist() {
     });
     const totalServings = activeMenu.reduce((acc, m) => acc + ((S.servings && S.servings[m.id]) || 0), 0);
     if (outItems.length > 0) {
+      const missingAnyIng = outItems.some(m => !m.ing.every(id => (S.pantry[id] || 0) >= 1));
       items.push({
         done: false,
         urgent: true,
-        label: `Prep Food & Drink`,
-        sub: `Out: ${outItems.slice(0, 2).map(m => m.name.split(" ").slice(-1)[0]).join(", ")}`,
-        attrs: `data-action="open-modal" data-modal="modal-menu"`
+        label: (missingAnyIng && S.guildUnlocked) ? `Forage Missing Stock!` : `Prep Food & Drink`,
+        sub: (missingAnyIng && S.guildUnlocked)
+          ? `0 stock: ${outItems.slice(0, 2).map(m => m.name.split(" ").slice(-1)[0]).join(", ")} (Embargo)`
+          : `Out: ${outItems.slice(0, 2).map(m => m.name.split(" ").slice(-1)[0]).join(", ")}`,
+        attrs: (missingAnyIng && S.guildUnlocked)
+          ? `data-action="open-guild" data-tab="missions"`
+          : `data-action="open-modal" data-modal="modal-menu"`
       });
     } else if (lowItems.length > 0) {
       items.push({
@@ -19179,11 +19201,6 @@ function bindAllEvents() {
         else if (S.phase === "eod") openModal("modal-eod");
         renderAllUI();
         break;
-      case "buy-ing":
-        buyIngredient(btn.getAttribute("data-ing"), parseInt(btn.getAttribute("data-qty"), 10) || 1);
-        if (document.getElementById("modal-menu").classList.contains("open")) renderMenuModal();
-        renderAllUI();
-        break;
       case "price-adj":
         setMenuPrice(btn.getAttribute("data-item"), parseInt(btn.getAttribute("data-delta"), 10) || 0);
         renderMenuModal(); renderDeck(); renderHUD(true);
@@ -19392,11 +19409,6 @@ function bindAllEvents() {
         if (dg) dg.classList.toggle("mobile-deck-open");
         break;
       }
-      case "restock-low":
-        restockLowPantry(5);
-        if (document.getElementById("modal-menu").classList.contains("open")) renderMenuModal();
-        renderAllUI();
-        break;
       case "event-choice":
         resolveTavernEventChoice(parseInt(btn.getAttribute("data-idx"), 10));
         break;

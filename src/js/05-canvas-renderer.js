@@ -2776,15 +2776,14 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     ctx.fillText("Cobalt Ale", 242, 36);
     drawDemoPill(ctx, 412, 34, "+8 per Hops", "rgba(26,56,36,0.95)", "#57d982", "#b8ffd0", 8.8);
 
-    // Ingredient row
+    // Ingredient row (Regime Embargo — Forage instead of Buying!)
     ctx.fillStyle = "rgba(38, 22, 12, 0.92)";
     ctx.fillRect(214, 56, 244, 34);
     ctx.strokeStyle = "#7a5429"; ctx.lineWidth = 1;
     ctx.strokeRect(214, 56, 244, 34);
     ctx.fillStyle = "#f5e3be"; ctx.font = "700 10.5px 'Segoe UI', sans-serif";
     ctx.fillText(`🌿 Hops: ${hopsCnt}`, 222, 77);
-    drawDemoUiButton(ctx, "oak", 316, 61, 64, 24, "Buy +1", false, 9.2);
-    drawDemoUiButton(ctx, "emerald", 385, 61, 68, 24, "Buy +5", step === 0, 9.2);
+    drawDemoUiButton(ctx, "cyan", 342, 61, 110, 24, "🗡️ Forage (+3)", step === 0, 9.2);
 
     // Ready stock + Brew +8 row
     ctx.fillStyle = "rgba(38, 22, 12, 0.92)";
@@ -2797,7 +2796,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
 
     // Auto-brew toggle
     ctx.fillStyle = "#ffe58f"; ctx.font = "700 10px 'Segoe UI', sans-serif";
-    ctx.fillText("☑ Auto-Brew on Empty (keeps kegs flowing!)", 218, 155);
+    ctx.fillText("☑ Auto-Brew on Empty · 🚫 No Buying (Embargo)", 218, 155);
 
     // Swill alert preview at bottom
     const pulse = 0.65 + 0.35 * Math.sin(safeT * 8);
@@ -2811,12 +2810,12 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     ctx.fillText("⚠️ OUT OF STOCK → SERVING SWILL!", 336, 196);
     ctx.fillStyle = "#ffd1d1"; ctx.font = "600 9.5px 'Segoe UI', sans-serif";
     ctx.fillText("Swill pays only 1g with 0 tips & 0 Intel.", 336, 214);
-    ctx.fillText("Buy ingredients & brew before running dry!", 336, 230);
+    ctx.fillText("Send Foragers & Raiders to beat the Embargo!", 336, 230);
     ctx.restore();
 
     if (step === 0) {
-      drawDemoPointer(ctx, 419, 73, true);
-      drawDemoPill(ctx, 102, 232, "1. BUY INGREDIENTS (+1 / +5)", "rgba(24,58,34,0.96)", "#57d982", "#e8ffef", 9.0);
+      drawDemoPointer(ctx, 397, 73, true);
+      drawDemoPill(ctx, 102, 232, "1. FORAGE & RAID (EMBARGO)", "rgba(20,52,66,0.96)", "#6bd4ff", "#e8f9ff", 8.8);
     } else if (step === 1) {
       drawDemoPointer(ctx, 405, 116, true);
       drawDemoPill(ctx, 102, 232, "2. BREW +8 READY MUGS!", "rgba(74,48,12,0.96)", "#ffe58f", "#fff6d6", 9.0);

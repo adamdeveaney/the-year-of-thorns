@@ -4,32 +4,32 @@
 
 const DIFFICULTIES = {
   easy: {
-    id: "easy", name: "Easy", subtitle: "Quiet Trade Road", startGold: 180, payoutMult: 1.35, costMult: 0.75,
+    id: "easy", name: "Easy", subtitle: "Quiet Trade Road", startGold: 160, payoutMult: 1.15, costMult: 0.85,
     ingCosts: [5, 8, 11, 14, 18], fairTolUp: 0.16, patienceMult: 1.25,
     msnMod: 14, msnCap: 99, casMult: 0.30, hirePerLv: 24, pourNarrow: 1.0,
-    stipendGold: 20, nonActiveGold: 10, realLifeRules: false,
-    desc: "180g start, +35% payouts, -25% build costs, +14% mission odds, 0.3x casualty risk (relaxed 12-week campaign)."
+    stipendGold: 16, nonActiveGold: 10, realLifeRules: false,
+    desc: "160g start, +15% payouts, -15% build costs, +14% mission odds, 0.3x casualty risk (relaxed 12-week campaign)."
   },
   normal: {
-    id: "normal", name: "Normal", subtitle: "Under the Red Banner", startGold: 100, payoutMult: 1.10, costMult: 0.90,
+    id: "normal", name: "Normal", subtitle: "Under the Red Banner", startGold: 95, payoutMult: 0.95, costMult: 1.00,
     ingCosts: [7, 11, 15, 20, 25], fairTolUp: 0.10, patienceMult: 1.08,
     msnMod: 5, msnCap: 97, casMult: 0.65, hirePerLv: 30, pourNarrow: 1.0,
-    stipendGold: 18, nonActiveGold: 10, realLifeRules: false,
-    desc: "100g start, +10% payouts, -10% build costs, +5% mission odds, lightened casualties (crisp ~1-hour campaign)."
+    stipendGold: 14, nonActiveGold: 10, realLifeRules: false,
+    desc: "95g start, balanced payouts & build costs, +5% mission odds, lightened casualties (crisp ~1-hour campaign)."
   },
   hard: {
-    id: "hard", name: "Hard", subtitle: "The Iron Tithe", startGold: 55, payoutMult: 0.90, costMult: 1.15,
+    id: "hard", name: "Hard", subtitle: "The Iron Tithe", startGold: 55, payoutMult: 0.88, costMult: 1.10,
     ingCosts: [9, 14, 20, 26, 32], fairTolUp: 0.00, patienceMult: 0.88,
     msnMod: -4, msnCap: 94, casMult: 1.10, hirePerLv: 40, pourNarrow: 0.88,
-    stipendGold: 15, nonActiveGold: 8, realLifeRules: false,
-    desc: "55g start, -10% payouts, +15% build costs, -4% mission odds, 1.1x fatal casualties. Clearing Hard unlocks Real Life."
+    stipendGold: 12, nonActiveGold: 8, realLifeRules: false,
+    desc: "55g start, -12% payouts, +10% build costs, -4% mission odds, 1.1x fatal casualties. Clearing Hard unlocks Real Life."
   },
   reallife: {
-    id: "reallife", name: "Real Life", subtitle: "Varek's Reign", startGold: 25, payoutMult: 0.75, costMult: 1.35,
+    id: "reallife", name: "Real Life", subtitle: "Varek's Reign", startGold: 30, payoutMult: 0.78, costMult: 1.25,
     ingCosts: [11, 16, 23, 30, 38], fairTolUp: 0.00, patienceMult: 0.78,
     msnMod: -10, msnCap: 95, casMult: 1.40, hirePerLv: 48, pourNarrow: 0.68,
     stipendGold: 0, nonActiveGold: 6, realLifeRules: true,
-    desc: "Brutal Pure RNG (No Caveats): 25g start, -25% payouts, +35% costs, 0% mission floor, 100% fatal casualties, random Regime crackdowns, no safety floors or stipends."
+    desc: "Brutal Pure RNG (No Caveats): 30g start, -22% payouts, +25% costs, 0% mission floor, 100% fatal casualties, random Regime crackdowns, no safety floors or stipends."
   }
 };
 
@@ -40,9 +40,9 @@ const STORY_DISPATCHES = {
     title: "The Shadow Over the Kingdom",
     cta: "Open Your Tavern →",
     paragraphs: [
-      "An angry, iron-fisted warlord—High Marshal Varek—has raised an army and seized the kingdom by force. Since the Red Banner rose above the capital spires, the realm has been run into the ground. Royal granaries are stripped bare to pay his garrisons, guilds have been outlawed, and ordinary citizens starve in fearful silence behind locked shutters.",
-      "Out here along the misty forest trade road, your tavern—The Cobalt Chicken—has not yet felt the full weight of Varek's boot. The hearth still burns warm, woodsmen and couriers still trade honest coin for ale, and the deep pines keep the capital's chaos at arm's length.",
-      "Yet every week, Red Banner patrols march closer down the road. You know it is only a matter of time before the tax collectors—or the torches—reach your door. For months you have wished there were something you could do to save your kingdom. For now, keep the lamps lit, pour every mug true, and listen carefully to whoever wanders in from the road."
+      "An angry, iron-fisted warlord—High Marshal Varek—has raised an army and seized the kingdom by force. Since the Red Banner rose above the capital spires, the realm has been run into the ground. Royal granaries are stripped bare to pay his garrisons, guilds have been outlawed, and a strict Regime Trade Embargo chokes off wholesale ingredient deliveries to the outskirts.",
+      "Out here along the misty forest trade road, your tavern—The Cobalt Chicken—still holds a small cellar reserve of hops. The hearth burns warm, woodsmen and couriers still trade honest coin for ale, and the deep pines keep the capital's chaos at arm's length.",
+      "Yet every week, Red Banner patrols march closer down the road—and once your cellar runs dry, no merchant wagon will dare sell you fresh supplies. For now, keep the lamps lit, pour every mug true, and listen carefully to whoever wanders in from the road."
     ],
     tiles: [
       { ico: "gold",      title: "Pour & Profit",      desc: "Hold SPACE or click patrons to nail Good & Perfect pours" },
@@ -58,7 +58,7 @@ const STORY_DISPATCHES = {
     ctaAction: "open-guild-recruits",
     paragraphs: [
       "Before you even unbar the shutters on Monday morning, a hooded botanist in a weathered lavender cloak slips quietly into your back-right booth with a woven herb basket and leather satchel. She introduces herself as Vespera—and tells you she has spent weeks scouting the trade roads for a discreet, welcoming tavern.",
-      "With High Marshal Varek outlawing the city guilds, skilled scouts, fighters, and alchemists are scattered across the outskirts with nowhere to gather or take work. \"The Cobalt Chicken is the perfect location to establish an Adventurers Guild,\" Vespera says, laying a charter on the oak table. \"Let us post contracts from your back booth. We'll gather fresh herbs for your pantry, earn honest gold, and keep troublemakers off your porch.\"",
+      "With High Marshal Varek outlawing the city guilds and enforcing a brutal Trade Embargo on the outskirts, skilled scouts, fighters, and alchemists have nowhere to gather—and taverns have no merchants left to buy ingredients from. \"The Cobalt Chicken is the perfect headquarters for an Adventurers Guild,\" Vespera says, laying a charter on the oak table. \"Send us out on foraging runs and supply raids. We'll keep your pantry overflowing past Varek's blockade, earn honest gold, and keep troublemakers off your porch.\"",
       "Vespera has already signed on as your first operative, and five wandering adventurers are waiting outside to be interviewed. Use your new Guild Hall to hire recruits, dispatch daily contracts, and assign idle operatives to campus stations."
     ],
     tiles: [
@@ -548,17 +548,17 @@ const INGREDIENTS = [
 ];
 
 const MENU_ITEMS = [
-  { id: "cobalt_ale",    name: "Cobalt Ale",           cat: "drink", reqTapLv: 1, sweet: 6,  ing: ["hops"],            iconIdx: 0,  emoji: "🍺" },
-  { id: "flatbread",     name: "Herb Flatbread",       cat: "food",  reqTapLv: 2, sweet: 8,  ing: ["herbs"],           iconIdx: 8,  emoji: "🥖" },
-  { id: "woods_ale",     name: "Whispering Woods Ale", cat: "drink", reqTapLv: 2, sweet: 10, ing: ["hops","herbs"],    iconIdx: 1,  emoji: "🍵" },
-  { id: "berry_tart",    name: "Glazed Berry Tart",    cat: "food",  reqTapLv: 3, sweet: 12, ing: ["hops","berries"],  iconIdx: 9,  emoji: "🥧" },
-  { id: "cider",         name: "Brambleberry Cider",   cat: "drink", reqTapLv: 3, sweet: 14, ing: ["herbs","berries"], iconIdx: 2,  emoji: "🍷" },
-  { id: "spiced_pastry", name: "Spiced Pastry",        cat: "food",  reqTapLv: 4, sweet: 16, ing: ["herbs","spice"],   iconIdx: 10, emoji: "🥟" },
-  { id: "amber_reserve", name: "Spiced Amber Reserve", cat: "drink", reqTapLv: 4, sweet: 18, ing: ["berries","spice"], iconIdx: 3,  emoji: "🥃" },
-  { id: "berry_pie",          name: "Berry Pie",                cat: "food",  reqTapLv: 5, sweet: 20, ing: ["berries","honey"], iconIdx: 11, emoji: "🍰" },
-  { id: "moonwine",           name: "Moonwine",                 cat: "drink", reqTapLv: 5, sweet: 24, ing: ["spice","honey"],   iconIdx: 4,  emoji: "🍾" },
-  { id: "hearthfire_reserve", name: "Hearthfire Mulled Reserve",cat: "drink", reqTapLv: 3, sweet: 19, ing: ["herbs","berries"], iconIdx: 2,  relicIdx: 12, emoji: "🔥", secret: true, secretHint: "Serve 10 Perfect Brambleberry Ciders in Winter" },
-  { id: "cobalt_nightcap",    name: "Cobalt Nightcap",          cat: "drink", reqTapLv: 3, sweet: 18, ing: ["herbs","berries"], iconIdx: 4,  relicIdx: 13, emoji: "💙", secret: true, secretHint: "Station a Lv.5+ Alchemist in the Herb Garden during Autumn" }
+  { id: "cobalt_ale",    name: "Cobalt Ale",           cat: "drink", reqTapLv: 1, sweet: 5,  ing: ["hops"],            iconIdx: 0,  emoji: "🍺" },
+  { id: "flatbread",     name: "Herb Flatbread",       cat: "food",  reqTapLv: 2, sweet: 7,  ing: ["herbs"],           iconIdx: 8,  emoji: "🥖" },
+  { id: "woods_ale",     name: "Whispering Woods Ale", cat: "drink", reqTapLv: 2, sweet: 8,  ing: ["hops","herbs"],    iconIdx: 1,  emoji: "🍵" },
+  { id: "berry_tart",    name: "Glazed Berry Tart",    cat: "food",  reqTapLv: 3, sweet: 10, ing: ["hops","berries"],  iconIdx: 9,  emoji: "🥧" },
+  { id: "cider",         name: "Brambleberry Cider",   cat: "drink", reqTapLv: 3, sweet: 12, ing: ["herbs","berries"], iconIdx: 2,  emoji: "🍷" },
+  { id: "spiced_pastry", name: "Spiced Pastry",        cat: "food",  reqTapLv: 4, sweet: 14, ing: ["herbs","spice"],   iconIdx: 10, emoji: "🥟" },
+  { id: "amber_reserve", name: "Spiced Amber Reserve", cat: "drink", reqTapLv: 4, sweet: 15, ing: ["berries","spice"], iconIdx: 3,  emoji: "🥃" },
+  { id: "berry_pie",          name: "Berry Pie",                cat: "food",  reqTapLv: 5, sweet: 17, ing: ["berries","honey"], iconIdx: 11, emoji: "🍰" },
+  { id: "moonwine",           name: "Moonwine",                 cat: "drink", reqTapLv: 5, sweet: 20, ing: ["spice","honey"],   iconIdx: 4,  emoji: "🍾" },
+  { id: "hearthfire_reserve", name: "Hearthfire Mulled Reserve",cat: "drink", reqTapLv: 3, sweet: 16, ing: ["herbs","berries"], iconIdx: 2,  relicIdx: 12, emoji: "🔥", secret: true, secretHint: "Serve 10 Perfect Brambleberry Ciders in Winter" },
+  { id: "cobalt_nightcap",    name: "Cobalt Nightcap",          cat: "drink", reqTapLv: 3, sweet: 15, ing: ["herbs","berries"], iconIdx: 4,  relicIdx: 13, emoji: "💙", secret: true, secretHint: "Station a Lv.5+ Alchemist in the Herb Garden during Autumn" }
 ];
 
 // Extra icon indices from Items_UI.png for HUD, traits, reactions & UI badges
@@ -1565,9 +1565,9 @@ const SEASON_MODIFIERS = {
   },
   autumn: {
     id: "autumn", icon: "🍂", name: "Autumn Harvest",
-    shortDesc: "-20% Pantry Costs · +20% Drink Tips",
-    ingCostMult: 0.80, drinkTipMult: 1.20, foodTipMult: 1.0, allTipMult: 1.0,
-    vipChanceMult: 1.0, bandFeeMult: 1.0, xpMult: 1.0, forageBonus: 0, missionGoldMult: 1.0, soldierMult: 1.0
+    shortDesc: "+1 Forage Yield · +20% Drink Tips",
+    drinkTipMult: 1.20, foodTipMult: 1.0, allTipMult: 1.0,
+    vipChanceMult: 1.0, bandFeeMult: 1.0, xpMult: 1.0, forageBonus: 1, missionGoldMult: 1.0, soldierMult: 1.0
   },
   winter: {
     id: "winter", icon: "❄️", name: "Winter Siege",
@@ -1612,10 +1612,10 @@ const BARKEEP_ORIGINS = [
     desc: "Classic start: +25g bonus coin & +3 extra Hops stocked in the cellar."
   },
   {
-    id: "quartermaster", icon: "📦", name: "Former Quartermaster", short: "-15% Pantry · +4 Hops",
-    perks: "-15% Pantry ingredient costs all campaign (stacks with Autumn's -20%!) · +4 starting Hops.",
+    id: "quartermaster", icon: "📦", name: "Former Quartermaster", short: "+1 Forage/Smuggle · +4 Hops",
+    perks: "+1 bonus ingredient on every Forage & Smuggling mission all campaign · +4 extra starting Hops.",
     tradeoff: "-15g starting gold on Day 1.",
-    desc: "Supply-line savvy: -15% ingredient prices all run & +4 starting Hops (-15g start)."
+    desc: "Embargo runner: +1 ingredient on every Forage & Smuggling op & +4 starting Hops (-15g start)."
   },
   {
     id: "alchemist", icon: "⚗️", name: "Exiled Alchemist", short: "+3 Intel · +10% Intel Rate",
