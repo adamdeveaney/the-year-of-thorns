@@ -409,7 +409,6 @@ function buildDefaultCampaignState(diffId) {
     weeklyBoard: [],
     activeMissions: [],
     missionReports: [],
-    pendingChainOps: [],
     bandOffers: [],
     bookedBand: null,
     pendingFallenNotices: [],
@@ -436,7 +435,6 @@ function buildDefaultCampaignState(diffId) {
     dailyStats: { served: 0, salesGold: 0, tipGold: 0, intelEarned: 0, walkouts: 0, itemCounts: {}, bestStreakToday: 0, vipsServed: 0, incidentsStopped: 0 },
     stats: { totalServed: 0, totalPerfects: 0, totalGoldEarned: 0, bandsHosted: 0, missionsWon: 0, bestStreak: 0 },
     pourStreak: 0,
-    shiftSpeed: 1,
     eventRushMult: 1.0,
     eventTipBonus: 0.0,
     activeShiftMod: null,
@@ -625,7 +623,6 @@ function migrateAndNormalizeState(raw) {
   m.weeklyBoard = Array.isArray(raw.weeklyBoard) ? raw.weeklyBoard : [];
   m.activeMissions = Array.isArray(raw.activeMissions) ? raw.activeMissions : [];
   m.missionReports = Array.isArray(raw.missionReports) ? raw.missionReports : [];
-  m.pendingChainOps = Array.isArray(raw.pendingChainOps) ? raw.pendingChainOps : [];
   m.bandOffers = Array.isArray(raw.bandOffers) ? raw.bandOffers : [];
   m.stablesLv = (typeof raw.stablesLv === "number") ? Math.max(0, Math.min(3, raw.stablesLv)) : (raw.stablesBuilt ? 1 : 0);
   m.stablesBuilt = m.stablesLv >= 1;
@@ -636,8 +633,6 @@ function migrateAndNormalizeState(raw) {
   m.society = Object.assign({ active: [], nonActive: [], fallen: [], initiatedThisWeek: false, initiatedCountThisWeek: 0 }, raw.society || {});
   m.society.active = Array.isArray(m.society.active) ? m.society.active : [];
   m.society.nonActive = Array.isArray(m.society.nonActive) ? m.society.nonActive : [];
-  m.society.active.forEach(ensureHeroVar);
-  m.society.nonActive.forEach(ensureHeroVar);
   m.society.active.forEach(ensureHeroVar);
   m.society.nonActive.forEach(ensureHeroVar);
   m.recruits.forEach(ensureHeroVar);
@@ -666,7 +661,6 @@ function migrateAndNormalizeState(raw) {
   if (!Array.isArray(m.sanctumRenovations)) m.sanctumRenovations = [];
   m.sanctumHatchUsed = !!raw.sanctumHatchUsed;
   if (!Array.isArray(m.courtyardRenovations)) m.courtyardRenovations = [];
-  m.shiftSpeed = 1;
   if (!m.eventRushMult) m.eventRushMult = 1.0;
   if (!m.eventTipBonus) m.eventTipBonus = 0.0;
   if (m.activeShiftMod === undefined) m.activeShiftMod = null;
@@ -1015,7 +1009,7 @@ function getCurrentSeasonMod(wk = null) {
   const sId = (typeof getGameSeasonId === "function") ? getGameSeasonId(w) : "spring";
   return (typeof SEASON_MODIFIERS !== "undefined" && SEASON_MODIFIERS[sId]) ? SEASON_MODIFIERS[sId] : {
     id: "spring", icon: "🌸", name: "Spring Thaw", shortDesc: "",
-    ingCostMult: 1, drinkTipMult: 1, foodTipMult: 1, allTipMult: 1,
+    drinkTipMult: 1, foodTipMult: 1, allTipMult: 1,
     vipChanceMult: 1, bandFeeMult: 1, xpMult: 1, forageBonus: 0, missionGoldMult: 1, soldierMult: 1
   };
 }
@@ -1127,7 +1121,10 @@ function unlockSecretRecipe(recipeId, reasonMsg) {
     if (!S.knownReactions[recipeId]) S.knownReactions[recipeId] = { minFair: null, maxFair: null, lastReaction: null, history: {} };
     addLog(`🔥 SECRET RECIPE DISCOVERED: ${item.emoji} ${item.name}! ${reasonMsg} Open Chalkboard to set its initial price & brew!`, "#ffe58f");
     if (typeof showSystemToast === "function") {
-      showSystemToast("SECRET RECIPE DISCOVERED", `${item.emoji} ${item.name}`, `${reasonMsg} Open <b>Chalkboard [M]</b> to set its initial price and add it to your menu!`);
+      const msg = (typeof mobileizeCopy === "function")
+        ? mobileizeCopy(`${reasonMsg} Open <b>Chalkboard [M]</b> to set its initial price and add it to your menu!`)
+        : `${reasonMsg} Open <b>Chalkboard</b> to set its initial price and add it to your menu!`;
+      showSystemToast("SECRET RECIPE DISCOVERED", `${item.emoji} ${item.name}`, msg);
     }
     SoundEngine.playSFX("victory");
   }
@@ -1795,7 +1792,9 @@ function startServiceShift() {
   holdState.latched = false;
   holdState.priorityPatronId = null;
   holdState.startedFromCanvas = false;
-  addLog(`Doors opened at 12:00 PM! Chalkboard slots locked — adjust prices live anytime [M].`, "#f3c852");
+  addLog((typeof mobileizeCopy === "function")
+    ? mobileizeCopy(`Doors opened at 12:00 PM! Chalkboard slots locked — adjust prices live anytime [M].`)
+    : `Doors opened at 12:00 PM! Chalkboard slots locked — adjust prices live anytime.`, "#f3c852");
   const bandObj = (isWeekendBandActive() && S.bookedBand && typeof BANDS !== "undefined") ? BANDS.find(b => b.id === S.bookedBand) : null;
   window._shiftBannerText = `☀️ Week ${S.week} · ${DAYS_OF_WEEK[S.dayIdx]}${bandObj ? ` — 🎸 ${bandObj.name} Live!` : " — Doors Open!"}`;
   window._shiftBannerTimer = 2.6;
@@ -3753,8 +3752,6 @@ function advanceToNextMorning() {
     }
   }
 }
-
-function getShiftSpeed() { return 1; }
 
 /* ============================================================================
    BUILT-IN 400-RUN CAMPAIGN BALANCE SIMULATOR (12-WEEK / REGIME EMBARGO MATH)

@@ -59,8 +59,6 @@ function createDefaultLifetimeStats() {
     totalIntelEarned: 0,
     totalMissionsWon: 0,
     totalMissionsFailed: 0,
-    totalHotLeadsWon: 0,
-    totalChainOpsWon: 0,
     totalHeroesHired: 0,
     totalHeroesFallen: 0,
     totalBrawlsStopped: 0,
@@ -1152,7 +1150,7 @@ SoundEngine.stepMusic = function(dt) {
     if (S.room === "taproom" && typeof isWeekendBandActive === "function" && isWeekendBandActive() && S.bookedBand && SOUNDTRACK_FILES["band_" + S.bookedBand]) {
       desiredKey = "band_" + S.bookedBand;
       targetVol = paused ? 0.22 : 0.48;
-    } else if (S.room === "sanctum" || (typeof isFinaleMode === "function" ? isFinaleMode() : (S.week >= 51 && !S.endlessMode))) {
+    } else if (S.room === "sanctum" || (typeof isFinaleMode === "function" ? isFinaleMode() : (S.week >= FINALE_WEEK && !S.endlessMode))) {
       desiredKey = "sanctum";
       targetVol = paused ? 0.20 : 0.44;
     } else if (S.room === "courtyard") {
@@ -1218,7 +1216,7 @@ SoundEngine.stepMusic = function(dt) {
   let tempo = 0.44;
   let melody = [293.66, 329.63, 369.99, 440.00, 493.88, 587.33];
   let bass   = [146.83, 146.83, 110.00, 110.00, 123.47, 98.00, 110.00, 146.83];
-  if (S.room === "sanctum" || (typeof isFinaleMode === "function" ? isFinaleMode() : (S.week >= 51 && !S.endlessMode))) {
+  if (S.room === "sanctum" || (typeof isFinaleMode === "function" ? isFinaleMode() : (S.week >= FINALE_WEEK && !S.endlessMode))) {
     tempo = 0.56;
     melody = [220.00, 261.63, 293.66, 329.63, 349.23, 440.00];
     bass   = [110.00, 110.00, 87.31, 87.31, 98.00, 98.00, 82.41, 110.00];

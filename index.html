@@ -862,7 +862,11 @@ canvas#game-canvas {
   border-image-source: url("src/ui/btn_gold_h.png");
 }
 .dash-tab.soc-tab.active {
-  border-image: url("src/ui/btn_society_n.png") 80 120 118 120 fill / 5px 8px 7px 8px stretch;
+  border-image: url("src/ui/btn_crimson_n.png") 84 118 130 118 fill / 4px 6px 6px 6px stretch;
+  color: #fff2f4;
+}
+.dash-tab.soc-tab.active:hover {
+  border-image-source: url("src/ui/btn_crimson_h.png");
 }
 .dash-tab-badge {
   display: inline-flex;
@@ -4097,28 +4101,28 @@ const DEFAULT_MAP_COORDS = {
 const DIFFICULTIES = {
   easy: {
     id: "easy", name: "Easy", subtitle: "Quiet Trade Road", startGold: 160, payoutMult: 1.15, costMult: 0.85,
-    ingCosts: [5, 8, 11, 14, 18], fairTolUp: 0.16, patienceMult: 1.25,
+    fairTolUp: 0.16, patienceMult: 1.25,
     msnMod: 14, msnCap: 99, casMult: 0.30, hirePerLv: 24, pourNarrow: 1.0,
     stipendGold: 16, nonActiveGold: 10, realLifeRules: false,
     desc: "160g start, +15% payouts, -15% build costs, +14% mission odds, 0.3x casualty risk (relaxed 12-week campaign)."
   },
   normal: {
     id: "normal", name: "Normal", subtitle: "Under the Red Banner", startGold: 95, payoutMult: 0.95, costMult: 1.00,
-    ingCosts: [7, 11, 15, 20, 25], fairTolUp: 0.10, patienceMult: 1.08,
+    fairTolUp: 0.10, patienceMult: 1.08,
     msnMod: 5, msnCap: 97, casMult: 0.65, hirePerLv: 30, pourNarrow: 1.0,
     stipendGold: 14, nonActiveGold: 10, realLifeRules: false,
     desc: "95g start, balanced payouts & build costs, +5% mission odds, lightened casualties (crisp ~1-hour campaign)."
   },
   hard: {
     id: "hard", name: "Hard", subtitle: "The Iron Tithe", startGold: 55, payoutMult: 0.88, costMult: 1.10,
-    ingCosts: [9, 14, 20, 26, 32], fairTolUp: 0.00, patienceMult: 0.88,
+    fairTolUp: 0.00, patienceMult: 0.88,
     msnMod: -4, msnCap: 94, casMult: 1.10, hirePerLv: 40, pourNarrow: 0.88,
     stipendGold: 12, nonActiveGold: 8, realLifeRules: false,
     desc: "55g start, -12% payouts, +10% build costs, -4% mission odds, 1.1x fatal casualties. Clearing Hard unlocks Real Life."
   },
   reallife: {
     id: "reallife", name: "Real Life", subtitle: "Varek's Reign", startGold: 30, payoutMult: 0.78, costMult: 1.25,
-    ingCosts: [11, 16, 23, 30, 38], fairTolUp: 0.00, patienceMult: 0.78,
+    fairTolUp: 0.00, patienceMult: 0.78,
     msnMod: -10, msnCap: 95, casMult: 1.40, hirePerLv: 48, pourNarrow: 0.68,
     stipendGold: 0, nonActiveGold: 6, realLifeRules: true,
     desc: "Brutal Pure RNG (No Caveats): 30g start, -22% payouts, +25% costs, 0% mission floor, 100% fatal casualties, random Regime crackdowns, no safety floors or stipends."
@@ -5303,12 +5307,12 @@ const MISSION_TEMPLATES = {
     { verb: "Swap Inspection Roster", brief: "Quietly move The Cobalt Chicken to the bottom of next week's patrol clipboard at {LANDMARK}." }
   ],
   std_weekly: [
-    { verb: "Ambush Silver Convoy", brief: "Strike a week-long tax train winding past {LANDMARK} in {REGION} and divert Varek's coin to the rebellion.", chainTitle: "Chain Payoff: Cash the Captured Manifest", chainBrief: "The captured convoy ledger revealed a hidden royal drop-box in {REGION}. Hit it before the lock changes!" },
-    { verb: "Empty Supply Barge", brief: "{CLIENT} unlocked the schedule for a heavy regime cargo run near {LANDMARK}. Strip the hold clean.", chainTitle: "Chain Payoff: Intercept the Relief Payroll", chainBrief: "Scrambling to replace the looted barge, Varek dispatched an emergency paymaster through {REGION}." },
-    { verb: "Crack Customhouse Vault", brief: "Infiltrate the regime strongroom at {LANDMARK} across seven nights of careful lockwork and misdirection.", chainTitle: "Chain Payoff: Raid the Unmasked Safe-House", chainBrief: "Letters inside the vault named a secret informant's silver stash near {LANDMARK}." },
-    { verb: "Liberate Grain Wagons", brief: "Hijack confiscated harvest carts rolling through {REGION}, returning food to {CLIENT} and keeping the regime's escort coin.", chainTitle: "Chain Payoff: Tax Collector's Back-Road Chest", chainBrief: "Grateful locals in {REGION} mapped the secret back road Varek's collectors use after dark." },
-    { verb: "Rob Garrison Paychest", brief: "Slip past the shift change at {LANDMARK} while officers drink, emptying the weekly garrison payroll.", chainTitle: "Chain Payoff: Auction the Officer Signets", chainBrief: "Fence the stolen regime signets through {CLIENT} for a massive black-market windfall." },
-    { verb: "Siphon Armory Munitions", brief: "Divert steel crates bound for Ironspire near {LANDMARK} and sell the surplus to friendly border towns.", chainTitle: "Chain Payoff: Bribe the Disgraced Captain", chainBrief: "The quartermaster who lost the crates is desperate to buy silence in {REGION} — collect." }
+    { verb: "Ambush Silver Convoy", brief: "Strike a week-long tax train winding past {LANDMARK} in {REGION} and divert Varek's coin to the rebellion." },
+    { verb: "Empty Supply Barge", brief: "{CLIENT} unlocked the schedule for a heavy regime cargo run near {LANDMARK}. Strip the hold clean." },
+    { verb: "Crack Customhouse Vault", brief: "Infiltrate the regime strongroom at {LANDMARK} across seven nights of careful lockwork and misdirection." },
+    { verb: "Liberate Grain Wagons", brief: "Hijack confiscated harvest carts rolling through {REGION}, returning food to {CLIENT} and keeping the regime's escort coin." },
+    { verb: "Rob Garrison Paychest", brief: "Slip past the shift change at {LANDMARK} while officers drink, emptying the weekly garrison payroll." },
+    { verb: "Siphon Armory Munitions", brief: "Divert steel crates bound for Ironspire near {LANDMARK} and sell the surplus to friendly border towns." }
   ],
   counter_weekly: [
     { verb: "Purge Garrison Dossiers", brief: "Break into the record room near {LANDMARK} and burn every file mentioning The Cobalt Chicken." },
@@ -5317,10 +5321,10 @@ const MISSION_TEMPLATES = {
     { verb: "Stage Decoy Smuggler Bust", brief: "Hand patrols an empty decoy cellar near {LANDMARK} so they declare the Outskirts quiet and pull back." }
   ],
   society_weekly: [
-    { verb: "Turn Ironspire Gate-Guard", brief: "Secretly recruit a disillusioned lieutenant stationed near {LANDMARK} to unbar the postern on Coup Night.", chainTitle: "Chain Payoff: Duplicate the Postern Key", chainBrief: "Your turned lieutenant in {REGION} can slip the master iron key to an operative for one midnight hour." },
-    { verb: "Cache Signal Pitch", brief: "Hide lavender-marked oil barrels along {LANDMARK} so the Valley beacons ignite in unison when Week 12 strikes.", chainTitle: "Chain Payoff: Link the Ridge Runners", chainBrief: "With the beacons stocked, pay and coordinate fast couriers across {REGION} for extra rebel funding." },
-    { verb: "Extract Captive Sympathizer", brief: "Spring an imprisoned council ally from a holding wagon moving through {REGION} without leaving a witness.", chainTitle: "Chain Payoff: Recover the Ally's War Chest", chainBrief: "The freed sympathizer revealed where they buried gold and ciphers near {LANDMARK}." },
-    { verb: "Sabotage Varek's Armory Locks", brief: "Weaken the hinge pins and jam reserve weapon racks near {LANDMARK} ahead of the uprising.", chainTitle: "Chain Payoff: Skim the Officer Treasury", chainBrief: "Chaos from the sabotaged armory left the adjacent pay-office in {REGION} wide open." }
+    { verb: "Turn Ironspire Gate-Guard", brief: "Secretly recruit a disillusioned lieutenant stationed near {LANDMARK} to unbar the postern on Coup Night." },
+    { verb: "Cache Signal Pitch", brief: "Hide lavender-marked oil barrels along {LANDMARK} so the Valley beacons ignite in unison when Week 12 strikes." },
+    { verb: "Extract Captive Sympathizer", brief: "Spring an imprisoned council ally from a holding wagon moving through {REGION} without leaving a witness." },
+    { verb: "Sabotage Varek's Armory Locks", brief: "Weaken the hinge pins and jam reserve weapon racks near {LANDMARK} ahead of the uprising." }
   ]
 };
 
@@ -5646,13 +5650,13 @@ const SEASON_MODIFIERS = {
   spring: {
     id: "spring", icon: "🌸", name: "Spring Thaw",
     shortDesc: "+1 Forage Yield · +10% Hero XP",
-    ingCostMult: 1.0, drinkTipMult: 1.0, foodTipMult: 1.0, allTipMult: 1.0,
+    drinkTipMult: 1.0, foodTipMult: 1.0, allTipMult: 1.0,
     vipChanceMult: 1.0, bandFeeMult: 1.0, xpMult: 1.10, forageBonus: 1, missionGoldMult: 1.0, soldierMult: 1.0
   },
   summer: {
     id: "summer", icon: "☀️", name: "Summer Fair",
     shortDesc: "+35% VIPs · +15% Tips · -15% Band Fees",
-    ingCostMult: 1.0, drinkTipMult: 1.0, foodTipMult: 1.0, allTipMult: 1.15,
+    drinkTipMult: 1.0, foodTipMult: 1.0, allTipMult: 1.15,
     vipChanceMult: 1.35, bandFeeMult: 0.85, xpMult: 1.0, forageBonus: 0, missionGoldMult: 1.0, soldierMult: 1.0
   },
   autumn: {
@@ -5664,7 +5668,7 @@ const SEASON_MODIFIERS = {
   winter: {
     id: "winter", icon: "❄️", name: "Winter Siege",
     shortDesc: "+25% Hot Food Tips · +10% Mission Gold",
-    ingCostMult: 1.0, drinkTipMult: 1.0, foodTipMult: 1.25, allTipMult: 1.0,
+    drinkTipMult: 1.0, foodTipMult: 1.25, allTipMult: 1.0,
     vipChanceMult: 1.0, bandFeeMult: 1.0, xpMult: 1.0, forageBonus: 0, missionGoldMult: 1.10, soldierMult: 1.10
   }
 };
@@ -5807,8 +5811,6 @@ function createDefaultLifetimeStats() {
     totalIntelEarned: 0,
     totalMissionsWon: 0,
     totalMissionsFailed: 0,
-    totalHotLeadsWon: 0,
-    totalChainOpsWon: 0,
     totalHeroesHired: 0,
     totalHeroesFallen: 0,
     totalBrawlsStopped: 0,
@@ -6900,7 +6902,7 @@ SoundEngine.stepMusic = function(dt) {
     if (S.room === "taproom" && typeof isWeekendBandActive === "function" && isWeekendBandActive() && S.bookedBand && SOUNDTRACK_FILES["band_" + S.bookedBand]) {
       desiredKey = "band_" + S.bookedBand;
       targetVol = paused ? 0.22 : 0.48;
-    } else if (S.room === "sanctum" || (typeof isFinaleMode === "function" ? isFinaleMode() : (S.week >= 51 && !S.endlessMode))) {
+    } else if (S.room === "sanctum" || (typeof isFinaleMode === "function" ? isFinaleMode() : (S.week >= FINALE_WEEK && !S.endlessMode))) {
       desiredKey = "sanctum";
       targetVol = paused ? 0.20 : 0.44;
     } else if (S.room === "courtyard") {
@@ -6966,7 +6968,7 @@ SoundEngine.stepMusic = function(dt) {
   let tempo = 0.44;
   let melody = [293.66, 329.63, 369.99, 440.00, 493.88, 587.33];
   let bass   = [146.83, 146.83, 110.00, 110.00, 123.47, 98.00, 110.00, 146.83];
-  if (S.room === "sanctum" || (typeof isFinaleMode === "function" ? isFinaleMode() : (S.week >= 51 && !S.endlessMode))) {
+  if (S.room === "sanctum" || (typeof isFinaleMode === "function" ? isFinaleMode() : (S.week >= FINALE_WEEK && !S.endlessMode))) {
     tempo = 0.56;
     melody = [220.00, 261.63, 293.66, 329.63, 349.23, 440.00];
     bass   = [110.00, 110.00, 87.31, 87.31, 98.00, 98.00, 82.41, 110.00];
@@ -8329,7 +8331,6 @@ function buildDefaultCampaignState(diffId) {
     weeklyBoard: [],
     activeMissions: [],
     missionReports: [],
-    pendingChainOps: [],
     bandOffers: [],
     bookedBand: null,
     pendingFallenNotices: [],
@@ -8356,7 +8357,6 @@ function buildDefaultCampaignState(diffId) {
     dailyStats: { served: 0, salesGold: 0, tipGold: 0, intelEarned: 0, walkouts: 0, itemCounts: {}, bestStreakToday: 0, vipsServed: 0, incidentsStopped: 0 },
     stats: { totalServed: 0, totalPerfects: 0, totalGoldEarned: 0, bandsHosted: 0, missionsWon: 0, bestStreak: 0 },
     pourStreak: 0,
-    shiftSpeed: 1,
     eventRushMult: 1.0,
     eventTipBonus: 0.0,
     activeShiftMod: null,
@@ -8545,7 +8545,6 @@ function migrateAndNormalizeState(raw) {
   m.weeklyBoard = Array.isArray(raw.weeklyBoard) ? raw.weeklyBoard : [];
   m.activeMissions = Array.isArray(raw.activeMissions) ? raw.activeMissions : [];
   m.missionReports = Array.isArray(raw.missionReports) ? raw.missionReports : [];
-  m.pendingChainOps = Array.isArray(raw.pendingChainOps) ? raw.pendingChainOps : [];
   m.bandOffers = Array.isArray(raw.bandOffers) ? raw.bandOffers : [];
   m.stablesLv = (typeof raw.stablesLv === "number") ? Math.max(0, Math.min(3, raw.stablesLv)) : (raw.stablesBuilt ? 1 : 0);
   m.stablesBuilt = m.stablesLv >= 1;
@@ -8556,8 +8555,6 @@ function migrateAndNormalizeState(raw) {
   m.society = Object.assign({ active: [], nonActive: [], fallen: [], initiatedThisWeek: false, initiatedCountThisWeek: 0 }, raw.society || {});
   m.society.active = Array.isArray(m.society.active) ? m.society.active : [];
   m.society.nonActive = Array.isArray(m.society.nonActive) ? m.society.nonActive : [];
-  m.society.active.forEach(ensureHeroVar);
-  m.society.nonActive.forEach(ensureHeroVar);
   m.society.active.forEach(ensureHeroVar);
   m.society.nonActive.forEach(ensureHeroVar);
   m.recruits.forEach(ensureHeroVar);
@@ -8586,7 +8583,6 @@ function migrateAndNormalizeState(raw) {
   if (!Array.isArray(m.sanctumRenovations)) m.sanctumRenovations = [];
   m.sanctumHatchUsed = !!raw.sanctumHatchUsed;
   if (!Array.isArray(m.courtyardRenovations)) m.courtyardRenovations = [];
-  m.shiftSpeed = 1;
   if (!m.eventRushMult) m.eventRushMult = 1.0;
   if (!m.eventTipBonus) m.eventTipBonus = 0.0;
   if (m.activeShiftMod === undefined) m.activeShiftMod = null;
@@ -8935,7 +8931,7 @@ function getCurrentSeasonMod(wk = null) {
   const sId = (typeof getGameSeasonId === "function") ? getGameSeasonId(w) : "spring";
   return (typeof SEASON_MODIFIERS !== "undefined" && SEASON_MODIFIERS[sId]) ? SEASON_MODIFIERS[sId] : {
     id: "spring", icon: "🌸", name: "Spring Thaw", shortDesc: "",
-    ingCostMult: 1, drinkTipMult: 1, foodTipMult: 1, allTipMult: 1,
+    drinkTipMult: 1, foodTipMult: 1, allTipMult: 1,
     vipChanceMult: 1, bandFeeMult: 1, xpMult: 1, forageBonus: 0, missionGoldMult: 1, soldierMult: 1
   };
 }
@@ -9047,7 +9043,10 @@ function unlockSecretRecipe(recipeId, reasonMsg) {
     if (!S.knownReactions[recipeId]) S.knownReactions[recipeId] = { minFair: null, maxFair: null, lastReaction: null, history: {} };
     addLog(`🔥 SECRET RECIPE DISCOVERED: ${item.emoji} ${item.name}! ${reasonMsg} Open Chalkboard to set its initial price & brew!`, "#ffe58f");
     if (typeof showSystemToast === "function") {
-      showSystemToast("SECRET RECIPE DISCOVERED", `${item.emoji} ${item.name}`, `${reasonMsg} Open <b>Chalkboard [M]</b> to set its initial price and add it to your menu!`);
+      const msg = (typeof mobileizeCopy === "function")
+        ? mobileizeCopy(`${reasonMsg} Open <b>Chalkboard [M]</b> to set its initial price and add it to your menu!`)
+        : `${reasonMsg} Open <b>Chalkboard</b> to set its initial price and add it to your menu!`;
+      showSystemToast("SECRET RECIPE DISCOVERED", `${item.emoji} ${item.name}`, msg);
     }
     SoundEngine.playSFX("victory");
   }
@@ -9715,7 +9714,9 @@ function startServiceShift() {
   holdState.latched = false;
   holdState.priorityPatronId = null;
   holdState.startedFromCanvas = false;
-  addLog(`Doors opened at 12:00 PM! Chalkboard slots locked — adjust prices live anytime [M].`, "#f3c852");
+  addLog((typeof mobileizeCopy === "function")
+    ? mobileizeCopy(`Doors opened at 12:00 PM! Chalkboard slots locked — adjust prices live anytime [M].`)
+    : `Doors opened at 12:00 PM! Chalkboard slots locked — adjust prices live anytime.`, "#f3c852");
   const bandObj = (isWeekendBandActive() && S.bookedBand && typeof BANDS !== "undefined") ? BANDS.find(b => b.id === S.bookedBand) : null;
   window._shiftBannerText = `☀️ Week ${S.week} · ${DAYS_OF_WEEK[S.dayIdx]}${bandObj ? ` — 🎸 ${bandObj.name} Live!` : " — Doors Open!"}`;
   window._shiftBannerTimer = 2.6;
@@ -11673,8 +11674,6 @@ function advanceToNextMorning() {
     }
   }
 }
-
-function getShiftSpeed() { return 1; }
 
 /* ============================================================================
    BUILT-IN 400-RUN CAMPAIGN BALANCE SIMULATOR (12-WEEK / REGIME EMBARGO MATH)
@@ -14093,7 +14092,7 @@ function renderTitleCanvas(dt = 0.016) {
     if (!(TITLE_BANNER_THORNS_IMG.complete && TITLE_BANNER_THORNS_IMG.naturalWidth > 0)) {
       drawNormSlice(ctx, crestImg, cr.titlePlaque, 492, 16, 376, 118);
     }
-    const showSocietyRose = !!(window._titleSocietyUnlocked || (S && ((S.taproomLv || 1) >= 3 || (S.week || 1) >= 51 || S.endlessMode)));
+    const showSocietyRose = !!(window._titleSocietyUnlocked || (S && ((S.taproomLv || 1) >= 3 || (S.week || 1) >= FINALE_WEEK || S.endlessMode)));
     if (showSocietyRose) {
       ctx.save();
       ctx.globalAlpha = 0.88 + Math.sin(now * 2.2) * 0.08;
@@ -15510,9 +15509,9 @@ const TUTORIAL_POPUPS = {
     caption: "Live Demo: Switch between Taproom & Courtyard, open Chalkboard or Menu, and launch crisp 30s shifts!",
     body: "Everything at <b>The Cobalt Chicken</b> lives around the edges of the scene so the room stays wide open. Each day starts in calm <b>12:00 PM Setup</b> until you open the doors for a crisp <b>30-second shift</b> (running until <b>Midnight</b>).",
     steps: [
-      "<b>Top-Left 🍺 Chalkboard [M]:</b> Set prices, buy ingredients, and brew drinks &amp; food (works before AND mid-shift!).",
+      "<b>📋 Dashboard [D] &amp; 🍺 Chalkboard [M]:</b> Open your unified <b>Dashboard</b> for your Daily &amp; Weekly Checklist, Chalkboard pricing/brewing, Guild, Missions, Upgrades, Bands, Society &amp; Map all in one tabbed view!",
       "<b>Bottom-Left Room Stack:</b> Switch cleanly between <b>Tavern [1]</b>, <b>Yard [2]</b> (Courtyard), and later <b>Sanctum [3]</b>.",
-      "<b>Top-Right Open Bar &amp; ☰ Menu:</b> Tap the green <b>Open Bar</b> / red <b>End Shift</b> button up top (safe from accidental room taps!) and open <b>☰ Menu</b> for <b>Guild</b>, <b>Missions</b>, <b>Upgrades</b>, <b>Map</b>, and <b>Settings</b>."
+      "<b>Top-Right Open Bar &amp; ☰ Menu:</b> Tap the green <b>Open Bar</b> / red <b>End Shift</b> button up top (safe from accidental room taps!) and keep an eye on your left-side <b>Morning Prep Checklist</b> during 12:00 PM Setup."
     ],
     tip: "<b>Pro Tip:</b> Click any hero, guest, Bar Staff member, or memorial candle right on the canvas to inspect their stats and status live."
   },
@@ -18550,7 +18549,7 @@ function renderEODModal() {
   if (title) title.textContent = `🌙 12:00 AM — Week ${S.week} ${DAYS_OF_WEEK[S.dayIdx]} Ledger`;
 
   const rl = getDiff().realLifeRules;
-  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= 51 && !S.endlessMode);
+  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= FINALE_WEEK && !S.endlessMode);
   const showStipend = !finMode && !rl && !S.stipendClaimedToday;
   const stipendAmt = getDiff().stipendGold || 15;
 
@@ -18647,7 +18646,7 @@ function renderKingdomMapModal(selId) {
   const inf = (typeof getKingdomInfluenceSummary === "function")
     ? getKingdomInfluenceSummary(S)
     : { total: districts.length, readyCnt: 1, stirCnt: 0, fearCnt: 5, freeCnt: 0, mapBonus: 3, coupOdds: 20 };
-  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode(S) : (S.week >= 51 && !S.endlessMode);
+  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode(S) : (S.week >= FINALE_WEEK && !S.endlessMode);
 
   const sel = districts.find(d => d.id === selectedMapDistrict) || districts[0];
   const selStatus = sel && typeof getDistrictInfluenceStatus === "function" ? getDistrictInfluenceStatus(sel, S) : "fear";

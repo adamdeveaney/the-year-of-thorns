@@ -2070,7 +2070,7 @@ function renderTitleCanvas(dt = 0.016) {
     if (!(TITLE_BANNER_THORNS_IMG.complete && TITLE_BANNER_THORNS_IMG.naturalWidth > 0)) {
       drawNormSlice(ctx, crestImg, cr.titlePlaque, 492, 16, 376, 118);
     }
-    const showSocietyRose = !!(window._titleSocietyUnlocked || (S && ((S.taproomLv || 1) >= 3 || (S.week || 1) >= 51 || S.endlessMode)));
+    const showSocietyRose = !!(window._titleSocietyUnlocked || (S && ((S.taproomLv || 1) >= 3 || (S.week || 1) >= FINALE_WEEK || S.endlessMode)));
     if (showSocietyRose) {
       ctx.save();
       ctx.globalAlpha = 0.88 + Math.sin(now * 2.2) * 0.08;

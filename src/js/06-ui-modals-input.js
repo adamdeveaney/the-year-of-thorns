@@ -141,9 +141,9 @@ const TUTORIAL_POPUPS = {
     caption: "Live Demo: Switch between Taproom & Courtyard, open Chalkboard or Menu, and launch crisp 30s shifts!",
     body: "Everything at <b>The Cobalt Chicken</b> lives around the edges of the scene so the room stays wide open. Each day starts in calm <b>12:00 PM Setup</b> until you open the doors for a crisp <b>30-second shift</b> (running until <b>Midnight</b>).",
     steps: [
-      "<b>Top-Left 🍺 Chalkboard [M]:</b> Set prices, buy ingredients, and brew drinks &amp; food (works before AND mid-shift!).",
+      "<b>📋 Dashboard [D] &amp; 🍺 Chalkboard [M]:</b> Open your unified <b>Dashboard</b> for your Daily &amp; Weekly Checklist, Chalkboard pricing/brewing, Guild, Missions, Upgrades, Bands, Society &amp; Map all in one tabbed view!",
       "<b>Bottom-Left Room Stack:</b> Switch cleanly between <b>Tavern [1]</b>, <b>Yard [2]</b> (Courtyard), and later <b>Sanctum [3]</b>.",
-      "<b>Top-Right Open Bar &amp; ☰ Menu:</b> Tap the green <b>Open Bar</b> / red <b>End Shift</b> button up top (safe from accidental room taps!) and open <b>☰ Menu</b> for <b>Guild</b>, <b>Missions</b>, <b>Upgrades</b>, <b>Map</b>, and <b>Settings</b>."
+      "<b>Top-Right Open Bar &amp; ☰ Menu:</b> Tap the green <b>Open Bar</b> / red <b>End Shift</b> button up top (safe from accidental room taps!) and keep an eye on your left-side <b>Morning Prep Checklist</b> during 12:00 PM Setup."
     ],
     tip: "<b>Pro Tip:</b> Click any hero, guest, Bar Staff member, or memorial candle right on the canvas to inspect their stats and status live."
   },
@@ -3181,7 +3181,7 @@ function renderEODModal() {
   if (title) title.textContent = `🌙 12:00 AM — Week ${S.week} ${DAYS_OF_WEEK[S.dayIdx]} Ledger`;
 
   const rl = getDiff().realLifeRules;
-  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= 51 && !S.endlessMode);
+  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= FINALE_WEEK && !S.endlessMode);
   const showStipend = !finMode && !rl && !S.stipendClaimedToday;
   const stipendAmt = getDiff().stipendGold || 15;
 
@@ -3278,7 +3278,7 @@ function renderKingdomMapModal(selId) {
   const inf = (typeof getKingdomInfluenceSummary === "function")
     ? getKingdomInfluenceSummary(S)
     : { total: districts.length, readyCnt: 1, stirCnt: 0, fearCnt: 5, freeCnt: 0, mapBonus: 3, coupOdds: 20 };
-  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode(S) : (S.week >= 51 && !S.endlessMode);
+  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode(S) : (S.week >= FINALE_WEEK && !S.endlessMode);
 
   const sel = districts.find(d => d.id === selectedMapDistrict) || districts[0];
   const selStatus = sel && typeof getDistrictInfluenceStatus === "function" ? getDistrictInfluenceStatus(sel, S) : "fear";

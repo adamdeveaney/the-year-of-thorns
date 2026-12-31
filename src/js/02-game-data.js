@@ -5,28 +5,28 @@
 const DIFFICULTIES = {
   easy: {
     id: "easy", name: "Easy", subtitle: "Quiet Trade Road", startGold: 160, payoutMult: 1.15, costMult: 0.85,
-    ingCosts: [5, 8, 11, 14, 18], fairTolUp: 0.16, patienceMult: 1.25,
+    fairTolUp: 0.16, patienceMult: 1.25,
     msnMod: 14, msnCap: 99, casMult: 0.30, hirePerLv: 24, pourNarrow: 1.0,
     stipendGold: 16, nonActiveGold: 10, realLifeRules: false,
     desc: "160g start, +15% payouts, -15% build costs, +14% mission odds, 0.3x casualty risk (relaxed 12-week campaign)."
   },
   normal: {
     id: "normal", name: "Normal", subtitle: "Under the Red Banner", startGold: 95, payoutMult: 0.95, costMult: 1.00,
-    ingCosts: [7, 11, 15, 20, 25], fairTolUp: 0.10, patienceMult: 1.08,
+    fairTolUp: 0.10, patienceMult: 1.08,
     msnMod: 5, msnCap: 97, casMult: 0.65, hirePerLv: 30, pourNarrow: 1.0,
     stipendGold: 14, nonActiveGold: 10, realLifeRules: false,
     desc: "95g start, balanced payouts & build costs, +5% mission odds, lightened casualties (crisp ~1-hour campaign)."
   },
   hard: {
     id: "hard", name: "Hard", subtitle: "The Iron Tithe", startGold: 55, payoutMult: 0.88, costMult: 1.10,
-    ingCosts: [9, 14, 20, 26, 32], fairTolUp: 0.00, patienceMult: 0.88,
+    fairTolUp: 0.00, patienceMult: 0.88,
     msnMod: -4, msnCap: 94, casMult: 1.10, hirePerLv: 40, pourNarrow: 0.88,
     stipendGold: 12, nonActiveGold: 8, realLifeRules: false,
     desc: "55g start, -12% payouts, +10% build costs, -4% mission odds, 1.1x fatal casualties. Clearing Hard unlocks Real Life."
   },
   reallife: {
     id: "reallife", name: "Real Life", subtitle: "Varek's Reign", startGold: 30, payoutMult: 0.78, costMult: 1.25,
-    ingCosts: [11, 16, 23, 30, 38], fairTolUp: 0.00, patienceMult: 0.78,
+    fairTolUp: 0.00, patienceMult: 0.78,
     msnMod: -10, msnCap: 95, casMult: 1.40, hirePerLv: 48, pourNarrow: 0.68,
     stipendGold: 0, nonActiveGold: 6, realLifeRules: true,
     desc: "Brutal Pure RNG (No Caveats): 30g start, -22% payouts, +25% costs, 0% mission floor, 100% fatal casualties, random Regime crackdowns, no safety floors or stipends."
@@ -1211,12 +1211,12 @@ const MISSION_TEMPLATES = {
     { verb: "Swap Inspection Roster", brief: "Quietly move The Cobalt Chicken to the bottom of next week's patrol clipboard at {LANDMARK}." }
   ],
   std_weekly: [
-    { verb: "Ambush Silver Convoy", brief: "Strike a week-long tax train winding past {LANDMARK} in {REGION} and divert Varek's coin to the rebellion.", chainTitle: "Chain Payoff: Cash the Captured Manifest", chainBrief: "The captured convoy ledger revealed a hidden royal drop-box in {REGION}. Hit it before the lock changes!" },
-    { verb: "Empty Supply Barge", brief: "{CLIENT} unlocked the schedule for a heavy regime cargo run near {LANDMARK}. Strip the hold clean.", chainTitle: "Chain Payoff: Intercept the Relief Payroll", chainBrief: "Scrambling to replace the looted barge, Varek dispatched an emergency paymaster through {REGION}." },
-    { verb: "Crack Customhouse Vault", brief: "Infiltrate the regime strongroom at {LANDMARK} across seven nights of careful lockwork and misdirection.", chainTitle: "Chain Payoff: Raid the Unmasked Safe-House", chainBrief: "Letters inside the vault named a secret informant's silver stash near {LANDMARK}." },
-    { verb: "Liberate Grain Wagons", brief: "Hijack confiscated harvest carts rolling through {REGION}, returning food to {CLIENT} and keeping the regime's escort coin.", chainTitle: "Chain Payoff: Tax Collector's Back-Road Chest", chainBrief: "Grateful locals in {REGION} mapped the secret back road Varek's collectors use after dark." },
-    { verb: "Rob Garrison Paychest", brief: "Slip past the shift change at {LANDMARK} while officers drink, emptying the weekly garrison payroll.", chainTitle: "Chain Payoff: Auction the Officer Signets", chainBrief: "Fence the stolen regime signets through {CLIENT} for a massive black-market windfall." },
-    { verb: "Siphon Armory Munitions", brief: "Divert steel crates bound for Ironspire near {LANDMARK} and sell the surplus to friendly border towns.", chainTitle: "Chain Payoff: Bribe the Disgraced Captain", chainBrief: "The quartermaster who lost the crates is desperate to buy silence in {REGION} — collect." }
+    { verb: "Ambush Silver Convoy", brief: "Strike a week-long tax train winding past {LANDMARK} in {REGION} and divert Varek's coin to the rebellion." },
+    { verb: "Empty Supply Barge", brief: "{CLIENT} unlocked the schedule for a heavy regime cargo run near {LANDMARK}. Strip the hold clean." },
+    { verb: "Crack Customhouse Vault", brief: "Infiltrate the regime strongroom at {LANDMARK} across seven nights of careful lockwork and misdirection." },
+    { verb: "Liberate Grain Wagons", brief: "Hijack confiscated harvest carts rolling through {REGION}, returning food to {CLIENT} and keeping the regime's escort coin." },
+    { verb: "Rob Garrison Paychest", brief: "Slip past the shift change at {LANDMARK} while officers drink, emptying the weekly garrison payroll." },
+    { verb: "Siphon Armory Munitions", brief: "Divert steel crates bound for Ironspire near {LANDMARK} and sell the surplus to friendly border towns." }
   ],
   counter_weekly: [
     { verb: "Purge Garrison Dossiers", brief: "Break into the record room near {LANDMARK} and burn every file mentioning The Cobalt Chicken." },
@@ -1225,10 +1225,10 @@ const MISSION_TEMPLATES = {
     { verb: "Stage Decoy Smuggler Bust", brief: "Hand patrols an empty decoy cellar near {LANDMARK} so they declare the Outskirts quiet and pull back." }
   ],
   society_weekly: [
-    { verb: "Turn Ironspire Gate-Guard", brief: "Secretly recruit a disillusioned lieutenant stationed near {LANDMARK} to unbar the postern on Coup Night.", chainTitle: "Chain Payoff: Duplicate the Postern Key", chainBrief: "Your turned lieutenant in {REGION} can slip the master iron key to an operative for one midnight hour." },
-    { verb: "Cache Signal Pitch", brief: "Hide lavender-marked oil barrels along {LANDMARK} so the Valley beacons ignite in unison when Week 12 strikes.", chainTitle: "Chain Payoff: Link the Ridge Runners", chainBrief: "With the beacons stocked, pay and coordinate fast couriers across {REGION} for extra rebel funding." },
-    { verb: "Extract Captive Sympathizer", brief: "Spring an imprisoned council ally from a holding wagon moving through {REGION} without leaving a witness.", chainTitle: "Chain Payoff: Recover the Ally's War Chest", chainBrief: "The freed sympathizer revealed where they buried gold and ciphers near {LANDMARK}." },
-    { verb: "Sabotage Varek's Armory Locks", brief: "Weaken the hinge pins and jam reserve weapon racks near {LANDMARK} ahead of the uprising.", chainTitle: "Chain Payoff: Skim the Officer Treasury", chainBrief: "Chaos from the sabotaged armory left the adjacent pay-office in {REGION} wide open." }
+    { verb: "Turn Ironspire Gate-Guard", brief: "Secretly recruit a disillusioned lieutenant stationed near {LANDMARK} to unbar the postern on Coup Night." },
+    { verb: "Cache Signal Pitch", brief: "Hide lavender-marked oil barrels along {LANDMARK} so the Valley beacons ignite in unison when Week 12 strikes." },
+    { verb: "Extract Captive Sympathizer", brief: "Spring an imprisoned council ally from a holding wagon moving through {REGION} without leaving a witness." },
+    { verb: "Sabotage Varek's Armory Locks", brief: "Weaken the hinge pins and jam reserve weapon racks near {LANDMARK} ahead of the uprising." }
   ]
 };
 
@@ -1554,13 +1554,13 @@ const SEASON_MODIFIERS = {
   spring: {
     id: "spring", icon: "🌸", name: "Spring Thaw",
     shortDesc: "+1 Forage Yield · +10% Hero XP",
-    ingCostMult: 1.0, drinkTipMult: 1.0, foodTipMult: 1.0, allTipMult: 1.0,
+    drinkTipMult: 1.0, foodTipMult: 1.0, allTipMult: 1.0,
     vipChanceMult: 1.0, bandFeeMult: 1.0, xpMult: 1.10, forageBonus: 1, missionGoldMult: 1.0, soldierMult: 1.0
   },
   summer: {
     id: "summer", icon: "☀️", name: "Summer Fair",
     shortDesc: "+35% VIPs · +15% Tips · -15% Band Fees",
-    ingCostMult: 1.0, drinkTipMult: 1.0, foodTipMult: 1.0, allTipMult: 1.15,
+    drinkTipMult: 1.0, foodTipMult: 1.0, allTipMult: 1.15,
     vipChanceMult: 1.35, bandFeeMult: 0.85, xpMult: 1.0, forageBonus: 0, missionGoldMult: 1.0, soldierMult: 1.0
   },
   autumn: {
@@ -1572,7 +1572,7 @@ const SEASON_MODIFIERS = {
   winter: {
     id: "winter", icon: "❄️", name: "Winter Siege",
     shortDesc: "+25% Hot Food Tips · +10% Mission Gold",
-    ingCostMult: 1.0, drinkTipMult: 1.0, foodTipMult: 1.25, allTipMult: 1.0,
+    drinkTipMult: 1.0, foodTipMult: 1.25, allTipMult: 1.0,
     vipChanceMult: 1.0, bandFeeMult: 1.0, xpMult: 1.0, forageBonus: 0, missionGoldMult: 1.10, soldierMult: 1.10
   }
 };

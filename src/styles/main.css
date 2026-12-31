@@ -844,7 +844,11 @@ canvas#game-canvas {
   border-image-source: url("src/ui/btn_gold_h.png");
 }
 .dash-tab.soc-tab.active {
-  border-image: url("src/ui/btn_society_n.png") 80 120 118 120 fill / 5px 8px 7px 8px stretch;
+  border-image: url("src/ui/btn_crimson_n.png") 84 118 130 118 fill / 4px 6px 6px 6px stretch;
+  color: #fff2f4;
+}
+.dash-tab.soc-tab.active:hover {
+  border-image-source: url("src/ui/btn_crimson_h.png");
 }
 .dash-tab-badge {
   display: inline-flex;
