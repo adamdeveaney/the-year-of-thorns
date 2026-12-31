@@ -17042,7 +17042,6 @@ function renderDashboardHeaderAndTabs() {
 
   const tabsEl = document.getElementById("dashboard-tabs");
   if (!tabsEl) return;
-  const upgUnlocked = S.week >= 2 || S.taproomLv >= 2 || S.gold >= 180 || S.blacksmithLv > 0 || S.stageBuilt || S.stablesBuilt || (S.renovations && S.renovations.length > 0);
   const socUnlocked = S.taproomLv >= 3 || finMode;
   const openContracts = (S.dailyBoard ? S.dailyBoard.length : 0) + (S.weeklyBoard ? S.weeklyBoard.length : 0);
 
@@ -17051,7 +17050,7 @@ function renderDashboardHeaderAndTabs() {
     { id: "menu",      label: "🍺 Chalkboard", show: !finMode, badge: data.urgentMenu ? "!" : "", badgeCls: "urgent" },
     { id: "guild",     label: "🛡️ Guild",      show: !!S.guildUnlocked, badge: `${S.guild.length}/${TAPROOM_TIERS[S.taproomLv].guildCap}`, badgeCls: "" },
     { id: "missions",  label: "📜 Missions",   show: !!S.guildUnlocked && !finMode, badge: (data.idleTotal > 0 && openContracts > 0) ? `${data.idleTotal} idle` : ((S.activeMissions && S.activeMissions.length) ? `${S.activeMissions.length}⏳` : ""), badgeCls: "" },
-    { id: "upgrade",   label: "🔨 Upgrades",   show: upgUnlocked, badge: "", badgeCls: "" },
+    { id: "upgrade",   label: "🔨 Upgrades",   show: true, badge: "", badgeCls: "" },
     { id: "bands",     label: "🎸 Bands",      show: !!S.stageBuilt && !finMode, badge: (!S.bookedBand && S.dayIdx <= 4) ? "!" : "", badgeCls: "" },
     { id: "society",   label: "🌹 Society",    show: socUnlocked, badge: `${S.society.active.length}/5`, badgeCls: "", extraCls: "soc-tab" },
     { id: "map",       label: "🗺️ Map",        show: !!S.guildUnlocked, badge: "", badgeCls: "" }
@@ -17889,19 +17888,19 @@ function renderHUD(force = false) {
   const btnMissions = document.getElementById("btn-missions");
   const btnMap = document.getElementById("btn-map");
   const btnUpgrades = document.getElementById("btn-upgrades");
-  const upgUnlocked = S.week >= 2 || S.taproomLv >= 2 || S.gold >= 180 || S.blacksmithLv > 0 || S.stageBuilt || S.stablesBuilt;
+  const upgTutReady = S.week >= 2 || S.dayIdx >= 1 || S.taproomLv >= 2 || S.gold >= 140 || S.blacksmithLv > 0 || S.stageBuilt || S.stablesBuilt;
   if (btnGuild) btnGuild.style.display = S.guildUnlocked ? "inline-flex" : "none";
   if (btnMissions) btnMissions.style.display = S.guildUnlocked ? "inline-flex" : "none";
   if (btnMap) btnMap.style.display = S.guildUnlocked ? "inline-flex" : "none";
-  if (btnUpgrades) btnUpgrades.style.display = upgUnlocked ? "inline-flex" : "none";
-  if (upgUnlocked && S.phase === "setup" && isTitleHidden() && !modalPaused) showTutorialPopup("campus_upgrades");
+  if (btnUpgrades) btnUpgrades.style.display = "inline-flex";
+  if (upgTutReady && S.phase === "setup" && isTitleHidden() && !modalPaused) showTutorialPopup("campus_upgrades");
   if (nextP && S.phase === "service" && isTitleHidden() && !modalPaused) showTutorialPopup("pouring_streaks");
   const gCnt = document.getElementById("btn-guild-cnt");
   if (gCnt) gCnt.textContent = `${S.guild.length}/${gCap}`;
   const mCnt = document.getElementById("btn-msn-cnt");
   if (mCnt) mCnt.textContent = `${S.activeMissions.length}`;
 
-  const socUnlocked = S.taproomLv >= 3 || S.week >= 51;
+  const socUnlocked = S.taproomLv >= 3 || S.week >= FINALE_WEEK;
   const btnSoc = document.getElementById("btn-society");
   const tabSanctum = document.getElementById("tab-room-sanctum");
   const deckSoc = document.getElementById("deck-btn-soc");
@@ -20496,7 +20495,7 @@ function bindAllEvents() {
     else if (k === "m") openDashboard("menu");
     else if (k === "k" && S.guildUnlocked) openDashboard("map");
     else if (k === "g" && S.guildUnlocked) { activeGuildTab = "roster"; openDashboard("guild", "roster"); }
-    else if (k === "u" && (S.week >= 2 || S.taproomLv >= 2 || S.gold >= 180 || S.blacksmithLv > 0 || S.stageBuilt || S.stablesBuilt)) openDashboard("upgrade");
+    else if (k === "u") openDashboard("upgrade");
     else if (k === "s" && (S.taproomLv >= 3 || S.week >= FINALE_WEEK)) openDashboard("society");
     else if (k === "p") { manualPaused = !manualPaused; renderHUD(true); }
   });
