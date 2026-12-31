@@ -413,9 +413,9 @@ function ensureAssetLoaded(key) {
       ASSET_STATUS[key] = path;
       updateAssetBadges();
       if (key === "Items_UI" && typeof renderDeck === "function") renderDeck();
-      if ((def.category === "hero" || def.category === "hero_alt") && typeof renderGuildModal === "function") {
-        const gm = document.getElementById("modal-guild");
-        if (gm && gm.classList.contains("open")) renderGuildModal();
+      if ((def.category === "hero" || def.category === "hero_alt") && typeof isDashTabOpen === "function") {
+        if (isDashTabOpen("guild") && typeof renderGuildModal === "function") renderGuildModal();
+        if (isDashTabOpen("missions") && typeof renderMissionsModal === "function") renderMissionsModal();
       }
     };
     img.onerror = tryNext;

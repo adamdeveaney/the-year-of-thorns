@@ -121,6 +121,7 @@
     </div>
 
     <div class="hud-group hud-row-actions">
+      <button class="btn gold sm" id="btn-dashboard" data-action="open-dashboard" data-tab="checklist" title="Tavern Dashboard &amp; Daily/Weekly Checklist [D]">📋 Dashboard</button>
       <button class="btn cyan sm" id="btn-guild" data-action="open-guild" data-tab="roster" title="Adventurers Guild [G]"><span class="px-ico" data-px="shield"></span>Guild (<span id="btn-guild-cnt">1/3</span>)</button>
       <button class="btn cyan sm" id="btn-missions" data-action="open-guild" data-tab="missions" title="Mission Board"><span class="px-ico" data-px="scroll"></span>Missions (<span id="btn-msn-cnt">0</span>)</button>
       <button class="btn sm" id="btn-map" data-action="open-modal" data-modal="modal-map" style="display:none;" title="Kingdom Rebellion Map [K]"><span class="px-ico" data-px="map"></span>Map</button>
@@ -136,6 +137,7 @@
   </div>
   <!-- 1-Touch Mobile Quick-Menu Popover (keeps the entire Mobile Landscape bar artwork unobstructed!) -->
   <div id="mobile-more-drawer" class="mobile-more-drawer hidden">
+    <button class="btn gold sm" data-action="open-dashboard" data-tab="checklist" style="grid-column:1 / -1;justify-content:center;">📋 Tavern Dashboard &amp; Checklist</button>
     <button class="btn sm" data-action="open-modal" data-modal="modal-menu"><span class="px-ico" data-px="mug"></span>Chalkboard</button>
     <button class="btn cyan sm" data-action="open-guild" data-tab="roster" id="mob-more-guild"><span class="px-ico" data-px="shield"></span>Guild</button>
     <button class="btn cyan sm" data-action="open-guild" data-tab="missions" id="mob-more-msn"><span class="px-ico" data-px="scroll"></span>Missions</button>
@@ -235,74 +237,77 @@
   </div>
 </div>
 
-<!-- ==================== MODALS ==================== -->
-
-<!-- 1. DAILY CHALKBOARD & PRICE LEDGER -->
-<div class="modal-backdrop" id="modal-menu">
-  <div class="modal skin-slate">
-    <h2>
-      <span>🍺 Daily Slate Chalkboard & Price Discovery Ledger</span>
-      <button class="btn" data-action="close-modals">✕ Close</button>
-    </h2>
-    <div id="menu-lock-banner" style="font-size:11.5px;color:var(--muted);margin-bottom:8px;"></div>
-    <div id="chalkboard-slots-box" style="margin-bottom:10px;"></div>
-    <div class="menu-grid" id="recipe-ledger-grid"></div>
-  </div>
-</div>
-
-<!-- 2. CAMPUS UPGRADES & PIECE-BY-PIECE TAPROOM RENOVATIONS -->
-<div class="modal-backdrop" id="modal-upgrade">
-  <div class="modal skin-parchment">
-    <h2>
-      <span>🔨 Taproom Renovations &amp; Campus Wings</span>
-      <button class="btn" data-action="close-modals">✕ Close</button>
-    </h2>
-    <div id="upgrade-renown-banner"></div>
-    <div id="upgrade-tabs-bar" class="upg-tabs-bar"></div>
-    <div class="menu-grid" id="upgrade-list-grid"></div>
-  </div>
-</div>
-
-<!-- 2B. LIVE MUSIC STAGE — DEDICATED WEEKLY BAND BOOKING -->
-<div class="modal-backdrop" id="modal-bands">
-  <div class="modal skin-parchment">
-    <h2>
-      <span>🎸 Live Music Stage — Weekly Band Booking</span>
-      <button class="btn" data-action="close-modals">✕ Close</button>
-    </h2>
-    <div id="band-booking-status" style="font-size:12.5px;margin-bottom:10px;text-align:center;"></div>
-    <div id="band-offers-grid" class="menu-grid"></div>
-  </div>
-</div>
-
-<!-- 4. ADVENTURERS GUILD -->
-<div class="modal-backdrop" id="modal-guild">
-  <div class="modal skin-oak">
-    <h2>
-      <span>🛡️ The Adventurers Guild</span>
-      <div style="display:flex;gap:5px;flex-wrap:wrap;">
-        <button class="btn" id="gtab-roster" data-action="open-guild" data-tab="roster">Roster</button>
-        <button class="btn" id="gtab-recruits" data-action="open-guild" data-tab="recruits">Sunday Recruits</button>
-        <button class="btn" id="gtab-missions" data-action="open-guild" data-tab="missions">Mission Board</button>
-        <button class="btn" id="gtab-stations" data-action="open-guild" data-tab="stations">Idle Stations</button>
-        <button class="btn" data-action="close-modals">✕ Close</button>
+<!-- ==================== UNIFIED TABBED TAVERN DASHBOARD ==================== -->
+<div class="modal-backdrop" id="modal-dashboard">
+  <div class="modal skin-oak dash-modal" id="dashboard-modal-shell">
+    <div class="dash-head">
+      <div class="dash-head-left">
+        <h2 class="dash-title" id="dash-title">📋 Tavern Command Dashboard</h2>
+        <div class="dash-res-mini" id="dash-res-mini"></div>
       </div>
-    </h2>
-    <div id="guild-modal-body"></div>
-  </div>
-</div>
-
-<!-- 5. PETAL AND THORN -->
-<div class="modal-backdrop" id="modal-society">
-  <div class="modal skin-society">
-    <h2>
-      <span style="color:#ff9ebb;">🌹 Petal and Thorn — The Thornbound &amp; Endgame Command</span>
-      <div style="display:flex;gap:5px;">
-        <button class="btn society" data-action="switch-room-close" data-room="sanctum">👁️ View Sanctum</button>
-        <button class="btn" data-action="close-modals">✕ Close</button>
+      <div class="dash-head-right">
+        <button class="btn primary sm" id="dash-open-tavern-btn" data-action="dash-open-tavern" style="display:none;">🚪 Open Tavern</button>
+        <button class="btn sm" data-action="close-modals">✕ Close</button>
       </div>
-    </h2>
-    <div id="society-modal-body"></div>
+    </div>
+
+    <div class="dash-tabs" id="dashboard-tabs" role="tablist"></div>
+
+    <div class="dash-body" id="dashboard-scroll-body">
+      <!-- TAB 1: DAILY & WEEKLY CHECKLIST (DEFAULT LANDING PAGE) -->
+      <div class="dash-pane active" id="dash-pane-checklist">
+        <div id="dashboard-checklist-body"></div>
+      </div>
+
+      <!-- TAB 2: CHALKBOARD, BREWING & PRICE LEDGER -->
+      <div class="dash-pane" id="dash-pane-menu">
+        <div id="menu-lock-banner" style="font-size:11.5px;color:var(--muted);margin-bottom:8px;"></div>
+        <div id="chalkboard-slots-box" style="margin-bottom:10px;"></div>
+        <div class="menu-grid" id="recipe-ledger-grid"></div>
+      </div>
+
+      <!-- TAB 3: ADVENTURERS GUILD (ROSTER, RECRUITS, STATIONS) -->
+      <div class="dash-pane" id="dash-pane-guild">
+        <div class="dash-subbar">
+          <button class="btn sm" id="gtab-roster" data-action="open-guild" data-tab="roster">🛡️ Roster</button>
+          <button class="btn sm" id="gtab-recruits" data-action="open-guild" data-tab="recruits">📜 Sunday Recruits</button>
+          <button class="btn sm" id="gtab-stations" data-action="open-guild" data-tab="stations">🏰 Idle Stations</button>
+        </div>
+        <div id="guild-modal-body"></div>
+      </div>
+
+      <!-- TAB 4: MISSION BOARD (CONTRACTS & ACTIVE OPS) -->
+      <div class="dash-pane" id="dash-pane-missions">
+        <div id="missions-modal-body"></div>
+      </div>
+
+      <!-- TAB 5: RENOVATIONS & CAMPUS UPGRADES -->
+      <div class="dash-pane" id="dash-pane-upgrade">
+        <div id="upgrade-renown-banner"></div>
+        <div id="upgrade-tabs-bar" class="upg-tabs-bar"></div>
+        <div class="menu-grid" id="upgrade-list-grid"></div>
+      </div>
+
+      <!-- TAB 6: LIVE MUSIC STAGE & WEEKEND BANDS -->
+      <div class="dash-pane" id="dash-pane-bands">
+        <div id="band-booking-status" style="font-size:12.5px;margin-bottom:10px;text-align:center;"></div>
+        <div id="band-offers-grid" class="menu-grid"></div>
+      </div>
+
+      <!-- TAB 7: PETAL AND THORN (SECRET SOCIETY & COUP) -->
+      <div class="dash-pane" id="dash-pane-society">
+        <div class="dash-subbar" style="justify-content:space-between;">
+          <span style="color:#ff9ebb;font-weight:800;font-size:12.5px;">🌹 Petal and Thorn — The Thornbound &amp; Endgame Command</span>
+          <button class="btn society sm" data-action="switch-room-close" data-room="sanctum">👁️ View Sanctum</button>
+        </div>
+        <div id="society-modal-body"></div>
+      </div>
+
+      <!-- TAB 8: KINGDOM INFLUENCE MAP -->
+      <div class="dash-pane" id="dash-pane-map">
+        <div id="map-modal-body"></div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -503,17 +508,6 @@
   </div>
 </div>
 
-<!-- 11c. INTERACTIVE KINGDOM REBELLION MAP MODAL -->
-<div class="modal-backdrop" id="modal-map">
-  <div class="modal skin-parchment map-modal">
-    <h2>
-      <span>🗺️ Kingdom Influence Map — Fear vs. Revolution</span>
-      <button class="btn" data-action="close-modals">✕ Close</button>
-    </h2>
-    <div id="map-modal-body"></div>
-  </div>
-</div>
-
 <!-- Subtle "Now Playing" Music Ticker Pill -->
 <div class="now-playing-pill" id="now-playing-pill" aria-live="polite"></div>
 
@@ -524,7 +518,7 @@
 <button class="overprice-alert" id="overprice-alert" data-action="open-modal" data-modal="modal-menu" title="Open Chalkboard to lower price"></button>
 
 <!-- 1-Tap Pulsing Out-of-Stock / Serving Swill Alert Banner -->
-<button class="swill-alert" id="swill-alert" data-action="open-modal" data-modal="modal-menu" title="Open Chalkboard to buy ingredients &amp; brew"></button>
+<button class="swill-alert" id="swill-alert" data-action="open-dashboard" data-tab="checklist" title="Open Tavern Dashboard to forage or brew stock"></button>
 
 <!-- Top-Center Gilded VIP Loyalty Gift Banner (never overlaps welcome speech bubble!) -->
 <button class="vip-gift-banner" id="vip-gift-banner" data-action="dismiss-vip-gift" title="Tap to dismiss"></button>

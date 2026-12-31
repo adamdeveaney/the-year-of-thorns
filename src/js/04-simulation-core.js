@@ -3777,8 +3777,18 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
   let relicSpawned = false, relicWon = false, vesperaRelic = false, strangerBonus = 0;
   let hasWardens = false, hasAegis = false, hasBow = false, hasCodex = false, aegisUsed = false;
 
-  const avgOrderByLv = [0, 5.0, 7.5, 11.0, 14.5, 18.5];
-  const avgIngsPerBatch = [0, 1.0, 1.4, 2.0, 2.0, 2.0];
+  // Derive average order price & ingredients/batch directly from canonical MENU_ITEMS + TAPROOM_TIERS (Single Source of Truth!)
+  const getTierMenuStats = (lv) => {
+    const tDef = TAPROOM_TIERS[lv] || TAPROOM_TIERS[1];
+    const unlocked = MENU_ITEMS.filter(m => !m.secret && m.reqTapLv <= lv);
+    const drinks = unlocked.filter(m => m.cat === "drink").sort((a, b) => b.sweet - a.sweet).slice(0, tDef.drinkSlots || 1);
+    const foods  = unlocked.filter(m => m.cat === "food").sort((a, b) => b.sweet - a.sweet).slice(0, tDef.foodSlots || 0);
+    const board = [...drinks, ...foods];
+    if (!board.length) return { avgP: 5, avgIng: 1 };
+    const avgP = board.reduce((s, m) => s + m.sweet, 0) / board.length;
+    const avgIng = board.reduce((s, m) => s + (m.ing ? m.ing.length : 1), 0) / board.length;
+    return { avgP, avgIng };
+  };
   let wk2Lv = 1, wk6Lv = 1, wk2NightGold = 0, wk6NightGold = 0, wk10NightGold = 0;
 
   for (let wk = 1; wk <= 11; wk++) {
@@ -3890,8 +3900,9 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
         const rr = (typeof TAPROOM_RENOVATIONS !== "undefined") ? TAPROOM_RENOVATIONS.find(x => x.id === id) : null;
         return acc + (rr ? rr.tipPct : 0);
       }, 0);
-      const avgP = avgOrderByLv[tapLv];
-      const unitsNeeded = (customers / BREW_BATCH_SIZE) * avgIngsPerBatch[tapLv];
+      const tierStats = getTierMenuStats(tapLv);
+      const avgP = tierStats.avgP;
+      const unitsNeeded = (customers / BREW_BATCH_SIZE) * tierStats.avgIng;
 
       // Embargo Supply Loop: dispatch Foragers + Herb Garden + Smuggling Weeklies (no buying!)
       const guildActiveToday = !(wk === 1 && d === 0);

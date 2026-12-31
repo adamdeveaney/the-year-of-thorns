@@ -26,7 +26,7 @@ function stopBandAudition() {
 function toggleBandAudition(bandId) {
   if (bandAuditionId === bandId) {
     stopBandAudition();
-    if (document.getElementById("modal-bands").classList.contains("open")) renderBandModal();
+    if (isDashTabOpen("bands")) renderBandModal();
     return;
   }
   stopBandAudition();
@@ -46,7 +46,7 @@ function toggleBandAudition(bandId) {
     SoundEngine.auditionKey = null;
     SoundEngine.playBandStep(bandId, bandAuditionStep++);
     bandAuditionTimer = setInterval(() => {
-      if (!bandAuditionId || !document.getElementById("modal-bands").classList.contains("open")) {
+      if (!bandAuditionId || !isDashTabOpen("bands")) {
         stopBandAudition();
         return;
       }
@@ -89,7 +89,7 @@ function toggleBandAudition(bandId) {
     startSynthFallback();
   }
 
-  if (document.getElementById("modal-bands").classList.contains("open")) renderBandModal();
+  if (isDashTabOpen("bands")) renderBandModal();
 }
 
 let pendingConfirmAction = null;
@@ -705,19 +705,488 @@ function dismissSystemToast() {
   if (el) el.classList.add("hidden");
 }
 
+let activeDashboardTab = "checklist";
+
+function isDashboardOpen() {
+  const el = document.getElementById("modal-dashboard");
+  return !!(el && el.classList.contains("open"));
+}
+function isDashTabOpen(tabName) {
+  return isDashboardOpen() && activeDashboardTab === tabName;
+}
+
+function computeDashboardChecklistData() {
+  if (!S) return { daily: [], weekly: [], dailyTodo: 0, weeklyTodo: 0, urgentMenu: false, idleTotal: 0, pantryTotal: 0 };
+  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= FINALE_WEEK && !S.endlessMode);
+  const daily = [];
+  const weekly = [];
+  const idleGuild = (S.guild || []).filter(h => !h.missionId && h.injuredDays === 0);
+  const idleSoc = (S.society && Array.isArray(S.society.active)) ? S.society.active.filter(h => !h.missionId && h.injuredDays === 0) : [];
+  const idleTotal = idleGuild.length + idleSoc.length;
+  const pantryTotal = INGREDIENTS.reduce((sum, g) => sum + ((S.pantry && S.pantry[g.id]) || 0), 0);
+  let urgentMenu = false;
+
+  if (finMode) {
+    const ops = (S.endgame && Array.isArray(S.endgame.finaleMissionsToday)) ? S.endgame.finaleMissionsToday : [];
+    const assigned = ops.filter(o => o && o.heroId).length;
+    daily.push({
+      done: assigned >= Math.min(2, ops.length || 2),
+      urgent: assigned === 0,
+      label: `Assign Daily Coup Ops (${assigned}/2)`,
+      sub: assigned >= 2 ? "Both Finale ops assigned — ready to resolve!" : `${idleSoc.length} Thornbound ready for today's infiltration.`,
+      go: "Society →",
+      attrs: `data-action="dash-tab" data-tab="society"`
+    });
+    weekly.push({
+      done: (S.endgame.overthrowProb || 0) >= 85,
+      urgent: (S.endgame.overthrowProb || 0) < 40,
+      label: `Coup Uprising Readiness (${S.endgame.overthrowProb || 0}%)`,
+      sub: `Day ${S.dayIdx + 1}/7 of Week 12 Finale. Push past 85% for guaranteed liberation!`,
+      go: "Map →",
+      attrs: `data-action="dash-tab" data-tab="map"`
+    });
+  } else {
+    // --- DAILY CHECKLIST (BEFORE END OF SHIFT) ---
+    // 1. Menu Prices
+    const unlockedMenu = MENU_ITEMS.filter(m => (typeof isRecipeUnlocked === "function") ? isRecipeUnlocked(m) : (!m.secret && m.reqTapLv <= S.taproomLv));
+    const unpriced = unlockedMenu.filter(m => !isItemPriced(m.id));
+    if (unpriced.length > 0) urgentMenu = true;
+    daily.push({
+      done: unpriced.length === 0,
+      urgent: unpriced.length > 0,
+      label: unpriced.length > 0 ? `Set Initial Prices (${unpriced.length} Unpriced)` : `Menu Prices Set (${unlockedMenu.length}/${unlockedMenu.length})`,
+      sub: unpriced.length > 0
+        ? `Locked until priced: ${unpriced.slice(0, 3).map(m => m.name).join(", ")}`
+        : `Active Chalkboard items ready for fair-price discovery.`,
+      go: "Chalkboard →",
+      attrs: `data-action="dash-tab" data-tab="menu"`
+    });
+
+    // 2. Food & Drink Stock (Regime Embargo aware)
+    const activeMenu = (S.chalkboard || []).filter(Boolean).map(id => MENU_ITEMS.find(m => m.id === id)).filter(Boolean);
+    const outItems = activeMenu.filter(m => !canStockItem(m));
+    const lowItems = activeMenu.filter(m => ((S.servings && S.servings[m.id]) || 0) < 6);
+    const totalServings = activeMenu.reduce((acc, m) => acc + ((S.servings && S.servings[m.id]) || 0), 0);
+    if (outItems.length > 0) {
+      urgentMenu = true;
+      const missingIng = outItems.some(m => !m.ing.every(id => (S.pantry[id] || 0) >= 1));
+      daily.push({
+        done: false,
+        urgent: true,
+        label: (missingIng && S.guildUnlocked) ? `Forage Missing Ingredients!` : `Brew & Prep Empty Menu Items`,
+        sub: (missingIng && S.guildUnlocked)
+          ? `0 Pantry stock for ${outItems.map(m => m.name).join(", ")} (Regime Embargo).`
+          : `Out of ready stock: ${outItems.map(m => m.name).join(", ")}.`,
+        go: (missingIng && S.guildUnlocked) ? "Missions →" : "Chalkboard →",
+        attrs: (missingIng && S.guildUnlocked) ? `data-action="dash-tab" data-tab="missions"` : `data-action="dash-tab" data-tab="menu"`
+      });
+    } else if (lowItems.length > 0) {
+      daily.push({
+        done: false,
+        urgent: false,
+        label: `Brew / Prep Low Stock (${totalServings} Ready)`,
+        sub: `${lowItems.map(m => m.name).join(", ")} under 6 servings (Auto-Brew: ${S.autoStock ? "ON" : "OFF"}).`,
+        go: "Chalkboard →",
+        attrs: `data-action="dash-tab" data-tab="menu"`
+      });
+    } else {
+      daily.push({
+        done: true,
+        urgent: false,
+        label: `Food & Drink Prepped (${totalServings} Ready)`,
+        sub: `${pantryTotal} raw Pantry units stored (${S.autoStock ? "Auto-Brew ON" : "Manual Brew"}).`,
+        go: "Chalkboard →",
+        attrs: `data-action="dash-tab" data-tab="menu"`
+      });
+    }
+
+    // 3. Daily Guild Recruit (1/day)
+    if (S.guildUnlocked) {
+      const cap = (TAPROOM_TIERS[S.taproomLv] && TAPROOM_TIERS[S.taproomLv].guildCap) || 3;
+      const openSlots = Math.max(0, cap - S.guild.length);
+      const recs = Array.isArray(S.recruits) ? S.recruits : [];
+      const cheapest = recs.length ? Math.min(...recs.map(r => r.cost || 999)) : 999;
+      const canHire = openSlots > 0 && !S.hiredToday && recs.length > 0;
+      daily.push({
+        done: !canHire,
+        urgent: false,
+        label: canHire ? `Hire Daily Recruit (${S.guild.length}/${cap})` : `Guild Roster (${S.guild.length}/${cap})`,
+        sub: canHire
+          ? (S.gold >= cheapest ? `1 hire available today (from ${cheapest}g).` : `Slot open — need ${cheapest}g for cheapest recruit.`)
+          : (S.hiredToday ? `Daily hire already used today.` : `Roster at full Renown capacity.`),
+        go: canHire ? "Recruits →" : "Roster →",
+        attrs: canHire ? `data-action="open-guild" data-tab="recruits"` : `data-action="open-guild" data-tab="roster"`
+      });
+
+      // 4. Dispatch Idle Heroes on Daily Forage / Contracts
+      const dailyOpen = (S.dailyBoard || []).length;
+      const weeklyOpen = (S.weeklyBoard || []).length;
+      const legReady = !!(S.legendary && S.legendary.active && !S.legendary.active.inProgress);
+      const canSendDaily = (idleGuild.length > 0 && (dailyOpen > 0 || weeklyOpen > 0)) || legReady;
+      daily.push({
+        done: !canSendDaily,
+        urgent: idleGuild.length > 0 && pantryTotal <= 2 && dailyOpen > 0,
+        label: idleTotal > 0 ? `Dispatch Idle Heroes (${idleTotal} Idle)` : `All Operatives Deployed`,
+        sub: canSendDaily
+          ? `${dailyOpen} Daily & ${weeklyOpen} Weekly contracts open${legReady ? " + ✨ Legendary Stage!" : ""}.`
+          : `${(S.activeMissions || []).length} active ops currently in the field.`,
+        go: "Missions →",
+        attrs: `data-action="dash-tab" data-tab="missions"`
+      });
+
+      // 5. Campus Idle Stations (especially Herb Garden under Embargo!)
+      const inGarden = idleGuild.filter(h => h.station === "garden").length;
+      const gardenCap = (typeof getStationCap === "function") ? getStationCap("garden") : 1;
+      const gardenOpen = idleGuild.length > 0 && inGarden < gardenCap;
+      daily.push({
+        done: !gardenOpen,
+        urgent: false,
+        label: gardenOpen ? `Staff Herb Garden (${inGarden}/${gardenCap})` : `Campus Stations Covered`,
+        sub: gardenOpen
+          ? `Assign an idle hero to Herb Garden for free nightly Embargo ingredients + 18 XP.`
+          : `${inGarden} in Garden · ${idleGuild.length - inGarden} on Floor/Forge/Stables.`,
+        go: "Stations →",
+        attrs: `data-action="open-guild" data-tab="stations"`
+      });
+    }
+
+    // --- WEEKLY CHECKLIST (BEFORE SATURDAY MIDNIGHT) ---
+    // 1. Weekly Expeditions, Forge Blueprints & Recon Milestones
+    if (S.guildUnlocked) {
+      const wkBoard = S.weeklyBoard || [];
+      const hasRecon = wkBoard.some(m => m.kind === "recon_30" || m.kind === "recon_40");
+      const hasForgeBp = wkBoard.some(m => m.kind === "bs_unlock_1" || m.kind === "bs_unlock_2a" || m.kind === "bs_unlock_2b");
+      weekly.push({
+        done: wkBoard.length === 0,
+        urgent: hasRecon,
+        label: wkBoard.length > 0 ? `Weekly Expeditions (${wkBoard.length} Left)` : `All Weekly Ops Dispatched`,
+        sub: hasRecon
+          ? `🎯 Priority Recon Milestone available — reveals Week 12 Coup Intel!`
+          : (hasForgeBp ? `⚒️ Forge Upgrade Blueprint contract available this week!` : (wkBoard.length > 0 ? `Smuggle +3–4 Pantry stock, big gold & XP before Sunday.` : `Fresh Weekly Expeditions arrive Sunday morning.`)),
+        go: "Missions →",
+        attrs: `data-action="dash-tab" data-tab="missions"`
+      });
+    }
+
+    // 2. Weekend Band Booking (Thu–Sat)
+    if (S.stageBuilt) {
+      const bandObj = S.bookedBand && (typeof BANDS !== "undefined") ? BANDS.find(b => b.id === S.bookedBand) : null;
+      const canBookBand = !S.bookedBand && S.dayIdx <= 4;
+      weekly.push({
+        done: !!S.bookedBand || S.dayIdx > 4,
+        urgent: canBookBand && S.dayIdx === 4,
+        label: S.bookedBand ? `Weekend Band Booked` : (canBookBand ? `Book Weekend Band (Thu–Sat)` : `Band Window Closed`),
+        sub: bandObj
+          ? `${bandObj.name} performing Thu–Sat for boosted crowd tips!`
+          : (canBookBand ? `Book before Thursday shift ends for massive Thu–Sat tips!` : `New bands arrive for audition Sunday morning.`),
+        go: "Bands →",
+        attrs: `data-action="dash-tab" data-tab="bands"`
+      });
+    } else if (S.week >= 2) {
+      const stageCost = getUpgradePrice(240);
+      weekly.push({
+        done: false,
+        urgent: false,
+        label: `Build Live Music Stage (${stageCost}g)`,
+        sub: `Unlocks Thu–Sat bands, slower patience drain & Bard recruits.`,
+        go: "Upgrades →",
+        attrs: `data-action="dash-tab" data-tab="upgrade"`
+      });
+    }
+
+    // 3. Renovations & Campus Upgrades
+    const ownedRen = (S.renovations || []).length;
+    const nextTier = (typeof getNextRenownTierInfo === "function") ? getNextRenownTierInfo() : null;
+    const hasAffRen = (typeof TAPROOM_RENOVATIONS !== "undefined") && TAPROOM_RENOVATIONS.some(r => !(S.renovations || []).includes(r.id) && ownedRen >= (r.reqPieces || 0) && S.gold >= getUpgradePrice(r.cost));
+    const hasAffExt = (typeof COURTYARD_RENOVATIONS !== "undefined") && COURTYARD_RENOVATIONS.some(r => !(S.courtyardRenovations || []).includes(r.id) && (S.courtyardRenovations || []).length >= (r.reqPieces || 0) && S.gold >= getUpgradePrice(r.cost));
+    const hasAffSan = S.taproomLv >= 3 && (typeof SANCTUM_RENOVATIONS !== "undefined") && SANCTUM_RENOVATIONS.some(r => !(S.sanctumRenovations || []).includes(r.id) && (S.sanctumRenovations || []).length >= (r.reqPieces || 0) && S.gold >= getUpgradePrice(r.cost));
+    const hasAffWing = (S.tapTier === 1 && S.taproomLv >= 2 && S.gold >= getUpgradePrice(220))
+      || (S.tapTier === 2 && S.taproomLv >= 3 && S.gold >= getUpgradePrice(750))
+      || (!S.stageBuilt && S.week >= 2 && S.gold >= getUpgradePrice(240))
+      || (S.blacksmithLv === 0 && S.week >= 2 && S.gold >= getUpgradePrice(320))
+      || ((S.stablesLv || 0) === 0 && S.taproomLv >= 2 && S.gold >= getUpgradePrice(400));
+    const anyAffUpg = hasAffRen || hasAffExt || hasAffSan || hasAffWing;
+    weekly.push({
+      done: !anyAffUpg,
+      urgent: false,
+      label: anyAffUpg ? `Renovate / Upgrade Ready (${Math.round(S.gold)}g)` : `Tavern Renown ${S.taproomLv} (${ownedRen}/18)`,
+      sub: nextTier
+        ? `${nextTier.remaining} more piece${nextTier.remaining === 1 ? "" : "s"} to unlock Renown ${nextTier.nextLv} (${nextTier.title}).`
+        : `Grand Cobalt Hall unlocked — finish Exterior, Sanctum & Bar Staff!`,
+      go: "Upgrades →",
+      attrs: `data-action="dash-tab" data-tab="upgrade"`
+    });
+
+    // 4. Thornbound Initiations (Renown III+, up to 2/week)
+    if (S.taproomLv >= 3 && S.society) {
+      const initCnt = S.society.initiatedCountThisWeek || (S.society.initiatedThisWeek ? 1 : 0);
+      const elig = S.guild.filter(h => h.lv >= 7 && !h.missionId && h.injuredDays === 0).length;
+      const needMore = S.society.active.length < 5 && initCnt < 2 && elig > 0;
+      weekly.push({
+        done: !needMore,
+        urgent: needMore && S.week >= 8,
+        label: `Thornbound Roster (${S.society.active.length}/5 · ${initCnt}/2 This Wk)`,
+        sub: needMore
+          ? `${elig} Lv.7+ operative${elig === 1 ? "" : "s"} ready to swear the oath this week!`
+          : (S.society.active.length >= 5 ? `All 5 Thornbound seats filled for Week 12!` : `Level Guild heroes to Lv.7+ to fill your 5-hero Finale squad.`),
+        go: "Society →",
+        attrs: `data-action="dash-tab" data-tab="society"`
+      });
+    }
+
+    // 5. Suspicion & Patrol Cover Watch (Renown II+)
+    if (S.taproomLv >= 2 || S.suspicion > 0) {
+      const highSusp = S.suspicion >= 5;
+      weekly.push({
+        done: S.suspicion <= 2,
+        urgent: highSusp,
+        label: `Regime Suspicion Watch (${S.suspicion}/10)`,
+        sub: highSusp
+          ? `🚨 Danger! Run Daily Cover or Counter-Ops before a 10/10 Raid ends the run!`
+          : (S.suspicion > 2 ? `Moderate patrol scrutiny — run a Cover Op to stay cool.` : `Cover is clean — patrols are off your scent.`),
+        go: "Missions →",
+        attrs: `data-action="dash-tab" data-tab="missions"`
+      });
+    }
+
+    // 6. Week 12 Uprising Countdown & Map
+    if (S.guildUnlocked) {
+      const wksLeft = Math.max(0, FINALE_WEEK - S.week);
+      const r30 = S.endgame && S.endgame.recon30Revealed ? `✓ ${S.endgame.strengthTrait}` : (S.week >= 7 ? "Pending (Wk 7)" : "Unlocks Wk 7");
+      const r40 = S.endgame && S.endgame.recon40Revealed ? `✓ ${S.endgame.hazardWeakness}` : (S.week >= 9 ? "Pending (Wk 9)" : "Unlocks Wk 9");
+      weekly.push({
+        done: S.endlessMode || (S.endgame && S.endgame.recon30Revealed && S.endgame.recon40Revealed),
+        urgent: false,
+        label: S.endlessMode ? `Realm Liberated (Freeplay)` : `Week 12 Coup (${wksLeft} Wk${wksLeft === 1 ? "" : "s"} Left)`,
+        sub: `Recon Strength: ${r30} · Hazard: ${r40}`,
+        go: "Map →",
+        attrs: `data-action="dash-tab" data-tab="map"`
+      });
+    }
+  }
+
+  return {
+    daily,
+    weekly,
+    dailyTodo: daily.filter(x => !x.done).length,
+    weeklyTodo: weekly.filter(x => !x.done).length,
+    urgentMenu,
+    idleTotal,
+    pantryTotal
+  };
+}
+
+function renderDashboardHeaderAndTabs() {
+  if (!S) return;
+  const data = computeDashboardChecklistData();
+  const totalTodo = data.dailyTodo + data.weeklyTodo;
+  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= FINALE_WEEK && !S.endlessMode);
+
+  const shell = document.getElementById("dashboard-modal-shell");
+  if (shell) {
+    shell.classList.remove("skin-oak", "skin-slate", "skin-parchment", "skin-society");
+    const skinMap = {
+      checklist: "skin-oak",
+      menu: "skin-slate",
+      guild: "skin-oak",
+      missions: "skin-oak",
+      upgrade: "skin-parchment",
+      bands: "skin-parchment",
+      society: "skin-society",
+      map: "skin-parchment"
+    };
+    shell.classList.add(skinMap[activeDashboardTab] || "skin-oak");
+  }
+
+  const titleEl = document.getElementById("dash-title");
+  const titleMap = {
+    checklist: "📋 Daily & Weekly Checklist",
+    menu: "🍺 Chalkboard & Brewing",
+    guild: "🛡️ Adventurers Guild",
+    missions: "📜 Mission Board & Active Ops",
+    upgrade: "🔨 Renovations & Campus Wings",
+    bands: "🎸 Stage — Weekend Bands",
+    society: "🌹 Petal and Thorn",
+    map: "🗺️ Kingdom Influence Map"
+  };
+  if (titleEl) titleEl.textContent = titleMap[activeDashboardTab] || "📋 Tavern Command Dashboard";
+
+  const resMini = document.getElementById("dash-res-mini");
+  if (resMini) {
+    resMini.innerHTML = `
+      <span>📅 Wk ${S.week}/${CAMPAIGN_WEEKS} · ${DAYS_OF_WEEK[S.dayIdx]}</span>
+      <span style="color:#ffe285;">🪙 ${Math.round(S.gold)}g</span>
+      ${(S.guildUnlocked || S.intel > 0) ? `<span style="color:#8fe2ff;">🕵️ ${S.intel}</span>` : ""}
+      ${(!finMode && !S.endlessMode && (S.taproomLv >= 2 || S.suspicion > 0)) ? `<span style="color:${S.suspicion >= 5 ? "#ff8a8a" : "#e5d4b5"};">👁️ ${S.suspicion}/10</span>` : ""}
+    `;
+  }
+
+  const openBtn = document.getElementById("dash-open-tavern-btn");
+  if (openBtn) {
+    openBtn.style.display = (S.phase === "setup" && !finMode) ? "inline-flex" : "none";
+  }
+
+  const tabsEl = document.getElementById("dashboard-tabs");
+  if (!tabsEl) return;
+  const upgUnlocked = S.week >= 2 || S.taproomLv >= 2 || S.gold >= 180 || S.blacksmithLv > 0 || S.stageBuilt || S.stablesBuilt || (S.renovations && S.renovations.length > 0);
+  const socUnlocked = S.taproomLv >= 3 || finMode;
+  const openContracts = (S.dailyBoard ? S.dailyBoard.length : 0) + (S.weeklyBoard ? S.weeklyBoard.length : 0);
+
+  const tabDefs = [
+    { id: "checklist", label: "📋 Checklist", show: true, badge: totalTodo > 0 ? `${totalTodo}` : "✓", badgeCls: totalTodo === 0 ? "done" : (data.urgentMenu ? "urgent" : "") },
+    { id: "menu",      label: "🍺 Chalkboard", show: !finMode, badge: data.urgentMenu ? "!" : "", badgeCls: "urgent" },
+    { id: "guild",     label: "🛡️ Guild",      show: !!S.guildUnlocked, badge: `${S.guild.length}/${TAPROOM_TIERS[S.taproomLv].guildCap}`, badgeCls: "" },
+    { id: "missions",  label: "📜 Missions",   show: !!S.guildUnlocked && !finMode, badge: (data.idleTotal > 0 && openContracts > 0) ? `${data.idleTotal} idle` : ((S.activeMissions && S.activeMissions.length) ? `${S.activeMissions.length}⏳` : ""), badgeCls: "" },
+    { id: "upgrade",   label: "🔨 Upgrades",   show: upgUnlocked, badge: "", badgeCls: "" },
+    { id: "bands",     label: "🎸 Bands",      show: !!S.stageBuilt && !finMode, badge: (!S.bookedBand && S.dayIdx <= 4) ? "!" : "", badgeCls: "" },
+    { id: "society",   label: "🌹 Society",    show: socUnlocked, badge: `${S.society.active.length}/5`, badgeCls: "", extraCls: "soc-tab" },
+    { id: "map",       label: "🗺️ Map",        show: !!S.guildUnlocked, badge: "", badgeCls: "" }
+  ];
+
+  tabsEl.innerHTML = tabDefs.filter(t => t.show).map(t => `
+    <button type="button" role="tab" class="dash-tab ${t.extraCls || ""} ${activeDashboardTab === t.id ? "active" : ""}" data-action="dash-tab" data-tab="${t.id}">
+      <span>${t.label}</span>
+      ${t.badge ? `<span class="dash-tab-badge ${t.badgeCls}">${t.badge}</span>` : ""}
+    </button>`).join("");
+}
+
+function renderDashboardChecklist() {
+  const body = document.getElementById("dashboard-checklist-body");
+  if (!body || !S) return;
+  const data = computeDashboardChecklistData();
+  const sMod = (typeof getCurrentSeasonMod === "function") ? getCurrentSeasonMod() : { icon: "🌸", name: "Spring", shortDesc: "" };
+  const shMod = (typeof getActiveShiftMod === "function") ? getActiveShiftMod() : null;
+  const daysUntilSat = Math.max(0, 6 - (S.dayIdx || 0));
+
+  const renderRows = (rows) => rows.map(it => `
+    <button type="button" class="dash-check-item ${it.done ? "done" : (it.urgent ? "urgent" : "todo")}" ${it.attrs}>
+      <span class="dash-check-ico">${it.done ? "✅" : (it.urgent ? "⚠️" : "☐")}</span>
+      <span class="dash-check-txt">
+        <div class="dash-check-lbl">${it.label}</div>
+        <div class="dash-check-sub">${it.sub}</div>
+      </span>
+      <span class="dash-check-go">${it.go}</span>
+    </button>`).join("");
+
+  body.innerHTML = `
+    <div class="dash-summary-strip">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:#f5e4c2;">
+        <b>${sMod.icon} ${sMod.name}</b>
+        ${sMod.shortDesc ? `<span style="color:#9ad8ff;">(${sMod.shortDesc})</span>` : ""}
+        ${shMod ? `<span style="color:#ffe58f;">• ${shMod.icon} <b>${shMod.name}:</b> ${shMod.shortDesc}</span>` : ""}
+      </div>
+      <div style="font-size:11.5px;font-weight:800;color:${(data.dailyTodo + data.weeklyTodo) === 0 ? "#8cf0ad" : "#ffe285"};">
+        ${data.dailyTodo} Daily · ${data.weeklyTodo} Weekly Remaining
+      </div>
+    </div>
+
+    <div class="dash-check-grid">
+      <div class="dash-check-col">
+        <div class="dash-check-col-hd">
+          ☀️ Daily Checklist
+          <span>Before 12:00 AM Midnight</span>
+        </div>
+        ${renderRows(data.daily)}
+      </div>
+
+      <div class="dash-check-col">
+        <div class="dash-check-col-hd">
+          📅 Weekly Objectives
+          <span>${daysUntilSat === 0 ? "Final Night of Week!" : `${daysUntilSat} day${daysUntilSat === 1 ? "" : "s"} until Sunday`}</span>
+        </div>
+        ${renderRows(data.weekly)}
+      </div>
+    </div>
+
+    <div class="dash-check-footer">
+      <span style="font-size:11.5px;color:#cbb594;">Tip: Click any checklist item to jump straight to that tab — switch tabs freely at the top!</span>
+      ${S.phase === "setup"
+        ? `<button class="btn primary" data-action="dash-open-tavern">🚪 Close Dashboard &amp; Open Tavern (30s Shift)</button>`
+        : `<button class="btn gold" data-action="close-modals">▶ Return to Live Shift</button>`}
+    </div>`;
+}
+
+function openDashboard(tab = "checklist", guildSubTab = null) {
+  if (!S) return;
+  const md = document.getElementById("mobile-more-drawer");
+  if (md) md.classList.add("hidden");
+
+  if (activeDashboardTab === "bands" && tab !== "bands") stopBandAudition();
+
+  const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= FINALE_WEEK && !S.endlessMode);
+  if ((tab === "menu" || tab === "missions" || tab === "bands") && finMode) tab = "society";
+  if ((tab === "guild" || tab === "missions" || tab === "map") && !S.guildUnlocked) tab = "checklist";
+  if (tab === "bands" && !S.stageBuilt) tab = "checklist";
+  if (tab === "society" && !(S.taproomLv >= 3 || finMode)) tab = "checklist";
+
+  if (tab === "guild" && guildSubTab) {
+    activeGuildTab = guildSubTab === "missions" ? "roster" : guildSubTab;
+  }
+  activeDashboardTab = tab;
+
+  const dash = document.getElementById("modal-dashboard");
+  if (!dash) return;
+  const wasOpen = dash.classList.contains("open");
+  document.querySelectorAll(".modal-backdrop").forEach(m => { if (m.id !== "modal-dashboard") m.classList.remove("open"); });
+
+  if (tab === "menu" || tab === "checklist") {
+    const oa = document.getElementById("overprice-alert");
+    if (oa) oa.classList.remove("show");
+    const sa = document.getElementById("swill-alert");
+    if (sa) sa.classList.remove("show");
+  }
+
+  if (!wasOpen) {
+    SoundEngine.playSFX("page_turn");
+    dash.classList.add("open");
+  }
+  modalPaused = true;
+
+  document.querySelectorAll("#modal-dashboard .dash-pane").forEach(p => {
+    p.classList.toggle("active", p.id === `dash-pane-${tab}`);
+  });
+  const scrollBody = document.getElementById("dashboard-scroll-body");
+  if (scrollBody) {
+    scrollBody.scrollTop = 0;
+    requestAnimationFrame(() => { scrollBody.scrollTop = 0; });
+  }
+
+  renderDashboardHeaderAndTabs();
+  if (tab === "checklist") renderDashboardChecklist();
+  else if (tab === "menu") renderMenuModal();
+  else if (tab === "guild") renderGuildModal();
+  else if (tab === "missions") {
+    renderMissionsModal();
+    if (S.legendary && S.legendary.active) showTutorialPopup("legendary_quests");
+  }
+  else if (tab === "upgrade") renderUpgradeModal();
+  else if (tab === "bands") renderBandModal();
+  else if (tab === "society") renderSocietyModal();
+  else if (tab === "map") renderKingdomMapModal("outskirts");
+
+  renderHUD(true);
+}
+
 function openModal(modalId) {
+  const dashRoute = {
+    "modal-dashboard": activeDashboardTab || "checklist",
+    "modal-menu": "menu",
+    "modal-upgrade": "upgrade",
+    "modal-bands": "bands",
+    "modal-guild": activeGuildTab === "missions" ? "missions" : "guild",
+    "modal-society": "society",
+    "modal-map": "map"
+  };
+  if (dashRoute[modalId]) {
+    openDashboard(dashRoute[modalId]);
+    return;
+  }
   stopBandAudition();
   const md = document.getElementById("mobile-more-drawer");
   if (md) md.classList.add("hidden");
   document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
   const target = document.getElementById(modalId);
   if (!target) return;
-  if (modalId === "modal-menu") {
-    const oa = document.getElementById("overprice-alert");
-    if (oa) oa.classList.remove("show");
-    const sa = document.getElementById("swill-alert");
-    if (sa) sa.classList.remove("show");
-  }
   if (modalId === "modal-eod" && S && Array.isArray(S.pendingFallenNotices) && S.pendingFallenNotices.length > 0) {
     showNextFallenHeroModal(true);
     return;
@@ -727,21 +1196,8 @@ function openModal(modalId) {
   modalPaused = true;
   resetModalScrollTop(target);
 
-  if (modalId === "modal-menu") renderMenuModal();
-  else if (modalId === "modal-upgrade") renderUpgradeModal();
-  else if (modalId === "modal-bands") renderBandModal();
-  else if (modalId === "modal-guild") {
-    renderGuildModal();
-    if (activeGuildTab === "missions" && S && S.legendary && S.legendary.active) {
-      showTutorialPopup("legendary_quests");
-    }
-  }
-  else if (modalId === "modal-society") renderSocietyModal();
-  else if (modalId === "modal-eod") {
-    renderEODModal();
-  }
+  if (modalId === "modal-eod") renderEODModal();
   else if (modalId === "modal-compendium") renderCompendiumModal();
-  else if (modalId === "modal-map") renderKingdomMapModal("outskirts");
   else if (modalId === "modal-assets") renderAssetModalGrid();
   else if (modalId === "modal-dev") renderDevModal();
   renderHUD(true);
@@ -1501,7 +1957,7 @@ function renderHUD(force = false) {
   // Pulsing Out-of-Stock / Serving Swill Alert Banner & Chalkboard Button Pulse!
   const swillAlertEl = document.getElementById("swill-alert");
   const overpriceOpen = !!(document.getElementById("overprice-alert") && document.getElementById("overprice-alert").classList.contains("show"));
-  const menuOpen = !!(document.getElementById("modal-menu") && document.getElementById("modal-menu").classList.contains("open"));
+  const menuOpen = isDashTabOpen("menu") || isDashTabOpen("checklist");
   if (swillAlertEl) {
     if (swillSt.active && !finMode && !menuOpen && !overpriceOpen && (typeof isTitleHidden !== "function" || isTitleHidden())) {
       swillAlertEl.textContent = swillSt.headline;
@@ -2273,7 +2729,11 @@ function getRevealedStationsList() {
 
 function renderGuildModal() {
   if (!S) return;
-  ["roster", "recruits", "missions", "stations"].forEach(t => {
+  if (activeGuildTab === "missions") {
+    renderMissionsModal();
+    return;
+  }
+  ["roster", "recruits", "stations"].forEach(t => {
     const b = document.getElementById(`gtab-${t}`);
     if (b) b.classList.toggle("active", activeGuildTab === t);
   });
@@ -2356,14 +2816,20 @@ function renderGuildModal() {
             </div>`;
         }).join("")}
       </div>`;
-  } else {
-    if (S.legendary && S.legendary.active && document.getElementById("modal-guild") && document.getElementById("modal-guild").classList.contains("open")) {
-      showTutorialPopup("legendary_quests");
-    }
-    if (typeof window._msnSubTab === "undefined" || (window._msnSubTab !== "contracts" && window._msnSubTab !== "active")) {
-      window._msnSubTab = "contracts";
-    }
-    if (typeof window._msnHeroSel === "undefined") window._msnHeroSel = {};
+  }
+}
+
+function renderMissionsModal() {
+  if (!S) return;
+  const body = document.getElementById("missions-modal-body");
+  if (!body) return;
+  if (S.legendary && S.legendary.active && isDashTabOpen("missions")) {
+    showTutorialPopup("legendary_quests");
+  }
+  if (typeof window._msnSubTab === "undefined" || (window._msnSubTab !== "contracts" && window._msnSubTab !== "active")) {
+    window._msnSubTab = "contracts";
+  }
+  if (typeof window._msnHeroSel === "undefined") window._msnHeroSel = {};
 
     const idleGuild = S.guild.filter(h => !h.missionId && h.injuredDays === 0);
     const idleSoc = S.society.active.filter(h => !h.missionId && h.injuredDays === 0);
@@ -2613,7 +3079,6 @@ function renderGuildModal() {
         </div>
       </div>
       ${subContent}`;
-  }
 }
 
 function renderSocietyModal() {
@@ -3279,6 +3744,9 @@ function renderPrepChecklist() {
             <div class="prep-sub">${it.sub}</div>
           </span>
         </button>`).join("")}
+      <button type="button" class="prep-item todo" data-action="open-dashboard" data-tab="checklist" style="justify-content:center;text-align:center;border-color:rgba(212,166,68,0.65);background:rgba(56,34,14,0.85);">
+        <span class="prep-lbl" style="color:#ffe49c;">📋 Full Dashboard →</span>
+      </button>
     </div>`;
 
   el.innerHTML = `
@@ -3297,6 +3765,7 @@ function renderAllUI() {
   if (!S) return;
   renderHUD(true);
   renderPrepChecklist();
+  if (isDashboardOpen()) renderDashboardHeaderAndTabs();
   renderDeck();
   renderInspectCard();
 }
@@ -3449,21 +3918,38 @@ function bindAllEvents() {
         break;
       case "toggle-pause": manualPaused = !manualPaused; renderHUD(true); break;
       case "toggle-audio": SoundEngine.toggleMute(); break;
+      case "open-dashboard":
+        openDashboard(btn.getAttribute("data-tab") || "checklist");
+        break;
+      case "dash-tab":
+        openDashboard(btn.getAttribute("data-tab") || "checklist");
+        break;
+      case "dash-open-tavern":
+        closeAllModals(true);
+        if (S && S.phase === "setup") startServiceShift();
+        renderAllUI();
+        break;
       case "open-modal": openModal(btn.getAttribute("data-modal")); break;
       case "close-modals": closeAllModals(); break;
-      case "open-guild":
+      case "open-guild": {
         if (!S || !S.guildUnlocked) break;
-        activeGuildTab = btn.getAttribute("data-tab") || "roster";
-        openModal("modal-guild");
+        const gt = btn.getAttribute("data-tab") || "roster";
+        if (gt === "missions") {
+          openDashboard("missions");
+        } else {
+          activeGuildTab = gt;
+          openDashboard("guild", gt);
+        }
         break;
+      }
       case "open-guild-recruits":
         if (S && S.guildUnlocked) {
           activeGuildTab = "recruits";
-          openModal("modal-guild");
+          openDashboard("guild", "recruits");
           showTutorialPopup("guild_missions");
         } else closeAllModals();
         break;
-      case "open-society": openModal("modal-society"); break;
+      case "open-society": openDashboard("society"); break;
       case "switch-room":
         if (S) { S.room = btn.getAttribute("data-room") || "taproom"; inspectedEntity = null; if (typeof floatTexts !== "undefined") floatTexts.length = 0; saveActiveRun(); renderAllUI(); }
         break;
@@ -3480,14 +3966,17 @@ function bindAllEvents() {
       case "price-adj":
         setMenuPrice(btn.getAttribute("data-item"), parseInt(btn.getAttribute("data-delta"), 10) || 0);
         renderMenuModal(); renderDeck(); renderHUD(true);
+        if (isDashboardOpen()) renderDashboardHeaderAndTabs();
         break;
       case "prep-batch":
         prepManualBatch(btn.getAttribute("data-item"));
         renderMenuModal(); renderDeck(); renderHUD(true);
+        if (isDashboardOpen()) renderDashboardHeaderAndTabs();
         break;
       case "toggle-chalk":
         toggleChalkboardItem(btn.getAttribute("data-item"));
         renderMenuModal(); renderDeck(); renderHUD(true);
+        if (isDashboardOpen()) renderDashboardHeaderAndTabs();
         break;
       case "upg-tab":
         activeUpgradeTab = btn.getAttribute("data-tab") || "pieces";
@@ -3495,17 +3984,17 @@ function bindAllEvents() {
         break;
       case "buy-renovation":
         buyRenovation(btn.getAttribute("data-ren"));
-        if (document.getElementById("modal-upgrade").classList.contains("open")) renderUpgradeModal();
+        if (isDashTabOpen("upgrade")) renderUpgradeModal();
         renderAllUI();
         break;
       case "buy-sanctum-renovation":
         buySanctumRenovation(btn.getAttribute("data-ren"));
-        if (document.getElementById("modal-upgrade").classList.contains("open")) renderUpgradeModal();
+        if (isDashTabOpen("upgrade")) renderUpgradeModal();
         renderAllUI();
         break;
       case "buy-courtyard-renovation":
         buyCourtyardRenovation(btn.getAttribute("data-ren"));
-        if (document.getElementById("modal-upgrade").classList.contains("open")) renderUpgradeModal();
+        if (isDashTabOpen("upgrade")) renderUpgradeModal();
         renderAllUI();
         break;
       case "buy-upgrade":
@@ -3589,25 +4078,25 @@ function bindAllEvents() {
       }
       case "msn-subtab":
         window._msnSubTab = btn.getAttribute("data-sub") || "contracts";
-        renderGuildModal();
+        renderMissionsModal();
         break;
       case "msn-pick-hero": {
         const mId = btn.getAttribute("data-msn");
         const hKey = btn.getAttribute("data-hero");
         if (!window._msnHeroSel) window._msnHeroSel = {};
         if (mId && hKey) window._msnHeroSel[mId] = hKey;
-        renderGuildModal();
+        renderMissionsModal();
         break;
       }
       case "leg-toggle-boost":
         window._legPart4Boost = !window._legPart4Boost;
-        renderGuildModal();
+        renderMissionsModal();
         break;
       case "dispatch-legendary": {
         const hId = btn.getAttribute("data-hero") || window._legHeroSel;
         dispatchLegendaryStage(hId, !!window._legPart4Boost);
         window._legPart4Boost = false;
-        renderGuildModal(); renderAllUI();
+        renderMissionsModal(); renderAllUI();
         break;
       }
       case "dispatch-msn": {
@@ -3617,14 +4106,14 @@ function bindAllEvents() {
           const [hId, socFlag] = selVal.split("|");
           dispatchMission(mId, hId, socFlag === "1");
           if (window._msnHeroSel) delete window._msnHeroSel[mId];
-          renderGuildModal(); renderAllUI();
+          renderMissionsModal(); renderAllUI();
         }
         break;
       }
       case "initiate-soc":
         initiateIntoSociety(btn.getAttribute("data-id"));
-        if (document.getElementById("modal-society").classList.contains("open")) renderSocietyModal();
-        if (document.getElementById("modal-guild").classList.contains("open")) renderGuildModal();
+        if (isDashTabOpen("society")) renderSocietyModal();
+        if (isDashTabOpen("guild")) renderGuildModal();
         renderAllUI();
         break;
       case "retire-soc": {
@@ -3837,7 +4326,7 @@ function bindAllEvents() {
       saveActiveRun();
       renderDeck();
       renderHUD(true);
-      if (document.getElementById("modal-menu").classList.contains("open")) renderMenuModal();
+      if (isDashTabOpen("menu")) renderMenuModal();
     }
     else if (t.id === "chk-reduced-fx") { META.reducedEffects = t.checked; SPRITE_RENDER_CFG.reducedEffects = t.checked; saveMetaProfile(); }
     else if (t.id === "chk-show-tips") { META.onboardingDismissed = !t.checked; saveMetaProfile(); renderOnboardingBanner(); }
@@ -3853,6 +4342,7 @@ function bindAllEvents() {
     else if (t.getAttribute("data-action") === "price-exact") {
       setMenuPriceExact(t.getAttribute("data-item"), t.value);
       renderMenuModal(); renderDeck(); renderHUD(true);
+      if (isDashboardOpen()) renderDashboardHeaderAndTabs();
     }
     else if (t.getAttribute("data-action") === "station-select") { assignHeroStation(t.getAttribute("data-hero"), t.value); renderGuildModal(); renderDeck(); }
     else if (t.getAttribute("data-action") === "finale-select") { assignFinaleOperative(parseInt(t.getAttribute("data-slot"), 10), t.value, false); renderSocietyModal(); renderHUD(true); }
@@ -3988,11 +4478,12 @@ function bindAllEvents() {
     if (k === "1") { S.room = "taproom"; inspectedEntity = null; renderAllUI(); }
     else if (k === "2" && (S.guildUnlocked || S.blacksmithLv > 0 || S.stablesBuilt)) { S.room = "courtyard"; inspectedEntity = null; renderAllUI(); }
     else if (k === "3" && (S.taproomLv >= 3 || S.week >= FINALE_WEEK)) { S.room = "sanctum"; inspectedEntity = null; renderAllUI(); }
-    else if (k === "m") openModal("modal-menu");
-    else if (k === "k" && S.guildUnlocked) openModal("modal-map");
-    else if (k === "g" && S.guildUnlocked) { activeGuildTab = "roster"; openModal("modal-guild"); }
-    else if (k === "u" && (S.week >= 2 || S.taproomLv >= 2 || S.gold >= 180 || S.blacksmithLv > 0 || S.stageBuilt || S.stablesBuilt)) openModal("modal-upgrade");
-    else if (k === "s" && (S.taproomLv >= 3 || S.week >= FINALE_WEEK)) openModal("modal-society");
+    else if (k === "d") openDashboard("checklist");
+    else if (k === "m") openDashboard("menu");
+    else if (k === "k" && S.guildUnlocked) openDashboard("map");
+    else if (k === "g" && S.guildUnlocked) { activeGuildTab = "roster"; openDashboard("guild", "roster"); }
+    else if (k === "u" && (S.week >= 2 || S.taproomLv >= 2 || S.gold >= 180 || S.blacksmithLv > 0 || S.stageBuilt || S.stablesBuilt)) openDashboard("upgrade");
+    else if (k === "s" && (S.taproomLv >= 3 || S.week >= FINALE_WEEK)) openDashboard("society");
     else if (k === "p") { manualPaused = !manualPaused; renderHUD(true); }
   });
   window.addEventListener("keyup", e => {
