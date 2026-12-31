@@ -12867,14 +12867,47 @@ function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSee
     ctx.fill();
 
     if (flip) ctx.scale(-1, 1);
-    // Subtle, organic vertical stride weight-transfer when strolling/walking (zero stiff gliding!)
-    let strideBob = 0;
-    if (state === "strolling") {
-      strideBob = -Math.abs(Math.sin((Math.max(0, animSeed) / 17.5) * Math.PI)) * 1.4;
-    } else if (state === "walking" || state === "entering" || state === "leaving") {
-      strideBob = -Math.abs(Math.sin(now * 6.0 + animSeed)) * 1.2;
+    if (isSeatedPose && !SPRITE_RENDER_CFG.reducedEffects) {
+      // Plant hips & legs firmly on the chair/stool (zero bouncing!), and animate ONLY a subtle
+      // upper-torso breathing + relaxed sway pivoted right at the waist!
+      const splitRatio = 0.56;
+      const topSh = Math.round(sh * splitRatio);
+      const botSh = sh - topSh;
+      const topDh = targetH * splitRatio;
+      const botDh = targetH - topDh;
+      const dx = Math.round(-dw / 2);
+
+      // 1. Lower half (hips & legs): 100% anchored to the seat surface
+      ctx.drawImage(
+        img,
+        sx, sy + topSh, sw, botSh,
+        dx, Math.round(-botDh), Math.round(dw), Math.ceil(botDh)
+      );
+
+      // 2. Upper half (head, shoulders & torso): subtle breathing + gentle tavern sway from the waist
+      const isDrink = (state === "drinking");
+      const swayRad = Math.sin(now * (isDrink ? 1.55 : 1.15) + animSeed * 1.7) * (isDrink ? 0.024 : 0.011);
+      const breathY = 1.0 + Math.sin(now * (isDrink ? 2.15 : 1.75) + animSeed * 1.3) * (isDrink ? 0.018 : 0.010);
+      ctx.save();
+      ctx.translate(0, Math.round(-botDh) + 1);
+      ctx.rotate(swayRad);
+      ctx.scale(1, breathY);
+      ctx.drawImage(
+        img,
+        sx, sy, sw, topSh + 1,
+        dx, Math.round(-topDh) - 1, Math.round(dw), Math.ceil(topDh) + 2
+      );
+      ctx.restore();
+    } else {
+      // Subtle, organic vertical stride weight-transfer when strolling/walking (zero stiff gliding!)
+      let strideBob = 0;
+      if (state === "strolling") {
+        strideBob = -Math.abs(Math.sin((Math.max(0, animSeed) / 17.5) * Math.PI)) * 1.4;
+      } else if (state === "walking" || state === "entering" || state === "leaving") {
+        strideBob = -Math.abs(Math.sin(now * 6.0 + animSeed)) * 1.2;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, Math.round(-dw / 2), Math.round(-targetH + strideBob), Math.round(dw), Math.round(targetH));
     }
-    ctx.drawImage(img, sx, sy, sw, sh, Math.round(-dw / 2), Math.round(-targetH + strideBob), Math.round(dw), Math.round(targetH));
     ctx.restore();
     return;
   }
@@ -12882,7 +12915,7 @@ function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSee
   // --- PROCEDURAL HI-BIT PIXEL FALLBACK ---
   const bob = (state === "walking" || state === "entering" || state === "leaving")
     ? Math.abs(Math.sin(now * 9 + animSeed)) * 3
-    : (Math.sin(now * 2.2 + animSeed) > 0.7 ? 1 : 0);
+    : 0;
 
   let cloak = "#3a5f42", tunic = "#5c3b24", trim = "#d9b359", hair = "#3b2314";
   if (assetKey.includes("Vespera")) { cloak = "#8c74b8"; tunic = "#2d262b"; trim = "#d9b359"; hair = "#3b2314"; }
@@ -13488,9 +13521,8 @@ function drawTaproomScene(ctx, dt) {
           ctx.stroke();
           ctx.restore();
         }
-        const drinkBob = (p.state === "drinking") ? Math.sin(now * 6 + idx) * -1.2 : 0;
         const sprPose = (isStandingSpot && isAtSpot) ? "idle" : p.state;
-        drawCharacterSprite(ctx, p.assetKey, p.x, drawY + drinkBob, p.clock, sprPose, idx + 40, 0.96, !hasReticle && isSel);
+        drawCharacterSprite(ctx, p.assetKey, p.x, drawY, p.clock, sprPose, idx + 40, 0.96, !hasReticle && isSel);
         // Subtle rising golden starlight sparkles around VIP Regulars!
         if (p.vipId && !SPRITE_RENDER_CFG.reducedEffects) {
           ctx.save();
