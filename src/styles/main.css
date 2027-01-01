@@ -567,6 +567,7 @@ canvas#title-canvas {
   flex-wrap: wrap;
   padding: 0 2px 7px 2px;
 }
+.mob-room-chalk-btn { display: none; }
 .room-tabs {
   display: flex;
   gap: 5px;

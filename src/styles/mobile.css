@@ -299,6 +299,9 @@ canvas#game-canvas {
   gap: 4px;
   width: 100%;
 }
+.mobile-edition .mob-room-chalk-btn {
+  display: inline-flex !important;
+}
 .room-bar .btn {
   min-height: 24px !important;
   padding: 2px 6px !important;

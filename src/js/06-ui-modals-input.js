@@ -1967,10 +1967,10 @@ function renderHUD(force = false) {
   const tCourt = document.getElementById("tab-room-courtyard");
   const courtUnlocked = S.guildUnlocked || S.blacksmithLv > 0 || S.stablesBuilt;
   const rTabs = document.querySelector(".room-tabs");
-  if (rTabs) rTabs.style.display = (isMob && !courtUnlocked && !socUnlocked) ? "none" : "flex";
+  if (rTabs) rTabs.style.display = "flex";
   if (tTap) {
     tTap.innerHTML = `${pxIco("mug")}${isMob ? "Tavern" : `Taproom (${romans[S.taproomLv] || S.taproomLv})`}`;
-    // On Mobile, hide the room switcher when Taproom is the only unlocked room (clean bottom-left for the big Open/End button!)
+    // On Mobile, hide room switcher buttons when Taproom is the only unlocked room (Chalkboard stays cleanly in bottom-left menu!)
     tTap.style.display = (isMob && !courtUnlocked && !socUnlocked) ? "none" : "inline-flex";
     tTap.classList.toggle("active", S.room === "taproom");
   }
@@ -2021,8 +2021,13 @@ function renderHUD(force = false) {
   }
   const mobChalkBtn = document.getElementById("btn-mob-chalkboard");
   const pcChalkBtn = document.getElementById("btn-chalkboard");
-  if (mobChalkBtn) mobChalkBtn.classList.toggle("btn-swill-pulse", !!(swillSt.active && !finMode));
-  if (pcChalkBtn) pcChalkBtn.classList.toggle("btn-swill-pulse", !!(swillSt.active && !finMode));
+  const deckChalkBtn = document.getElementById("deck-btn-chalkboard");
+  const roomChalkBtn = document.getElementById("btn-room-chalkboard");
+  const swillPulse = !!(swillSt.active && !finMode);
+  if (mobChalkBtn) mobChalkBtn.classList.toggle("btn-swill-pulse", swillPulse);
+  if (pcChalkBtn) pcChalkBtn.classList.toggle("btn-swill-pulse", swillPulse);
+  if (deckChalkBtn) deckChalkBtn.classList.toggle("btn-swill-pulse", swillPulse);
+  if (roomChalkBtn) roomChalkBtn.classList.toggle("btn-swill-pulse", swillPulse);
   const bannerStripEl = document.querySelector(".banner-strip");
   if (bannerStripEl) bannerStripEl.classList.toggle("swill-dock-warn", !!(swillSt.servingSwillNow && !finMode));
 
@@ -2871,19 +2876,50 @@ function renderGuildModal() {
         }).join("") || `<div class="menu-card">No recruits remaining until Sunday morning!</div>`}
       </div>`;
   } else if (activeGuildTab === "stations") {
+    const idlePool = S.guild.filter(h => !h.missionId && h.injuredDays === 0);
+    const focusId = window._focusStationId || "";
     body.innerHTML = `
-      <div style="margin-bottom:8px;font-size:12px;"><b>Bar Campus Idle Stations</b> (Resolved nightly at 12:00 AM Midnight for +18 XP + Gold/Stock):</div>
+      <div style="margin-bottom:8px;font-size:12px;"><b>Bar Campus Idle Stations</b> — Click any hero button below to assign or reassign operatives (resolved nightly at 12:00 AM for +18 XP + Gold/Stock):</div>
       <div class="menu-grid">
         ${stations.map(st => {
+          const cap = st.id === "floor" ? 99 : getStationCap(st.id);
           const assigned = S.guild.filter(h => !h.missionId && h.station === st.id);
+          const candidates = idlePool.filter(h => h.station !== st.id);
+          const isFull = st.id !== "floor" && assigned.length >= cap;
+          const isFocused = focusId === st.id;
           return `
-            <div class="menu-card">
-              <b>🏰 ${st.name} (${assigned.length}/${st.id === "floor" ? "∞" : getStationCap(st.id)})</b>
-              <div style="color:var(--muted);margin:4px 0;">${st.desc}</div>
-              <div style="font-size:11px;color:var(--gold);">${assigned.map(a => `${a.name} (Lv.${a.lv})`).join(", ") || "None assigned"}</div>
+            <div class="menu-card" id="station-card-${st.id}" style="${isFocused ? "border-color:#ffe58f;box-shadow:0 0 0 2px rgba(255,229,143,0.45);" : ""}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <b>🏰 ${st.name}</b>
+                <span class="badge" style="color:${isFull ? "var(--green)" : "var(--gold)"};">${assigned.length}/${st.id === "floor" ? "∞" : cap}</span>
+              </div>
+              <div style="color:var(--muted);margin:4px 0 7px;font-size:11.5px;">${st.desc}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;">
+                ${assigned.length ? assigned.map(a => `
+                  <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:5px;background:rgba(243,200,82,0.14);border:1px solid rgba(243,200,82,0.45);font-size:11px;color:#ffe8a3;font-weight:700;">
+                    ${a.isVespera ? "Vespera" : a.name} (Lv.${a.lv})
+                    ${st.id !== "floor" ? `<button class="btn warn sm" data-action="quick-assign-station" data-hero="${a.id}" data-station="floor" title="Return to Taproom Floor" style="padding:0 5px;min-height:18px;font-size:10px;line-height:1;">✕</button>` : ""}
+                  </span>`).join("") : `<span style="font-size:11px;color:var(--muted);font-style:italic;">No operatives stationed here yet.</span>`}
+              </div>
+              ${!isFull && candidates.length ? `
+                <div style="border-top:1px solid rgba(255,224,150,0.14);padding-top:6px;">
+                  <div style="font-size:10.5px;color:var(--muted);margin-bottom:4px;">Assign idle operative:</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                    ${candidates.map(c => `
+                      <button class="btn cyan sm" data-action="quick-assign-station" data-hero="${c.id}" data-station="${st.id}" style="padding:2px 7px;min-height:24px;font-size:10.8px;">
+                        + ${c.isVespera ? "Vespera" : c.name} (Lv.${c.lv})
+                      </button>`).join("")}
+                  </div>
+                </div>` : (isFull ? `<div style="font-size:10.5px;color:var(--green);font-weight:700;">✓ Station at full capacity</div>` : "")}
             </div>`;
         }).join("")}
       </div>`;
+    if (focusId) {
+      requestAnimationFrame(() => {
+        const el = document.getElementById(`station-card-${focusId}`);
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
   }
 }
 
@@ -4115,6 +4151,18 @@ function bindAllEvents() {
         bookWeekendBand(btn.getAttribute("data-band"));
         renderBandModal(); renderAllUI();
         break;
+      case "quick-assign-station": {
+        const hId = btn.getAttribute("data-hero");
+        const stId = btn.getAttribute("data-station");
+        if (hId && stId) {
+          assignHeroStation(hId, stId);
+          SoundEngine.playSFX("ui_click");
+          renderGuildModal();
+          renderDeck();
+          renderHUD(true);
+        }
+        break;
+      }
       case "hire-recruit":
         hireRecruit(btn.getAttribute("data-id"));
         renderGuildModal(); renderAllUI();
@@ -4457,6 +4505,17 @@ function bindAllEvents() {
       if (hit && hit.kind === "stage_book_btn") {
         SoundEngine.playSFX("ui_click");
         openModal("modal-bands");
+        return;
+      }
+      if (hit && hit.kind === "station" && hit.data) {
+        SoundEngine.playSFX("ui_click");
+        if (hit.data.built) {
+          window._focusStationId = hit.data.stationId;
+          openDashboard("guild", "stations");
+        } else {
+          activeUpgradeTab = "wings";
+          openDashboard("upgrade");
+        }
         return;
       }
       if (hit && (hit.kind === "egg_hearth" || hit.kind === "egg_sign") && typeof triggerCanvasEasterEgg === "function") {

@@ -1691,6 +1691,45 @@ function drawCourtyardScene(ctx, dt = 0.016) {
     ctx.restore();
   }
 
+  // Clickable Courtyard Idle Station hotspots & subtle oak-and-gold station nameplates!
+  if (S && S.guildUnlocked) {
+    const cyStations = getCourtyardStationHotspots();
+    cyStations.forEach(hs => {
+      const isHov = hoveredEntity && hoveredEntity.kind === "station" && hoveredEntity.id === hs.stationId;
+      const built = hs.built;
+      const assignedCnt = built ? S.guild.filter(h => !h.missionId && h.injuredDays === 0 && h.station === hs.stationId).length : 0;
+      const cap = built ? getStationCap(hs.stationId) : 0;
+      const lbl = built ? `${hs.icon} ${hs.shortName} (${assignedCnt}/${cap})` : `${hs.icon} Build ${hs.shortName}`;
+      ctx.save();
+      if (isHov) {
+        ctx.strokeStyle = built ? "rgba(255, 226, 122, 0.85)" : "rgba(123, 224, 255, 0.78)";
+        ctx.fillStyle = built ? "rgba(255, 215, 96, 0.12)" : "rgba(100, 200, 255, 0.10)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(hs.x, hs.y, hs.w, hs.h, 8);
+        else ctx.rect(hs.x, hs.y, hs.w, hs.h);
+        ctx.fill(); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.font = "bold 9.8px Bitter, Georgia, serif";
+      const tw = Math.max(76, Math.ceil(ctx.measureText(lbl).width) + 14);
+      const bx = Math.round(hs.pillX - tw / 2);
+      const by = Math.round(hs.pillY - 10);
+      ctx.fillStyle = isHov ? "rgba(58, 34, 14, 0.96)" : "rgba(24, 13, 7, 0.84)";
+      ctx.strokeStyle = isHov ? "#ffe98f" : (built ? (assignedCnt < cap ? "#f3c852" : "#66d684") : "rgba(140, 195, 235, 0.65)");
+      ctx.lineWidth = isHov ? 1.8 : 1.2;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, by, tw, 19, 5);
+      else ctx.rect(bx, by, tw, 19);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isHov ? "#ffffff" : (built ? (assignedCnt < cap ? "#ffe89e" : "#a8f2be") : "#b8e6ff");
+      ctx.textAlign = "center";
+      ctx.fillText(lbl, hs.pillX, by + 13);
+      ctx.restore();
+    });
+  }
+
   // Ornate carved-oak & gilded-brass Courtyard status plaque (shifted cleanly below HUD on Mobile!)
   const sObj = (typeof SEASONS !== "undefined" ? SEASONS.find(x => x.id === seasonId) : null) || { icon: "☀️", name: "Summer" };
   const tObj = (typeof TIMES_OF_DAY !== "undefined" ? TIMES_OF_DAY.find(x => x.id === todId) : null) || { icon: "🌤️", name: "Morning" };
@@ -2337,6 +2376,31 @@ function renderGameCanvas(dt) {
   }
 }
 
+// Clickable Idle Station Hitboxes on the Courtyard (Herb Garden, Blacksmith Forge, Stables)
+function getCourtyardStationHotspots() {
+  if (!S) return [];
+  return [
+    {
+      stationId: "forge", icon: "⚒️", shortName: "Forge",
+      built: (S.blacksmithLv || 0) >= 1,
+      x: 112, y: 184, w: 140, h: 120,
+      pillX: 182, pillY: 182
+    },
+    {
+      stationId: "garden", icon: "🌿", shortName: "Garden",
+      built: true,
+      x: 215, y: 304, w: 150, h: 58,
+      pillX: 290, pillY: 354
+    },
+    {
+      stationId: "stables", icon: "🐎", shortName: "Stables",
+      built: !!S.stablesBuilt,
+      x: 642, y: 155, w: 248, h: 178,
+      pillX: 766, pillY: 154
+    }
+  ];
+}
+
 // Find clickable/hoverable hero or patron at canvas coordinates (cx, cy)
 function findEntityAtCanvas(cx, cy) {
   if (!S) return null;
@@ -2390,6 +2454,15 @@ function findEntityAtCanvas(cx, cy) {
     if (cx >= 94 && cx <= 144 && cy >= 306 && cy <= 350) {
       return { kind: "egg_hearth", id: "egg_hearth" };
     }
+    // Clickable Taproom Idle Stations during Setup (Live Stage deck outside Book Band button + Guild Booth)
+    if (S.guildUnlocked && S.phase !== "service") {
+      if (S.stageBuilt && cx >= 722 && cx <= 948 && cy >= 280 && cy <= 425) {
+        return { kind: "station", id: "stage", data: { stationId: "stage", built: true } };
+      }
+      if (cx >= 764 && cx <= 890 && cy >= 166 && cy <= 268) {
+        return { kind: "station", id: "floor", data: { stationId: "floor", built: true } };
+      }
+    }
   } else if (S.room === "courtyard") {
     const cyM = MAP_COORDS.courtyard || DEFAULT_MAP_COORDS.courtyard;
     let gI = 0, sI = 0;
@@ -2404,6 +2477,22 @@ function findEntityAtCanvas(cx, cy) {
     // Hidden Courtyard Easter Egg: Swinging Cobalt Chicken Tavern Sign!
     if (cx >= 435 && cx <= 482 && cy >= 225 && cy <= 280) {
       return { kind: "egg_sign", id: "egg_sign" };
+    }
+    // Clickable Courtyard Idle Stations (Forge, Herb Garden, Stables — including their floating nameplates!)
+    if (S.guildUnlocked) {
+      const cyStations = getCourtyardStationHotspots();
+      for (let i = 0; i < cyStations.length; i++) {
+        const hs = cyStations[i];
+        const inBox = cx >= hs.x && cx <= hs.x + hs.w && cy >= hs.y && cy <= hs.y + hs.h;
+        const inPill = Math.abs(cx - hs.pillX) <= 68 && Math.abs(cy - hs.pillY) <= 14;
+        if (inBox || inPill) {
+          return { kind: "station", id: hs.stationId, data: hs };
+        }
+      }
+      // Also catch the far-left herb patch around HERB_1 (x: 40..112, y: 242..340)
+      if (cx >= 40 && cx <= 112 && cy >= 242 && cy <= 340) {
+        return { kind: "station", id: "garden", data: { stationId: "garden", built: true } };
+      }
     }
   } else if (S.room === "sanctum") {
     const seats = MAP_COORDS.sanctumCouncil || DEFAULT_MAP_COORDS.sanctumCouncil;
