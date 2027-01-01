@@ -632,7 +632,7 @@ canvas#game-canvas {
 }
 .map-modal { max-width: min(95vw, 680px) !important; }
 .ach-grid { grid-template-columns: repeat(2, 1fr) !important; }
-#modal-bands .band-book-thumb {
+#dash-pane-bands .band-book-thumb {
   height: 118px !important;
   max-height: 118px !important;
   object-fit: cover;

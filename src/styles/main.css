@@ -1345,21 +1345,21 @@ canvas#game-canvas {
   font-size: 12.5px;
   font-weight: 700;
 }
-#modal-upgrade .menu-card > .btn {
+#dash-pane-upgrade .menu-card > .btn {
   width: 100%;
   margin-top: 8px;
   justify-content: center;
   font-size: 13px;
 }
 /* Prerequisite-Locked Upgrades: Bold Crimson Border & Explicit Requirement Block */
-#modal-upgrade .menu-card.upg-card-locked {
-  position: relative;
+.menu-card.upg-card-locked {
+  position: relative !important;
   border: 2.5px solid #d93838 !important;
   box-shadow: inset 0 0 18px rgba(175, 22, 22, 0.22), 0 0 0 1px rgba(255, 110, 110, 0.35), 0 4px 12px rgba(0, 0, 0, 0.48) !important;
   overflow: hidden;
 }
-#modal-upgrade .menu-card.upg-card-locked .upg-thumb-row,
-#modal-upgrade .menu-card.upg-card-locked > .btn {
+.menu-card.upg-card-locked .upg-thumb-row,
+.menu-card.upg-card-locked > .btn {
   opacity: 0.42;
   filter: saturate(0.45);
   pointer-events: none;
