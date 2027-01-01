@@ -270,11 +270,11 @@ const TUTORIAL_POPUPS = {
   secret_society: {
     kicker: "TAVERN RENOWN III · UPSTAIRS SANCTUM",
     title: "Petal & Thorn — The Thornbound",
-    caption: "Live Demo: Swear 5 Lv.7+ heroes in as Thornbound, renovate the Sanctum war room & rally Kingdom Influence!",
+    caption: "Live Demo: Swear 5 Lv.6+ heroes in as Thornbound, renovate the Sanctum war room & rally Kingdom Influence!",
     body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must swear in 5 elite <b>Thornbound</b>, upgrade the Sanctum, and stir the realm toward revolution.",
     deadVesperaBody: "Following the hidden key and sealed plans Vespera left behind, you have unbolted the upstairs war room. Swear in 5 elite <b>Thornbound</b>, upgrade the Sanctum, and stir the realm to finish what she began.",
     steps: [
-      "Switch to <b>Sanctum [3]</b> or open <b>☰ Menu → Society [S]</b> to swear <b>Lv.7+ operatives</b> in as <b>Thornbound</b> (5 seats, up to 2 initiations per week).",
+      "Switch to <b>Sanctum [3]</b> or open <b>☰ Menu → Society [S]</b> to swear <b>Lv.6+ operatives</b> in as <b>Thornbound</b> (5 seats, up to 2 initiations per week) — unlocking lucrative Society Weeklies &amp; +10% on Capital Recon!",
       "Open <b>Upgrades [U] → 🌹 Sanctum</b> to build <b>8 modular war-room upgrades</b> (Smokeless Hearth, Cipher Ledger, War Map &amp; Obsidian Table) for up to <b>+20% Starting Coup Odds</b>, passive Intel, and weekly heat cooling!",
       "Open the <b>Kingdom Map [K]</b> to track regional sentiment — shifting districts from <b>🚩 Regime Fear</b> → <b>🔥 Restless Whispers</b> → <b>🌹 Ready to Rise</b> directly raises your Coup Probability!"
     ],
@@ -283,11 +283,11 @@ const TUTORIAL_POPUPS = {
   recon_finale: {
     kicker: "ENDGAME · RECON & WEEK 12 COUP",
     title: "Capital Recon & Coup Finale",
-    caption: "Live Demo: Complete Week 7 & Week 9 Recon (6 Intel each) to expose the Regime, then push Coup Odds to 85%+!",
+    caption: "Live Demo: Complete Week 4 & Week 6 Recon (4 Intel each) to expose the Regime, then push Coup Odds to 85%+!",
     body: "The final stretch of your 12-week campaign is decided by intelligence, Sanctum upgrades, Kingdom Influence, and your 5 sworn <b>Thornbound</b> during the <b>Night of the Cobalt Rose</b>.",
     steps: [
-      "<b>Week 7 Recon (6 Intel):</b> Reveals the Regime's <b>Key Strength Trait</b> (+15% odds across all Finale Coup Ops).",
-      "<b>Week 9 Recon (6 Intel):</b> Exposes the Regime's <b>Finale Hazard Weakness</b> so your operatives never walk blindly into a fatal trap.",
+      "<b>Week 4 Recon (4 Intel):</b> Reveals the Regime's <b>Key Strength Trait</b> (+15% odds across all Finale Coup Ops). Thornbound operatives gain <b>+10%</b>!",
+      "<b>Week 6 Recon (4 Intel):</b> Exposes the Regime's <b>Finale Hazard Weakness</b> so you can build &amp; train a clash-free Thornbound roster in time for Week 12.",
       "<b>Week 12 Finale:</b> The taproom bars its doors for 7 days of <b>14 Coup Ops</b> (2 per day, 1-day rest cooldown per hero). Push <b>Overthrow Probability to 85%+</b> to topple Varek decisively!"
     ],
     tip: "<b>Pro Tip:</b> Keep at least 5 healthy Thornbound rotating — and stack Sanctum Renovations &amp; Forge Lv.3 for maximum Coup odds."
@@ -296,7 +296,7 @@ const TUTORIAL_POPUPS = {
     kicker: "RARE DISCOVERY · 5-PART LEGENDARY CHAIN",
     title: "Rare Legendary Class Quests",
     caption: "Live Demo: Complete all 5 escalating stages with your veteran hero to forge a legendary endgame Relic!",
-    body: "A rare <b>5-Part Legendary Quest</b> has appeared on your Mission Board! Clean-trait veteran heroes (Lv.6+ with 2+ wins, Renown III+, Weeks 5–10) can uncover one — and at most <b>one relic</b> can be earned per 12-week run.",
+    body: "A rare <b>5-Part Legendary Quest</b> has appeared on your Mission Board! Clean-trait veteran heroes (Lv.5+ with 2+ wins, Renown III+, Weeks 4–10) can uncover one — and at most <b>one relic</b> can be earned per 12-week run.",
     steps: [
       "Look for the gilded <b>Legendary Quest Banner</b> at the top of <b>Missions</b> — only a matching class hero (or Vespera for her hidden chain) can lead each stage.",
       "Complete <b>Parts I through V</b> in order. Later stages unlock campus requirements and an optional <b>Part IV Tactical Boost</b> (gold + Intel) to slash risk.",
@@ -920,15 +920,15 @@ function computeDashboardChecklistData() {
     // 4. Thornbound Initiations (Renown III+, up to 2/week)
     if (S.taproomLv >= 3 && S.society) {
       const initCnt = S.society.initiatedCountThisWeek || (S.society.initiatedThisWeek ? 1 : 0);
-      const elig = S.guild.filter(h => h.lv >= 7 && !h.missionId && h.injuredDays === 0).length;
+      const elig = S.guild.filter(h => h.lv >= 6 && !h.missionId && h.injuredDays === 0).length;
       const needMore = S.society.active.length < 5 && initCnt < 2 && elig > 0;
       weekly.push({
         done: !needMore,
-        urgent: needMore && S.week >= 8,
+        urgent: needMore && S.week >= 6,
         label: `Thornbound Roster (${S.society.active.length}/5 · ${initCnt}/2 This Wk)`,
         sub: needMore
-          ? `${elig} Lv.7+ operative${elig === 1 ? "" : "s"} ready to swear the oath this week!`
-          : (S.society.active.length >= 5 ? `All 5 Thornbound seats filled for Week 12!` : `Level Guild heroes to Lv.7+ to fill your 5-hero Finale squad.`),
+          ? `${elig} Lv.6+ operative${elig === 1 ? "" : "s"} ready to swear the oath this week!`
+          : (S.society.active.length >= 5 ? `All 5 Thornbound seats filled for Week 12!` : `Level Guild heroes to Lv.6+ to unlock Society Weeklies & +10% Recon.`),
         go: "Society →",
         attrs: `data-action="dash-tab" data-tab="society"`
       });
@@ -952,8 +952,8 @@ function computeDashboardChecklistData() {
     // 6. Week 12 Uprising Countdown & Map
     if (S.guildUnlocked) {
       const wksLeft = Math.max(0, FINALE_WEEK - S.week);
-      const r30 = S.endgame && S.endgame.recon30Revealed ? `✓ ${S.endgame.strengthTrait}` : (S.week >= 7 ? "Pending (Wk 7)" : "Unlocks Wk 7");
-      const r40 = S.endgame && S.endgame.recon40Revealed ? `✓ ${S.endgame.hazardWeakness}` : (S.week >= 9 ? "Pending (Wk 9)" : "Unlocks Wk 9");
+      const r30 = S.endgame && S.endgame.recon30Revealed ? `✓ ${S.endgame.strengthTrait}` : (S.week >= 4 ? "Pending (Wk 4)" : "Unlocks Wk 4");
+      const r40 = S.endgame && S.endgame.recon40Revealed ? `✓ ${S.endgame.hazardWeakness}` : (S.week >= 6 ? "Pending (Wk 6)" : "Unlocks Wk 6");
       weekly.push({
         done: S.endlessMode || (S.endgame && S.endgame.recon30Revealed && S.endgame.recon40Revealed),
         urgent: false,
@@ -2817,12 +2817,12 @@ function renderGuildModal() {
 
   if (activeGuildTab === "roster") {
     body.innerHTML = `
-      <div style="margin-bottom:8px;font-size:12px;"><b>Active Guild Roster:</b> ${S.guild.length}/${cap} Operatives ${S.taproomLv >= 3 ? `• <span style="color:#ff9ebb;">Lv.7+ operatives can join 🌹 Petal & Thorn (up to 2/week).</span>` : ""}</div>
+      <div style="margin-bottom:8px;font-size:12px;"><b>Active Guild Roster:</b> ${S.guild.length}/${cap} Operatives ${S.taproomLv >= 3 ? `• <span style="color:#ff9ebb;">Lv.6+ operatives can join 🌹 Petal & Thorn (up to 2/week).</span>` : ""}</div>
       <div class="menu-grid">
         ${S.guild.map(h => {
           const nextXP = h.lv < 10 ? XP_THRESHOLDS[h.lv + 1] : XP_THRESHOLDS[10];
           const initCnt = S.society.initiatedCountThisWeek || (S.society.initiatedThisWeek ? 1 : 0);
-          const canInit = S.taproomLv >= 3 && h.lv >= 7 && !h.missionId && h.injuredDays === 0 && initCnt < 2 && S.society.active.length < 5;
+          const canInit = S.taproomLv >= 3 && h.lv >= 6 && !h.missionId && h.injuredDays === 0 && initCnt < 2 && S.society.active.length < 5;
           const varLbl = (typeof getHeroVariantLabel === "function") ? getHeroVariantLabel(h.assetKey) : "";
           const portrait = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(h) : "";
           const dispName = (typeof getHeroDisplayTitle === "function") ? getHeroDisplayTitle(h) : h.name;
@@ -2847,7 +2847,7 @@ function renderGuildModal() {
                   }).join("")}</select>
                 `)}
                 <div style="display:flex;gap:4px;">
-                  ${S.taproomLv >= 3 && h.lv >= 7 ? `<button class="btn society" data-action="initiate-soc" data-id="${h.id}" ${canInit ? "" : "disabled"}>🌹 Initiate</button>` : ""}
+                  ${S.taproomLv >= 3 && h.lv >= 6 ? `<button class="btn society" data-action="initiate-soc" data-id="${h.id}" ${canInit ? "" : "disabled"}>🌹 Initiate</button>` : ""}
                   ${!h.isVespera ? `<button class="btn warn" data-action="dismiss-hero" data-id="${h.id}" ${h.missionId ? "disabled" : ""}>Dismiss</button>` : ""}
                 </div>
               </div>
@@ -2952,8 +2952,12 @@ function renderMissionsModal() {
       } else {
         if (m.goldReward > 0) pills.push(`<span class="msn-pill gold">💰 +${Math.round(m.goldReward * diff.payoutMult)}g</span>`);
         if (m.intelReward > 0 || m.kind === "risky_daily") {
-          pills.push(`<span class="msn-pill cyan">🕵️ +1 Intel</span>`);
-          pills.push(`<span class="msn-pill good">📦 +${1 + qmAdd} Pantry</span>`);
+          pills.push(`<span class="msn-pill cyan">🕵️ +${m.intelReward || 1} Intel</span>`);
+          if (m.kind === "risky_daily") pills.push(`<span class="msn-pill good">📦 +${1 + qmAdd} Pantry</span>`);
+        }
+        if (m.kind === "special_weekly") {
+          if (m.pantryBundle > 0) pills.push(`<span class="msn-pill good">📦 +${m.pantryBundle + qmAdd} Pantry</span>`);
+          if (m.bonusRecruit) pills.push(`<span class="msn-pill gold">👤 +1 Veteran Recruit</span>`);
         }
         if (m.suspClear > 0 || m.kind === "daily_cover" || m.kind === "counter_weekly") {
           const clr = m.suspClear || (m.kind === "daily_cover" ? 1 : (diff.id === "easy" ? 4 : (diff.realLifeRules ? 2 : 3)));
@@ -2972,6 +2976,7 @@ function renderMissionsModal() {
         }
         if (m.kind === "recon_30" || m.kind === "recon_40") {
           pills.push(`<span class="msn-pill cyan">🎯 Finale Intel</span>`);
+          pills.push(`<span class="msn-pill" style="color:#ff9ebb;border-color:rgba(255,158,187,0.45);">🌹 Thornbound +10%</span>`);
         }
       }
       pills.push(`<span class="msn-pill">⭐ +${m.xp || 35} XP</span>`);
@@ -3016,10 +3021,10 @@ function renderMissionsModal() {
       const bondTitle = (odds && odds.bondNotes && odds.bondNotes.length) ? ` title="${odds.bondNotes.join(" · ")}"` : "";
 
       return `
-        <div class="menu-card msn-card msn-compact ${m.societyOnly ? "society-card" : ""}">
+        <div class="menu-card msn-card msn-compact ${m.societyOnly ? "society-card" : ""}" style="${m.isSpecial ? "border-color:#f3c852;box-shadow:inset 0 0 12px rgba(243,200,82,0.14);" : ""}">
           <div class="msn-line1">
             <div class="msn-title-wrap">
-              <span class="msn-title">${m.societyOnly ? "🌹 " : ""}${m.title}</span>
+              <span class="msn-title" style="${m.isSpecial ? "color:#ffe89e;" : ""}">${m.societyOnly ? "🌹 " : ""}${m.title}</span>
               ${dayTag}
             </div>
             <div class="msn-pills">${buildRewardPills(m, odds)}</div>
@@ -3189,20 +3194,20 @@ function renderSocietyModal() {
   const body = document.getElementById("society-modal-body");
   if (!body || !S) return;
   const diff = getDiff();
-  const eligibleGuild = S.guild.filter(h => h.lv >= 7 && !h.missionId && h.injuredDays === 0);
+  const eligibleGuild = S.guild.filter(h => h.lv >= 6 && !h.missionId && h.injuredDays === 0);
 
   const reconBox = `
     <div class="menu-grid" style="margin-bottom:10px;">
       <div class="menu-card society-card">
-        <b>🎯 Week 7 Recon — Key Finale Strength</b>
+        <b>🎯 Week 4 Recon — Key Finale Strength</b>
         <div style="margin-top:4px;color:${S.endgame.recon30Revealed ? "var(--green)" : "var(--muted)"};">
-          ${S.endgame.recon30Revealed ? `REVEALED: <b>${TRAIT_ICONS[S.endgame.strengthTrait]} ${S.endgame.strengthTrait}</b> (+15% on 100% of Finale Ops!)` : `Unrevealed (6 Intel Milestone appears Week 7)`}
+          ${S.endgame.recon30Revealed ? `REVEALED: <b>${TRAIT_ICONS[S.endgame.strengthTrait]} ${S.endgame.strengthTrait}</b> (+15% on 100% of Finale Ops!)` : `Unrevealed (4 Intel Milestone appears Week 4 · Thornbound +10%!)`}
         </div>
       </div>
       <div class="menu-card society-card">
-        <b>🎯 Week 9 Recon — Common Regime Hazard</b>
+        <b>🎯 Week 6 Recon — Common Regime Hazard</b>
         <div style="margin-top:4px;color:${S.endgame.recon40Revealed ? "#ff9ebb" : "var(--muted)"};">
-          ${S.endgame.recon40Revealed ? `REVEALED: <b>${TRAIT_ICONS[S.endgame.hazardWeakness]} ${S.endgame.hazardWeakness}</b> (-25% clash & 65% casualty risk!)` : `Unrevealed (6 Intel Milestone appears Week 9)`}
+          ${S.endgame.recon40Revealed ? `REVEALED: <b>${TRAIT_ICONS[S.endgame.hazardWeakness]} ${S.endgame.hazardWeakness}</b> (-25% clash & 65% casualty risk!)` : `Unrevealed (4 Intel Milestone appears Week 6 · Thornbound +10%!)`}
         </div>
       </div>
     </div>`;
@@ -3268,7 +3273,7 @@ function renderSocietyModal() {
     </div>
     ${!finMode && eligibleGuild.length > 0 ? `
       <div class="menu-card" style="margin-bottom:10px;">
-        <b>⚔️ Eligible Lv.7+ Operatives Ready to Become Thornbound:</b>
+        <b>⚔️ Eligible Lv.6+ Operatives Ready to Become Thornbound:</b>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
           ${eligibleGuild.map(h => `<button class="btn society" data-action="initiate-soc" data-id="${h.id}" ${((S.society.initiatedCountThisWeek || (S.society.initiatedThisWeek ? 1 : 0)) >= 2 || S.society.active.length >= 5) ? "disabled" : ""}>🌹 Swear In Lv.${h.lv} ${h.name} (${h.traits.join("+")}, Weak:${h.weakness})</button>`).join("")}
         </div>
@@ -3447,20 +3452,20 @@ function renderCompendiumModal() {
     `<button class="btn gold sm" data-action="open-story" data-story="prologue">📜 Prologue: Shadow Over the Kingdom</button>`,
     seen.vespera_arrives || (S && S.guildUnlocked) ? `<button class="btn cyan sm" data-action="open-story" data-story="vespera_arrives">🛡️ Day 2: Vespera &amp; The Guild</button>` : "",
     seen.society_founded || (S && S.taproomLv >= 3) ? `<button class="btn society sm" data-action="open-story" data-story="society_founded">🌹 The True Purpose: Petal &amp; Thorn</button>` : "",
-    seen.week30_recon || (S && S.week >= 7) ? `<button class="btn cyan sm" data-action="open-story" data-story="week30_recon">🕵️ Wk 7 Recon Dispatch</button>` : "",
-    seen.week40_recon || (S && S.week >= 9) ? `<button class="btn cyan sm" data-action="open-story" data-story="week40_recon">🕵️ Wk 9 Recon Dispatch</button>` : "",
+    seen.week30_recon || (S && S.week >= 4) ? `<button class="btn cyan sm" data-action="open-story" data-story="week30_recon">🕵️ Wk 4 Recon Dispatch</button>` : "",
+    seen.week40_recon || (S && S.week >= 6) ? `<button class="btn cyan sm" data-action="open-story" data-story="week40_recon">🕵️ Wk 6 Recon Dispatch</button>` : "",
     seen.week51_finale || (S && S.week >= FINALE_WEEK) ? `<button class="btn society sm" data-action="open-story" data-story="week51_finale">⚔️ Wk 12 Night of the Cobalt Rose</button>` : ""
   ].filter(Boolean).join("");
 
   body.innerHTML = `
     <div class="menu-card" style="margin-bottom:10px;">
       <b class="p-gold">🏆 Permanent Legendary Artifact Vault (${Object.keys(META.artifacts || {}).filter(k => k !== "first_cobalt_rose").length}/10 Class Relics${META.artifacts && META.artifacts.first_cobalt_rose ? " + 🌹 Secret" : ""})</b>
-      <div class="p-muted" style="margin:3px 0 6px 0;">Ultra-rare 5-part quests (≤20% chance per campaign, max 1 relic per run; uncapped in Liberated Endless Mode) appear Weeks 5–10 for clean-trait veteran Lv.6+ operatives. Collect all 10 across runs to unlock the <b>Master of Relics</b> crest!</div>
+      <div class="p-muted" style="margin:3px 0 6px 0;">Rare 5-part quests (~70% chance per campaign, max 1 relic per run; uncapped in Liberated Endless Mode) appear Weeks 4–10 for clean-trait veteran Lv.5+ operatives. Collect all 10 across runs to unlock the <b>Master of Relics</b> crest!</div>
       <div class="relic-vault-grid">
         ${(typeof LEGENDARY_QUESTS !== "undefined" ? LEGENDARY_QUESTS : []).map(q => {
           const got = META.artifacts && META.artifacts[q.artifactId];
           if (q.secret && !got) {
-            return `<div class="relic-tile locked"><div class="relic-ico">❓</div><div><b>??? (Hidden Relic)</b><div class="p-muted">Keep Vespera alive &amp; thriving at Lv.8+ with clean cover into Week 9…</div></div></div>`;
+            return `<div class="relic-tile locked"><div class="relic-ico">❓</div><div><b>??? (Hidden Relic)</b><div class="p-muted">Keep Vespera alive &amp; thriving at Lv.7+ with clean cover into Week 7…</div></div></div>`;
           }
           return `<div class="relic-tile ${got ? "unlocked" : "locked"}" style="${got ? `border-color:${q.artifactColor};` : ""}">
             <div class="relic-ico">${got ? getRelicIconHTML(q.relicIdx, q.artifactIcon, 28) : "🔒"}</div>
@@ -3803,15 +3808,15 @@ function renderPrepChecklist() {
       });
     }
 
-    // 6. Thornbound Initiation (Renown III+, slot open, Lv.7+ hero ready)
+    // 6. Thornbound Initiation (Renown III+, slot open, Lv.6+ hero ready)
     if (S.taproomLv >= 3 && S.society && S.society.active.length < 5) {
-      const elig = S.guild.filter(h => h.lv >= 7 && !h.missionId && h.injuredDays === 0).length;
+      const elig = S.guild.filter(h => h.lv >= 6 && !h.missionId && h.injuredDays === 0).length;
       if (elig > 0) {
         items.push({
           done: false,
           urgent: false,
           label: `Initiate Thornbound`,
-          sub: `${elig} Lv.7+ hero ready (${S.society.active.length}/5)`,
+          sub: `${elig} Lv.6+ hero ready (${S.society.active.length}/5)`,
           attrs: `data-action="open-society"`
         });
       }

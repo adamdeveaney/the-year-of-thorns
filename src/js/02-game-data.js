@@ -75,7 +75,7 @@ const STORY_DISPATCHES = {
     paragraphs: [
       "With The Cobalt Chicken thriving and the upstairs rafters fortified, Vespera asks you to bolt the front door after hours and follow her up the stairs. Behind a false timber panel lies a candlelit war room centered around an heirloom oak table inlaid with a cobalt rose.",
       "\"You've earned the whole truth,\" Vespera says quietly, unfurling a marked map of the capital garrison. \"The Adventurers Guild was never just about bounties and foraging. It has been a front from the very first day—a cover to gather coin, test loyalties, and train an elite secret society capable of overthrowing High Marshal Varek's regime.\"",
-      "Tonight, Petal and Thorn is officially founded. Any Guild operative who proves themselves by reaching Level 7 may now be sworn in as one of the 5 Thornbound (up to 2 initiations per week). Prepare your Thornbound carefully—they alone will have the nerve to infiltrate the capital and lead the uprising in Week 12."
+      "Tonight, Petal and Thorn is officially founded. Any Guild operative who proves themselves by reaching Level 6 may now be sworn in as one of the 5 Thornbound (up to 2 initiations per week). Prepare your Thornbound carefully—they unlock lucrative Society ops, gain +10% on Capital Recon, and alone will have the nerve to lead the uprising in Week 12."
     ],
     deadVariant: {
       kicker: "TAVERN RENOWN III · BEHIND LOCKED DOORS · VESPERA'S FINAL PLANS",
@@ -84,23 +84,23 @@ const STORY_DISPATCHES = {
       paragraphs: [
         "With The Cobalt Chicken thriving and the upstairs rafters fortified, you bolt the front door after hours and climb the stairs alone—carrying the brass key found tucked among Vespera's belongings after she fell. Behind a false timber panel lies a quiet, candlelit war room centered around an heirloom oak table inlaid with a cobalt rose.",
         "Spread across the table is a marked map of the capital garrison alongside a letter sealed in lavender wax—written in Vespera's hand in case she did not live to see this night. Her notes reveal the whole truth: these were her plans from the very first day. The Adventurers Guild was never just about bounties and foraging; it was a cover she built to gather coin, test loyalties, and train an elite secret society capable of overthrowing High Marshal Varek's regime.",
-        "Tonight, in honor of Vespera's sacrifice, you found Petal and Thorn in her stead. Any Guild operative who proves themselves by reaching Level 7 may now be sworn in as one of the 5 Thornbound (up to 2 initiations per week). Carry her blueprint through to the end—your Thornbound alone will have the nerve to infiltrate the capital and lead the uprising in Week 12."
+        "Tonight, in honor of Vespera's sacrifice, you found Petal and Thorn in her stead. Any Guild operative who proves themselves by reaching Level 6 may now be sworn in as one of the 5 Thornbound (up to 2 initiations per week). Carry her blueprint through to the end—your Thornbound unlock Society ops, gain +10% on Capital Recon, and lead the uprising in Week 12."
       ]
     },
     tiles: [
-      { ico: "society",   title: "Swear In Thornbound",    desc: "Initiate up to 5 Lv.7+ operatives into Petal & Thorn (2/week)" },
-      { ico: "intel",     title: "Gather Intel for Recon", desc: "Save Whispered Intel for Week 7 & Week 9 Capital Recon" },
+      { ico: "society",   title: "Swear In Thornbound",    desc: "Initiate up to 5 Lv.6+ operatives into Petal & Thorn (2/week)" },
+      { ico: "intel",     title: "Gather Intel for Recon", desc: "Save Whispered Intel for Week 4 & Week 6 Capital Recon (+10% for Thornbound!)" },
       { ico: "briefing",  title: "Unlock Upstairs Sanctum", desc: "Switch to Room 3 [Sanctum] to inspect your Thornbound" },
       { ico: "Strength",  title: "Week 12 Uprising",       desc: "Push Overthrow Probability to 85%+ to topple High Marshal Varek" }
     ]
   },
   week30_recon: {
-    kicker: "WEEK 7 · CAPITAL INTELLIGENCE DISPATCH",
+    kicker: "WEEK 4 · CAPITAL INTELLIGENCE DISPATCH",
     title: "A Crack in the Marshal's Armor",
     cta: "Review Mission Board →",
     paragraphs: [
-      "Smugglers riding in from the capital gate report that High Marshal Varek's garrison rotations have grown predictable. A one-shot Reconnaissance Milestone is now live on your Weekly Mission Board (6 Whispered Intel).",
-      "Complete it to uncover the Key Finale Strength Trait—a decisive +15% advantage across every single Coup Operation in Week 12."
+      "Smugglers riding in from the capital gate report that High Marshal Varek's garrison rotations have grown predictable. A one-shot Reconnaissance Milestone is now live on your Weekly Mission Board (4 Whispered Intel — Thornbound operatives gain +10% odds!).",
+      "Complete it early to uncover the Key Finale Strength Trait—giving you plenty of weeks to recruit and train matching Thornbound for a decisive +15% advantage across every Week 12 Coup Operation."
     ],
     deadVariant: {
       paragraphs: [
@@ -111,12 +111,12 @@ const STORY_DISPATCHES = {
     tiles: null
   },
   week40_recon: {
-    kicker: "WEEK 9 · URGENT COUNTER-INTELLIGENCE",
+    kicker: "WEEK 6 · URGENT COUNTER-INTELLIGENCE",
     title: "The Marshal's Countermeasures",
     cta: "Prepare the Thornbound →",
     paragraphs: [
-      "Three weeks remain before the uprising. Varek's secret police have begun laying traps for dissidents throughout the palace district. A second one-shot Reconnaissance Milestone (6 Whispered Intel) has appeared on your Weekly Board.",
-      "Infiltrate the Marshal's files to reveal the Regime's Finale Hazard Weakness—so you can ensure your 5 Thornbound operatives never walk blindly into a fatal ambush."
+      "Halfway to the uprising, Varek's secret police have begun laying traps for dissidents throughout the palace district. A second one-shot Reconnaissance Milestone (4 Whispered Intel — Thornbound gain +10%!) has appeared on your Weekly Board.",
+      "Infiltrate the Marshal's files now to reveal the Regime's Finale Hazard Weakness—so you can shape your 5 sworn Thornbound roster cleanly before Week 12."
     ],
     deadVariant: {
       paragraphs: [
@@ -1125,7 +1125,7 @@ const KINGDOM_DISTRICTS = [
   },
   {
     id: "whisper_ridge", name: "Whisper Ridge Watch", x: 316, y: 122,
-    desc: "Northern hill country held in fear by patrol towers. Week 7 Recon & Forge/Stables prep the hillfolk to rise up.",
+    desc: "Northern hill country held in fear by patrol towers. Week 4 Recon & Forge/Stables prep the hillfolk to rise up.",
     statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.endgame && s.endgame.recon30Done) ? "ready" : ((s.week >= 5 || s.blacksmithLv >= 1 || s.stablesBuilt) ? "stirring" : "fear"))
   },
   {
@@ -1135,7 +1135,7 @@ const KINGDOM_DISTRICTS = [
   },
   {
     id: "garrison", name: "Garrison Quarter", x: 456, y: 184,
-    desc: "Barracks ringing the inner walls under Varek's iron grip. Week 9 Capitol Recon & an active Council sow silent mutiny.",
+    desc: "Barracks ringing the inner walls under Varek's iron grip. Week 6 Capitol Recon & an active Council sow silent mutiny.",
     statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.endgame && s.endgame.recon40Done && s.society && s.society.active.length >= 4) ? "ready" : (((s.endgame && s.endgame.recon30Done) || s.week >= 8 || (s.society && s.society.active.length >= 3)) ? "stirring" : "fear"))
   },
   {
@@ -1298,8 +1298,86 @@ function buildMissionDebrief(hero, msn, outcome, odds, rewardTxt) {
 }
 
 /* ============================================================================
+   ROTATING WEEKLY SPECIAL CONTRACTS (1 unique high-stakes contract/week, Wk 3+)
+   ============================================================================ */
+const SPECIAL_WEEKLY_CONTRACTS = [
+  {
+    id: "spec_tax_carriage",
+    title: "⭐ Tax-Collector's Carriage Ambush",
+    brief: "Intercept the Marshal's armored levy coach along the ridge pass for a massive gold chest and smuggled rations.",
+    region: "Whisper Ridge", landmark: "the switchback tollbridge",
+    reqTraits: ["Strength", "Stealth"], hazard: "Charisma",
+    days: 3, intelCost: 2, baseRate: 30, casBase: 24, casClash: 54,
+    goldReward: 340, pantryBundle: 2, intelReward: 0, suspClear: 0, xp: 280
+  },
+  {
+    id: "spec_masquerade",
+    title: "⭐ Masquerade at Lord Halden's Manor",
+    brief: "Slip past the noble gala to copy cipher ledgers and plant false tavern inspection reports.",
+    region: "Garrison Ward", landmark: "the lantern conservatory",
+    reqTraits: ["Charisma", "Education"], hazard: "Strength",
+    days: 3, intelCost: 2, baseRate: 32, casBase: 20, casClash: 48,
+    goldReward: 180, pantryBundle: 0, intelReward: 3, suspClear: 2, xp: 270
+  },
+  {
+    id: "spec_sunken_barge",
+    title: "⭐ Sunken Smuggler's Barge",
+    brief: "Salvage sealed embargo casks from a scuttled supply barge before the harbor watch dredges the channel.",
+    region: "Harbor Quarter", landmark: "the sunken pier",
+    reqTraits: ["Survival", "Strength"], hazard: "Education",
+    days: 3, intelCost: 2, baseRate: 32, casBase: 22, casClash: 50,
+    goldReward: 150, pantryBundle: 5, intelReward: 0, suspClear: 0, xp: 260
+  },
+  {
+    id: "spec_ledger_forgery",
+    title: "⭐ Garrison Ledger Forgery",
+    brief: "Swap the quartermaster's suspect roll overnight to wipe heat off The Cobalt Chicken and lift patrol routes.",
+    region: "Ironspire Approaches", landmark: "the clerk's annex",
+    reqTraits: ["Education", "Stealth"], hazard: "Survival",
+    days: 3, intelCost: 2, baseRate: 32, casBase: 18, casClash: 46,
+    goldReward: 160, pantryBundle: 0, intelReward: 2, suspClear: 3, xp: 270
+  },
+  {
+    id: "spec_prisoner_wagon",
+    title: "⭐ Prisoner Wagon Breakout",
+    brief: "Free a seasoned rebel veteran bound for the Ironspire dungeons—they will pledge their blade to your Guild!",
+    region: "Outskirts Hollow", landmark: "the sunken road",
+    reqTraits: ["Strength", "Survival"], hazard: "Stealth",
+    days: 3, intelCost: 2, baseRate: 30, casBase: 26, casClash: 56,
+    goldReward: 140, pantryBundle: 1, intelReward: 1, suspClear: 0, bonusRecruit: true, xp: 300
+  },
+  {
+    id: "spec_alchemist_vault",
+    title: "⭐ Black-Market Alchemist's Vault",
+    brief: "Crack a seized guild-alchemist storeroom overflowing with rare spices, honey, and coin.",
+    region: "Harbor Quarter", landmark: "the sealed cellar",
+    reqTraits: ["Education", "Survival"], hazard: "Charisma",
+    days: 3, intelCost: 2, baseRate: 32, casBase: 22, casClash: 50,
+    goldReward: 220, pantryBundle: 4, intelReward: 2, suspClear: 0, xp: 275
+  },
+  {
+    id: "spec_whisper_dossier",
+    title: "⭐ Whisper-Court Blackmail Dossier",
+    brief: "Acquire compromising court letters to flood your network with Whispered Intel and silence a local informant.",
+    region: "Garrison Ward", landmark: "the velvet salon",
+    reqTraits: ["Charisma", "Stealth"], hazard: "Strength",
+    days: 3, intelCost: 2, baseRate: 32, casBase: 20, casClash: 48,
+    goldReward: 200, pantryBundle: 0, intelReward: 4, suspClear: 1, xp: 280
+  },
+  {
+    id: "spec_supply_convoy",
+    title: "⭐ Royal Quartermaster's Supply Convoy",
+    brief: "Divert an officer provisioning wagon right under the escort's nose for gold and rich pantry crates.",
+    region: "Whisper Ridge", landmark: "the high milestone",
+    reqTraits: ["Strength", "Charisma"], hazard: "Education",
+    days: 3, intelCost: 2, baseRate: 30, casBase: 24, casClash: 52,
+    goldReward: 280, pantryBundle: 4, intelReward: 0, suspClear: 0, xp: 290
+  }
+];
+
+/* ============================================================================
    SECRET 5-PART LEGENDARY CLASS QUESTS (10 CLASSES + HIDDEN 11TH VESPERA CHAIN)
-   Unlocks Weeks 5–10 for veteran Lv.6+ clean-trait heroes (<=20% chance/run, max 1 per campaign)
+   Unlocks Weeks 4–10 for veteran Lv.5+ clean-trait heroes (~70% chance/run, max 1 per campaign)
    ============================================================================ */
 const LEGENDARY_QUESTS = [
   {

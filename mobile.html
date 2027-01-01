@@ -4823,7 +4823,7 @@ const STORY_DISPATCHES = {
     paragraphs: [
       "With The Cobalt Chicken thriving and the upstairs rafters fortified, Vespera asks you to bolt the front door after hours and follow her up the stairs. Behind a false timber panel lies a candlelit war room centered around an heirloom oak table inlaid with a cobalt rose.",
       "\"You've earned the whole truth,\" Vespera says quietly, unfurling a marked map of the capital garrison. \"The Adventurers Guild was never just about bounties and foraging. It has been a front from the very first day—a cover to gather coin, test loyalties, and train an elite secret society capable of overthrowing High Marshal Varek's regime.\"",
-      "Tonight, Petal and Thorn is officially founded. Any Guild operative who proves themselves by reaching Level 7 may now be sworn in as one of the 5 Thornbound (up to 2 initiations per week). Prepare your Thornbound carefully—they alone will have the nerve to infiltrate the capital and lead the uprising in Week 12."
+      "Tonight, Petal and Thorn is officially founded. Any Guild operative who proves themselves by reaching Level 6 may now be sworn in as one of the 5 Thornbound (up to 2 initiations per week). Prepare your Thornbound carefully—they unlock lucrative Society ops, gain +10% on Capital Recon, and alone will have the nerve to lead the uprising in Week 12."
     ],
     deadVariant: {
       kicker: "TAVERN RENOWN III · BEHIND LOCKED DOORS · VESPERA'S FINAL PLANS",
@@ -4832,23 +4832,23 @@ const STORY_DISPATCHES = {
       paragraphs: [
         "With The Cobalt Chicken thriving and the upstairs rafters fortified, you bolt the front door after hours and climb the stairs alone—carrying the brass key found tucked among Vespera's belongings after she fell. Behind a false timber panel lies a quiet, candlelit war room centered around an heirloom oak table inlaid with a cobalt rose.",
         "Spread across the table is a marked map of the capital garrison alongside a letter sealed in lavender wax—written in Vespera's hand in case she did not live to see this night. Her notes reveal the whole truth: these were her plans from the very first day. The Adventurers Guild was never just about bounties and foraging; it was a cover she built to gather coin, test loyalties, and train an elite secret society capable of overthrowing High Marshal Varek's regime.",
-        "Tonight, in honor of Vespera's sacrifice, you found Petal and Thorn in her stead. Any Guild operative who proves themselves by reaching Level 7 may now be sworn in as one of the 5 Thornbound (up to 2 initiations per week). Carry her blueprint through to the end—your Thornbound alone will have the nerve to infiltrate the capital and lead the uprising in Week 12."
+        "Tonight, in honor of Vespera's sacrifice, you found Petal and Thorn in her stead. Any Guild operative who proves themselves by reaching Level 6 may now be sworn in as one of the 5 Thornbound (up to 2 initiations per week). Carry her blueprint through to the end—your Thornbound unlock Society ops, gain +10% on Capital Recon, and lead the uprising in Week 12."
       ]
     },
     tiles: [
-      { ico: "society",   title: "Swear In Thornbound",    desc: "Initiate up to 5 Lv.7+ operatives into Petal & Thorn (2/week)" },
-      { ico: "intel",     title: "Gather Intel for Recon", desc: "Save Whispered Intel for Week 7 & Week 9 Capital Recon" },
+      { ico: "society",   title: "Swear In Thornbound",    desc: "Initiate up to 5 Lv.6+ operatives into Petal & Thorn (2/week)" },
+      { ico: "intel",     title: "Gather Intel for Recon", desc: "Save Whispered Intel for Week 4 & Week 6 Capital Recon (+10% for Thornbound!)" },
       { ico: "briefing",  title: "Unlock Upstairs Sanctum", desc: "Switch to Room 3 [Sanctum] to inspect your Thornbound" },
       { ico: "Strength",  title: "Week 12 Uprising",       desc: "Push Overthrow Probability to 85%+ to topple High Marshal Varek" }
     ]
   },
   week30_recon: {
-    kicker: "WEEK 7 · CAPITAL INTELLIGENCE DISPATCH",
+    kicker: "WEEK 4 · CAPITAL INTELLIGENCE DISPATCH",
     title: "A Crack in the Marshal's Armor",
     cta: "Review Mission Board →",
     paragraphs: [
-      "Smugglers riding in from the capital gate report that High Marshal Varek's garrison rotations have grown predictable. A one-shot Reconnaissance Milestone is now live on your Weekly Mission Board (6 Whispered Intel).",
-      "Complete it to uncover the Key Finale Strength Trait—a decisive +15% advantage across every single Coup Operation in Week 12."
+      "Smugglers riding in from the capital gate report that High Marshal Varek's garrison rotations have grown predictable. A one-shot Reconnaissance Milestone is now live on your Weekly Mission Board (4 Whispered Intel — Thornbound operatives gain +10% odds!).",
+      "Complete it early to uncover the Key Finale Strength Trait—giving you plenty of weeks to recruit and train matching Thornbound for a decisive +15% advantage across every Week 12 Coup Operation."
     ],
     deadVariant: {
       paragraphs: [
@@ -4859,12 +4859,12 @@ const STORY_DISPATCHES = {
     tiles: null
   },
   week40_recon: {
-    kicker: "WEEK 9 · URGENT COUNTER-INTELLIGENCE",
+    kicker: "WEEK 6 · URGENT COUNTER-INTELLIGENCE",
     title: "The Marshal's Countermeasures",
     cta: "Prepare the Thornbound →",
     paragraphs: [
-      "Three weeks remain before the uprising. Varek's secret police have begun laying traps for dissidents throughout the palace district. A second one-shot Reconnaissance Milestone (6 Whispered Intel) has appeared on your Weekly Board.",
-      "Infiltrate the Marshal's files to reveal the Regime's Finale Hazard Weakness—so you can ensure your 5 Thornbound operatives never walk blindly into a fatal ambush."
+      "Halfway to the uprising, Varek's secret police have begun laying traps for dissidents throughout the palace district. A second one-shot Reconnaissance Milestone (4 Whispered Intel — Thornbound gain +10%!) has appeared on your Weekly Board.",
+      "Infiltrate the Marshal's files now to reveal the Regime's Finale Hazard Weakness—so you can shape your 5 sworn Thornbound roster cleanly before Week 12."
     ],
     deadVariant: {
       paragraphs: [
@@ -5873,7 +5873,7 @@ const KINGDOM_DISTRICTS = [
   },
   {
     id: "whisper_ridge", name: "Whisper Ridge Watch", x: 316, y: 122,
-    desc: "Northern hill country held in fear by patrol towers. Week 7 Recon & Forge/Stables prep the hillfolk to rise up.",
+    desc: "Northern hill country held in fear by patrol towers. Week 4 Recon & Forge/Stables prep the hillfolk to rise up.",
     statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.endgame && s.endgame.recon30Done) ? "ready" : ((s.week >= 5 || s.blacksmithLv >= 1 || s.stablesBuilt) ? "stirring" : "fear"))
   },
   {
@@ -5883,7 +5883,7 @@ const KINGDOM_DISTRICTS = [
   },
   {
     id: "garrison", name: "Garrison Quarter", x: 456, y: 184,
-    desc: "Barracks ringing the inner walls under Varek's iron grip. Week 9 Capitol Recon & an active Council sow silent mutiny.",
+    desc: "Barracks ringing the inner walls under Varek's iron grip. Week 6 Capitol Recon & an active Council sow silent mutiny.",
     statusFn: (s) => (s.phase === "victory" || s.endlessMode) ? "free" : ((s.endgame && s.endgame.recon40Done && s.society && s.society.active.length >= 4) ? "ready" : (((s.endgame && s.endgame.recon30Done) || s.week >= 8 || (s.society && s.society.active.length >= 3)) ? "stirring" : "fear"))
   },
   {
@@ -6046,8 +6046,86 @@ function buildMissionDebrief(hero, msn, outcome, odds, rewardTxt) {
 }
 
 /* ============================================================================
+   ROTATING WEEKLY SPECIAL CONTRACTS (1 unique high-stakes contract/week, Wk 3+)
+   ============================================================================ */
+const SPECIAL_WEEKLY_CONTRACTS = [
+  {
+    id: "spec_tax_carriage",
+    title: "⭐ Tax-Collector's Carriage Ambush",
+    brief: "Intercept the Marshal's armored levy coach along the ridge pass for a massive gold chest and smuggled rations.",
+    region: "Whisper Ridge", landmark: "the switchback tollbridge",
+    reqTraits: ["Strength", "Stealth"], hazard: "Charisma",
+    days: 3, intelCost: 2, baseRate: 30, casBase: 24, casClash: 54,
+    goldReward: 340, pantryBundle: 2, intelReward: 0, suspClear: 0, xp: 280
+  },
+  {
+    id: "spec_masquerade",
+    title: "⭐ Masquerade at Lord Halden's Manor",
+    brief: "Slip past the noble gala to copy cipher ledgers and plant false tavern inspection reports.",
+    region: "Garrison Ward", landmark: "the lantern conservatory",
+    reqTraits: ["Charisma", "Education"], hazard: "Strength",
+    days: 3, intelCost: 2, baseRate: 32, casBase: 20, casClash: 48,
+    goldReward: 180, pantryBundle: 0, intelReward: 3, suspClear: 2, xp: 270
+  },
+  {
+    id: "spec_sunken_barge",
+    title: "⭐ Sunken Smuggler's Barge",
+    brief: "Salvage sealed embargo casks from a scuttled supply barge before the harbor watch dredges the channel.",
+    region: "Harbor Quarter", landmark: "the sunken pier",
+    reqTraits: ["Survival", "Strength"], hazard: "Education",
+    days: 3, intelCost: 2, baseRate: 32, casBase: 22, casClash: 50,
+    goldReward: 150, pantryBundle: 5, intelReward: 0, suspClear: 0, xp: 260
+  },
+  {
+    id: "spec_ledger_forgery",
+    title: "⭐ Garrison Ledger Forgery",
+    brief: "Swap the quartermaster's suspect roll overnight to wipe heat off The Cobalt Chicken and lift patrol routes.",
+    region: "Ironspire Approaches", landmark: "the clerk's annex",
+    reqTraits: ["Education", "Stealth"], hazard: "Survival",
+    days: 3, intelCost: 2, baseRate: 32, casBase: 18, casClash: 46,
+    goldReward: 160, pantryBundle: 0, intelReward: 2, suspClear: 3, xp: 270
+  },
+  {
+    id: "spec_prisoner_wagon",
+    title: "⭐ Prisoner Wagon Breakout",
+    brief: "Free a seasoned rebel veteran bound for the Ironspire dungeons—they will pledge their blade to your Guild!",
+    region: "Outskirts Hollow", landmark: "the sunken road",
+    reqTraits: ["Strength", "Survival"], hazard: "Stealth",
+    days: 3, intelCost: 2, baseRate: 30, casBase: 26, casClash: 56,
+    goldReward: 140, pantryBundle: 1, intelReward: 1, suspClear: 0, bonusRecruit: true, xp: 300
+  },
+  {
+    id: "spec_alchemist_vault",
+    title: "⭐ Black-Market Alchemist's Vault",
+    brief: "Crack a seized guild-alchemist storeroom overflowing with rare spices, honey, and coin.",
+    region: "Harbor Quarter", landmark: "the sealed cellar",
+    reqTraits: ["Education", "Survival"], hazard: "Charisma",
+    days: 3, intelCost: 2, baseRate: 32, casBase: 22, casClash: 50,
+    goldReward: 220, pantryBundle: 4, intelReward: 2, suspClear: 0, xp: 275
+  },
+  {
+    id: "spec_whisper_dossier",
+    title: "⭐ Whisper-Court Blackmail Dossier",
+    brief: "Acquire compromising court letters to flood your network with Whispered Intel and silence a local informant.",
+    region: "Garrison Ward", landmark: "the velvet salon",
+    reqTraits: ["Charisma", "Stealth"], hazard: "Strength",
+    days: 3, intelCost: 2, baseRate: 32, casBase: 20, casClash: 48,
+    goldReward: 200, pantryBundle: 0, intelReward: 4, suspClear: 1, xp: 280
+  },
+  {
+    id: "spec_supply_convoy",
+    title: "⭐ Royal Quartermaster's Supply Convoy",
+    brief: "Divert an officer provisioning wagon right under the escort's nose for gold and rich pantry crates.",
+    region: "Whisper Ridge", landmark: "the high milestone",
+    reqTraits: ["Strength", "Charisma"], hazard: "Education",
+    days: 3, intelCost: 2, baseRate: 30, casBase: 24, casClash: 52,
+    goldReward: 280, pantryBundle: 4, intelReward: 0, suspClear: 0, xp: 290
+  }
+];
+
+/* ============================================================================
    SECRET 5-PART LEGENDARY CLASS QUESTS (10 CLASSES + HIDDEN 11TH VESPERA CHAIN)
-   Unlocks Weeks 5–10 for veteran Lv.6+ clean-trait heroes (<=20% chance/run, max 1 per campaign)
+   Unlocks Weeks 4–10 for veteran Lv.5+ clean-trait heroes (~70% chance/run, max 1 per campaign)
    ============================================================================ */
 const LEGENDARY_QUESTS = [
   {
@@ -9771,7 +9849,7 @@ function calcLegendaryStageOdds(hero, qDef, stageIdx, usePart4Boost = false) {
 
 function checkLegendaryQuestTrigger() {
   if (!S || !S.legendary || S.taproomLv < 3) return false;
-  if (!S.endlessMode && (S.week < 5 || S.week > 10)) return false;
+  if (!S.endlessMode && (S.week < 4 || S.week > 10)) return false;
   if (S.legendary.active) return false;
   if (typeof LEGENDARY_QUESTS === "undefined") return false;
 
@@ -9783,15 +9861,15 @@ function checkLegendaryQuestTrigger() {
 
   const allHeroes = [...(S.guild || []), ...(S.society ? S.society.active : [])];
 
-  // Eligible Vespera hidden quest (Wk 9+, Lv.8+, Susp <= 2)
-  const vespHero = ((S.week >= 9 || S.endlessMode) && !S.vesperaDead && S.suspicion <= 2 && !S.legendary.vesperaDone && !S.legendary.failed.includes("leg_vespera"))
-    ? allHeroes.find(h => h.isVespera && h.lv >= 8 && h.injuredDays === 0)
+  // Eligible Vespera hidden quest (Wk 7+, Lv.7+, Susp <= 3)
+  const vespHero = ((S.week >= 7 || S.endlessMode) && !S.vesperaDead && S.suspicion <= 3 && !S.legendary.vesperaDone && !S.legendary.failed.includes("leg_vespera"))
+    ? allHeroes.find(h => h.isVespera && h.lv >= 7 && h.injuredDays === 0)
     : null;
 
-  // Eligible clean-trait veteran class heroes (Lv.6+, 2+ missions won, weakness does NOT clash with class traits or quest hazard!)
+  // Eligible clean-trait veteran class heroes (Lv.5+, 2+ missions won, weakness does NOT clash with class traits or quest hazard!)
   const candidates = [];
   allHeroes.forEach(h => {
-    if (!h || h.isVespera || h.lv < 6 || h.injuredDays > 0) return;
+    if (!h || h.isVespera || h.lv < 5 || h.injuredDays > 0) return;
     if ((h.missionsCompleted || 0) < 2) return;
     const qDef = LEGENDARY_QUESTS.find(q => !q.secret && q.clsId === h.clsId);
     if (!qDef) return;
@@ -9802,8 +9880,8 @@ function checkLegendaryQuestTrigger() {
 
   if (!vespHero && !candidates.length) return false;
 
-  // Per-week discovery roll across 6 eligible weeks (Wk 5–10): ~20% cumulative per run!
-  const rollChance = S.endlessMode ? 0.35 : 0.038;
+  // Per-week discovery roll across 7 eligible weeks (Wk 4–10): ~72% cumulative per run!
+  const rollChance = S.endlessMode ? 0.40 : 0.17;
   if (Math.random() > rollChance) return false;
 
   if (!S.endlessMode) S.legendary.questSpawnedThisRun = true;
@@ -11175,7 +11253,7 @@ function generateDailyBoard() {
     const m = {
       id: nextUid("dmsn"), kind: "risky_daily",
       title: copy.title, brief: copy.brief, region: copy.region, landmark: copy.landmark,
-      days: 1, intelCost: 0, baseRate: 65, reqTraits: [t1, t2],
+      days: 1, intelCost: 0, baseRate: 52, reqTraits: [t1, t2],
       hazard: hazPool[Math.floor(Math.random() * hazPool.length)],
       casBase: 8, casClash: 20, goldReward: riskyGold, intelReward: 1, xp: 45
     };
@@ -11188,7 +11266,7 @@ function generateDailyBoard() {
     const m = {
       id: nextUid("dmsn"), kind: "daily_cover",
       title: copy.title, brief: copy.brief, region: copy.region, landmark: copy.landmark,
-      days: 1, intelCost: 0, baseRate: 75, reqTraits: ["Charisma", "Stealth"],
+      days: 1, intelCost: 0, baseRate: 58, reqTraits: ["Charisma", "Stealth"],
       hazard: null, casBase: 0, casClash: 0, goldReward: 10, suspClear: 1, xp: 35, launchSusp: 0
     };
     board.push(m);
@@ -11222,12 +11300,27 @@ function generateWeeklyBoard() {
     const m = {
       id: nextUid("wmsn"), kind: "std_weekly",
       title: copy.title, brief: copy.brief, region: copy.region, landmark: copy.landmark,
-      days: 3, intelCost: 2, baseRate: 44, reqTraits: [t1, t2],
+      days: 3, intelCost: 2, baseRate: 36, reqTraits: [t1, t2],
       hazard: hazPool[Math.floor(Math.random() * hazPool.length)],
       casBase: 20, casClash: 45, goldReward: stdGold, xp: 210
     };
     m.launchSusp = getMissionLaunchSusp(m);
     board.push(m);
+  }
+
+  // Rotating Weekly Special Contract (1 unique handcrafted high-stakes op/week starting Week 3!)
+  if (S.week >= 3 && typeof SPECIAL_WEEKLY_CONTRACTS !== "undefined" && SPECIAL_WEEKLY_CONTRACTS.length) {
+    if (!Array.isArray(S.seenSpecialIds)) S.seenSpecialIds = [];
+    let pool = SPECIAL_WEEKLY_CONTRACTS.filter(c => !S.seenSpecialIds.includes(c.id));
+    if (!pool.length) { S.seenSpecialIds = []; pool = SPECIAL_WEEKLY_CONTRACTS.slice(); }
+    const spec = pool[Math.floor(Math.random() * pool.length)];
+    S.seenSpecialIds.push(spec.id);
+    const sm = Object.assign({}, spec, {
+      id: nextUid("spec"), kind: "special_weekly", isSpecial: true,
+      reqTraits: spec.reqTraits.slice()
+    });
+    sm.launchSusp = getMissionLaunchSusp(sm);
+    board.unshift(sm);
   }
 
   if (S.taproomLv >= 2) {
@@ -11236,7 +11329,7 @@ function generateWeeklyBoard() {
     board.push({
       id: nextUid("wmsn"), kind: "counter_weekly",
       title: copy.title, brief: copy.brief, region: copy.region, landmark: copy.landmark,
-      days: 3, intelCost: 2, baseRate: 54, reqTraits: ["Stealth", "Education"],
+      days: 3, intelCost: 2, baseRate: 44, reqTraits: ["Stealth", "Education"],
       hazard: "Strength", casBase: 12, casClash: 30, goldReward: 40, suspClear: clr, xp: 210, launchSusp: 0
     });
   }
@@ -11286,7 +11379,7 @@ function generateWeeklyBoard() {
       const m = {
         id: nextUid("smsn"), kind: "society_weekly", societyOnly: true,
         title: copy.title, brief: copy.brief, region: copy.region, landmark: copy.landmark,
-        days: 3, intelCost: 4, baseRate: rl ? 45 : 52, reqTraits: [t1, t2],
+        days: 3, intelCost: 4, baseRate: rl ? 36 : 42, reqTraits: [t1, t2],
         hazard: hazPool[Math.floor(Math.random() * hazPool.length)],
         casBase: 26, casClash: 58, goldReward: 240 + s * 70, xp: 280
       };
@@ -11295,26 +11388,26 @@ function generateWeeklyBoard() {
     }
   }
 
-  if (S.week >= 7 && !S.endgame.recon30Done) {
+  if (S.week >= 4 && !S.endgame.recon30Done) {
     const m = {
       id: "recon_wk30", kind: "recon_30",
-      title: `🎯 MILESTONE (Wk 7): Scout Regime Weak Point`,
-      brief: `Infiltrate Whisper Ridge Watch to uncover Varek's key Coup Strength Trait (+15% Win on all Week 12 Finale Ops!).`,
+      title: `🎯 MILESTONE (Wk 4): Scout Regime Weak Point`,
+      brief: `Infiltrate Whisper Ridge Watch to uncover Varek's key Coup Strength Trait (+15% Win on Week 12 Ops! Thornbound gain +10%).`,
       region: "Whisper Ridge", landmark: "the watchtower war-room",
-      days: 3, intelCost: 6, baseRate: rl ? 18 : 30, reqTraits: ["Stealth", "Education"],
-      hazard: "Strength", casBase: 28, casClash: 58, goldReward: 200, xp: 280
+      days: 3, intelCost: 4, baseRate: rl ? 20 : 32, reqTraits: ["Stealth", "Education"],
+      hazard: "Strength", casBase: 24, casClash: 52, goldReward: 200, xp: 280
     };
     m.launchSusp = getMissionLaunchSusp(m);
     board.unshift(m);
   }
-  if (S.week >= 9 && !S.endgame.recon40Done) {
+  if (S.week >= 6 && !S.endgame.recon40Done) {
     const m = {
       id: "recon_wk40", kind: "recon_40",
-      title: `🎯 MILESTONE (Wk 9): Capitol Hazard Infiltration`,
-      brief: `Map the Ironspire garrison traps to expose Varek's lethal Finale Hazard before the Week 12 uprising begins.`,
+      title: `🎯 MILESTONE (Wk 6): Capitol Hazard Infiltration`,
+      brief: `Map the Ironspire garrison traps to expose Varek's lethal Finale Hazard (Thornbound gain +10%!).`,
       region: "Ironspire Approaches", landmark: "the inner gatehouse",
-      days: 3, intelCost: 6, baseRate: rl ? 18 : 30, reqTraits: ["Charisma", "Stealth"],
-      hazard: "Survival", casBase: 28, casClash: 58, goldReward: 200, xp: 280
+      days: 3, intelCost: 4, baseRate: rl ? 20 : 32, reqTraits: ["Charisma", "Stealth"],
+      hazard: "Survival", casBase: 24, casClash: 52, goldReward: 200, xp: 280
     };
     m.launchSusp = getMissionLaunchSusp(m);
     board.unshift(m);
@@ -11374,8 +11467,14 @@ function calcMissionOdds(hero, msn, useBriefing = false) {
   // Hero Veteran Epithets, Mounted Bonds & Squad Camaraderie!
   const syn = getHeroSynergyBreakdown(hero, msn);
   const originMsnBonus = (S && S.originId === "outrider") ? 5 : 0;
+  // Thornbound Inner Circle Mastery (+10% on Capital Recon milestones!)
+  const reconSocBonus = (isThornbound && (msn.kind === "recon_30" || msn.kind === "recon_40")) ? 10 : 0;
+  // Regime Security Escalation (Wk 3+: patrols tighten -3%/wk, up to -26%, keeping trait matching & Forge vital!)
+  const secPenalty = (isFinaleOp || msn.kind === "forage")
+    ? 0
+    : Math.min(26, Math.max(0, (S ? (S.week || 1) : 1) - 2) * 3);
 
-  const raw = msn.baseRate + (hero.lv * 3) + Math.min(30, matches * 15) - (clashed ? 25 : 0) + bsBonus + diff.msnMod + briefBonus + relicOdds + sanctumOdds + syn.bonus + originMsnBonus;
+  const raw = msn.baseRate + (hero.lv * 3) + Math.min(30, matches * 15) - (clashed ? 25 : 0) + bsBonus + diff.msnMod + briefBonus + relicOdds + sanctumOdds + syn.bonus + originMsnBonus + reconSocBonus - secPenalty;
   // Real Life has NO 10% mercy floor — pure math down to 0%!
   const chance = Math.max(diff.realLifeRules ? 0 : 10, Math.min(diff.msnCap, Math.round(raw)));
   const baseCas = clashed ? (msn.casClash || 0) : (msn.casBase || 0);
@@ -11649,6 +11748,39 @@ function resolveCompletedMissions(summaryLines) {
             rewardTxt += `+1 ${secIng.name} `;
           }
         }
+        if (m.kind === "special_weekly") {
+          if (m.intelReward > 0) {
+            S.intel += m.intelReward;
+            rewardTxt += `+${m.intelReward} 🕵️ Intel `;
+            if (typeof recordMetaStat === "function") recordMetaStat("totalIntelEarned", m.intelReward);
+          }
+          if (m.suspClear > 0) {
+            adjustSuspicion(-m.suspClear, `${hero.name} completed ${m.title}`);
+            rewardTxt += `-${m.suspClear} Suspicion `;
+          }
+          if (m.pantryBundle > 0) {
+            const bundleQty = m.pantryBundle + qmExtra;
+            for (let bi = 0; bi < bundleQty; bi++) {
+              const ingPick = unlocked[(unlocked.length - 1 - (bi % unlocked.length))] || topIng;
+              S.pantry[ingPick.id] = (S.pantry[ingPick.id] || 0) + 1;
+            }
+            rewardTxt += `+${bundleQty} Pantry Crates `;
+          }
+          if (m.bonusRecruit) {
+            const cap = TAPROOM_TIERS[S.taproomLv].guildCap;
+            const unlockedCls = CLASSES.filter(isClassUnlocked);
+            const cls = unlockedCls[Math.floor(Math.random() * unlockedCls.length)] || CLASSES[0];
+            const vetLv = Math.min(6, Math.max(4, S.taproomLv + 1));
+            const rescued = rollHero(cls.id, vetLv, false);
+            if (S.guild.length < cap) {
+              S.guild.push(rescued);
+              rewardTxt += `👤 Rescued Lv.${vetLv} ${rescued.name} (${cls.id}) joined Guild! `;
+            } else {
+              S.gold += 180; S.intel += 2;
+              rewardTxt += `+180g & +2 🕵️ Intel (Roster full) `;
+            }
+          }
+        }
         if (m.kind === "society_weekly") {
           const sQty = 2 + (Math.random() < 0.5 ? 1 : 0) + qmExtra;
           S.pantry[topIng.id] = (S.pantry[topIng.id] || 0) + sQty;
@@ -11828,7 +11960,7 @@ function initiateIntoSociety(heroId) {
   const idx = S.guild.findIndex(h => h.id === heroId);
   if (idx < 0) return;
   const h = S.guild[idx];
-  if (h.lv < 7) { addLog(`${h.name} must reach Level 7 to join Petal and Thorn.`, "#ff9494"); return; }
+  if (h.lv < 6) { addLog(`${h.name} must reach Level 6 to join Petal and Thorn.`, "#ff9494"); return; }
   if (h.missionId || h.injuredDays > 0) { addLog(`${h.name} must be idle and healthy.`, "#ff9494"); return; }
 
   S.guild.splice(idx, 1);
@@ -12346,8 +12478,8 @@ function advanceToNextMorning() {
 
   let dispatchedStory = false;
   if (newWeek && typeof openStoryDispatch === "function") {
-    if (S.week === 7) { openStoryDispatch("week30_recon"); dispatchedStory = true; }
-    else if (S.week === 9) { openStoryDispatch("week40_recon"); dispatchedStory = true; }
+    if (S.week === 4) { openStoryDispatch("week30_recon"); dispatchedStory = true; }
+    else if (S.week === 6) { openStoryDispatch("week40_recon"); dispatchedStory = true; }
     else if (S.week === FINALE_WEEK) { openStoryDispatch("week51_finale"); dispatchedStory = true; }
   }
   // Roll 1-2 FTL-style Weekly Random Tavern Events (starting Week 1 Wednesday so Days 1-2 onboarding stays clean!)
@@ -12448,13 +12580,13 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       if (nextSan) tryBuy(nextSan.cost, () => simSanctum.push(nextSan.id));
     }
 
-    // Strict max 1 relic per 12-week campaign & <=20% cumulative discovery chance (Wk 5-10)
-    if (tapLv >= 3 && wk >= 5 && wk <= 10 && !relicSpawned) {
+    // Strict max 1 relic per 12-week campaign (~72% cumulative discovery across Wk 4-10)
+    if (tapLv >= 3 && wk >= 4 && wk <= 10 && !relicSpawned) {
       const allH = [...guild, ...socActive];
-      const hasCls = allH.some(h => !h.isVespera && h.lv >= 6);
-      const hasVesp = wk >= 9 && susp <= 2 && allH.some(h => h.isVespera && h.lv >= 8);
+      const hasCls = allH.some(h => !h.isVespera && h.lv >= 5);
+      const hasVesp = wk >= 7 && susp <= 3 && allH.some(h => h.isVespera && h.lv >= 7);
       if (hasCls || hasVesp) {
-        const wkRoll = 0.038;
+        const wkRoll = 0.17;
         if (Math.random() < wkRoll) {
           relicSpawned = true;
           const isV = hasVesp && (!hasCls || Math.random() < 0.40);
@@ -12477,21 +12609,24 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
       if (susp >= 10) return { won: false, raided: true, startProb: 0, endProb: 0, gold, lv3Week, lv5Week, relicSpawned, relics: relicWon ? 1 : 0 };
     }
 
-    if (wk >= 7 && !recon30 && intel >= 6) {
-      intel -= 6; susp += hasWardens ? 1 : (rl ? 3 : 2);
+    const simSecPen = Math.min(26, Math.max(0, wk - 2) * 3);
+    if (wk >= 4 && !recon30 && intel >= 4) {
+      intel -= 4; susp += hasWardens ? 1 : (rl ? 3 : 2);
       const best = [...socActive, ...guild].sort((a, b) => b.lv - a.lv)[0];
-      const raw = (rl ? 18 : 30) + best.lv * 3 + (Math.random() < skillRate ? 30 : 15) + bsLv * 5 + diff.msnMod;
+      const isSocBest = socActive.includes(best);
+      const raw = (rl ? 20 : 32) + best.lv * 3 + (Math.random() < skillRate ? 30 : 15) + bsLv * 5 + diff.msnMod + (isSocBest ? 10 : 0) - simSecPen;
       const odds = Math.max(rl ? 0 : 10, Math.min(diff.msnCap, raw));
       if (Math.random() * 100 < odds) recon30 = true;
-      else if (!rl && (diffId === "easy" || Math.random() * 100 >= 28 * diff.casMult)) { recon30 = true; susp += 2; }
+      else if (!rl && (diffId === "easy" || Math.random() * 100 >= 24 * diff.casMult)) { recon30 = true; susp += 2; }
     }
-    if (wk >= 9 && !recon40 && intel >= 6) {
-      intel -= 6; susp += hasWardens ? 1 : (rl ? 3 : 2);
+    if (wk >= 6 && !recon40 && intel >= 4) {
+      intel -= 4; susp += hasWardens ? 1 : (rl ? 3 : 2);
       const best = [...socActive, ...guild].sort((a, b) => b.lv - a.lv)[0];
-      const raw = (rl ? 18 : 30) + best.lv * 3 + (Math.random() < skillRate ? 30 : 15) + bsLv * 5 + diff.msnMod;
+      const isSocBest = socActive.includes(best);
+      const raw = (rl ? 20 : 32) + best.lv * 3 + (Math.random() < skillRate ? 30 : 15) + bsLv * 5 + diff.msnMod + (isSocBest ? 10 : 0) - simSecPen;
       const odds = Math.max(rl ? 0 : 10, Math.min(diff.msnCap, raw));
       if (Math.random() * 100 < odds) recon40 = true;
-      else if (!rl && (diffId === "easy" || Math.random() * 100 >= 28 * diff.casMult)) { recon40 = true; susp += 2; }
+      else if (!rl && (diffId === "easy" || Math.random() * 100 >= 24 * diff.casMult)) { recon40 = true; susp += 2; }
     }
 
     const isHarvestSeason = (wk <= 3) || (wk >= 7 && wk <= 9); // Spring & Autumn +1 Forage
@@ -12582,7 +12717,7 @@ function simulateSingleCampaign(diffId, skillRate = 0.82) {
     // Up to 2 Thornbound initiations per week!
     for (let ini = 0; ini < 2; ini++) {
       if (tapLv >= 3 && socActive.length < 5) {
-        const cands = guild.map((h, i) => ({ h, i })).filter(x => x.h.lv >= 7);
+        const cands = guild.map((h, i) => ({ h, i })).filter(x => x.h.lv >= 6);
         if (cands.length) {
           if (Math.random() < skillRate) {
             cands.sort((a, b) => {
@@ -16092,8 +16227,8 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     // Two Recon milestone cards
     const r30Done = cyc >= 1.5;
     const r40Done = cyc >= 3.2;
-    drawDemoPill(ctx, 132, 46, r30Done ? "✓ WK 7 RECON: +15% Strength Trait!" : "🕵️ WK 7 RECON (6 Intel)", r30Done ? "rgba(22,68,36,0.96)" : "rgba(24,16,10,0.94)", r30Done ? "#72e698" : "#6bd4ff", "#fff4dc", 9.5);
-    drawDemoPill(ctx, 348, 46, r40Done ? "✓ WK 9 RECON: Hazard Exposed!" : "🕵️ WK 9 RECON (6 Intel)", r40Done ? "rgba(22,68,36,0.96)" : "rgba(24,16,10,0.94)", r40Done ? "#72e698" : "#ffaa44", "#fff4dc", 9.5);
+    drawDemoPill(ctx, 132, 46, r30Done ? "✓ WK 4 RECON: +15% Strength Trait!" : "🕵️ WK 4 RECON (4 Intel)", r30Done ? "rgba(22,68,36,0.96)" : "rgba(24,16,10,0.94)", r30Done ? "#72e698" : "#6bd4ff", "#fff4dc", 9.5);
+    drawDemoPill(ctx, 348, 46, r40Done ? "✓ WK 6 RECON: Hazard Exposed!" : "🕵️ WK 6 RECON (4 Intel)", r40Done ? "rgba(22,68,36,0.96)" : "rgba(24,16,10,0.94)", r40Done ? "#72e698" : "#ffaa44", "#fff4dc", 9.5);
 
     // Rising Coup Probability gauge
     const prob = Math.round(32 + (cyc / 6.0) * 58);
@@ -16532,11 +16667,11 @@ const TUTORIAL_POPUPS = {
   secret_society: {
     kicker: "TAVERN RENOWN III · UPSTAIRS SANCTUM",
     title: "Petal & Thorn — The Thornbound",
-    caption: "Live Demo: Swear 5 Lv.7+ heroes in as Thornbound, renovate the Sanctum war room & rally Kingdom Influence!",
+    caption: "Live Demo: Swear 5 Lv.6+ heroes in as Thornbound, renovate the Sanctum war room & rally Kingdom Influence!",
     body: "Vespera has unbolted the upstairs war room. The Guild was always a cover — now you must swear in 5 elite <b>Thornbound</b>, upgrade the Sanctum, and stir the realm toward revolution.",
     deadVesperaBody: "Following the hidden key and sealed plans Vespera left behind, you have unbolted the upstairs war room. Swear in 5 elite <b>Thornbound</b>, upgrade the Sanctum, and stir the realm to finish what she began.",
     steps: [
-      "Switch to <b>Sanctum [3]</b> or open <b>☰ Menu → Society [S]</b> to swear <b>Lv.7+ operatives</b> in as <b>Thornbound</b> (5 seats, up to 2 initiations per week).",
+      "Switch to <b>Sanctum [3]</b> or open <b>☰ Menu → Society [S]</b> to swear <b>Lv.6+ operatives</b> in as <b>Thornbound</b> (5 seats, up to 2 initiations per week) — unlocking lucrative Society Weeklies &amp; +10% on Capital Recon!",
       "Open <b>Upgrades [U] → 🌹 Sanctum</b> to build <b>8 modular war-room upgrades</b> (Smokeless Hearth, Cipher Ledger, War Map &amp; Obsidian Table) for up to <b>+20% Starting Coup Odds</b>, passive Intel, and weekly heat cooling!",
       "Open the <b>Kingdom Map [K]</b> to track regional sentiment — shifting districts from <b>🚩 Regime Fear</b> → <b>🔥 Restless Whispers</b> → <b>🌹 Ready to Rise</b> directly raises your Coup Probability!"
     ],
@@ -16545,11 +16680,11 @@ const TUTORIAL_POPUPS = {
   recon_finale: {
     kicker: "ENDGAME · RECON & WEEK 12 COUP",
     title: "Capital Recon & Coup Finale",
-    caption: "Live Demo: Complete Week 7 & Week 9 Recon (6 Intel each) to expose the Regime, then push Coup Odds to 85%+!",
+    caption: "Live Demo: Complete Week 4 & Week 6 Recon (4 Intel each) to expose the Regime, then push Coup Odds to 85%+!",
     body: "The final stretch of your 12-week campaign is decided by intelligence, Sanctum upgrades, Kingdom Influence, and your 5 sworn <b>Thornbound</b> during the <b>Night of the Cobalt Rose</b>.",
     steps: [
-      "<b>Week 7 Recon (6 Intel):</b> Reveals the Regime's <b>Key Strength Trait</b> (+15% odds across all Finale Coup Ops).",
-      "<b>Week 9 Recon (6 Intel):</b> Exposes the Regime's <b>Finale Hazard Weakness</b> so your operatives never walk blindly into a fatal trap.",
+      "<b>Week 4 Recon (4 Intel):</b> Reveals the Regime's <b>Key Strength Trait</b> (+15% odds across all Finale Coup Ops). Thornbound operatives gain <b>+10%</b>!",
+      "<b>Week 6 Recon (4 Intel):</b> Exposes the Regime's <b>Finale Hazard Weakness</b> so you can build &amp; train a clash-free Thornbound roster in time for Week 12.",
       "<b>Week 12 Finale:</b> The taproom bars its doors for 7 days of <b>14 Coup Ops</b> (2 per day, 1-day rest cooldown per hero). Push <b>Overthrow Probability to 85%+</b> to topple Varek decisively!"
     ],
     tip: "<b>Pro Tip:</b> Keep at least 5 healthy Thornbound rotating — and stack Sanctum Renovations &amp; Forge Lv.3 for maximum Coup odds."
@@ -16558,7 +16693,7 @@ const TUTORIAL_POPUPS = {
     kicker: "RARE DISCOVERY · 5-PART LEGENDARY CHAIN",
     title: "Rare Legendary Class Quests",
     caption: "Live Demo: Complete all 5 escalating stages with your veteran hero to forge a legendary endgame Relic!",
-    body: "A rare <b>5-Part Legendary Quest</b> has appeared on your Mission Board! Clean-trait veteran heroes (Lv.6+ with 2+ wins, Renown III+, Weeks 5–10) can uncover one — and at most <b>one relic</b> can be earned per 12-week run.",
+    body: "A rare <b>5-Part Legendary Quest</b> has appeared on your Mission Board! Clean-trait veteran heroes (Lv.5+ with 2+ wins, Renown III+, Weeks 4–10) can uncover one — and at most <b>one relic</b> can be earned per 12-week run.",
     steps: [
       "Look for the gilded <b>Legendary Quest Banner</b> at the top of <b>Missions</b> — only a matching class hero (or Vespera for her hidden chain) can lead each stage.",
       "Complete <b>Parts I through V</b> in order. Later stages unlock campus requirements and an optional <b>Part IV Tactical Boost</b> (gold + Intel) to slash risk.",
@@ -17182,15 +17317,15 @@ function computeDashboardChecklistData() {
     // 4. Thornbound Initiations (Renown III+, up to 2/week)
     if (S.taproomLv >= 3 && S.society) {
       const initCnt = S.society.initiatedCountThisWeek || (S.society.initiatedThisWeek ? 1 : 0);
-      const elig = S.guild.filter(h => h.lv >= 7 && !h.missionId && h.injuredDays === 0).length;
+      const elig = S.guild.filter(h => h.lv >= 6 && !h.missionId && h.injuredDays === 0).length;
       const needMore = S.society.active.length < 5 && initCnt < 2 && elig > 0;
       weekly.push({
         done: !needMore,
-        urgent: needMore && S.week >= 8,
+        urgent: needMore && S.week >= 6,
         label: `Thornbound Roster (${S.society.active.length}/5 · ${initCnt}/2 This Wk)`,
         sub: needMore
-          ? `${elig} Lv.7+ operative${elig === 1 ? "" : "s"} ready to swear the oath this week!`
-          : (S.society.active.length >= 5 ? `All 5 Thornbound seats filled for Week 12!` : `Level Guild heroes to Lv.7+ to fill your 5-hero Finale squad.`),
+          ? `${elig} Lv.6+ operative${elig === 1 ? "" : "s"} ready to swear the oath this week!`
+          : (S.society.active.length >= 5 ? `All 5 Thornbound seats filled for Week 12!` : `Level Guild heroes to Lv.6+ to unlock Society Weeklies & +10% Recon.`),
         go: "Society →",
         attrs: `data-action="dash-tab" data-tab="society"`
       });
@@ -17214,8 +17349,8 @@ function computeDashboardChecklistData() {
     // 6. Week 12 Uprising Countdown & Map
     if (S.guildUnlocked) {
       const wksLeft = Math.max(0, FINALE_WEEK - S.week);
-      const r30 = S.endgame && S.endgame.recon30Revealed ? `✓ ${S.endgame.strengthTrait}` : (S.week >= 7 ? "Pending (Wk 7)" : "Unlocks Wk 7");
-      const r40 = S.endgame && S.endgame.recon40Revealed ? `✓ ${S.endgame.hazardWeakness}` : (S.week >= 9 ? "Pending (Wk 9)" : "Unlocks Wk 9");
+      const r30 = S.endgame && S.endgame.recon30Revealed ? `✓ ${S.endgame.strengthTrait}` : (S.week >= 4 ? "Pending (Wk 4)" : "Unlocks Wk 4");
+      const r40 = S.endgame && S.endgame.recon40Revealed ? `✓ ${S.endgame.hazardWeakness}` : (S.week >= 6 ? "Pending (Wk 6)" : "Unlocks Wk 6");
       weekly.push({
         done: S.endlessMode || (S.endgame && S.endgame.recon30Revealed && S.endgame.recon40Revealed),
         urgent: false,
@@ -19079,12 +19214,12 @@ function renderGuildModal() {
 
   if (activeGuildTab === "roster") {
     body.innerHTML = `
-      <div style="margin-bottom:8px;font-size:12px;"><b>Active Guild Roster:</b> ${S.guild.length}/${cap} Operatives ${S.taproomLv >= 3 ? `• <span style="color:#ff9ebb;">Lv.7+ operatives can join 🌹 Petal & Thorn (up to 2/week).</span>` : ""}</div>
+      <div style="margin-bottom:8px;font-size:12px;"><b>Active Guild Roster:</b> ${S.guild.length}/${cap} Operatives ${S.taproomLv >= 3 ? `• <span style="color:#ff9ebb;">Lv.6+ operatives can join 🌹 Petal & Thorn (up to 2/week).</span>` : ""}</div>
       <div class="menu-grid">
         ${S.guild.map(h => {
           const nextXP = h.lv < 10 ? XP_THRESHOLDS[h.lv + 1] : XP_THRESHOLDS[10];
           const initCnt = S.society.initiatedCountThisWeek || (S.society.initiatedThisWeek ? 1 : 0);
-          const canInit = S.taproomLv >= 3 && h.lv >= 7 && !h.missionId && h.injuredDays === 0 && initCnt < 2 && S.society.active.length < 5;
+          const canInit = S.taproomLv >= 3 && h.lv >= 6 && !h.missionId && h.injuredDays === 0 && initCnt < 2 && S.society.active.length < 5;
           const varLbl = (typeof getHeroVariantLabel === "function") ? getHeroVariantLabel(h.assetKey) : "";
           const portrait = (typeof getHeroPortraitDataUrl === "function") ? getHeroPortraitDataUrl(h) : "";
           const dispName = (typeof getHeroDisplayTitle === "function") ? getHeroDisplayTitle(h) : h.name;
@@ -19109,7 +19244,7 @@ function renderGuildModal() {
                   }).join("")}</select>
                 `)}
                 <div style="display:flex;gap:4px;">
-                  ${S.taproomLv >= 3 && h.lv >= 7 ? `<button class="btn society" data-action="initiate-soc" data-id="${h.id}" ${canInit ? "" : "disabled"}>🌹 Initiate</button>` : ""}
+                  ${S.taproomLv >= 3 && h.lv >= 6 ? `<button class="btn society" data-action="initiate-soc" data-id="${h.id}" ${canInit ? "" : "disabled"}>🌹 Initiate</button>` : ""}
                   ${!h.isVespera ? `<button class="btn warn" data-action="dismiss-hero" data-id="${h.id}" ${h.missionId ? "disabled" : ""}>Dismiss</button>` : ""}
                 </div>
               </div>
@@ -19214,8 +19349,12 @@ function renderMissionsModal() {
       } else {
         if (m.goldReward > 0) pills.push(`<span class="msn-pill gold">💰 +${Math.round(m.goldReward * diff.payoutMult)}g</span>`);
         if (m.intelReward > 0 || m.kind === "risky_daily") {
-          pills.push(`<span class="msn-pill cyan">🕵️ +1 Intel</span>`);
-          pills.push(`<span class="msn-pill good">📦 +${1 + qmAdd} Pantry</span>`);
+          pills.push(`<span class="msn-pill cyan">🕵️ +${m.intelReward || 1} Intel</span>`);
+          if (m.kind === "risky_daily") pills.push(`<span class="msn-pill good">📦 +${1 + qmAdd} Pantry</span>`);
+        }
+        if (m.kind === "special_weekly") {
+          if (m.pantryBundle > 0) pills.push(`<span class="msn-pill good">📦 +${m.pantryBundle + qmAdd} Pantry</span>`);
+          if (m.bonusRecruit) pills.push(`<span class="msn-pill gold">👤 +1 Veteran Recruit</span>`);
         }
         if (m.suspClear > 0 || m.kind === "daily_cover" || m.kind === "counter_weekly") {
           const clr = m.suspClear || (m.kind === "daily_cover" ? 1 : (diff.id === "easy" ? 4 : (diff.realLifeRules ? 2 : 3)));
@@ -19234,6 +19373,7 @@ function renderMissionsModal() {
         }
         if (m.kind === "recon_30" || m.kind === "recon_40") {
           pills.push(`<span class="msn-pill cyan">🎯 Finale Intel</span>`);
+          pills.push(`<span class="msn-pill" style="color:#ff9ebb;border-color:rgba(255,158,187,0.45);">🌹 Thornbound +10%</span>`);
         }
       }
       pills.push(`<span class="msn-pill">⭐ +${m.xp || 35} XP</span>`);
@@ -19278,10 +19418,10 @@ function renderMissionsModal() {
       const bondTitle = (odds && odds.bondNotes && odds.bondNotes.length) ? ` title="${odds.bondNotes.join(" · ")}"` : "";
 
       return `
-        <div class="menu-card msn-card msn-compact ${m.societyOnly ? "society-card" : ""}">
+        <div class="menu-card msn-card msn-compact ${m.societyOnly ? "society-card" : ""}" style="${m.isSpecial ? "border-color:#f3c852;box-shadow:inset 0 0 12px rgba(243,200,82,0.14);" : ""}">
           <div class="msn-line1">
             <div class="msn-title-wrap">
-              <span class="msn-title">${m.societyOnly ? "🌹 " : ""}${m.title}</span>
+              <span class="msn-title" style="${m.isSpecial ? "color:#ffe89e;" : ""}">${m.societyOnly ? "🌹 " : ""}${m.title}</span>
               ${dayTag}
             </div>
             <div class="msn-pills">${buildRewardPills(m, odds)}</div>
@@ -19451,20 +19591,20 @@ function renderSocietyModal() {
   const body = document.getElementById("society-modal-body");
   if (!body || !S) return;
   const diff = getDiff();
-  const eligibleGuild = S.guild.filter(h => h.lv >= 7 && !h.missionId && h.injuredDays === 0);
+  const eligibleGuild = S.guild.filter(h => h.lv >= 6 && !h.missionId && h.injuredDays === 0);
 
   const reconBox = `
     <div class="menu-grid" style="margin-bottom:10px;">
       <div class="menu-card society-card">
-        <b>🎯 Week 7 Recon — Key Finale Strength</b>
+        <b>🎯 Week 4 Recon — Key Finale Strength</b>
         <div style="margin-top:4px;color:${S.endgame.recon30Revealed ? "var(--green)" : "var(--muted)"};">
-          ${S.endgame.recon30Revealed ? `REVEALED: <b>${TRAIT_ICONS[S.endgame.strengthTrait]} ${S.endgame.strengthTrait}</b> (+15% on 100% of Finale Ops!)` : `Unrevealed (6 Intel Milestone appears Week 7)`}
+          ${S.endgame.recon30Revealed ? `REVEALED: <b>${TRAIT_ICONS[S.endgame.strengthTrait]} ${S.endgame.strengthTrait}</b> (+15% on 100% of Finale Ops!)` : `Unrevealed (4 Intel Milestone appears Week 4 · Thornbound +10%!)`}
         </div>
       </div>
       <div class="menu-card society-card">
-        <b>🎯 Week 9 Recon — Common Regime Hazard</b>
+        <b>🎯 Week 6 Recon — Common Regime Hazard</b>
         <div style="margin-top:4px;color:${S.endgame.recon40Revealed ? "#ff9ebb" : "var(--muted)"};">
-          ${S.endgame.recon40Revealed ? `REVEALED: <b>${TRAIT_ICONS[S.endgame.hazardWeakness]} ${S.endgame.hazardWeakness}</b> (-25% clash & 65% casualty risk!)` : `Unrevealed (6 Intel Milestone appears Week 9)`}
+          ${S.endgame.recon40Revealed ? `REVEALED: <b>${TRAIT_ICONS[S.endgame.hazardWeakness]} ${S.endgame.hazardWeakness}</b> (-25% clash & 65% casualty risk!)` : `Unrevealed (4 Intel Milestone appears Week 6 · Thornbound +10%!)`}
         </div>
       </div>
     </div>`;
@@ -19530,7 +19670,7 @@ function renderSocietyModal() {
     </div>
     ${!finMode && eligibleGuild.length > 0 ? `
       <div class="menu-card" style="margin-bottom:10px;">
-        <b>⚔️ Eligible Lv.7+ Operatives Ready to Become Thornbound:</b>
+        <b>⚔️ Eligible Lv.6+ Operatives Ready to Become Thornbound:</b>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
           ${eligibleGuild.map(h => `<button class="btn society" data-action="initiate-soc" data-id="${h.id}" ${((S.society.initiatedCountThisWeek || (S.society.initiatedThisWeek ? 1 : 0)) >= 2 || S.society.active.length >= 5) ? "disabled" : ""}>🌹 Swear In Lv.${h.lv} ${h.name} (${h.traits.join("+")}, Weak:${h.weakness})</button>`).join("")}
         </div>
@@ -19709,20 +19849,20 @@ function renderCompendiumModal() {
     `<button class="btn gold sm" data-action="open-story" data-story="prologue">📜 Prologue: Shadow Over the Kingdom</button>`,
     seen.vespera_arrives || (S && S.guildUnlocked) ? `<button class="btn cyan sm" data-action="open-story" data-story="vespera_arrives">🛡️ Day 2: Vespera &amp; The Guild</button>` : "",
     seen.society_founded || (S && S.taproomLv >= 3) ? `<button class="btn society sm" data-action="open-story" data-story="society_founded">🌹 The True Purpose: Petal &amp; Thorn</button>` : "",
-    seen.week30_recon || (S && S.week >= 7) ? `<button class="btn cyan sm" data-action="open-story" data-story="week30_recon">🕵️ Wk 7 Recon Dispatch</button>` : "",
-    seen.week40_recon || (S && S.week >= 9) ? `<button class="btn cyan sm" data-action="open-story" data-story="week40_recon">🕵️ Wk 9 Recon Dispatch</button>` : "",
+    seen.week30_recon || (S && S.week >= 4) ? `<button class="btn cyan sm" data-action="open-story" data-story="week30_recon">🕵️ Wk 4 Recon Dispatch</button>` : "",
+    seen.week40_recon || (S && S.week >= 6) ? `<button class="btn cyan sm" data-action="open-story" data-story="week40_recon">🕵️ Wk 6 Recon Dispatch</button>` : "",
     seen.week51_finale || (S && S.week >= FINALE_WEEK) ? `<button class="btn society sm" data-action="open-story" data-story="week51_finale">⚔️ Wk 12 Night of the Cobalt Rose</button>` : ""
   ].filter(Boolean).join("");
 
   body.innerHTML = `
     <div class="menu-card" style="margin-bottom:10px;">
       <b class="p-gold">🏆 Permanent Legendary Artifact Vault (${Object.keys(META.artifacts || {}).filter(k => k !== "first_cobalt_rose").length}/10 Class Relics${META.artifacts && META.artifacts.first_cobalt_rose ? " + 🌹 Secret" : ""})</b>
-      <div class="p-muted" style="margin:3px 0 6px 0;">Ultra-rare 5-part quests (≤20% chance per campaign, max 1 relic per run; uncapped in Liberated Endless Mode) appear Weeks 5–10 for clean-trait veteran Lv.6+ operatives. Collect all 10 across runs to unlock the <b>Master of Relics</b> crest!</div>
+      <div class="p-muted" style="margin:3px 0 6px 0;">Rare 5-part quests (~70% chance per campaign, max 1 relic per run; uncapped in Liberated Endless Mode) appear Weeks 4–10 for clean-trait veteran Lv.5+ operatives. Collect all 10 across runs to unlock the <b>Master of Relics</b> crest!</div>
       <div class="relic-vault-grid">
         ${(typeof LEGENDARY_QUESTS !== "undefined" ? LEGENDARY_QUESTS : []).map(q => {
           const got = META.artifacts && META.artifacts[q.artifactId];
           if (q.secret && !got) {
-            return `<div class="relic-tile locked"><div class="relic-ico">❓</div><div><b>??? (Hidden Relic)</b><div class="p-muted">Keep Vespera alive &amp; thriving at Lv.8+ with clean cover into Week 9…</div></div></div>`;
+            return `<div class="relic-tile locked"><div class="relic-ico">❓</div><div><b>??? (Hidden Relic)</b><div class="p-muted">Keep Vespera alive &amp; thriving at Lv.7+ with clean cover into Week 7…</div></div></div>`;
           }
           return `<div class="relic-tile ${got ? "unlocked" : "locked"}" style="${got ? `border-color:${q.artifactColor};` : ""}">
             <div class="relic-ico">${got ? getRelicIconHTML(q.relicIdx, q.artifactIcon, 28) : "🔒"}</div>
@@ -20065,15 +20205,15 @@ function renderPrepChecklist() {
       });
     }
 
-    // 6. Thornbound Initiation (Renown III+, slot open, Lv.7+ hero ready)
+    // 6. Thornbound Initiation (Renown III+, slot open, Lv.6+ hero ready)
     if (S.taproomLv >= 3 && S.society && S.society.active.length < 5) {
-      const elig = S.guild.filter(h => h.lv >= 7 && !h.missionId && h.injuredDays === 0).length;
+      const elig = S.guild.filter(h => h.lv >= 6 && !h.missionId && h.injuredDays === 0).length;
       if (elig > 0) {
         items.push({
           done: false,
           urgent: false,
           label: `Initiate Thornbound`,
-          sub: `${elig} Lv.7+ hero ready (${S.society.active.length}/5)`,
+          sub: `${elig} Lv.6+ hero ready (${S.society.active.length}/5)`,
           attrs: `data-action="open-society"`
         });
       }

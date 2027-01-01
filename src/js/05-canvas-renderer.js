@@ -3386,8 +3386,8 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
     // Two Recon milestone cards
     const r30Done = cyc >= 1.5;
     const r40Done = cyc >= 3.2;
-    drawDemoPill(ctx, 132, 46, r30Done ? "✓ WK 7 RECON: +15% Strength Trait!" : "🕵️ WK 7 RECON (6 Intel)", r30Done ? "rgba(22,68,36,0.96)" : "rgba(24,16,10,0.94)", r30Done ? "#72e698" : "#6bd4ff", "#fff4dc", 9.5);
-    drawDemoPill(ctx, 348, 46, r40Done ? "✓ WK 9 RECON: Hazard Exposed!" : "🕵️ WK 9 RECON (6 Intel)", r40Done ? "rgba(22,68,36,0.96)" : "rgba(24,16,10,0.94)", r40Done ? "#72e698" : "#ffaa44", "#fff4dc", 9.5);
+    drawDemoPill(ctx, 132, 46, r30Done ? "✓ WK 4 RECON: +15% Strength Trait!" : "🕵️ WK 4 RECON (4 Intel)", r30Done ? "rgba(22,68,36,0.96)" : "rgba(24,16,10,0.94)", r30Done ? "#72e698" : "#6bd4ff", "#fff4dc", 9.5);
+    drawDemoPill(ctx, 348, 46, r40Done ? "✓ WK 6 RECON: Hazard Exposed!" : "🕵️ WK 6 RECON (4 Intel)", r40Done ? "rgba(22,68,36,0.96)" : "rgba(24,16,10,0.94)", r40Done ? "#72e698" : "#ffaa44", "#fff4dc", 9.5);
 
     // Rising Coup Probability gauge
     const prob = Math.round(32 + (cyc / 6.0) * 58);
