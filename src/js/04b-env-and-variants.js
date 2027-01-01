@@ -598,9 +598,10 @@ const ROAD_VEHICLE_CFG = {
 };
 
 const ROAD_TRAVELER_KEYS = [
-  "Patron_1_Male", "Patron_1_Female", "Patron_2_Male", "Patron_2_Female",
-  "Patron_3_Male", "Patron_3_Female", "Patron_4_Male", "Patron_4_Female",
-  "Archer_Female", "Fighter_Male", "Bard_Female", "Alchemist_Male"
+  "Patron_1_Male", "Patron_1_Female", "Patron_1B_Male", "Patron_1B_Female",
+  "Patron_1C_Male", "Patron_1C_Female", "Patron_2_Male", "Patron_2_Female",
+  "Patron_2B_Male", "Patron_2B_Female", "Patron_3_Male", "Patron_3_Female",
+  "Patron_4_Male", "Patron_4_Female", "Archer_Female", "Fighter_Male", "Bard_Female", "Alchemist_Male"
 ];
 
 const ROAD_TRAFFIC = {
@@ -618,7 +619,7 @@ function ensureRoadTrafficAssets() {
   if (ROAD_TRAFFIC.assetsRequested || typeof ensureAssetLoaded !== "function") return;
   ROAD_TRAFFIC.assetsRequested = true;
   ["Road_Carriage", "Road_Carriage_Wheel", "Road_CargoWagon", "Road_CargoWagon_Wheel", "Road_DraftHorse", "Courtyard_RoadFoliage"].forEach(k => ensureAssetLoaded(k));
-  ROAD_TRAVELER_KEYS.slice(0, 4).forEach(k => ensureAssetLoaded(k));
+  ROAD_TRAVELER_KEYS.slice(0, 10).forEach(k => ensureAssetLoaded(k));
 }
 
 function spawnRoadVehicle(forceKind = null, forceDir = null, startX = null) {

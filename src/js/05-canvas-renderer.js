@@ -98,7 +98,9 @@ function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSee
   if (typeof ensureAssetLoaded === "function" && assetKey && !LOADED_ASSETS[assetKey]) ensureAssetLoaded(assetKey);
   const baseFallbackKey = /^Barkeep_(Male|Female)_Lv\d+$/.test(assetKey || "")
     ? `Barkeep_${RegExp.$1}_Lv1`
-    : (assetKey || "").replace(/_(Alt|V2|V3)$/, "");
+    : (/^Patron_(\d+)[A-Z]_(Male|Female)$/.test(assetKey || "")
+      ? `Patron_${RegExp.$1}_${RegExp.$2}`
+      : (assetKey || "").replace(/_(Alt|V2|V3)$/, ""));
   if (typeof ensureAssetLoaded === "function") {
     if (assetKey && !LOADED_ASSETS[assetKey]) ensureAssetLoaded(assetKey);
     if (baseFallbackKey && baseFallbackKey !== assetKey && !LOADED_ASSETS[baseFallbackKey]) ensureAssetLoaded(baseFallbackKey);
@@ -871,13 +873,25 @@ function drawTaproomScene(ctx, dt) {
           }
           ctx.restore();
         }
-        // Served Frothy Tankard resting cleanly in front of drinking patrons!
+        // Served Frothy Tankard: seated patrons have it in front of them; standing patrons
+        // only show a hand-held mug when facing generally toward the camera (clock 3–9) so
+        // glasses never appear behind them on the floor!
         if (p.state === "drinking" && !p.isSwill) {
-          const mOffX = (p.clock === 3 || p.clock === 4) ? 14 : ((p.clock === 8 || p.clock === 9) ? -14 : 11);
-          const mOffY = (p.clock === 12) ? -34 : -24;
-          const itD = MENU_ITEMS.find(m => m.id === p.orderId);
-          if (itD && typeof itD.relicIdx === "number") drawRelicIconCanvas(ctx, itD.relicIdx, p.x + mOffX, drawY + mOffY, 16);
-          else drawRelicIconCanvas(ctx, 14, p.x + mOffX, drawY + mOffY, 15);
+          if (isStandingSpot) {
+            if (p.clock >= 3 && p.clock <= 9) {
+              const mOffX = (p.clock === 3 || p.clock === 4) ? 10 : ((p.clock === 8 || p.clock === 9) ? -10 : 7);
+              const mOffY = -36;
+              const itD = MENU_ITEMS.find(m => m.id === p.orderId);
+              if (itD && typeof itD.relicIdx === "number") drawRelicIconCanvas(ctx, itD.relicIdx, p.x + mOffX, drawY + mOffY, 14);
+              else drawRelicIconCanvas(ctx, 14, p.x + mOffX, drawY + mOffY, 13);
+            }
+          } else {
+            const mOffX = (p.clock === 3 || p.clock === 4) ? 14 : ((p.clock === 8 || p.clock === 9) ? -14 : 11);
+            const mOffY = (p.clock === 12) ? -34 : -24;
+            const itD = MENU_ITEMS.find(m => m.id === p.orderId);
+            if (itD && typeof itD.relicIdx === "number") drawRelicIconCanvas(ctx, itD.relicIdx, p.x + mOffX, drawY + mOffY, 16);
+            else drawRelicIconCanvas(ctx, 14, p.x + mOffX, drawY + mOffY, 15);
+          }
         }
         if (p.state === "waiting") {
           const ratio = Math.max(0, Math.min(1, p.patience / p.maxPatience));

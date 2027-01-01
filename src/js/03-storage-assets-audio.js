@@ -388,7 +388,8 @@ const CORE_BOOT_ASSETS = new Set([
   "Items_UI", "Relics_And_Secrets", "Kingdom_Map", "Props_Taps_Memorials",
   "Master_Barkeep", "Vespera_Botanist", "Patron_Hooded_Stranger",
   "Taproom_Level_1", "Level_1-2_Chairs", "Level_1-2_ChairSeats", "Level_1-2_ChairBacks", "Level_1-2_Bar", "Level_1-2_Tables", "Railing",
-  "Patron_1_Male", "Patron_1_Female", "Patron_2_Male", "Patron_2_Female",
+  "Patron_1_Male", "Patron_1_Female", "Patron_1B_Male", "Patron_1B_Female", "Patron_1C_Male", "Patron_1C_Female",
+  "Patron_2_Male", "Patron_2_Female", "Patron_2B_Male", "Patron_2B_Female",
   "Courtyard_BS0-S0"
 ]);
 
@@ -461,10 +462,16 @@ function preloadCampaignAssets(st) {
     ensureAssetLoaded("Sanctum_Table_Upgraded");
     ensureAssetLoaded("Sanctum_ChairBacks");
   }
-  // Load Patrons & Regime tiers reachable at this Taproom level
+  // Load Patrons & Regime tiers reachable at this Taproom level (including early-round style variants!)
   for (let t = 1; t <= Math.min(5, lv + 1); t++) {
     ensureAssetLoaded(`Patron_${t}_Male`);
     ensureAssetLoaded(`Patron_${t}_Female`);
+    if (t === 1) {
+      ensureAssetLoaded("Patron_1B_Male"); ensureAssetLoaded("Patron_1B_Female");
+      ensureAssetLoaded("Patron_1C_Male"); ensureAssetLoaded("Patron_1C_Female");
+    } else if (t === 2) {
+      ensureAssetLoaded("Patron_2B_Male"); ensureAssetLoaded("Patron_2B_Female");
+    }
   }
   if (st.week >= 1) {
     ensureAssetLoaded("Regime_Soldier_Male"); ensureAssetLoaded("Regime_Soldier_Female");

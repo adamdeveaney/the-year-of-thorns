@@ -152,11 +152,17 @@ const ASSET_MANIFEST = {
   Smith_Female_V2:      { file: "Hero_Variants/Smith_Female_V2.png",      keyMode: "flood", category: "hero_alt", layout: "vespera_5x5" },
   Smith_Female_V3:      { file: "Hero_Variants/Smith_Female_V3.png",      keyMode: "flood", category: "hero_alt", layout: "vespera_5x5" },
 
-  // 4. PATRONS & REGIME FORCES — TIERS 1-5 + REGIME x M/F (14 FILES — Unified 32-Bit Hi-Bit 5x6 Seated+Drinking)
+  // 4. PATRONS & REGIME FORCES — TIERS 1-5 (+ LV1/LV2 VARIETY STYLES) + REGIME x M/F (20 FILES — Unified 32-Bit Hi-Bit 5x6 Seated+Drinking)
   Patron_1_Male:        { file: "Patron_1_Male.png",        fallbacks: ["Patron_1_Male.jfif"],        keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_1_Female:      { file: "Patron_1_Female.png",      fallbacks: ["Patron_1_Female.jfif"],      keyMode: "flood",  category: "patron", layout: "patron_5x6" },
+  Patron_1B_Male:       { file: "Patron_1B_Male.png",       fallbacks: ["Patron_1_Male.png"],         keyMode: "skip",   category: "patron", layout: "patron_5x6" },
+  Patron_1B_Female:     { file: "Patron_1B_Female.png",     fallbacks: ["Patron_1_Female.png"],       keyMode: "skip",   category: "patron", layout: "patron_5x6" },
+  Patron_1C_Male:       { file: "Patron_1C_Male.png",       fallbacks: ["Patron_1_Male.png"],         keyMode: "skip",   category: "patron", layout: "patron_5x6" },
+  Patron_1C_Female:     { file: "Patron_1C_Female.png",     fallbacks: ["Patron_1_Female.png"],       keyMode: "skip",   category: "patron", layout: "patron_5x6" },
   Patron_2_Male:        { file: "Patron_2_Male.png",        fallbacks: ["Patron_2_Male.jfif"],        keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_2_Female:      { file: "Patron_2_Female.png",      fallbacks: ["Patron_2_Female.jfif"],      keyMode: "flood",  category: "patron", layout: "patron_5x6" },
+  Patron_2B_Male:       { file: "Patron_2B_Male.png",       fallbacks: ["Patron_2_Male.png"],         keyMode: "skip",   category: "patron", layout: "patron_5x6" },
+  Patron_2B_Female:     { file: "Patron_2B_Female.png",     fallbacks: ["Patron_2_Female.png"],       keyMode: "skip",   category: "patron", layout: "patron_5x6" },
   Patron_3_Male:        { file: "Patron_3_Male.png?v=2",    fallbacks: ["Patron_3_Male.jfif"],        keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_3_Female:      { file: "Patron_3_Female.png",      fallbacks: ["Patron_3_Female.jfif"],      keyMode: "flood",  category: "patron", layout: "patron_5x6" },
   Patron_4_Male:        { file: "Patron_4_Male.png",        fallbacks: ["Patron_4_Male.jfif"],        keyMode: "flood",  category: "patron", layout: "patron_5x6" },
@@ -325,9 +331,9 @@ const SPRITE_RENDER_CFG = {
   sheetOverrides: {}
 };
 
-// Integrated hand-mapped coordinates (v13: 30 Drinking Locations — 17 Seated + 13 Standing for Triple Guest Crowd!)
+// Integrated hand-mapped coordinates (v14: 30 Drinking Locations — all standing spots cleanly off the stage!)
 const DEFAULT_MAP_COORDS = {
-  coordsVersion: 13,
+  coordsVersion: 14,
   door: { x: 375, y: 441 },
   barkeepHome: { x: 536, y: 268, clock: 6 },
   barTap: { x: 565, y: 237 },
@@ -387,20 +393,20 @@ const DEFAULT_MAP_COORDS = {
     { id: "T3_BL", type: "chair", reqLv: 3, seatX: 425, seatY: 362, approachX: 446, approachY: 422, clock: 2  },
     { id: "T3_BR", type: "chair", reqLv: 3, seatX: 518, seatY: 360, approachX: 560, approachY: 416, clock: 10 },
     { id: "C17",   type: "chair", reqLv: 3, seatX: 174, seatY: 371, approachX: 168, approachY: 412, clock: 12 },
-    // 13 Standing Drinking Locations (progressive unlock from Renown I -> V so crowds grow organically!)
+    // 13 Standing Drinking Locations (progressive unlock from Renown I -> V — all cleanly off the stage!)
     { id: "ST_BAR_L",  type: "standing", reqLv: 1, seatX: 398, seatY: 300, approachX: 432, approachY: 312, clock: 2  },
-    { id: "ST_BAR_E1", type: "standing", reqLv: 1, seatX: 668, seatY: 318, approachX: 632, approachY: 328, clock: 11 },
-    { id: "ST_BAR_E2", type: "standing", reqLv: 2, seatX: 758, seatY: 314, approachX: 742, approachY: 324, clock: 9  },
+    { id: "ST_BAR_E1", type: "standing", reqLv: 1, seatX: 650, seatY: 320, approachX: 632, approachY: 328, clock: 11 },
+    { id: "ST_BAR_E2", type: "standing", reqLv: 2, seatX: 696, seatY: 304, approachX: 684, approachY: 326, clock: 10 },
     { id: "ST_HRTH_1", type: "standing", reqLv: 2, seatX: 282, seatY: 416, approachX: 334, approachY: 412, clock: 10 },
     { id: "ST_HRTH_2", type: "standing", reqLv: 3, seatX: 378, seatY: 352, approachX: 394, approachY: 320, clock: 8  },
     { id: "ST_HRTH_3", type: "standing", reqLv: 4, seatX: 214, seatY: 422, approachX: 280, approachY: 422, clock: 1  },
     { id: "ST_FLR_1",  type: "standing", reqLv: 3, seatX: 316, seatY: 364, approachX: 354, approachY: 392, clock: 4  },
     { id: "ST_FLR_2",  type: "standing", reqLv: 3, seatX: 584, seatY: 342, approachX: 564, approachY: 336, clock: 10 },
     { id: "ST_FLR_3",  type: "standing", reqLv: 4, seatX: 636, seatY: 364, approachX: 616, approachY: 380, clock: 9  },
-    { id: "ST_FLR_4",  type: "standing", reqLv: 4, seatX: 598, seatY: 408, approachX: 560, approachY: 416, clock: 11 },
-    { id: "ST_STG_1",  type: "standing", reqLv: 5, seatX: 690, seatY: 382, approachX: 616, approachY: 380, clock: 3  },
-    { id: "ST_STG_2",  type: "standing", reqLv: 5, seatX: 738, seatY: 410, approachX: 616, approachY: 380, clock: 2  },
-    { id: "ST_STG_3",  type: "standing", reqLv: 5, seatX: 662, seatY: 422, approachX: 560, approachY: 416, clock: 2  }
+    { id: "ST_FLR_4",  type: "standing", reqLv: 4, seatX: 572, seatY: 410, approachX: 560, approachY: 416, clock: 11 },
+    { id: "ST_STG_1",  type: "standing", reqLv: 5, seatX: 676, seatY: 384, approachX: 616, approachY: 380, clock: 3  },
+    { id: "ST_STG_2",  type: "standing", reqLv: 5, seatX: 704, seatY: 420, approachX: 616, approachY: 380, clock: 2  },
+    { id: "ST_STG_3",  type: "standing", reqLv: 5, seatX: 630, seatY: 422, approachX: 560, approachY: 416, clock: 2  }
   ],
   // 20 Guild Floor Slots — G_01 seats Vespera on the Back Booth Bench; G_02 & G_03 seat heroes on the Left & Right Side Booth Benches!
   guildSlots: [

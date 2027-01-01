@@ -1680,7 +1680,10 @@ function spawnPatron(forceType = null) {
         for (let i = 0; i < w; i++) weights.push(t);
       }
       tier = weights[Math.floor(Math.random() * weights.length)] || 1;
-      assetKey = `Patron_${tier}_${gender}`;
+      const tierStylePool = tier === 1 ? ["1", "1B", "1C"] : (tier === 2 ? ["2", "2B"] : [String(tier)]);
+      const styleTag = tierStylePool[Math.floor(Math.random() * tierStylePool.length)];
+      assetKey = `Patron_${styleTag}_${gender}`;
+      if (typeof ensureAssetLoaded === "function") ensureAssetLoaded(assetKey);
       roleLabel = PATRON_TIERS[tier].name;
       basePatience = PATRON_TIERS[tier].patience;
       baseSpeed = PATRON_TIERS[tier].speed;
