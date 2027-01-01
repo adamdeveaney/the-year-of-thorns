@@ -1804,6 +1804,27 @@ function setTitlePanelView(viewName) {
   if (sideCard) sideCard.classList.toggle("hidden", !showNew);
 }
 
+let _lastHudFastHash = "";
+let _hudClockEl = null;
+let _hudServeTxtEl = null;
+let _deckRenderTimer = null;
+function scheduleRenderDeck() {
+  if (!S) return;
+  // On Mobile during active shifts, the desktop bottom deck isn't visible — skip rebuilding it!
+  const isMob = document.documentElement.classList.contains("mobile-edition") || /mobile\.html$/i.test(location.pathname);
+  if (isMob && S.phase === "service") return;
+  if (S.phase !== "service") {
+    if (_deckRenderTimer) { clearTimeout(_deckRenderTimer); _deckRenderTimer = null; }
+    renderDeck();
+    return;
+  }
+  if (_deckRenderTimer) return;
+  _deckRenderTimer = setTimeout(() => {
+    _deckRenderTimer = null;
+    if (typeof renderDeck === "function") renderDeck();
+  }, 350);
+}
+
 function renderHUD(force = false) {
   if (!S) return;
   const nextP = S.phase === "service" ? getNextWaitingPatron() : null;
@@ -1811,15 +1832,44 @@ function renderHUD(force = false) {
   const swillSt = (typeof getSwillStockStatus === "function")
     ? getSwillStockStatus()
     : { active: false, servingSwillNow: false, headline: "", shortMsg: "" };
-  const hash = [
-    S.week, S.dayIdx, clkStr, S.gold, S.intel, S.suspicion, S.taproomLv, S.tapTier,
+
+  // Structural HUD hash (excludes per-second clock & patron countdown so we NEVER rebuild tabs/bars/buttons every second!)
+  const structHash = [
+    S.week, S.dayIdx, S.gold, S.intel, S.suspicion, S.taproomLv, S.tapTier,
     S.stageBuilt, S.stablesBuilt, S.bookedBand, S.room, S.phase, manualPaused,
     S.guildUnlocked, S.guild.length, S.activeMissions.length, S.society.active.length, S.stablesLv || 0,
-    S.endgame.overthrowProb, !!S.endlessMode, nextP ? `${nextP.id}:${Math.ceil(nextP.patience)}:${nextP.isSwill ? 1 : 0}` : "",
-    holdState.latched, holdState.priorityPatronId || "", swillSt.headline, modalPaused ? 1 : 0
+    S.endgame.overthrowProb, !!S.endlessMode, nextP ? (nextP.isSwill ? 1 : 0) : -1,
+    holdState.latched, holdState.priorityPatronId || "", swillSt.headline, swillSt.servingSwillNow ? 1 : 0, modalPaused ? 1 : 0
   ].join("|");
-  if (!force && hash === lastHudHash) return;
-  lastHudHash = hash;
+
+  // Fast per-second tick hash (clock + waiting order text ONLY — zero structural DOM rebuild!)
+  const waitCnt = S.phase === "service" ? S.patrons.filter(p => p.state === "waiting").length : 0;
+  const fastHash = `${clkStr}|${waitCnt}|${nextP ? `${nextP.id}:${Math.ceil(nextP.patience)}:${nextP.isSwill ? 1 : 0}` : ""}|${holdState.latched ? 1 : 0}|${swillSt.servingSwillNow ? 1 : 0}`;
+
+  if (!force && structHash === lastHudHash) {
+    if (fastHash === _lastHudFastHash) return;
+    _lastHudFastHash = fastHash;
+    if (!_hudClockEl) _hudClockEl = document.getElementById("hud-clock");
+    if (_hudClockEl && _hudClockEl.textContent !== clkStr) _hudClockEl.textContent = clkStr;
+    if (S.phase === "service" && !holdState.latched) {
+      if (!_hudServeTxtEl) _hudServeTxtEl = document.getElementById("serve-status-text");
+      if (_hudServeTxtEl) {
+        if (swillSt.servingSwillNow) {
+          _hudServeTxtEl.innerHTML = `<b style="color:#ff8a6b;">⚠️ ${swillSt.shortMsg}</b>`;
+        } else if (nextP) {
+          const it = MENU_ITEMS.find(m => m.id === nextP.orderId);
+          const prioTag = (holdState.priorityPatronId === nextP.id) ? ' <span style="color:#7be0ff;">[🎯 NEXT]</span>' : "";
+          const vipTag = nextP.vipId ? ` <span style="color:#ffe57a;">[${nextP.roleLabel}]</span>` : "";
+          _hudServeTxtEl.innerHTML = `<b>Waiting (${waitCnt}):</b> Wants <b>${nextP.isSwill ? '<span style="color:#ff8a6b;">House Swill (1g)</span>' : (it ? it.name : "Ale")}</b> (${nextP.patience.toFixed(1)}s)${prioTag}${vipTag}${nextP.isSoldier ? ' <span style="color:#ff6b6b;">[⚠️ SOLDIER]</span>' : ""}`;
+        } else {
+          _hudServeTxtEl.innerHTML = `<b>Tavern Open:</b> Listening for footsteps along the trade road...`;
+        }
+      }
+    }
+    return;
+  }
+  lastHudHash = structHash;
+  _lastHudFastHash = fastHash;
 
   const cal = document.getElementById("hud-calendar");
   const clk = document.getElementById("hud-clock");
@@ -1859,9 +1909,13 @@ function renderHUD(force = false) {
     const barsEl = document.getElementById("susp-bars");
     const lblEl = document.getElementById("susp-label");
     if (barsEl) {
-      let segHTML = "";
-      for (let i = 0; i < 10; i++) segHTML += `<div class="susp-seg ${i < S.suspicion ? "filled" : ""}"></div>`;
-      barsEl.innerHTML = segHTML;
+      if (barsEl.children.length !== 10) {
+        let segHTML = "";
+        for (let i = 0; i < 10; i++) segHTML += `<div class="susp-seg ${i < S.suspicion ? "filled" : ""}"></div>`;
+        barsEl.innerHTML = segHTML;
+      } else {
+        for (let i = 0; i < 10; i++) barsEl.children[i].classList.toggle("filled", i < S.suspicion);
+      }
     }
     if (lblEl) lblEl.textContent = `${S.suspicion}/10`;
   }
@@ -2045,7 +2099,7 @@ function renderHUD(force = false) {
     }
   }
   renderOnboardingBanner();
-  renderPrepChecklist();
+  if (S.phase !== "service") renderPrepChecklist();
 }
 
 const MENU_UNIT_PLURALS = {
@@ -2178,9 +2232,24 @@ function renderDeck() {
   renderLogBox();
 }
 
+let _logRenderTimer = null;
 function renderLogBox() {
   const box = document.getElementById("game-log");
   if (!box || !S) return;
+  if (S.phase === "service") {
+    if (_logRenderTimer) return;
+    _logRenderTimer = setTimeout(() => {
+      _logRenderTimer = null;
+      const b = document.getElementById("game-log");
+      if (!b || !S) return;
+      b.innerHTML = S.logs.map(l => `
+        <div class="log-line" style="${l.color ? `color:${l.color};` : ""}">
+          <span style="color:var(--muted);">[${l.tag}]</span> ${l.msg}
+        </div>`).join("");
+    }, 350);
+    return;
+  }
+  if (_logRenderTimer) { clearTimeout(_logRenderTimer); _logRenderTimer = null; }
   box.innerHTML = S.logs.map(l => `
     <div class="log-line" style="${l.color ? `color:${l.color};` : ""}">
       <span style="color:var(--muted);">[${l.tag}]</span> ${l.msg}
@@ -4496,21 +4565,21 @@ function bindAllEvents() {
     if (tabPaused) {
       if (holdState.active || holdState.latched) releaseHoldServe();
       // CRITICAL for mobile (iOS Safari / Android Chrome / PWA): persist exact state the instant app goes background!
-      saveActiveRun();
+      saveActiveRun(true);
     }
     renderHUD(true);
   });
   window.addEventListener("pagehide", () => {
     if (holdState.active || holdState.latched) releaseHoldServe();
-    saveActiveRun();
+    saveActiveRun(true);
   });
   window.addEventListener("beforeunload", () => {
-    saveActiveRun();
+    saveActiveRun(true);
   });
   window.addEventListener("blur", () => {
     tabPaused = true;
     if (holdState.active || holdState.latched) releaseHoldServe();
-    saveActiveRun();
+    saveActiveRun(true);
     if (typeof SoundEngine !== "undefined" && SoundEngine.pauseAllStreams) SoundEngine.pauseAllStreams();
     renderHUD(true);
   });

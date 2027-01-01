@@ -237,7 +237,7 @@ function processChromaKey(img, keyMode, sourceName = "") {
   const w = img.naturalWidth || img.width;
   const h = img.naturalHeight || img.height;
   if (!w || !h || keyMode === "skip") return img;
-  if (sourceName.toLowerCase().endsWith(".png")) return img; // Pre-converted clean transparent PNG!
+  if (sourceName.toLowerCase().split("?")[0].endsWith(".png")) return img; // Pre-converted clean transparent PNG (incl. ?v=2 cache-busted files)!
 
   const c = document.createElement("canvas");
   c.width = w; c.height = h;

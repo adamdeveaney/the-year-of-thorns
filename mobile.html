@@ -1120,7 +1120,10 @@ canvas#game-canvas {
   top: 0;
   bottom: 0;
   left: 0;
-  width: 0%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
   background: linear-gradient(90deg, rgba(215, 128, 30, 0.65), rgba(255, 232, 128, 0.85));
   pointer-events: none;
 }
@@ -1139,7 +1142,9 @@ canvas#game-canvas {
   top: 0;
   bottom: 0;
   width: 3px;
-  left: 0%;
+  left: 0;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
   background: #ffffff;
   box-shadow: 0 0 8px #ffffff, 0 0 4px #ffe58f;
   pointer-events: none;
@@ -4585,14 +4590,15 @@ const SPRITE_RENDER_CFG = {
   renderHeight: 96, // Upscaled ~1.42x across Taproom & Sanctum for authentic Octopath / Chrono Trigger character scale!
   hipOffset: 15,
   stoolHipOffset: 15, // Perches barstool patrons cleanly on top of stool cushions with zero stool rim clipping!
-  chairHipOffset: 25, // Tucks seated patrons firmly onto chair seat cushions without floating!
+  chairHipOffset: 25, // Tucks back-row seated patrons firmly onto chair seat cushions without floating!
+  frontChairHipOffset: 13, // Keeps front-row chair patrons & soldiers seated high and clear above front backrests!
   reducedEffects: false,
   sheetOverrides: {}
 };
 
-// Integrated hand-mapped coordinates (v14: 30 Drinking Locations — all standing spots cleanly off the stage!)
+// Integrated hand-mapped coordinates (v15: front chairs elevated cleanly above backrests + off-stage standing spots!)
 const DEFAULT_MAP_COORDS = {
-  coordsVersion: 14,
+  coordsVersion: 15,
   door: { x: 375, y: 441 },
   barkeepHome: { x: 536, y: 268, clock: 6 },
   barTap: { x: 565, y: 237 },
@@ -4647,11 +4653,11 @@ const DEFAULT_MAP_COORDS = {
     { id: "T3_TR", type: "chair", reqLv: 2, seatX: 491, seatY: 331, approachX: 564, approachY: 336, clock: 8  },
     { id: "S17",   type: "stool", reqLv: 2, seatX: 707, seatY: 262, approachX: 742, approachY: 314, clock: 9  },
     { id: "S6",    type: "stool", reqLv: 2, seatX: 720, seatY: 247, approachX: 742, approachY: 314, clock: 9  },
-    { id: "T1_BR", type: "chair", reqLv: 2, seatX: 263, seatY: 366, approachX: 354, approachY: 392, clock: 10 },
-    { id: "T2_BR", type: "chair", reqLv: 2, seatX: 362, seatY: 307, approachX: 394, approachY: 320, clock: 10 },
-    { id: "T3_BL", type: "chair", reqLv: 3, seatX: 425, seatY: 362, approachX: 446, approachY: 422, clock: 2  },
-    { id: "T3_BR", type: "chair", reqLv: 3, seatX: 518, seatY: 360, approachX: 560, approachY: 416, clock: 10 },
-    { id: "C17",   type: "chair", reqLv: 3, seatX: 174, seatY: 371, approachX: 168, approachY: 412, clock: 12 },
+    { id: "T1_BR", type: "chair", reqLv: 2, frontChair: true, seatX: 263, seatY: 366, approachX: 354, approachY: 392, clock: 10 },
+    { id: "T2_BR", type: "chair", reqLv: 2, frontChair: true, seatX: 362, seatY: 307, approachX: 394, approachY: 320, clock: 10 },
+    { id: "T3_BL", type: "chair", reqLv: 3, frontChair: true, seatX: 425, seatY: 362, approachX: 446, approachY: 422, clock: 2  },
+    { id: "T3_BR", type: "chair", reqLv: 3, frontChair: true, seatX: 518, seatY: 360, approachX: 560, approachY: 416, clock: 10 },
+    { id: "C17",   type: "chair", reqLv: 3, frontChair: true, hipAdj: -3, seatX: 174, seatY: 371, approachX: 168, approachY: 412, clock: 12 },
     // 13 Standing Drinking Locations (progressive unlock from Renown I -> V — all cleanly off the stage!)
     { id: "ST_BAR_L",  type: "standing", reqLv: 1, seatX: 398, seatY: 300, approachX: 432, approachY: 312, clock: 2  },
     { id: "ST_BAR_E1", type: "standing", reqLv: 1, seatX: 650, seatY: 320, approachX: 632, approachY: 328, clock: 11 },
@@ -6640,7 +6646,7 @@ function processChromaKey(img, keyMode, sourceName = "") {
   const w = img.naturalWidth || img.width;
   const h = img.naturalHeight || img.height;
   if (!w || !h || keyMode === "skip") return img;
-  if (sourceName.toLowerCase().endsWith(".png")) return img; // Pre-converted clean transparent PNG!
+  if (sourceName.toLowerCase().split("?")[0].endsWith(".png")) return img; // Pre-converted clean transparent PNG (incl. ?v=2 cache-busted files)!
 
   const c = document.createElement("canvas");
   c.width = w; c.height = h;
@@ -9275,9 +9281,29 @@ function getBarStaffAssetKey(baseKey, tapLv = null) {
   return baseKey;
 }
 
+let _deferredRunSaveTimer = null;
+function flushDeferredActiveRunSave() {
+  if (_deferredRunSaveTimer) { clearTimeout(_deferredRunSaveTimer); _deferredRunSaveTimer = null; }
+  return saveActiveRun(true);
+}
 function saveActiveRun(force = false) {
   if (!S || (!hasLiveCampaign && !force)) return false;
   if (S.phase === "gameover") return false;
+  // During active 30s service shifts, coalesce non-forced saves so rapid pours/barmaids never stall the main thread!
+  if (!force && S.phase === "service") {
+    if (!_deferredRunSaveTimer) {
+      _deferredRunSaveTimer = setTimeout(() => {
+        _deferredRunSaveTimer = null;
+        if (S && hasLiveCampaign && S.phase !== "gameover") {
+          S.savedAt = Date.now();
+          S.uidCounter = uidCounter;
+          try { safeSetStorage("year_of_thorns_active_run", JSON.stringify(S)); } catch (e) {}
+        }
+      }, 4500);
+    }
+    return true;
+  }
+  if (_deferredRunSaveTimer) { clearTimeout(_deferredRunSaveTimer); _deferredRunSaveTimer = null; }
   S.savedAt = Date.now();
   S.uidCounter = uidCounter;
   try {
@@ -10759,7 +10785,8 @@ function completeServePatron(patron, quality, sourcePos = null) {
   }
   if (tipGold > 0) SoundEngine.playSFX("coin");
   saveActiveRun();
-  if (typeof renderDeck === "function") renderDeck();
+  if (typeof scheduleRenderDeck === "function") scheduleRenderDeck();
+  else if (typeof renderDeck === "function") renderDeck();
 }
 
 function stepPatronMovement(p, dt) {
@@ -12703,6 +12730,77 @@ const dustMotes = Array.from({ length: 22 }, (_, i) => ({
   phase: i * 1.3
 }));
 
+// Pre-baked offscreen glow & medallion sprite cache (eliminates 25–40 per-frame createRadialGradient allocations!)
+let _perfSprites = null;
+function getPerfSprites() {
+  if (_perfSprites) return _perfSprites;
+  const makeRadial = (sz, stops) => {
+    const c = document.createElement("canvas");
+    c.width = sz; c.height = sz;
+    const gctx = c.getContext("2d");
+    const r = sz / 2;
+    const g = gctx.createRadialGradient(r, r, r * 0.04, r, r, r);
+    stops.forEach(([off, col]) => g.addColorStop(off, col));
+    gctx.fillStyle = g;
+    gctx.fillRect(0, 0, sz, sz);
+    return c;
+  };
+  const makeMedallionBg = (c0, c1) => {
+    const sz = 64, r = 24, cx = 32, cy = 30;
+    const c = document.createElement("canvas");
+    c.width = sz; c.height = sz;
+    const mctx = c.getContext("2d");
+    mctx.fillStyle = "rgba(8, 4, 2, 0.55)";
+    mctx.beginPath(); mctx.arc(cx, cy + 3, r + 3, 0, Math.PI * 2); mctx.fill();
+    const g = mctx.createRadialGradient(cx - 5, cy - 6, 3, cx, cy, r);
+    g.addColorStop(0, c0); g.addColorStop(1, c1);
+    mctx.fillStyle = g;
+    mctx.beginPath(); mctx.arc(cx, cy, r, 0, Math.PI * 2); mctx.fill();
+    return c;
+  };
+  _perfSprites = {
+    warmGlow: makeRadial(128, [[0, "rgba(255, 206, 112, 1)"], [0.5, "rgba(245, 148, 52, 0.40)"], [1, "rgba(245, 130, 36, 0)"]]),
+    hearthGlow: makeRadial(128, [[0, "rgba(255, 168, 62, 1)"], [0.5, "rgba(245, 118, 34, 0.42)"], [1, "rgba(255, 100, 20, 0)"]]),
+    goldAura: makeRadial(64, [[0, "rgba(255, 224, 110, 1)"], [0.55, "rgba(243, 190, 62, 0.68)"], [1, "rgba(243, 190, 62, 0)"]]),
+    medNormal: makeMedallionBg("#fdf5df", "#dfc696"),
+    medVip: makeMedallionBg("#fff8db", "#e8c87a"),
+    medSoldier: makeMedallionBg("#6e1b22", "#2f090d")
+  };
+  return _perfSprites;
+}
+
+// Fast O(1) lookup caches for Menu Items & Seats (avoids repeated .find() scans across 30 patrons x 60fps!)
+let _menuByIdCache = null;
+function getMenuItemFast(id) {
+  if (!id) return null;
+  if (!_menuByIdCache && typeof MENU_ITEMS !== "undefined") {
+    _menuByIdCache = {};
+    for (let i = 0; i < MENU_ITEMS.length; i++) _menuByIdCache[MENU_ITEMS[i].id] = MENU_ITEMS[i];
+  }
+  return _menuByIdCache ? (_menuByIdCache[id] || null) : null;
+}
+let _seatMapRef = null;
+let _seatByIdCache = null;
+function getSeatFast(id) {
+  if (!id || typeof MAP_COORDS === "undefined" || !MAP_COORDS.seats) return null;
+  if (_seatMapRef !== MAP_COORDS.seats) {
+    _seatMapRef = MAP_COORDS.seats;
+    _seatByIdCache = {};
+    for (let i = 0; i < _seatMapRef.length; i++) _seatByIdCache[_seatMapRef[i].id] = _seatMapRef[i];
+  }
+  return _seatByIdCache[id] || null;
+}
+
+// Cached DOM refs & GPU-composited transform state for silky 60fps pour needle (zero layout thrash!)
+let _pourFillEl = null;
+let _pourNeedleEl = null;
+let _pourTrackEl = null;
+let _pourTrackW = 0;
+let _lastPourPct = -1;
+if (typeof window !== "undefined") {
+  window.addEventListener("resize", () => { _pourTrackW = 0; _lastPourPct = -1; }, { passive: true });
+}
+
 // Draw a normalized slice from any loaded sprite/prop sheet with pixel-crisp scaling
 function drawNormSlice(ctx, img, normRect, dx, dy, dw, dh) {
   if (!img || !normRect) return false;
@@ -12710,7 +12808,6 @@ function drawNormSlice(ctx, img, normRect, dx, dy, dw, dh) {
   const ih = img.height || img.naturalHeight;
   if (!iw || !ih) return false;
   ctx.imageSmoothingEnabled = (dw < normRect.w * iw * 0.92);
-  if (ctx.imageSmoothingEnabled) ctx.imageSmoothingQuality = "high";
   ctx.drawImage(
     img,
     normRect.x * iw, normRect.y * ih, normRect.w * iw, normRect.h * ih,
@@ -12730,8 +12827,6 @@ function drawItemIconCanvas(ctx, iconIdx, cx, cy, size) {
   const row = Math.floor(iconIdx / 8);
   const cw = iw / 8;
   const ch = ih / 4;
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
   ctx.drawImage(
     sheet,
     col * cw + cw * 0.04, row * ch + ch * 0.02, cw * 0.92, ch * 0.72,
@@ -12752,8 +12847,6 @@ function drawRelicIconCanvas(ctx, relicIdx, cx, cy, size) {
   const row = Math.floor(relicIdx / 4);
   const cw = iw / 4;
   const ch = ih / 4;
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
   ctx.drawImage(
     sheet,
     col * cw + 2, row * ch + 2, cw - 4, ch - 4,
@@ -12864,9 +12957,6 @@ function drawCharacterSprite(ctx, assetKey, x, y, clock, state = "idle", animSee
 
     const dw = targetH * (sw / sh);
     ctx.save();
-    // High-quality supersampled filtering unlocks full 256px sprite detail cleanly on 2x HiDPI 1920x900 canvases!
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
     ctx.translate(Math.round(x), Math.round(y));
 
     // Selection / hover golden ground ring
@@ -13088,8 +13178,6 @@ function drawTaproomScene(ctx, dt) {
   const now = performance.now() * 0.001;
 
   if (bgImg) {
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(bgImg, 0, 0, 960, 450);
   } else {
     ctx.fillStyle = lv >= 4 ? "#261710" : "#1d110b";
@@ -13116,15 +13204,14 @@ function drawTaproomScene(ctx, dt) {
     ctx.restore();
   }
 
-  // Warm flickering hearth firelight overlay (bottom-left fireplace in Taproom_Level_1..5)
+  // Warm flickering hearth firelight overlay (pre-baked radial sprite — zero per-frame gradient allocation!)
+  const perfSpr = getPerfSprites();
   if (!SPRITE_RENDER_CFG.reducedEffects) {
     const flick = 0.85 + Math.sin(now * 9.5) * 0.09 + Math.sin(now * 17.3) * 0.05;
-    const hGrad = ctx.createRadialGradient(135, 292, 10, 145, 298, 195);
-    hGrad.addColorStop(0, `rgba(255, 168, 62, ${0.26 * flick})`);
-    hGrad.addColorStop(0.55, `rgba(240, 112, 32, ${0.10 * flick})`);
-    hGrad.addColorStop(1, "rgba(255, 100, 20, 0)");
-    ctx.fillStyle = hGrad;
-    ctx.fillRect(0, 120, 360, 330);
+    ctx.save();
+    ctx.globalAlpha = +(0.25 * flick).toFixed(3);
+    ctx.drawImage(perfSpr.hearthGlow, 145 - 195, 298 - 195, 390, 390);
+    ctx.restore();
   }
 
   // 1. Upstairs Balcony Secret Society Members (SS_01..SS_05) behind Railing.png
@@ -13135,8 +13222,6 @@ function drawTaproomScene(ctx, dt) {
     drawCharacterSprite(ctx, hero.assetKey, slot.x, slot.y, slot.clock || 6, "idle", i + 20, 0.78, isSel, hero);
   });
   if (LOADED_ASSETS.Railing) {
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(LOADED_ASSETS.Railing, 0, 0, 960, 450);
   }
 
@@ -13174,8 +13259,6 @@ function drawTaproomScene(ctx, dt) {
 
   const barImg = LOADED_ASSETS[`${barFurnTier}_Bar`] || LOADED_ASSETS["Level_1-2_Bar"];
   if (barImg) {
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(barImg, 0, 0, 960, 450);
   }
 
@@ -13250,8 +13333,6 @@ function drawTaproomScene(ctx, dt) {
   if (S.stageBuilt) {
     const stgImg = lv >= 4 ? LOADED_ASSETS["Level_4-5_Stage"] : LOADED_ASSETS["Level_1-3_Stage"];
     if (stgImg) {
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(stgImg, 0, 0, 960, 450);
     }
     if (isWeekendBandActive()) {
@@ -13288,8 +13369,6 @@ function drawTaproomScene(ctx, dt) {
           ctx.beginPath();
           ctx.ellipse(Math.round(pos.x), Math.round(pos.y + 1), 15, 5, 0, 0, Math.PI * 2);
           ctx.fill();
-          ctx.imageSmoothingEnabled = (dw < sw * 0.92);
-          if (ctx.imageSmoothingEnabled) ctx.imageSmoothingQuality = "high";
           ctx.drawImage(bandSheet, col * sw + 1, rIdx * sh + 1, sw - 2, sh - 2, Math.round(pos.x - dw / 2), Math.round(pos.y - dh + 4), Math.round(dw), Math.round(dh));
         });
       }
@@ -13385,22 +13464,26 @@ function drawTaproomScene(ctx, dt) {
       renderQueue.push({
         footY: cs.footY,
         draw: () => {
-          ctx.save();
           if (cs.clipPoly && cs.clipPoly.length >= 3) {
+            ctx.save();
             ctx.beginPath();
             ctx.moveTo(cs.clipPoly[0][0], cs.clipPoly[0][1]);
             for (let i = 1; i < cs.clipPoly.length; i++) ctx.lineTo(cs.clipPoly[i][0], cs.clipPoly[i][1]);
             ctx.closePath();
             ctx.clip();
+            ctx.drawImage(
+              img,
+              (cs.x / 960) * cw, (cs.y / 450) * ch, (cs.w / 960) * cw, (cs.h / 450) * ch,
+              cs.x, cs.y, cs.w, cs.h
+            );
+            ctx.restore();
+          } else {
+            ctx.drawImage(
+              img,
+              (cs.x / 960) * cw, (cs.y / 450) * ch, (cs.w / 960) * cw, (cs.h / 450) * ch,
+              cs.x, cs.y, cs.w, cs.h
+            );
           }
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
-          ctx.drawImage(
-            img,
-            (cs.x / 960) * cw, (cs.y / 450) * ch, (cs.w / 960) * cw, (cs.h / 450) * ch,
-            cs.x, cs.y, cs.w, cs.h
-          );
-          ctx.restore();
         }
       });
       // Barstool Foreground Rim + Legs Occlusion: draws front cushion lip & wooden stool legs IN FRONT OF seated patron's dangling legs (never floating!)
@@ -13411,15 +13494,11 @@ function drawTaproomScene(ctx, dt) {
         renderQueue.push({
           footY: cs.footY + 4,
           draw: () => {
-            ctx.save();
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = "high";
             ctx.drawImage(
               img,
               (cs.x / 960) * cw, (fy / 450) * ch, (cs.w / 960) * cw, (fh / 450) * ch,
               cs.x, fy, cs.w, fh
             );
-            ctx.restore();
           }
         });
       }
@@ -13433,8 +13512,6 @@ function drawTaproomScene(ctx, dt) {
       renderQueue.push({
         footY: tb.footY,
         draw: () => {
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
           ctx.drawImage(
             tablesImg,
             (tb.x / 960) * tw, (tb.y / 450) * th, (tb.w / 960) * tw, (tb.h / 450) * th,
@@ -13493,11 +13570,12 @@ function drawTaproomScene(ctx, dt) {
   // Walking, Seated & Standing Patrons (seamless swap into seated/drinking sprites on stools & chairs, upright on standing spots!)
   S.patrons.forEach((p, idx) => {
     const isAtSpot = p.state === "waiting" || p.state === "drinking";
-    const seatObj = isAtSpot ? (MAP_COORDS.seats || []).find(s => s.id === p.seatId) : null;
+    const seatObj = isAtSpot ? getSeatFast(p.seatId) : null;
     const isStandingSpot = !!(seatObj && seatObj.type === "standing");
     const isSeated = isAtSpot && !isStandingSpot;
+    const isFrontChair = !!(seatObj && (seatObj.frontChair || /^(T1_BR|T2_BR|T3_BL|T3_BR|C17)$/.test(seatObj.id)));
     const seatHip = seatObj && seatObj.type === "chair"
-      ? (SPRITE_RENDER_CFG.chairHipOffset ?? 6)
+      ? ((isFrontChair ? (SPRITE_RENDER_CFG.frontChairHipOffset ?? 13) : (SPRITE_RENDER_CFG.chairHipOffset ?? 25)) + (seatObj.hipAdj || 0))
       : (SPRITE_RENDER_CFG.stoolHipOffset ?? SPRITE_RENDER_CFG.hipOffset);
     const drawY = isSeated ? p.y + seatHip : p.y;
     const isTarget = holdState.active && holdState.targetPatronId === p.id;
@@ -13508,18 +13586,11 @@ function drawTaproomScene(ctx, dt) {
     renderQueue.push({
       footY: p.y,
       draw: () => {
-        // Soft radial golden floor aura beneath VIP Regulars (entering, waiting, and drinking — never a second hard ring!)
+        // Soft radial golden floor aura beneath VIP Regulars (pre-baked sprite stamp — zero per-frame gradient!)
         if (p.vipId && !SPRITE_RENDER_CFG.reducedEffects) {
           ctx.save();
-          const va = 0.24 + 0.10 * Math.sin(now * 4 + idx);
-          const vg = ctx.createRadialGradient(p.x, drawY + 1, 2, p.x, drawY + 1, 28);
-          vg.addColorStop(0, `rgba(255, 224, 110, ${(va * 1.4).toFixed(3)})`);
-          vg.addColorStop(0.55, `rgba(243, 190, 62, ${va.toFixed(3)})`);
-          vg.addColorStop(1, "rgba(243, 190, 62, 0)");
-          ctx.fillStyle = vg;
-          ctx.beginPath();
-          ctx.ellipse(p.x, drawY + 1, 28, 11, 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.globalAlpha = +(0.34 + 0.14 * Math.sin(now * 4 + idx)).toFixed(3);
+          ctx.drawImage(perfSpr.goldAura, p.x - 28, drawY - 10, 56, 22);
           ctx.restore();
         }
         const hasReticle = isTarget || isPriority || isNextTarget;
@@ -13565,14 +13636,14 @@ function drawTaproomScene(ctx, dt) {
             if (p.clock >= 3 && p.clock <= 9) {
               const mOffX = (p.clock === 3 || p.clock === 4) ? 10 : ((p.clock === 8 || p.clock === 9) ? -10 : 7);
               const mOffY = -36;
-              const itD = MENU_ITEMS.find(m => m.id === p.orderId);
+              const itD = getMenuItemFast(p.orderId);
               if (itD && typeof itD.relicIdx === "number") drawRelicIconCanvas(ctx, itD.relicIdx, p.x + mOffX, drawY + mOffY, 14);
               else drawRelicIconCanvas(ctx, 14, p.x + mOffX, drawY + mOffY, 13);
             }
           } else {
             const mOffX = (p.clock === 3 || p.clock === 4) ? 14 : ((p.clock === 8 || p.clock === 9) ? -14 : 11);
             const mOffY = (p.clock === 12) ? -34 : -24;
-            const itD = MENU_ITEMS.find(m => m.id === p.orderId);
+            const itD = getMenuItemFast(p.orderId);
             if (itD && typeof itD.relicIdx === "number") drawRelicIconCanvas(ctx, itD.relicIdx, p.x + mOffX, drawY + mOffY, 16);
             else drawRelicIconCanvas(ctx, 14, p.x + mOffX, drawY + mOffY, 15);
           }
@@ -13586,11 +13657,7 @@ function drawTaproomScene(ctx, dt) {
           const pCol = ratio >= 0.50 ? "#4ce07a" : (ratio >= 0.25 ? "#f5cb52" : "#ff4444");
 
           ctx.save();
-          // Grounded soft drop shadow + small pointer tail below medallion
-          ctx.fillStyle = "rgba(8, 4, 2, 0.55)";
-          ctx.beginPath();
-          ctx.arc(mx, my + 2, medR + 2, 0, Math.PI * 2);
-          ctx.fill();
+          // Small pointer tail below medallion + pre-baked shadowed parchment/crimson medallion disc (zero per-frame gradient!)
           ctx.fillStyle = p.isSoldier ? "#4a1016" : (p.vipId ? "#3e2709" : "#5c361d");
           ctx.beginPath();
           ctx.moveTo(mx - 4, my + medR - 1);
@@ -13599,22 +13666,9 @@ function drawTaproomScene(ctx, dt) {
           ctx.closePath();
           ctx.fill();
 
-          // Medallion body (warm parchment gradient for guests, deep crimson for Regime Soldiers)
-          const bgG = ctx.createRadialGradient(mx - 3, my - 4, 2, mx, my, medR);
-          if (p.isSoldier) {
-            bgG.addColorStop(0, "#6e1b22");
-            bgG.addColorStop(1, "#2f090d");
-          } else if (p.vipId) {
-            bgG.addColorStop(0, "#fff8db");
-            bgG.addColorStop(1, "#e8c87a");
-          } else {
-            bgG.addColorStop(0, "#fdf5df");
-            bgG.addColorStop(1, "#dfc696");
-          }
-          ctx.fillStyle = bgG;
-          ctx.beginPath();
-          ctx.arc(mx, my, medR, 0, Math.PI * 2);
-          ctx.fill();
+          const medSpr = p.isSoldier ? perfSpr.medSoldier : (p.vipId ? perfSpr.medVip : perfSpr.medNormal);
+          const sprSz = (medR / 24) * 64;
+          ctx.drawImage(medSpr, mx - sprSz * 0.5, my - sprSz * (30 / 64), sprSz, sprSz);
 
           // Integrated Circular Patience Track & Color-Shifting Rim Arc!
           ctx.strokeStyle = "rgba(18, 9, 4, 0.85)";
@@ -13631,7 +13685,7 @@ function drawTaproomScene(ctx, dt) {
           ctx.stroke();
 
           // Crisp Drink/Food Icon centered inside medallion (supports bespoke Relics_And_Secrets icons!)
-          const it = MENU_ITEMS.find(m => m.id === p.orderId);
+          const it = getMenuItemFast(p.orderId);
           const icoIdx = p.isSwill ? UI_ICON_IDX.swill : (it ? it.iconIdx : UI_ICON_IDX.swill);
           const drewRelic = (!p.isSwill && it && typeof it.relicIdx === "number") && drawRelicIconCanvas(ctx, it.relicIdx, mx, my + 0.5, 20);
           if (!drewRelic && !drawItemIconCanvas(ctx, icoIdx, mx, my + 0.5, 19)) {
@@ -13701,9 +13755,11 @@ function drawTaproomScene(ctx, dt) {
             const rx = Math.round(mx - tw / 2);
             const ry = Math.round(my - medR - 18);
             ctx.save();
-            ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
-            ctx.shadowBlur = 4;
-            ctx.shadowOffsetY = 1.5;
+            ctx.fillStyle = "rgba(0, 0, 0, 0.60)";
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(rx, ry + 2, tw, 15, 5);
+            else ctx.rect(rx, ry + 2, tw, 15);
+            ctx.fill();
             ctx.fillStyle = "rgba(38, 19, 4, 0.95)";
             ctx.strokeStyle = "#ffe57a";
             ctx.lineWidth = 1.3;
@@ -13711,7 +13767,6 @@ function drawTaproomScene(ctx, dt) {
             if (ctx.roundRect) ctx.roundRect(rx, ry, tw, 15, 5);
             else ctx.rect(rx, ry, tw, 15);
             ctx.fill(); ctx.stroke();
-            ctx.shadowBlur = 0;
             ctx.fillStyle = "#fff4b5";
             ctx.textAlign = "center";
             ctx.fillText(tagTxt, mx, ry + 10.8);
@@ -13735,8 +13790,11 @@ function drawTaproomScene(ctx, dt) {
           // Compact "NEXT" priority pill below medallion when manually targeted to serve first!
           if (isPriority && !isTarget) {
             ctx.save();
-            ctx.shadowColor = "rgba(0, 0, 0, 0.8)";
-            ctx.shadowBlur = 3;
+            ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(mx - 19, my + medR + 6.5, 38, 12, 4);
+            else ctx.rect(mx - 19, my + medR + 6.5, 38, 12);
+            ctx.fill();
             ctx.fillStyle = "rgba(10, 32, 46, 0.95)";
             ctx.strokeStyle = "#7be0ff";
             ctx.lineWidth = 1.1;
@@ -13744,7 +13802,6 @@ function drawTaproomScene(ctx, dt) {
             if (ctx.roundRect) ctx.roundRect(mx - 19, my + medR + 5, 38, 12, 4);
             else ctx.rect(mx - 19, my + medR + 5, 38, 12);
             ctx.fill(); ctx.stroke();
-            ctx.shadowBlur = 0;
             ctx.fillStyle = "#c8f5ff";
             ctx.font = "800 8.2px Bitter, Georgia, serif";
             ctx.textAlign = "center";
@@ -13841,15 +13898,11 @@ function drawTaproomScene(ctx, dt) {
         ctx.fillRect(0, 0, 960, 450);
       }
     }
-    // Warm flickering hearth firelight bloom radiating across the left tables (intensifies toward evening!)
+    // Warm flickering hearth firelight bloom radiating across the left tables (pre-baked sprite stamp!)
     const hearthPulse = 0.09 + 0.03 * Math.sin(now * 6.5) + 0.015 * Math.cos(now * 11.3) + dayFrac * 0.07;
-    const hGlow = ctx.createRadialGradient(132, 315, 14, 132, 315, 275);
-    hGlow.addColorStop(0, `rgba(255, 152, 48, ${hearthPulse.toFixed(3)})`);
-    hGlow.addColorStop(0.55, `rgba(255, 118, 32, ${(hearthPulse * 0.42).toFixed(3)})`);
-    hGlow.addColorStop(1, "rgba(255, 100, 20, 0)");
-    ctx.globalCompositeOperation = "screen";
-    ctx.fillStyle = hGlow;
-    ctx.fillRect(0, 0, 460, 450);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = +Math.min(0.45, hearthPulse * 1.45).toFixed(3);
+    ctx.drawImage(perfSpr.hearthGlow, 136 - 235, 304 - 235, 470, 470);
     ctx.restore();
 
     // Dynamic Danger Crimson Vignette (Suspicion >= 7) or Warm Golden Last-Call Vignette!
@@ -13896,20 +13949,12 @@ function drawTaproomScene(ctx, dt) {
     ctx.restore();
   }
 
-  // HD-2D Octopath-Style Warm Hearth, Flickering Wall Sconces & Subtle Doorway Light Shafts!
+  // HD-2D Octopath-Style Flickering Wall Sconces & Subtle Doorway Light Shafts (pre-baked glow stamps — zero per-frame gradients!)
   if (!SPRITE_RENDER_CFG.reducedEffects) {
     ctx.save();
-    ctx.globalCompositeOperation = "screen";
-    // 1. Warm pulsing fireplace hearth glow spilling across the left timber tables
-    const hearthPulse = 0.88 + 0.12 * Math.sin(now * 6.8) + 0.05 * Math.sin(now * 14.3);
-    const hg = ctx.createRadialGradient(132, 286, 10, 144, 294, 152);
-    hg.addColorStop(0, `rgba(255, 168, 64, ${(0.28 * hearthPulse).toFixed(3)})`);
-    hg.addColorStop(0.45, `rgba(245, 122, 38, ${(0.12 * hearthPulse).toFixed(3)})`);
-    hg.addColorStop(1, "rgba(255, 110, 30, 0)");
-    ctx.fillStyle = hg;
-    ctx.beginPath(); ctx.arc(144, 294, 152, 0, Math.PI * 2); ctx.fill();
+    ctx.globalCompositeOperation = "lighter";
 
-    // 2. Piece-accurate dynamic lantern, booth & chandelier glows (ZERO phantom glows on unbought fixtures!)
+    // 1. Piece-accurate dynamic lantern, booth & chandelier glows (ZERO phantom glows on unbought fixtures!)
     const hasIronLanterns = (typeof hasRenovation === "function") ? hasRenovation("iron_lanterns") : (lv >= 3);
     const hasBoothLantern = (typeof hasRenovation === "function") ? hasRenovation("booth_lantern") : (lv >= 3);
     const hasChandeliers  = (typeof hasRenovation === "function") ? hasRenovation("twin_chandeliers") : (lv >= 5);
@@ -13929,17 +13974,15 @@ function drawTaproomScene(ctx, dt) {
       sconces.push({ x: 668, y: 56,  r: 56, a: 0.18, ph: 3.8 });
       sconces.push({ x: 938, y: 224, r: 34, a: 0.15, ph: 5.7 });
     }
-    sconces.forEach(sc => {
+    for (let si = 0; si < sconces.length; si++) {
+      const sc = sconces[si];
       const flk = 0.86 + 0.14 * Math.sin(now * 5.2 + sc.ph) + 0.05 * Math.cos(now * 11.7 + sc.ph);
-      const sg = ctx.createRadialGradient(sc.x, sc.y, 2, sc.x, sc.y, sc.r);
-      sg.addColorStop(0, `rgba(255, 206, 112, ${(sc.a * flk).toFixed(3)})`);
-      sg.addColorStop(0.55, `rgba(245, 152, 58, ${(sc.a * 0.38 * flk).toFixed(3)})`);
-      sg.addColorStop(1, "rgba(245, 140, 48, 0)");
-      ctx.fillStyle = sg;
-      ctx.beginPath(); ctx.arc(sc.x, sc.y, sc.r, 0, Math.PI * 2); ctx.fill();
-    });
+      ctx.globalAlpha = +(sc.a * flk).toFixed(3);
+      ctx.drawImage(perfSpr.warmGlow, sc.x - sc.r, sc.y - sc.r, sc.r * 2, sc.r * 2);
+    }
+    ctx.globalAlpha = 1;
 
-    // 3. Subtle Time-of-Day doorway threshold light shaft at the south tavern entrance
+    // 2. Subtle Time-of-Day doorway threshold light shaft at the south tavern entrance
     const todNow = (typeof getGameTimeOfDayId === "function") ? getGameTimeOfDayId() : "morning";
     const isCool = (todNow === "night" || todNow === "dusk");
     const dg = ctx.createLinearGradient(375, 450, 392, 358);
@@ -14814,8 +14857,10 @@ function renderGameCanvas(dt) {
   const canvas = document.getElementById("game-canvas");
   if (!canvas || !S) return;
   const ctx = canvas.getContext("2d");
-  // 2x HiDPI transform: draw in logical 960x450 space onto crisp 1920x900 backing store!
+  // 2x HiDPI transform + hardware bilinear filtering set ONCE per frame (3-5x faster than per-sprite "high" Lanczos!)
   ctx.setTransform(canvas.width / 960, 0, 0, canvas.height / 450, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "medium";
   if (lastRenderedRoom && lastRenderedRoom !== S.room) triggerRoomCrossfade();
   lastRenderedRoom = S.room;
   ctx.clearRect(0, 0, 960, 450);
@@ -14941,9 +14986,11 @@ function renderGameCanvas(dt) {
       const bh = 22;
       const bx = Math.max(10, Math.min(950 - bw, Math.round(q.x - bw / 2)));
       const by = Math.max(12, Math.round(q.y));
-      ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
-      ctx.shadowBlur = 5;
-      ctx.shadowOffsetY = 2;
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, by + 2, bw, bh, 6);
+      else ctx.rect(bx, by + 2, bw, bh);
+      ctx.fill();
       ctx.fillStyle = "rgba(250, 240, 218, 0.97)";
       ctx.strokeStyle = "#6e441e";
       ctx.lineWidth = 1.4;
@@ -14952,8 +14999,6 @@ function renderGameCanvas(dt) {
       else ctx.rect(bx, by, bw, bh);
       ctx.fill();
       ctx.stroke();
-      ctx.shadowBlur = 0;
-      ctx.shadowOffsetY = 0;
       // Little parchment speech-bubble tail pointing toward the speaker
       const tx = Math.max(bx + 12, Math.min(bx + bw - 12, Math.round(q.x)));
       ctx.beginPath();
@@ -14983,13 +15028,23 @@ function renderGameCanvas(dt) {
     ctx.restore();
   }
 
-  // Smooth 60 FPS Pour Needle update (only touches 2 style properties, zero DOM rebuild!)
-  const fill = document.getElementById("pour-fill");
-  const needle = document.getElementById("pour-needle");
-  if (fill && needle) {
+  // Silky 60 FPS GPU-composited Pour Needle update (cached refs + transform only — ZERO layout/paint thrash!)
+  if (!_pourFillEl) _pourFillEl = document.getElementById("pour-fill");
+  if (!_pourNeedleEl) _pourNeedleEl = document.getElementById("pour-needle");
+  if (!_pourTrackEl && _pourNeedleEl) _pourTrackEl = _pourNeedleEl.parentElement;
+  if (_pourFillEl && _pourNeedleEl) {
     const p = holdState.active ? holdState.pct : 0;
-    fill.style.width = `${p}%`;
-    needle.style.left = `${p}%`;
+    if (p !== _lastPourPct) {
+      _lastPourPct = p;
+      if (_pourTrackW <= 0 && _pourTrackEl) _pourTrackW = _pourTrackEl.clientWidth || 0;
+      const frac = Math.max(0, Math.min(1, p * 0.01));
+      _pourFillEl.style.transform = `scaleX(${frac.toFixed(4)})`;
+      if (_pourTrackW > 0) {
+        _pourNeedleEl.style.transform = `translate3d(${(frac * _pourTrackW).toFixed(1)}px, 0, 0)`;
+      } else {
+        _pourNeedleEl.style.left = `${p.toFixed(2)}%`;
+      }
+    }
   }
 }
 
@@ -17880,6 +17935,27 @@ function setTitlePanelView(viewName) {
   if (sideCard) sideCard.classList.toggle("hidden", !showNew);
 }
 
+let _lastHudFastHash = "";
+let _hudClockEl = null;
+let _hudServeTxtEl = null;
+let _deckRenderTimer = null;
+function scheduleRenderDeck() {
+  if (!S) return;
+  // On Mobile during active shifts, the desktop bottom deck isn't visible — skip rebuilding it!
+  const isMob = document.documentElement.classList.contains("mobile-edition") || /mobile\.html$/i.test(location.pathname);
+  if (isMob && S.phase === "service") return;
+  if (S.phase !== "service") {
+    if (_deckRenderTimer) { clearTimeout(_deckRenderTimer); _deckRenderTimer = null; }
+    renderDeck();
+    return;
+  }
+  if (_deckRenderTimer) return;
+  _deckRenderTimer = setTimeout(() => {
+    _deckRenderTimer = null;
+    if (typeof renderDeck === "function") renderDeck();
+  }, 350);
+}
+
 function renderHUD(force = false) {
   if (!S) return;
   const nextP = S.phase === "service" ? getNextWaitingPatron() : null;
@@ -17887,15 +17963,44 @@ function renderHUD(force = false) {
   const swillSt = (typeof getSwillStockStatus === "function")
     ? getSwillStockStatus()
     : { active: false, servingSwillNow: false, headline: "", shortMsg: "" };
-  const hash = [
-    S.week, S.dayIdx, clkStr, S.gold, S.intel, S.suspicion, S.taproomLv, S.tapTier,
+
+  // Structural HUD hash (excludes per-second clock & patron countdown so we NEVER rebuild tabs/bars/buttons every second!)
+  const structHash = [
+    S.week, S.dayIdx, S.gold, S.intel, S.suspicion, S.taproomLv, S.tapTier,
     S.stageBuilt, S.stablesBuilt, S.bookedBand, S.room, S.phase, manualPaused,
     S.guildUnlocked, S.guild.length, S.activeMissions.length, S.society.active.length, S.stablesLv || 0,
-    S.endgame.overthrowProb, !!S.endlessMode, nextP ? `${nextP.id}:${Math.ceil(nextP.patience)}:${nextP.isSwill ? 1 : 0}` : "",
-    holdState.latched, holdState.priorityPatronId || "", swillSt.headline, modalPaused ? 1 : 0
+    S.endgame.overthrowProb, !!S.endlessMode, nextP ? (nextP.isSwill ? 1 : 0) : -1,
+    holdState.latched, holdState.priorityPatronId || "", swillSt.headline, swillSt.servingSwillNow ? 1 : 0, modalPaused ? 1 : 0
   ].join("|");
-  if (!force && hash === lastHudHash) return;
-  lastHudHash = hash;
+
+  // Fast per-second tick hash (clock + waiting order text ONLY — zero structural DOM rebuild!)
+  const waitCnt = S.phase === "service" ? S.patrons.filter(p => p.state === "waiting").length : 0;
+  const fastHash = `${clkStr}|${waitCnt}|${nextP ? `${nextP.id}:${Math.ceil(nextP.patience)}:${nextP.isSwill ? 1 : 0}` : ""}|${holdState.latched ? 1 : 0}|${swillSt.servingSwillNow ? 1 : 0}`;
+
+  if (!force && structHash === lastHudHash) {
+    if (fastHash === _lastHudFastHash) return;
+    _lastHudFastHash = fastHash;
+    if (!_hudClockEl) _hudClockEl = document.getElementById("hud-clock");
+    if (_hudClockEl && _hudClockEl.textContent !== clkStr) _hudClockEl.textContent = clkStr;
+    if (S.phase === "service" && !holdState.latched) {
+      if (!_hudServeTxtEl) _hudServeTxtEl = document.getElementById("serve-status-text");
+      if (_hudServeTxtEl) {
+        if (swillSt.servingSwillNow) {
+          _hudServeTxtEl.innerHTML = `<b style="color:#ff8a6b;">⚠️ ${swillSt.shortMsg}</b>`;
+        } else if (nextP) {
+          const it = MENU_ITEMS.find(m => m.id === nextP.orderId);
+          const prioTag = (holdState.priorityPatronId === nextP.id) ? ' <span style="color:#7be0ff;">[🎯 NEXT]</span>' : "";
+          const vipTag = nextP.vipId ? ` <span style="color:#ffe57a;">[${nextP.roleLabel}]</span>` : "";
+          _hudServeTxtEl.innerHTML = `<b>Waiting (${waitCnt}):</b> Wants <b>${nextP.isSwill ? '<span style="color:#ff8a6b;">House Swill (1g)</span>' : (it ? it.name : "Ale")}</b> (${nextP.patience.toFixed(1)}s)${prioTag}${vipTag}${nextP.isSoldier ? ' <span style="color:#ff6b6b;">[⚠️ SOLDIER]</span>' : ""}`;
+        } else {
+          _hudServeTxtEl.innerHTML = `<b>Tavern Open:</b> Listening for footsteps along the trade road...`;
+        }
+      }
+    }
+    return;
+  }
+  lastHudHash = structHash;
+  _lastHudFastHash = fastHash;
 
   const cal = document.getElementById("hud-calendar");
   const clk = document.getElementById("hud-clock");
@@ -17935,9 +18040,13 @@ function renderHUD(force = false) {
     const barsEl = document.getElementById("susp-bars");
     const lblEl = document.getElementById("susp-label");
     if (barsEl) {
-      let segHTML = "";
-      for (let i = 0; i < 10; i++) segHTML += `<div class="susp-seg ${i < S.suspicion ? "filled" : ""}"></div>`;
-      barsEl.innerHTML = segHTML;
+      if (barsEl.children.length !== 10) {
+        let segHTML = "";
+        for (let i = 0; i < 10; i++) segHTML += `<div class="susp-seg ${i < S.suspicion ? "filled" : ""}"></div>`;
+        barsEl.innerHTML = segHTML;
+      } else {
+        for (let i = 0; i < 10; i++) barsEl.children[i].classList.toggle("filled", i < S.suspicion);
+      }
     }
     if (lblEl) lblEl.textContent = `${S.suspicion}/10`;
   }
@@ -18121,7 +18230,7 @@ function renderHUD(force = false) {
     }
   }
   renderOnboardingBanner();
-  renderPrepChecklist();
+  if (S.phase !== "service") renderPrepChecklist();
 }
 
 const MENU_UNIT_PLURALS = {
@@ -18254,9 +18363,24 @@ function renderDeck() {
   renderLogBox();
 }
 
+let _logRenderTimer = null;
 function renderLogBox() {
   const box = document.getElementById("game-log");
   if (!box || !S) return;
+  if (S.phase === "service") {
+    if (_logRenderTimer) return;
+    _logRenderTimer = setTimeout(() => {
+      _logRenderTimer = null;
+      const b = document.getElementById("game-log");
+      if (!b || !S) return;
+      b.innerHTML = S.logs.map(l => `
+        <div class="log-line" style="${l.color ? `color:${l.color};` : ""}">
+          <span style="color:var(--muted);">[${l.tag}]</span> ${l.msg}
+        </div>`).join("");
+    }, 350);
+    return;
+  }
+  if (_logRenderTimer) { clearTimeout(_logRenderTimer); _logRenderTimer = null; }
   box.innerHTML = S.logs.map(l => `
     <div class="log-line" style="${l.color ? `color:${l.color};` : ""}">
       <span style="color:var(--muted);">[${l.tag}]</span> ${l.msg}
@@ -20572,21 +20696,21 @@ function bindAllEvents() {
     if (tabPaused) {
       if (holdState.active || holdState.latched) releaseHoldServe();
       // CRITICAL for mobile (iOS Safari / Android Chrome / PWA): persist exact state the instant app goes background!
-      saveActiveRun();
+      saveActiveRun(true);
     }
     renderHUD(true);
   });
   window.addEventListener("pagehide", () => {
     if (holdState.active || holdState.latched) releaseHoldServe();
-    saveActiveRun();
+    saveActiveRun(true);
   });
   window.addEventListener("beforeunload", () => {
-    saveActiveRun();
+    saveActiveRun(true);
   });
   window.addEventListener("blur", () => {
     tabPaused = true;
     if (holdState.active || holdState.latched) releaseHoldServe();
-    saveActiveRun();
+    saveActiveRun(true);
     if (typeof SoundEngine !== "undefined" && SoundEngine.pauseAllStreams) SoundEngine.pauseAllStreams();
     renderHUD(true);
   });

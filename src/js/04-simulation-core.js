@@ -694,9 +694,29 @@ function getBarStaffAssetKey(baseKey, tapLv = null) {
   return baseKey;
 }
 
+let _deferredRunSaveTimer = null;
+function flushDeferredActiveRunSave() {
+  if (_deferredRunSaveTimer) { clearTimeout(_deferredRunSaveTimer); _deferredRunSaveTimer = null; }
+  return saveActiveRun(true);
+}
 function saveActiveRun(force = false) {
   if (!S || (!hasLiveCampaign && !force)) return false;
   if (S.phase === "gameover") return false;
+  // During active 30s service shifts, coalesce non-forced saves so rapid pours/barmaids never stall the main thread!
+  if (!force && S.phase === "service") {
+    if (!_deferredRunSaveTimer) {
+      _deferredRunSaveTimer = setTimeout(() => {
+        _deferredRunSaveTimer = null;
+        if (S && hasLiveCampaign && S.phase !== "gameover") {
+          S.savedAt = Date.now();
+          S.uidCounter = uidCounter;
+          try { safeSetStorage("year_of_thorns_active_run", JSON.stringify(S)); } catch (e) {}
+        }
+      }, 4500);
+    }
+    return true;
+  }
+  if (_deferredRunSaveTimer) { clearTimeout(_deferredRunSaveTimer); _deferredRunSaveTimer = null; }
   S.savedAt = Date.now();
   S.uidCounter = uidCounter;
   try {
@@ -2178,7 +2198,8 @@ function completeServePatron(patron, quality, sourcePos = null) {
   }
   if (tipGold > 0) SoundEngine.playSFX("coin");
   saveActiveRun();
-  if (typeof renderDeck === "function") renderDeck();
+  if (typeof scheduleRenderDeck === "function") scheduleRenderDeck();
+  else if (typeof renderDeck === "function") renderDeck();
 }
 
 function stepPatronMovement(p, dt) {

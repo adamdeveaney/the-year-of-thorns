@@ -326,14 +326,15 @@ const SPRITE_RENDER_CFG = {
   renderHeight: 96, // Upscaled ~1.42x across Taproom & Sanctum for authentic Octopath / Chrono Trigger character scale!
   hipOffset: 15,
   stoolHipOffset: 15, // Perches barstool patrons cleanly on top of stool cushions with zero stool rim clipping!
-  chairHipOffset: 25, // Tucks seated patrons firmly onto chair seat cushions without floating!
+  chairHipOffset: 25, // Tucks back-row seated patrons firmly onto chair seat cushions without floating!
+  frontChairHipOffset: 13, // Keeps front-row chair patrons & soldiers seated high and clear above front backrests!
   reducedEffects: false,
   sheetOverrides: {}
 };
 
-// Integrated hand-mapped coordinates (v14: 30 Drinking Locations — all standing spots cleanly off the stage!)
+// Integrated hand-mapped coordinates (v15: front chairs elevated cleanly above backrests + off-stage standing spots!)
 const DEFAULT_MAP_COORDS = {
-  coordsVersion: 14,
+  coordsVersion: 15,
   door: { x: 375, y: 441 },
   barkeepHome: { x: 536, y: 268, clock: 6 },
   barTap: { x: 565, y: 237 },
@@ -388,11 +389,11 @@ const DEFAULT_MAP_COORDS = {
     { id: "T3_TR", type: "chair", reqLv: 2, seatX: 491, seatY: 331, approachX: 564, approachY: 336, clock: 8  },
     { id: "S17",   type: "stool", reqLv: 2, seatX: 707, seatY: 262, approachX: 742, approachY: 314, clock: 9  },
     { id: "S6",    type: "stool", reqLv: 2, seatX: 720, seatY: 247, approachX: 742, approachY: 314, clock: 9  },
-    { id: "T1_BR", type: "chair", reqLv: 2, seatX: 263, seatY: 366, approachX: 354, approachY: 392, clock: 10 },
-    { id: "T2_BR", type: "chair", reqLv: 2, seatX: 362, seatY: 307, approachX: 394, approachY: 320, clock: 10 },
-    { id: "T3_BL", type: "chair", reqLv: 3, seatX: 425, seatY: 362, approachX: 446, approachY: 422, clock: 2  },
-    { id: "T3_BR", type: "chair", reqLv: 3, seatX: 518, seatY: 360, approachX: 560, approachY: 416, clock: 10 },
-    { id: "C17",   type: "chair", reqLv: 3, seatX: 174, seatY: 371, approachX: 168, approachY: 412, clock: 12 },
+    { id: "T1_BR", type: "chair", reqLv: 2, frontChair: true, seatX: 263, seatY: 366, approachX: 354, approachY: 392, clock: 10 },
+    { id: "T2_BR", type: "chair", reqLv: 2, frontChair: true, seatX: 362, seatY: 307, approachX: 394, approachY: 320, clock: 10 },
+    { id: "T3_BL", type: "chair", reqLv: 3, frontChair: true, seatX: 425, seatY: 362, approachX: 446, approachY: 422, clock: 2  },
+    { id: "T3_BR", type: "chair", reqLv: 3, frontChair: true, seatX: 518, seatY: 360, approachX: 560, approachY: 416, clock: 10 },
+    { id: "C17",   type: "chair", reqLv: 3, frontChair: true, hipAdj: -3, seatX: 174, seatY: 371, approachX: 168, approachY: 412, clock: 12 },
     // 13 Standing Drinking Locations (progressive unlock from Renown I -> V — all cleanly off the stage!)
     { id: "ST_BAR_L",  type: "standing", reqLv: 1, seatX: 398, seatY: 300, approachX: 432, approachY: 312, clock: 2  },
     { id: "ST_BAR_E1", type: "standing", reqLv: 1, seatX: 650, seatY: 320, approachX: 632, approachY: 328, clock: 11 },
