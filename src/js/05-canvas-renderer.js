@@ -1616,7 +1616,6 @@ function getModularCourtyardCanvas(bs, stablesBuilt, ownedList) {
 function drawCourtyardScene(ctx, dt = 0.016) {
   const bs = S.blacksmithLv || 0;
   const cRens = Array.isArray(S.courtyardRenovations) ? S.courtyardRenovations : [];
-  if (typeof ensureAssetLoaded === "function" && S.stablesBuilt) ensureAssetLoaded("Horses");
   const modRes = getModularCourtyardCanvas(bs, !!S.stablesBuilt, cRens);
   const bg = modRes.img;
   const key = modRes.cacheKey;
@@ -2962,7 +2961,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   }
 
   if (tutId === "pantry_brewing") {
-    // 3. Redesigned Chalkboard & Pantry Card: Buy +1/+5, Brew +8 (+8 per Hops), Auto-Brew + Swill Alert
+    // 3. Redesigned Chalkboard & Pantry Card: Regime Embargo Forage, Brew +8 (+8 per Hops), Auto-Brew + Swill Alert
     drawDemoCrop(ctx, "Taproom_Level_1", 340, 120, 440, 248);
     drawCharacterSprite(ctx, bkKey, 118, 154, 6, "idle", 1, 0.96, false);
     drawDemoCrop(ctx, "Level_1-2_Bar", 340, 120, 440, 248);
@@ -3371,7 +3370,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   }
 
   if (tutId === "recon_finale") {
-    // 13. Parchment Kingdom Map + Week 7 / Week 9 Recon Seals + Week 12 85%+ Coup Meter
+    // 13. Parchment Kingdom Map + Week 4 / Week 6 Recon Seals + Week 12 85%+ Coup Meter
     const mapImg = LOADED_ASSETS.Kingdom_Map;
     if (mapImg) {
       ctx.imageSmoothingEnabled = true;

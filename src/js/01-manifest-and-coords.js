@@ -41,7 +41,6 @@ const SHEET_PRESETS = {
   band_3x4:     { rows: 3, cols: 4 },
   band_3x6:     { rows: 3, cols: 6 },
   band_3x12:    { rows: 3, cols: 12 },
-  horse_4x4:    { rows: 4, cols: 4 },
   icons_4x8:    { rows: 4, cols: 8 }
 };
 
@@ -72,7 +71,6 @@ const ASSET_MANIFEST = {
   Barback_Male:         { file: "Barback_Male.png",         fallbacks: [],                            keyMode: "skip",   category: "char",  layout: "barkeep_5x5" },
   Barback_Male_Lv5:     { file: "Barback_Male_Lv5.png",     fallbacks: ["Barback_Male.png"],          keyMode: "skip",   category: "char",  layout: "barkeep_5x5" },
   Vespera_Botanist:     { file: "Vespera_Botanist.png",     fallbacks: ["Vespera_Botanist.jfif"],     keyMode: "flood",  category: "char",  layout: "vespera_5x5" },
-  Horses:               { file: "Horses.png",               fallbacks: ["Horses.jfif"],               keyMode: "flood",  category: "mount", layout: "horse_4x4" },
   Stage_Band:           { file: "Stage_Band.png",           fallbacks: ["Stage_Band.jfif"],           keyMode: "flood",  category: "char",  layout: "band_3x4" },
 
   // 2b. 10 UNIQUE WEEKEND BAND 3x12 STAGE ANIMATION SHEETS (8:00 Front-Left, Smooth 12-Frame 6-8s Choreography)
@@ -453,14 +451,6 @@ const DEFAULT_MAP_COORDS = {
     stableSlots: [
       { id: "STABLE_1", x: 682, y: 302, clock: 2  },
       { id: "STABLE_2", x: 752, y: 312, clock: 10 }
-    ],
-    horseSlots: [
-      { id: "HORSE_1", x: 658, y: 344, clock: 4  },
-      { id: "HORSE_2", x: 786, y: 332, clock: 8  },
-      { id: "HORSE_3", x: 584, y: 350, clock: 4  },
-      { id: "HORSE_4", x: 722, y: 348, clock: 8  },
-      { id: "HORSE_5", x: 518, y: 356, clock: 4  },
-      { id: "HORSE_6", x: 842, y: 340, clock: 8  }
     ]
   },
   // 5 Inner Circle Council Seats inside Upstairs Secret_Society_Room (front COUNCIL_4/5 tucked behind Sanctum_ChairBacks!)

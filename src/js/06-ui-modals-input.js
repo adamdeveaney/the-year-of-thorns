@@ -375,7 +375,7 @@ function isMobileEdition() {
 function mobileizeCopy(str) {
   if (!str || !isMobileEdition()) return str;
   return String(str)
-    .replace(/\s*\[(?:SPACE|Space|M|G|U|S|H|K|P|1|2|3|F9)\]/g, "")
+    .replace(/\s*\[(?:SPACE|Space|D|M|G|U|S|H|K|P|1|2|3|F9)\]/g, "")
     .replace(/Hold\s+<b>SPACE<\/b>,\s+the\s+gold\s+Serve\s+button,\s+or\s+click\s+a\s+seated\s+patron/gi, "Press &amp; hold the gold Pour button or a seated patron")
     .replace(/Press\s+&amp;\s+hold\s+<b>SPACE<\/b>,\s+the\s+bottom-right\s+<b>Pour<\/b>\s+button,\s+or\s+directly\s+on\s+a\s+(?:seated|waiting)\s+patron/gi, "Press &amp; hold the bottom-right <b>Pour</b> button or directly on a waiting patron")
     .replace(/Hold\s+<b>SPACE<\/b>\s+or\s+press\s+&amp;\s+hold\s+the\s+Pour\s+button/gi, "Press &amp; hold the Pour button")
@@ -1834,11 +1834,14 @@ function renderHUD(force = false) {
     : { active: false, servingSwillNow: false, headline: "", shortMsg: "" };
 
   // Structural HUD hash (excludes per-second clock & patron countdown so we NEVER rebuild tabs/bars/buttons every second!)
+  const finAssigned = (S.endgame && Array.isArray(S.endgame.finaleMissionsToday))
+    ? S.endgame.finaleMissionsToday.filter(m => m && m.heroId).length
+    : 0;
   const structHash = [
     S.week, S.dayIdx, S.gold, S.intel, S.suspicion, S.taproomLv, S.tapTier,
     S.stageBuilt, S.stablesBuilt, S.bookedBand, S.room, S.phase, manualPaused,
     S.guildUnlocked, S.guild.length, S.activeMissions.length, S.society.active.length, S.stablesLv || 0,
-    S.endgame.overthrowProb, !!S.endlessMode, nextP ? (nextP.isSwill ? 1 : 0) : -1,
+    S.endgame.overthrowProb, finAssigned, !!S.endlessMode, nextP ? (nextP.isSwill ? 1 : 0) : -1,
     holdState.latched, holdState.priorityPatronId || "", swillSt.headline, swillSt.servingSwillNow ? 1 : 0, modalPaused ? 1 : 0
   ].join("|");
 
@@ -4332,7 +4335,7 @@ function bindAllEvents() {
         break;
       }
       case "import-save-code": {
-        const rawCode = prompt("Paste your Cobalt Chicken Save Code (starts with CC2: or CC1:):");
+        const rawCode = prompt("Paste your Year of Thorns Save Code (starts with CC2: or CC1:):");
         if (!rawCode) break;
         try {
           const trimmed = rawCode.trim();
@@ -4426,7 +4429,7 @@ function bindAllEvents() {
         if (!S.guildUnlocked) unlockVesperaAndGuild(false);
         const targetWk = parseInt(btn.getAttribute("data-week"), 10) || 2;
         S.week = targetWk; S.dayIdx = targetWk === 10 ? 6 : 0; S.phase = "setup"; S.patrons = [];
-        if (targetWk >= 7 && S.taproomLv < 3) S.taproomLv = 3;
+        if (targetWk >= 4 && S.taproomLv < 3) S.taproomLv = 3;
         if (targetWk >= FINALE_WEEK) {
           while (S.society.active.length < 5) S.society.active.push(rollHero(CLASSES[S.society.active.length % 4].id, 9, false));
           S.room = "sanctum";

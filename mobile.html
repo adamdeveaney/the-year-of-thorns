@@ -4121,8 +4121,8 @@ canvas#game-canvas {
       </div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
         <button class="btn" data-action="dev-jump" data-week="2">Jump Wk 2 (Stage)</button>
-        <button class="btn cyan" data-action="dev-jump" data-week="7">Jump Wk 7 (Recon #1)</button>
-        <button class="btn cyan" data-action="dev-jump" data-week="9">Jump Wk 9 (Recon #2)</button>
+        <button class="btn cyan" data-action="dev-jump" data-week="4">Jump Wk 4 (Recon #1)</button>
+        <button class="btn cyan" data-action="dev-jump" data-week="6">Jump Wk 6 (Recon #2)</button>
         <button class="btn society" data-action="dev-jump" data-week="10">Jump Wk 10 (Warning)</button>
         <button class="btn society" data-action="dev-jump" data-week="12">Jump Wk 12 (Coup Finale)</button>
       </div>
@@ -4300,7 +4300,6 @@ const SHEET_PRESETS = {
   band_3x4:     { rows: 3, cols: 4 },
   band_3x6:     { rows: 3, cols: 6 },
   band_3x12:    { rows: 3, cols: 12 },
-  horse_4x4:    { rows: 4, cols: 4 },
   icons_4x8:    { rows: 4, cols: 8 }
 };
 
@@ -4331,7 +4330,6 @@ const ASSET_MANIFEST = {
   Barback_Male:         { file: "Barback_Male.png",         fallbacks: [],                            keyMode: "skip",   category: "char",  layout: "barkeep_5x5" },
   Barback_Male_Lv5:     { file: "Barback_Male_Lv5.png",     fallbacks: ["Barback_Male.png"],          keyMode: "skip",   category: "char",  layout: "barkeep_5x5" },
   Vespera_Botanist:     { file: "Vespera_Botanist.png",     fallbacks: ["Vespera_Botanist.jfif"],     keyMode: "flood",  category: "char",  layout: "vespera_5x5" },
-  Horses:               { file: "Horses.png",               fallbacks: ["Horses.jfif"],               keyMode: "flood",  category: "mount", layout: "horse_4x4" },
   Stage_Band:           { file: "Stage_Band.png",           fallbacks: ["Stage_Band.jfif"],           keyMode: "flood",  category: "char",  layout: "band_3x4" },
 
   // 2b. 10 UNIQUE WEEKEND BAND 3x12 STAGE ANIMATION SHEETS (8:00 Front-Left, Smooth 12-Frame 6-8s Choreography)
@@ -4712,14 +4710,6 @@ const DEFAULT_MAP_COORDS = {
     stableSlots: [
       { id: "STABLE_1", x: 682, y: 302, clock: 2  },
       { id: "STABLE_2", x: 752, y: 312, clock: 10 }
-    ],
-    horseSlots: [
-      { id: "HORSE_1", x: 658, y: 344, clock: 4  },
-      { id: "HORSE_2", x: 786, y: 332, clock: 8  },
-      { id: "HORSE_3", x: 584, y: 350, clock: 4  },
-      { id: "HORSE_4", x: 722, y: 348, clock: 8  },
-      { id: "HORSE_5", x: 518, y: 356, clock: 4  },
-      { id: "HORSE_6", x: 842, y: 340, clock: 8  }
     ]
   },
   // 5 Inner Circle Council Seats inside Upstairs Secret_Society_Room (front COUNCIL_4/5 tucked behind Sanctum_ChairBacks!)
@@ -9116,7 +9106,7 @@ function buildDefaultCampaignState(diffId) {
       aegisUsed: false,
       bowRetryWeek: 0
     },
-    hotLeadWonThisWeek: false,
+    seenSpecialIds: [],
     secrets: {
       unlockedRecipes: [],
       winterCiderPerfects: 0,
@@ -9254,7 +9244,7 @@ function migrateAndNormalizeState(raw) {
   if (m.legendary.completed && m.legendary.completed.length > 0) m.legendary.questSpawnedThisRun = true;
   if (!Array.isArray(m.legendary.completed)) m.legendary.completed = [];
   if (!Array.isArray(m.legendary.failed)) m.legendary.failed = [];
-  m.hotLeadWonThisWeek = !!raw.hotLeadWonThisWeek;
+  if (!Array.isArray(m.seenSpecialIds)) m.seenSpecialIds = [];
   m.secrets = Object.assign({ unlockedRecipes: [], winterCiderPerfects: 0, bandsBookedSet: [], cobaltChoirUnlocked: false, strangersMet: [], strangerCoupBonus: 0, hearthFound: false, signClicks: 0, signLuckyDone: false, candleVowUsed: false }, raw.secrets || {});
   if (!Array.isArray(m.secrets.unlockedRecipes)) m.secrets.unlockedRecipes = [];
   if (!Array.isArray(m.secrets.bandsBookedSet)) m.secrets.bandsBookedSet = [];
@@ -9356,10 +9346,6 @@ function getBarStaffAssetKey(baseKey, tapLv = null) {
 }
 
 let _deferredRunSaveTimer = null;
-function flushDeferredActiveRunSave() {
-  if (_deferredRunSaveTimer) { clearTimeout(_deferredRunSaveTimer); _deferredRunSaveTimer = null; }
-  return saveActiveRun(true);
-}
 function saveActiveRun(force = false) {
   if (!S || (!hasLiveCampaign && !force)) return false;
   if (S.phase === "gameover") return false;
@@ -11280,6 +11266,10 @@ function getMissionLaunchSusp(msn) {
   const diff = getDiff();
   if (msn.kind === "risky_daily") return 1;
   if (msn.kind === "std_weekly") return diff.id === "easy" ? 1 : 2;
+  if (msn.kind === "special_weekly") {
+    if (msn.suspClear > 0) return 1; // Covert heat-clearing special ops draw lighter initial notice
+    return diff.id === "easy" ? 1 : 2;
+  }
   if (msn.kind === "bs_unlock_1" || msn.kind === "bs_unlock_2a" || msn.kind === "bs_unlock_2b") return (diff.id === "hard" || diff.realLifeRules) ? 3 : 2;
   if (msn.kind === "society_weekly") return diff.realLifeRules ? 3 : 2;
   if (msn.kind === "recon_30" || msn.kind === "recon_40") return (diff.id === "hard" || diff.realLifeRules) ? 3 : 2;
@@ -11873,7 +11863,7 @@ function resolveCompletedMissions(summaryLines) {
     } else {
       if (typeof recordMetaStat === "function") recordMetaStat("totalMissionsFailed", 1);
       if (m.kind === "risky_daily") adjustSuspicion(1, `Botched ${m.title}`);
-      if (diff.realLifeRules && (m.kind === "std_weekly" || m.kind === "recon_30" || m.kind === "recon_40")) {
+      if (diff.realLifeRules && (m.kind === "std_weekly" || m.kind === "special_weekly" || m.kind === "recon_30" || m.kind === "recon_40")) {
         adjustSuspicion(1, `Compromised weekly operation`);
       }
       const casRes = handleOperativeCasualty(hero, m.fromSociety, m, odds, summaryLines);
@@ -14536,7 +14526,6 @@ function getModularCourtyardCanvas(bs, stablesBuilt, ownedList) {
 function drawCourtyardScene(ctx, dt = 0.016) {
   const bs = S.blacksmithLv || 0;
   const cRens = Array.isArray(S.courtyardRenovations) ? S.courtyardRenovations : [];
-  if (typeof ensureAssetLoaded === "function" && S.stablesBuilt) ensureAssetLoaded("Horses");
   const modRes = getModularCourtyardCanvas(bs, !!S.stablesBuilt, cRens);
   const bg = modRes.img;
   const key = modRes.cacheKey;
@@ -15882,7 +15871,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   }
 
   if (tutId === "pantry_brewing") {
-    // 3. Redesigned Chalkboard & Pantry Card: Buy +1/+5, Brew +8 (+8 per Hops), Auto-Brew + Swill Alert
+    // 3. Redesigned Chalkboard & Pantry Card: Regime Embargo Forage, Brew +8 (+8 per Hops), Auto-Brew + Swill Alert
     drawDemoCrop(ctx, "Taproom_Level_1", 340, 120, 440, 248);
     drawCharacterSprite(ctx, bkKey, 118, 154, 6, "idle", 1, 0.96, false);
     drawDemoCrop(ctx, "Level_1-2_Bar", 340, 120, 440, 248);
@@ -16291,7 +16280,7 @@ function renderTutorialDemoCanvas(ctx, tutId, t) {
   }
 
   if (tutId === "recon_finale") {
-    // 13. Parchment Kingdom Map + Week 7 / Week 9 Recon Seals + Week 12 85%+ Coup Meter
+    // 13. Parchment Kingdom Map + Week 4 / Week 6 Recon Seals + Week 12 85%+ Coup Meter
     const mapImg = LOADED_ASSETS.Kingdom_Map;
     if (mapImg) {
       ctx.imageSmoothingEnabled = true;
@@ -16851,7 +16840,7 @@ function isMobileEdition() {
 function mobileizeCopy(str) {
   if (!str || !isMobileEdition()) return str;
   return String(str)
-    .replace(/\s*\[(?:SPACE|Space|M|G|U|S|H|K|P|1|2|3|F9)\]/g, "")
+    .replace(/\s*\[(?:SPACE|Space|D|M|G|U|S|H|K|P|1|2|3|F9)\]/g, "")
     .replace(/Hold\s+<b>SPACE<\/b>,\s+the\s+gold\s+Serve\s+button,\s+or\s+click\s+a\s+seated\s+patron/gi, "Press &amp; hold the gold Pour button or a seated patron")
     .replace(/Press\s+&amp;\s+hold\s+<b>SPACE<\/b>,\s+the\s+bottom-right\s+<b>Pour<\/b>\s+button,\s+or\s+directly\s+on\s+a\s+(?:seated|waiting)\s+patron/gi, "Press &amp; hold the bottom-right <b>Pour</b> button or directly on a waiting patron")
     .replace(/Hold\s+<b>SPACE<\/b>\s+or\s+press\s+&amp;\s+hold\s+the\s+Pour\s+button/gi, "Press &amp; hold the Pour button")
@@ -18310,11 +18299,14 @@ function renderHUD(force = false) {
     : { active: false, servingSwillNow: false, headline: "", shortMsg: "" };
 
   // Structural HUD hash (excludes per-second clock & patron countdown so we NEVER rebuild tabs/bars/buttons every second!)
+  const finAssigned = (S.endgame && Array.isArray(S.endgame.finaleMissionsToday))
+    ? S.endgame.finaleMissionsToday.filter(m => m && m.heroId).length
+    : 0;
   const structHash = [
     S.week, S.dayIdx, S.gold, S.intel, S.suspicion, S.taproomLv, S.tapTier,
     S.stageBuilt, S.stablesBuilt, S.bookedBand, S.room, S.phase, manualPaused,
     S.guildUnlocked, S.guild.length, S.activeMissions.length, S.society.active.length, S.stablesLv || 0,
-    S.endgame.overthrowProb, !!S.endlessMode, nextP ? (nextP.isSwill ? 1 : 0) : -1,
+    S.endgame.overthrowProb, finAssigned, !!S.endlessMode, nextP ? (nextP.isSwill ? 1 : 0) : -1,
     holdState.latched, holdState.priorityPatronId || "", swillSt.headline, swillSt.servingSwillNow ? 1 : 0, modalPaused ? 1 : 0
   ].join("|");
 
@@ -20808,7 +20800,7 @@ function bindAllEvents() {
         break;
       }
       case "import-save-code": {
-        const rawCode = prompt("Paste your Cobalt Chicken Save Code (starts with CC2: or CC1:):");
+        const rawCode = prompt("Paste your Year of Thorns Save Code (starts with CC2: or CC1:):");
         if (!rawCode) break;
         try {
           const trimmed = rawCode.trim();
@@ -20902,7 +20894,7 @@ function bindAllEvents() {
         if (!S.guildUnlocked) unlockVesperaAndGuild(false);
         const targetWk = parseInt(btn.getAttribute("data-week"), 10) || 2;
         S.week = targetWk; S.dayIdx = targetWk === 10 ? 6 : 0; S.phase = "setup"; S.patrons = [];
-        if (targetWk >= 7 && S.taproomLv < 3) S.taproomLv = 3;
+        if (targetWk >= 4 && S.taproomLv < 3) S.taproomLv = 3;
         if (targetWk >= FINALE_WEEK) {
           while (S.society.active.length < 5) S.society.active.push(rollHero(CLASSES[S.society.active.length % 4].id, 9, false));
           S.room = "sanctum";

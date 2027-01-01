@@ -456,7 +456,7 @@ function buildDefaultCampaignState(diffId) {
       aegisUsed: false,
       bowRetryWeek: 0
     },
-    hotLeadWonThisWeek: false,
+    seenSpecialIds: [],
     secrets: {
       unlockedRecipes: [],
       winterCiderPerfects: 0,
@@ -594,7 +594,7 @@ function migrateAndNormalizeState(raw) {
   if (m.legendary.completed && m.legendary.completed.length > 0) m.legendary.questSpawnedThisRun = true;
   if (!Array.isArray(m.legendary.completed)) m.legendary.completed = [];
   if (!Array.isArray(m.legendary.failed)) m.legendary.failed = [];
-  m.hotLeadWonThisWeek = !!raw.hotLeadWonThisWeek;
+  if (!Array.isArray(m.seenSpecialIds)) m.seenSpecialIds = [];
   m.secrets = Object.assign({ unlockedRecipes: [], winterCiderPerfects: 0, bandsBookedSet: [], cobaltChoirUnlocked: false, strangersMet: [], strangerCoupBonus: 0, hearthFound: false, signClicks: 0, signLuckyDone: false, candleVowUsed: false }, raw.secrets || {});
   if (!Array.isArray(m.secrets.unlockedRecipes)) m.secrets.unlockedRecipes = [];
   if (!Array.isArray(m.secrets.bandsBookedSet)) m.secrets.bandsBookedSet = [];
@@ -696,10 +696,6 @@ function getBarStaffAssetKey(baseKey, tapLv = null) {
 }
 
 let _deferredRunSaveTimer = null;
-function flushDeferredActiveRunSave() {
-  if (_deferredRunSaveTimer) { clearTimeout(_deferredRunSaveTimer); _deferredRunSaveTimer = null; }
-  return saveActiveRun(true);
-}
 function saveActiveRun(force = false) {
   if (!S || (!hasLiveCampaign && !force)) return false;
   if (S.phase === "gameover") return false;
@@ -2620,6 +2616,10 @@ function getMissionLaunchSusp(msn) {
   const diff = getDiff();
   if (msn.kind === "risky_daily") return 1;
   if (msn.kind === "std_weekly") return diff.id === "easy" ? 1 : 2;
+  if (msn.kind === "special_weekly") {
+    if (msn.suspClear > 0) return 1; // Covert heat-clearing special ops draw lighter initial notice
+    return diff.id === "easy" ? 1 : 2;
+  }
   if (msn.kind === "bs_unlock_1" || msn.kind === "bs_unlock_2a" || msn.kind === "bs_unlock_2b") return (diff.id === "hard" || diff.realLifeRules) ? 3 : 2;
   if (msn.kind === "society_weekly") return diff.realLifeRules ? 3 : 2;
   if (msn.kind === "recon_30" || msn.kind === "recon_40") return (diff.id === "hard" || diff.realLifeRules) ? 3 : 2;
@@ -3213,7 +3213,7 @@ function resolveCompletedMissions(summaryLines) {
     } else {
       if (typeof recordMetaStat === "function") recordMetaStat("totalMissionsFailed", 1);
       if (m.kind === "risky_daily") adjustSuspicion(1, `Botched ${m.title}`);
-      if (diff.realLifeRules && (m.kind === "std_weekly" || m.kind === "recon_30" || m.kind === "recon_40")) {
+      if (diff.realLifeRules && (m.kind === "std_weekly" || m.kind === "special_weekly" || m.kind === "recon_30" || m.kind === "recon_40")) {
         adjustSuspicion(1, `Compromised weekly operation`);
       }
       const casRes = handleOperativeCasualty(hero, m.fromSociety, m, odds, summaryLines);
