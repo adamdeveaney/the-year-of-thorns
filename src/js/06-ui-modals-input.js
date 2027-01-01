@@ -2879,7 +2879,7 @@ function renderGuildModal() {
     const idlePool = S.guild.filter(h => !h.missionId && h.injuredDays === 0);
     const focusId = window._focusStationId || "";
     body.innerHTML = `
-      <div style="margin-bottom:8px;font-size:12px;"><b>Bar Campus Idle Stations</b> — Click any hero button below to assign or reassign operatives (resolved nightly at 12:00 AM for +18 XP + Gold/Stock):</div>
+      <div style="margin-bottom:8px;font-size:12px;"><b>Bar Campus Idle Stations</b> <span class="badge" style="color:var(--green);border-color:rgba(102,214,132,0.45);margin-left:4px;">⚡ Auto-Fill On</span> — Open stations automatically pull your best matching idle operative from the floor (swap manually anytime; resolved nightly at 12:00 AM for +18 XP + Gold/Stock):</div>
       <div class="menu-grid">
         ${stations.map(st => {
           const cap = st.id === "floor" ? 99 : getStationCap(st.id);
@@ -4708,6 +4708,7 @@ function boot() {
       const parsed = migrateAndNormalizeState(JSON.parse(savedRaw));
       if (parsed) {
         S = parsed;
+        if (typeof autoFillIdleStations === "function") autoFillIdleStations();
         hasLiveCampaign = true;
       } else {
         S = buildDefaultCampaignState("normal");

@@ -524,6 +524,7 @@ function unlockVesperaAndGuild(showStory = true) {
   refreshSundayRecruits();
   generateDailyBoard();
   generateWeeklyBoard();
+  autoFillIdleStations();
   addLog(`Vespera ("The Botanist") arrived in her lavender cloak, claimed the back booth, and founded the Adventurers Guild! Open 🛡️ Guild → Recruits to hire your first operative.`, "#c295f5");
   saveActiveRun();
   if (showStory && typeof openStoryDispatch === "function") {
@@ -1402,6 +1403,7 @@ function buyCourtyardRenovation(renId) {
   window._courtyardCompKey = "";
   SoundEngine.playSFX(S.courtyardRenovations.length === COURTYARD_RENOVATIONS.length ? "victory" : "coin");
   addLog(`🏡 Exterior Built: ${r.name} (${r.perkTag} · ${S.courtyardRenovations.length}/${COURTYARD_RENOVATIONS.length})!`, "#72e698");
+  autoFillIdleStations();
   if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
   saveActiveRun();
   return true;
@@ -1430,6 +1432,7 @@ function buySanctumRenovation(renId) {
   window._sanctumCompKey = "";
   SoundEngine.playSFX(S.sanctumRenovations.length === SANCTUM_RENOVATIONS.length ? "victory" : "society");
   addLog(`🌹 Upgraded Upstairs Sanctum: ${r.name} (${r.perkTag} · ${S.sanctumRenovations.length}/${SANCTUM_RENOVATIONS.length})!`, "#e6a8ff");
+  autoFillIdleStations();
   if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
   saveActiveRun();
   return true;
@@ -1523,6 +1526,7 @@ function buyRenovation(renId) {
   }
   if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
   if (typeof checkAllAchievements === "function") checkAllAchievements();
+  autoFillIdleStations();
   saveActiveRun();
   return true;
 }
@@ -2478,6 +2482,7 @@ function hireRecruit(recId) {
   S.recruits.splice(idx, 1);
   delete rec.cost;
   S.guild.push(rec);
+  autoFillIdleStations();
   SoundEngine.playSFX("coin");
   addLog(`Hired Lv.${rec.lv} ${rec.clsId} ${rec.name} (${rec.traits.join("+")}, Weak: ${rec.weakness}).`, "#72e698");
   if (typeof recordMetaStat === "function") recordMetaStat("totalHeroesHired", 1);
@@ -2492,6 +2497,7 @@ function dismissHero(heroId) {
   if (h.isVespera) { addLog("Vespera cannot be dismissed.", "#ff9494"); return; }
   if (h.missionId) { addLog("Cannot dismiss an operative while away on a mission.", "#ff9494"); return; }
   S.guild.splice(idx, 1);
+  autoFillIdleStations();
   addLog(`Dismissed ${h.name} from the Guild.`, "#b89f86");
   saveActiveRun();
 }
@@ -2514,11 +2520,78 @@ function assignHeroStation(heroId, stationId) {
   const cap = getStationCap(stationId);
   if (cap <= 0) return;
   if (stationId !== "floor") {
-    const cur = S.guild.filter(x => x.id !== heroId && !x.missionId && x.station === stationId).length;
+    const cur = S.guild.filter(x => x.id !== heroId && !x.missionId && x.injuredDays === 0 && x.station === stationId).length;
     if (cur >= cap) { addLog(`Station full (${cur}/${cap} assigned).`, "#ff9494"); return; }
   }
   h.station = stationId;
   saveActiveRun();
+}
+
+// Automatically staff all open built idle stations with the best trait-matching idle heroes from Taproom Floor!
+function scoreHeroForStation(h, stId) {
+  if (!h) return 0;
+  const tr = h.traits || [];
+  let sc = 0;
+  if (stId === "garden") {
+    const aligned = tr.includes("Survival") || tr.includes("Education");
+    if (tr.includes("Survival")) sc += 4;
+    if (tr.includes("Education")) sc += 3;
+    if (aligned && h.lv >= 5) sc += 6; // +2 ingredients/night threshold!
+    if (h.clsId === "Alchemist" && h.lv >= 5) sc += 2;
+  } else if (stId === "forge") {
+    if (tr.includes("Strength")) sc += 5;
+    if (tr.includes("Education")) sc += 4;
+  } else if (stId === "stables") {
+    if (tr.includes("Survival")) sc += 6;
+  } else if (stId === "stage") {
+    if (tr.includes("Charisma")) sc += 5;
+    if (tr.includes("Stealth")) sc += 4;
+    if (tr.includes("Education")) sc += 2;
+  }
+  // Slight tie-breaker keeps Vespera in her Guild Booth when another hero matches equally well
+  if (h.isVespera) sc -= 0.5;
+  return sc + (h.lv || 1) * 0.05;
+}
+
+function autoFillIdleStations(stateObj = null) {
+  const st = stateObj || S;
+  if (!st || !Array.isArray(st.guild) || !st.guild.length) return;
+  const prevS = S;
+  if (stateObj && stateObj !== S) S = stateObj;
+  try {
+    const cappedOrder = ["garden", "forge", "stables", "stage"];
+    const idleAvail = st.guild.filter(h => h && !h.missionId && (h.injuredDays || 0) === 0);
+
+    // 1. Ensure no hero sits at an unbuilt station, and trim any station over cap (e.g., returning hero)
+    idleAvail.forEach(h => {
+      const cur = h.station || "floor";
+      if (cur !== "floor" && getStationCap(cur) <= 0) h.station = "floor";
+    });
+    cappedOrder.forEach(stId => {
+      const cap = getStationCap(stId);
+      const here = idleAvail.filter(h => h.station === stId);
+      if (here.length > cap) {
+        here.sort((a, b) => scoreHeroForStation(b, stId) - scoreHeroForStation(a, stId));
+        for (let i = cap; i < here.length; i++) here[i].station = "floor";
+      }
+    });
+
+    // 2. Fill every open capped station with the best matching idle hero currently on "floor"
+    cappedOrder.forEach(stId => {
+      const cap = getStationCap(stId);
+      if (cap <= 0) return;
+      let activeHere = idleAvail.filter(h => h.station === stId).length;
+      while (activeHere < cap) {
+        const floorPool = idleAvail.filter(h => (h.station || "floor") === "floor");
+        if (!floorPool.length) break;
+        floorPool.sort((a, b) => scoreHeroForStation(b, stId) - scoreHeroForStation(a, stId));
+        floorPool[0].station = stId;
+        activeHere++;
+      }
+    });
+  } finally {
+    if (stateObj && stateObj !== prevS) S = prevS;
+  }
 }
 
 function grantHeroXP(hero, xpGain) {
@@ -2864,6 +2937,7 @@ function dispatchMission(msnId, heroId, fromSociety = false) {
   });
   hero.missionId = activeEntry.id;
   S.activeMissions.push(activeEntry);
+  if (!fromSociety) autoFillIdleStations();
   addLog(`Dispatched ${hero.name} to ${msn.region || "the field"} on "${msn.title}" (${effDays}d${effDays < msn.days ? " ⚡Relay" : ""}).`, "#52c0ec");
   saveActiveRun();
 }
@@ -3163,6 +3237,7 @@ function resolveCompletedMissions(summaryLines) {
       }
     }
   }
+  autoFillIdleStations();
 }
 
 /* ============================================================================
@@ -3244,6 +3319,7 @@ function buyUpgrade(upgKey) {
     SoundEngine.playSFX("anvil");
     addLog(`Built Masterwork Foundry Stage 3 (+15% Global Mission Success)!`, "#ffe58f");
   }
+  autoFillIdleStations();
   if (typeof preloadCampaignAssets === "function") preloadCampaignAssets(S);
   saveActiveRun();
 }
@@ -3310,6 +3386,7 @@ function initiateIntoSociety(heroId) {
   S.society.initiatedCountThisWeek = initCnt + 1;
   S.society.initiatedThisWeek = S.society.initiatedCountThisWeek >= 2;
   SoundEngine.playSFX("society");
+  autoFillIdleStations();
   generateWeeklyBoard();
   addLog(`🌹 Initiated Lv.${h.lv} ${h.name} into Petal and Thorn (${S.society.active.length}/5 Active)! Freed 1 Guild slot.`, "#ff9ebb");
   saveActiveRun();
@@ -3439,6 +3516,8 @@ function endShiftAt8PM() {
     let coverAlignedCount = 0;
     const unlockedIngs = INGREDIENTS.filter(g => g.reqTapLv <= S.taproomLv);
 
+    // Auto-staff any open built idle stations before nightly resolution so no slot goes wasted!
+    autoFillIdleStations();
     const healRate = (S.stablesLv || 0) >= 3 ? 2 : 1;
     S.guild.forEach(h => {
       if (h.missionId) return;
