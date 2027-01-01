@@ -1853,7 +1853,9 @@ function renderHUD(force = false) {
     if (fastHash === _lastHudFastHash) return;
     _lastHudFastHash = fastHash;
     if (!_hudClockEl) _hudClockEl = document.getElementById("hud-clock");
-    if (_hudClockEl && _hudClockEl.textContent !== clkStr) _hudClockEl.textContent = clkStr;
+    const isMobFast = document.documentElement.classList.contains("mobile-edition") || /mobile\.html$/i.test(location.pathname);
+    const fastClkStr = isMobFast ? clkStr.replace(/\s*\(Setup\)/i, "") : clkStr;
+    if (_hudClockEl && _hudClockEl.textContent !== fastClkStr) _hudClockEl.textContent = fastClkStr;
     if (S.phase === "service" && !holdState.latched) {
       if (!_hudServeTxtEl) _hudServeTxtEl = document.getElementById("serve-status-text");
       if (_hudServeTxtEl) {
@@ -1883,10 +1885,14 @@ function renderHUD(force = false) {
   const ovTxt = document.getElementById("hud-overthrow");
 
   const finMode = (typeof isFinaleMode === "function") ? isFinaleMode() : (S.week >= FINALE_WEEK && !S.endlessMode);
+  const isMobHud = document.documentElement.classList.contains("mobile-edition") || /mobile\.html$/i.test(location.pathname);
+  const mobClkStr = isMobHud ? clkStr.replace(/\s*\(Setup\)/i, "") : clkStr;
   if (cal) cal.textContent = S.endlessMode
-    ? `👑 FREEPLAY Wk ${S.week} • ${DAYS_OF_WEEK[S.dayIdx]}`
-    : (finMode ? `⚔️ FINALE Wk ${S.week}/${CAMPAIGN_WEEKS} • ${DAYS_OF_WEEK[S.dayIdx]}` : `Wk ${S.week}/${CAMPAIGN_WEEKS} • ${DAYS_OF_WEEK[S.dayIdx]}`);
-  if (clk) clk.textContent = clkStr;
+    ? (isMobHud ? `👑 Wk ${S.week} · ${DAYS_OF_WEEK[S.dayIdx]}` : `👑 FREEPLAY Wk ${S.week} • ${DAYS_OF_WEEK[S.dayIdx]}`)
+    : (finMode
+        ? (isMobHud ? `⚔️ Wk ${S.week} · ${DAYS_OF_WEEK[S.dayIdx]}` : `⚔️ FINALE Wk ${S.week}/${CAMPAIGN_WEEKS} • ${DAYS_OF_WEEK[S.dayIdx]}`)
+        : (isMobHud ? `Wk ${S.week}/${CAMPAIGN_WEEKS} · ${DAYS_OF_WEEK[S.dayIdx]}` : `Wk ${S.week}/${CAMPAIGN_WEEKS} • ${DAYS_OF_WEEK[S.dayIdx]}`));
+  if (clk) clk.textContent = mobClkStr;
   if (_displayedGold === null) _displayedGold = S.gold;
   if (gld) gld.textContent = `${Math.round(_displayedGold)}g`;
   if (itl) itl.textContent = `${S.intel}`;
@@ -1969,11 +1975,12 @@ function renderHUD(force = false) {
   const tTap = document.getElementById("tab-room-taproom");
   const tCourt = document.getElementById("tab-room-courtyard");
   const courtUnlocked = S.guildUnlocked || S.blacksmithLv > 0 || S.stablesBuilt;
+  const rBar = document.querySelector(".room-bar");
   const rTabs = document.querySelector(".room-tabs");
   if (rTabs) rTabs.style.display = "flex";
+  if (rBar) rBar.classList.toggle("mob-empty", isMob && !courtUnlocked && !socUnlocked);
   if (tTap) {
     tTap.innerHTML = `${pxIco("mug")}${isMob ? "Tavern" : `Taproom (${romans[S.taproomLv] || S.taproomLv})`}`;
-    // On Mobile, hide room switcher buttons when Taproom is the only unlocked room (Chalkboard stays cleanly in bottom-left menu!)
     tTap.style.display = (isMob && !courtUnlocked && !socUnlocked) ? "none" : "inline-flex";
     tTap.classList.toggle("active", S.room === "taproom");
   }
@@ -2023,11 +2030,13 @@ function renderHUD(force = false) {
     }
   }
   const mobChalkBtn = document.getElementById("btn-mob-chalkboard");
+  const dashBtn = document.getElementById("btn-dashboard");
   const pcChalkBtn = document.getElementById("btn-chalkboard");
   const deckChalkBtn = document.getElementById("deck-btn-chalkboard");
   const roomChalkBtn = document.getElementById("btn-room-chalkboard");
   const swillPulse = !!(swillSt.active && !finMode);
   if (mobChalkBtn) mobChalkBtn.classList.toggle("btn-swill-pulse", swillPulse);
+  if (dashBtn) dashBtn.classList.toggle("btn-swill-pulse", isMob && swillPulse);
   if (pcChalkBtn) pcChalkBtn.classList.toggle("btn-swill-pulse", swillPulse);
   if (deckChalkBtn) deckChalkBtn.classList.toggle("btn-swill-pulse", swillPulse);
   if (roomChalkBtn) roomChalkBtn.classList.toggle("btn-swill-pulse", swillPulse);
@@ -3687,6 +3696,10 @@ function renderPrepChecklist() {
   const ob = document.getElementById("onboarding-banner");
   el.classList.toggle("under-onboarding", !!(ob && !ob.classList.contains("hidden")));
 
+  if (typeof window._prepChecklistCollapsed === "undefined") {
+    const isMobPrep = document.documentElement.classList.contains("mobile-edition") || /mobile\.html$/i.test(location.pathname);
+    window._prepChecklistCollapsed = isMobPrep;
+  }
   const collapsed = !!window._prepChecklistCollapsed;
   el.classList.toggle("collapsed", collapsed);
 

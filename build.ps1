@@ -16,8 +16,10 @@ $jsParts = foreach ($f in $jsFiles) {
 }
 $jsBundle = $jsParts -join "`n`n"
 
-# 1. PC Edition (index.html — untouched classic desktop layout)
+# 1. PC Edition (index.html — untouched classic desktop layout, auto-routes phones to mobile.html unless ?pc=1)
+$mobRedirect = '<meta charset="UTF-8">' + "`n" + '<script>(function(){try{if(/[?&]pc=1(?:&|$)/i.test(location.search))return;var ua=navigator.userAgent||"";var isMob=/Android|iPhone|iPod|IEMobile|Opera Mini|Mobile/i.test(ua)||(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches&&Math.min(screen.width,screen.height)<=520);if(isMob)location.replace("mobile.html"+location.search+location.hash);}catch(_){}})();</script>'
 $pcHtml = $template.
+  Replace('<meta charset="UTF-8">', $mobRedirect).
   Replace('/* __INLINE_CSS__ */', $css).
   Replace('/* __MOBILE_CSS__ */', '').
   Replace('/* __INLINE_JS__ */', $jsBundle).
@@ -47,7 +49,7 @@ $mobHtml = $mobTemplate.
   Replace('/* __MOBILE_CSS__ */', $mobileCss).
   Replace('/* __INLINE_JS__ */', $jsBundle).
   Replace('__MANIFEST_HREF__', 'mobile.webmanifest').
-  Replace('__ALT_EDITION_HREF__', 'index.html').
+  Replace('__ALT_EDITION_HREF__', 'index.html?pc=1').
   Replace('__ALT_EDITION_LABEL__', '🖥️ PC')
 
 $mobOut = Join-Path $root 'mobile.html'
