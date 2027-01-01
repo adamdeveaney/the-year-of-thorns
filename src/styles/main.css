@@ -635,14 +635,12 @@ canvas#game-canvas {
   max-height: calc(100% - 54px);
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, rgba(30, 17, 9, 0.90) 0%, rgba(16, 9, 5, 0.93) 100%);
+  background: linear-gradient(180deg, rgba(30, 17, 9, 0.94) 0%, rgba(16, 9, 5, 0.96) 100%);
   border: 1.5px solid rgba(212, 166, 68, 0.72);
   border-radius: 7px;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.80), inset 0 1px 0 rgba(255, 232, 165, 0.16);
   z-index: 9;
   overflow: hidden;
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
 }
 .prep-checklist.under-onboarding { top: 62px; max-height: calc(100% - 72px); }
 .prep-checklist.hidden { display: none !important; }
@@ -1062,15 +1060,12 @@ canvas#game-canvas {
   background: url("src/ui/hud_tap_wood.png") center / 100% 100% no-repeat;
   pointer-events: none;
   z-index: 6;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
 }
 .pour-meter-wrap.tier-brass .pour-meter-art {
   background-image: url("src/ui/hud_tap_brass.png");
-  filter: drop-shadow(0 0 6px rgba(243, 200, 82, 0.4));
 }
 .pour-meter-wrap.tier-alch .pour-meter-art {
   background-image: url("src/ui/hud_tap_alch.png");
-  filter: drop-shadow(0 0 8px rgba(72, 224, 138, 0.5));
 }
 .pour-meter {
   position: relative;
@@ -1113,12 +1108,12 @@ canvas#game-canvas {
 .pour-meter-wrap.tier-alch .pour-fill {
   background: linear-gradient(90deg, rgba(32, 185, 102, 0.65), rgba(130, 255, 188, 0.88));
 }
-/* Visual Pour Button Evolution per Draft Tap Tier (Oak -> Brass -> Alchemist) */
+/* Visual Pour Button Evolution per Draft Tap Tier (Oak -> Brass -> Alchemist — GPU box-shadow, zero filter repaint!) */
 .hold-serve-btn.tap-tier-brass {
-  filter: drop-shadow(0 0 6px rgba(248, 210, 100, 0.45));
+  box-shadow: 0 0 8px rgba(248, 210, 100, 0.45);
 }
 .hold-serve-btn.tap-tier-alch {
-  filter: drop-shadow(0 0 8px rgba(82, 232, 148, 0.58));
+  box-shadow: 0 0 10px rgba(82, 232, 148, 0.58);
 }
 .pour-needle {
   position: absolute;
@@ -2015,10 +2010,10 @@ canvas#game-canvas {
 }
 @keyframes swillBtnPulse {
   0%, 100% {
-    filter: drop-shadow(0 0 5px rgba(255, 86, 54, 0.65));
+    box-shadow: 0 0 6px rgba(255, 86, 54, 0.65);
   }
   50% {
-    filter: drop-shadow(0 0 14px rgba(255, 54, 54, 1)) brightness(1.14);
+    box-shadow: 0 0 14px rgba(255, 54, 54, 0.95);
   }
 }
 .swill-alert {

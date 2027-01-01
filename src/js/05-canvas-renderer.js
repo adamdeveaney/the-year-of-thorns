@@ -19,6 +19,51 @@ const dustMotes = Array.from({ length: 22 }, (_, i) => ({
   phase: i * 1.3
 }));
 
+// One-time GPU texture downscale cache for massive 2752x1536 Lv3-5 overlays (cuts VRAM & GPU sampling ~4.3x!)
+const _fastLayerCache = new WeakMap();
+function getFastLayer(img) {
+  if (!img) return null;
+  const iw = img.width || img.naturalWidth;
+  const ih = img.height || img.naturalHeight;
+  if (!iw || !ih || iw <= 1500) return img;
+  const cached = _fastLayerCache.get(img);
+  if (cached) return cached;
+  const c = document.createElement("canvas");
+  c.width = 1440; c.height = 675;
+  const cctx = c.getContext("2d");
+  cctx.imageSmoothingEnabled = true;
+  cctx.imageSmoothingQuality = "high";
+  cctx.drawImage(img, 0, 0, 1440, 675);
+  _fastLayerCache.set(img, c);
+  return c;
+}
+
+// Draw only the tight non-transparent bounding box of a full-frame overlay (avoids sampling 80-94% empty alpha!)
+function drawCroppedLayer(ctx, img, lx, ly, lw, lh) {
+  if (!img) return;
+  const fast = getFastLayer(img);
+  const iw = fast.width || fast.naturalWidth;
+  const ih = fast.height || fast.naturalHeight;
+  if (!iw || !ih) return;
+  ctx.drawImage(fast, (lx / 960) * iw, (ly / 450) * ih, (lw / 960) * iw, (lh / 450) * ih, lx, ly, lw, lh);
+}
+
+// Adaptive HiDPI canvas backing size (crisp up to 1.5x DPR / 1536x720, eliminates 2x-4x wasted GPU fillrate!)
+let _lastCanvasCssW = 0;
+function syncCanvasBackingSize(canvas) {
+  if (!canvas) return;
+  const cssW = canvas.clientWidth || 960;
+  if (cssW === _lastCanvasCssW && canvas.width >= 960 && canvas.width <= 1536) return;
+  _lastCanvasCssW = cssW;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const targetW = Math.min(1536, Math.max(960, Math.round((cssW * dpr) / 32) * 32));
+  const targetH = Math.round(targetW * (450 / 960));
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+}
+
 // Pre-baked offscreen glow & medallion sprite cache (eliminates 25–40 per-frame createRadialGradient allocations!)
 let _perfSprites = null;
 function getPerfSprites() {
@@ -377,7 +422,7 @@ function getModularTaproomCanvas() {
   const key = rens.slice().sort().join(",") + "|" + loadedFlags;
   if (_taproomCompCanvas && window._taproomCompKey === key) return _taproomCompCanvas;
 
-  const CW = 1920, CH = 900, sx = CW / 960, sy = CH / 450;
+  const CW = 1440, CH = 675, sx = CW / 960, sy = CH / 450;
   if (!_taproomCompCanvas) { _taproomCompCanvas = document.createElement("canvas"); _taproomCompCanvas.width = CW; _taproomCompCanvas.height = CH; }
   if (!_taproomMaskCanvas) { _taproomMaskCanvas = document.createElement("canvas"); _taproomMaskCanvas.width = CW; _taproomMaskCanvas.height = CH; }
   if (!_taproomPatchCanvas) { _taproomPatchCanvas = document.createElement("canvas"); _taproomPatchCanvas.width = CW; _taproomPatchCanvas.height = CH; }
@@ -467,7 +512,7 @@ function drawTaproomScene(ctx, dt) {
   const now = performance.now() * 0.001;
 
   if (bgImg) {
-    ctx.drawImage(bgImg, 0, 0, 960, 450);
+    ctx.drawImage(getFastLayer(bgImg), 0, 0, 960, 450);
   } else {
     ctx.fillStyle = lv >= 4 ? "#261710" : "#1d110b";
     ctx.fillRect(0, 0, 960, 155);
@@ -511,7 +556,7 @@ function drawTaproomScene(ctx, dt) {
     drawCharacterSprite(ctx, hero.assetKey, slot.x, slot.y, slot.clock || 6, "idle", i + 20, 0.78, isSel, hero);
   });
   if (LOADED_ASSETS.Railing) {
-    ctx.drawImage(LOADED_ASSETS.Railing, 0, 0, 960, 450);
+    drawCroppedLayer(ctx, LOADED_ASSETS.Railing, 208, 79, 534, 220);
   }
 
   // 2. Animated Master Barkeep gliding smoothly behind the Bar Counter -> Bar Layer -> Draft Tap Prop
@@ -548,7 +593,7 @@ function drawTaproomScene(ctx, dt) {
 
   const barImg = LOADED_ASSETS[`${barFurnTier}_Bar`] || LOADED_ASSETS["Level_1-2_Bar"];
   if (barImg) {
-    ctx.drawImage(barImg, 0, 0, 960, 450);
+    drawCroppedLayer(ctx, barImg, 414, 209, 296, 89);
   }
 
   // Render actual bar-angled Draft Tap Prop from Props_Taps_Memorials.png on the bar counter!
@@ -622,7 +667,8 @@ function drawTaproomScene(ctx, dt) {
   if (S.stageBuilt) {
     const stgImg = lv >= 4 ? LOADED_ASSETS["Level_4-5_Stage"] : LOADED_ASSETS["Level_1-3_Stage"];
     if (stgImg) {
-      ctx.drawImage(stgImg, 0, 0, 960, 450);
+      if (lv >= 4) drawCroppedLayer(ctx, stgImg, 716, 134, 244, 316);
+      else drawCroppedLayer(ctx, stgImg, 730, 282, 230, 142);
     }
     if (isWeekendBandActive()) {
       const bandKey = S.bookedBand ? `Band_${S.bookedBand}` : "Stage_Band";
@@ -737,11 +783,11 @@ function drawTaproomScene(ctx, dt) {
 
   // 5. Y-Sorted Render Queue: Exact 4 Split Tabletops + 22 Depth-Split Chairs/Stools/Backrests + Guild Floor Heroes + Patrons
   const renderQueue = [];
-  const stoolImg = LOADED_ASSETS[`${barFurnTier}_Chairs`] || LOADED_ASSETS["Level_1-2_Chairs"];
+  const stoolImg = getFastLayer(LOADED_ASSETS[`${barFurnTier}_Chairs`] || LOADED_ASSETS["Level_1-2_Chairs"]);
   const chairLayerImgs = {
-    chairs: LOADED_ASSETS[`${tableFurnTier}_Chairs`]     || LOADED_ASSETS["Level_1-2_Chairs"],
-    seats:  LOADED_ASSETS[`${tableFurnTier}_ChairSeats`] || LOADED_ASSETS["Level_1-2_ChairSeats"],
-    backs:  LOADED_ASSETS[`${tableFurnTier}_ChairBacks`] || LOADED_ASSETS["Level_1-2_ChairBacks"]
+    chairs: getFastLayer(LOADED_ASSETS[`${tableFurnTier}_Chairs`]     || LOADED_ASSETS["Level_1-2_Chairs"]),
+    seats:  getFastLayer(LOADED_ASSETS[`${tableFurnTier}_ChairSeats`] || LOADED_ASSETS["Level_1-2_ChairSeats"]),
+    backs:  getFastLayer(LOADED_ASSETS[`${tableFurnTier}_ChairBacks`] || LOADED_ASSETS["Level_1-2_ChairBacks"])
   };
   if (typeof CHAIR_SLICES !== "undefined") {
     CHAIR_SLICES.forEach(cs => {
@@ -793,7 +839,7 @@ function drawTaproomScene(ctx, dt) {
       }
     });
   }
-  const tablesImg = LOADED_ASSETS[`${tableFurnTier}_Tables`] || LOADED_ASSETS["Level_1-2_Tables"];
+  const tablesImg = getFastLayer(LOADED_ASSETS[`${tableFurnTier}_Tables`] || LOADED_ASSETS["Level_1-2_Tables"]);
   if (tablesImg) {
     const tw = tablesImg.width || tablesImg.naturalWidth;
     const th = tablesImg.height || tablesImg.naturalHeight;
@@ -2184,8 +2230,9 @@ function renderTitleCanvas(dt = 0.016) {
 function renderGameCanvas(dt) {
   const canvas = document.getElementById("game-canvas");
   if (!canvas || !S) return;
+  syncCanvasBackingSize(canvas);
   const ctx = canvas.getContext("2d");
-  // 2x HiDPI transform + hardware bilinear filtering set ONCE per frame (3-5x faster than per-sprite "high" Lanczos!)
+  // Adaptive HiDPI transform + hardware bilinear filtering set ONCE per frame!
   ctx.setTransform(canvas.width / 960, 0, 0, canvas.height / 450, 0, 0);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "medium";
